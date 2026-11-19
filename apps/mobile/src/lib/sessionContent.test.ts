@@ -78,3 +78,11 @@ describe("buildExercises", () => {
     }
   });
 });
+
+describe("niveau de cheval inconnu (ajouté par une version plus récente)", () => {
+  it("les repères de saut retombent sur le niveau Club au lieu de planter", () => {
+    const horse = makeHorse({ level: "INTERNATIONAL" as Horse["level"] });
+    expect(() => buildSetupNotes("OBSTACLE", horse, "MEDIUM", 45)).not.toThrow();
+    expect(buildSetupNotes("OBSTACLE", horse, "MEDIUM", 45)).toEqual(buildSetupNotes("OBSTACLE", makeHorse({ level: "CLUB" }), "MEDIUM", 45));
+  });
+});

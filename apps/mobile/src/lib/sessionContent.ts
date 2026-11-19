@@ -726,7 +726,8 @@ const JUMP_HEIGHT_RANGE_CM: Record<HorseLevel, [number, number]> = {
 };
 
 function jumpHeightCm(horse: Horse, intensity: SessionIntensity): number {
-  const [low, high] = JUMP_HEIGHT_RANGE_CM[horse.level];
+  // Niveau inconnu de cette version (ajouté plus tard) : repères du niveau Club.
+  const [low, high] = JUMP_HEIGHT_RANGE_CM[horse.level] ?? JUMP_HEIGHT_RANGE_CM.CLUB;
   if (intensity === "LOW") return low;
   if (intensity === "HIGH") return high;
   return Math.round((low + high) / 2 / 5) * 5;
@@ -744,7 +745,7 @@ const JUMP_COUNT_RANGE: Record<HorseLevel, [number, number]> = {
 };
 
 function jumpCount(horse: Horse, intensity: SessionIntensity): number {
-  const [low, high] = JUMP_COUNT_RANGE[horse.level];
+  const [low, high] = JUMP_COUNT_RANGE[horse.level] ?? JUMP_COUNT_RANGE.CLUB;
   if (intensity === "LOW") return low;
   if (intensity === "HIGH") return high;
   return Math.round((low + high) / 2);
