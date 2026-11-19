@@ -180,6 +180,9 @@ export type AnalyticsEvent =
   | "team_member_revoked"
   | "shared_horse_left"
   | "session_completed"
+  // Tâches « À faire » (cf. todos/)
+  | "todo_created"
+  | "todo_completed"
   // Tests A/B (cf. lib/experiments.ts)
   | "experiment_exposed";
 

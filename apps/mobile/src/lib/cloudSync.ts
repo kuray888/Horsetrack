@@ -23,6 +23,8 @@ import { deleteFeeRemoteImpl, pushFeeImpl } from "./sync/fees";
 import type { Fee } from "@/fees/feesModel";
 import { deleteCompletionRemoteImpl, deleteTaskRemoteImpl, pushCompletionImpl, pushTaskImpl } from "./sync/tasks";
 import type { StableTask, TaskCompletion } from "@/tasks/tasksModel";
+import { deleteTodoRemoteImpl, pushTodoImpl } from "./sync/todos";
+import type { Todo } from "@/todos/todosModel";
 
 /**
  * Sauvegarde cloud des données irremplaçables (écurie + profil cavalier,
@@ -49,6 +51,7 @@ export { pullWeightMeasurements } from "./sync/weight";
 export { pullRideSlots, migratePartnershipSlots } from "./sync/slots";
 export { pullFees } from "./sync/fees";
 export { pullTasks, pullCompletions } from "./sync/tasks";
+export { pullTodos } from "./sync/todos";
 
 /**
  * Suppression d'une épreuve. Deux marques durables, posées avant l'envoi :
@@ -184,6 +187,12 @@ export function pushCompletion(c: TaskCompletion) {
 }
 export function deleteCompletionRemote(id: string) {
   return withWriteTracking("stable_task_completions", id, (stamp) => deleteCompletionRemoteImpl(id, stamp), "delete");
+}
+export function pushTodo(todo: Todo) {
+  return withWriteTracking("todos", todo.id, (stamp) => pushTodoImpl(todo, stamp));
+}
+export function deleteTodoRemote(id: string) {
+  return withWriteTracking("todos", id, (stamp) => deleteTodoRemoteImpl(id, stamp), "delete");
 }
 export function pushFee(fee: Fee) {
   return withWriteTracking("participation_fees", fee.id, (stamp) => pushFeeImpl(fee, stamp));

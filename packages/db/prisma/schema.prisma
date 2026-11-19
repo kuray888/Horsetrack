@@ -17,6 +17,7 @@ model User {
   updatedAt DateTime @updatedAt
 
   sessions         Session[]
+  todos            Todo[]
   riderProfile     RiderProfile?
   emailReminders   EmailReminder[]
   rideShares       RideShare[]
@@ -319,6 +320,26 @@ model HorseWeightMeasurement {
 
   @@index([horseId])
   @@map("horse_weight_measurements")
+}
+
+/// Tâche « À faire » (1.4.0) : personnelle, visible de son seul auteur.
+/// Vise zéro, un ou plusieurs chevaux (`horseIds`, sans clé étrangère : un
+/// cheval supprimé ou quitté est simplement ignoré à l'affichage) ; se coche
+/// une fois pour tous (`doneAt`). Règles : rls.sql, section « a-faire ».
+model Todo {
+  id       String    @id
+  userId   String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title    String
+  horseIds String[]  @default([])
+  dueDate  DateTime?
+  doneAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("todos")
 }
 
 /// Objectif — rattaché au cavalier et optionnellement à un cheval précis.

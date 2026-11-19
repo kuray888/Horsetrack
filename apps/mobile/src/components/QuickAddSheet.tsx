@@ -11,7 +11,7 @@ import { t } from "@/i18n";
 import { hapticSelection } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
 
-export type QuickAddOption = "cheval" | "direct" | "seance" | "soin" | "rendezvous" | "concours" | "depense" | "journal";
+export type QuickAddOption = "cheval" | "direct" | "seance" | "soin" | "rendezvous" | "concours" | "depense" | "journal" | "tache";
 
 /** Proposé en tête seulement depuis l'onglet Chevaux (`withHorse`). */
 const HORSE_OPTION = { value: "cheval" as const, label: t("Un cheval"), icon: "horse-variant-fast" as const };
@@ -24,6 +24,7 @@ const OPTIONS: { value: QuickAddOption; label: string; icon: keyof typeof Materi
   { value: "concours", label: t("Concours"), icon: "trophy-outline" },
   { value: "depense", label: t("Dépense"), icon: "wallet-outline" },
   { value: "journal", label: t("Journal"), icon: "notebook-outline" },
+  { value: "tache", label: t("Tâche à faire"), icon: "checkbox-marked-circle-outline" },
 ];
 
 /** Feuille d'ajout rapide du Horse Hub (cf. plan Phase 3 §5) — pure
@@ -134,6 +135,10 @@ export function openQuickAddFromTab(option: QuickAddOption): void {
   }
   if (option === "cheval") {
     router.push("/add-horse-modal");
+    return;
+  }
+  if (option === "tache") {
+    router.push("/todo-modal");
     return;
   }
   const form = openFormForQuickAdd(option);

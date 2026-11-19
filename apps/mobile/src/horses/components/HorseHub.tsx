@@ -34,6 +34,7 @@ import { HorseModuleCard, HorseModuleGrid, HorseModuleGroup, HorseModuleRow, Hor
 import { HorseBanner } from "@/horses/components/HorseBanner";
 import { HorseMilestonesCard } from "@/horses/components/HorseMilestonesCard";
 import { QuickAddSheet, type QuickAddOption } from "@/components/QuickAddSheet";
+import { TodoCard } from "@/todos/components/TodoCard";
 import { useAppointmentForm } from "@/agenda/hooks/useAppointmentForm";
 import { AppointmentForm } from "@/agenda/components/AppointmentForm";
 import { useExpenseForm } from "@/agenda/hooks/useExpenseForm";
@@ -387,6 +388,9 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
       case "journal":
         setShowJournalForm(true);
         return;
+      case "tache":
+        router.push({ pathname: "/todo-modal", params: { horseId: thisHorseId } });
+        return;
     }
   }
 
@@ -483,6 +487,11 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
       {isOwner && partnership?.riderName.trim() ? (
         <InvitePartnerCard horseId={horse.id} horseName={horse.name} partnerName={partnership.riderName.trim()} />
       ) : null}
+
+      {/* « À faire » pour ce cheval, y compris les tâches à plusieurs chevaux. */}
+      <FadeInView delay={50}>
+        <TodoCard horseId={horse.id} horseName={horse.name} />
+      </FadeInView>
 
       {horseGoal ? (
         <FadeInView delay={60}>

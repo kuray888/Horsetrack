@@ -28,6 +28,7 @@ import { clearHorseTeams } from "@/horses/team";
 import { clearSlots } from "@/planning/slotsStore";
 import { clearFees } from "@/fees/feesStore";
 import { clearTasks } from "@/tasks/tasksStore";
+import { clearTodos } from "@/todos/todosStore";
 import { pullSharedHorses, pullPendingInvites } from "@/lib/sharing";
 import { withTimeout } from "@/lib/withTimeout";
 import { markOnboardingCompleted, resetOnboardingCompleted } from "@/onboarding/completion";
@@ -155,6 +156,7 @@ export default function LoginScreen() {
           clearSlots(),
           clearFees(),
           clearTasks(),
+          clearTodos(),
         ]);
         // Photos et pièces du coffre-fort de l'ancien compte, copiées sur le
         // téléphone : plus aucune liste ne les référence, elles y restaient

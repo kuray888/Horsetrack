@@ -45,6 +45,8 @@ import { useHorseDetails } from "@/extras/store";
 import { isPartnerDay } from "@/extras/model";
 import { useTodayOverview } from "@/today/useTodayOverview";
 import { CoachCard } from "@/coach/components/CoachCard";
+import { TodoCard } from "@/todos/components/TodoCard";
+import { useTodos } from "@/todos/todosStore";
 import { TodayHeader } from "@/today/components/TodayHeader";
 import { EngagementSlotProvider } from "@/today/EngagementSlot";
 import { SyncStatusBanners } from "@/today/components/SyncStatusBanners";
@@ -275,6 +277,8 @@ function TodayScreen() {
     showApptForm || showExpenseForm || showJournalForm
   );
 
+  const todos = useTodos();
+
   function handleQuickAdd(option: QuickAddOption) {
     setQuickAddVisible(false);
     switch (option) {
@@ -311,6 +315,9 @@ function TodayScreen() {
         return;
       case "journal":
         setShowJournalForm(true);
+        return;
+      case "tache":
+        router.push("/todo-modal");
         return;
     }
   }
@@ -386,6 +393,15 @@ function TodayScreen() {
       {weatherWarning ? <WeatherWarningBanner warning={weatherWarning} /> : null}
 
       {firstSteps}
+
+      {/* « À faire » : le quotidien, juste après ce qui demande une action.
+          Un compte qui démarre (Premiers pas affichés) ne voit pas encore la
+          carte vide : un seul appel à l'action à la fois. */}
+      {todos.length > 0 || !firstSteps ? (
+        <FadeInView delay={54}>
+          <TodoCard />
+        </FadeInView>
+      ) : null}
 
       {/* Ton coach : la prochaine séance, sous « Aujourd'hui » (cf. coach/). */}
       {horse ? <CoachCard horse={horse} /> : null}

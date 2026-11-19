@@ -236,6 +236,7 @@ function AppStack() {
       <Stack.Screen name="invites-modal" options={{ presentation: "modal" }} />
       <Stack.Screen name="edit-rider-modal" options={{ presentation: "modal" }} />
       <Stack.Screen name="goal-modal" options={{ presentation: "modal" }} />
+      <Stack.Screen name="todo-modal" options={{ presentation: "modal" }} />
       <Stack.Screen name="session-note-modal" options={{ presentation: "modal" }} />
       <Stack.Screen name="ride" options={{ presentation: "modal" }} />
       <Stack.Screen name="ride-replay" options={{ presentation: "modal" }} />
