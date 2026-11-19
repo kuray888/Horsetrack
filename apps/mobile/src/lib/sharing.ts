@@ -217,6 +217,27 @@ export async function revokeCollaborator(horseId: string, collaborator: Collabor
   return !error;
 }
 
+/**
+ * La personne à qui un cheval est partagé le quitte : supprime SA ligne de
+ * partage (RLS horse_collaborators_owner_delete, branche
+ * « collaboratorUserId = auth.uid() »). Le cheval, son historique et les
+ * séances de la personne restent chez le propriétaire. `.select("id")` : un
+ * refus RLS ne renvoie aucune erreur, juste 0 ligne — sans cette vérification
+ * on annoncerait « quitté » alors que rien n'a changé.
+ */
+export async function leaveSharedHorse(horseId: string): Promise<boolean> {
+  const { data: userData } = await supabase.auth.getUser();
+  const userId = userData.user?.id;
+  if (!userId) return false;
+  const { data, error } = await supabase
+    .from("horse_collaborators")
+    .delete()
+    .eq("horseId", horseId)
+    .eq("collaboratorUserId", userId)
+    .select("id");
+  return !error && !!data && data.length > 0;
+}
+
 /** Invitations en attente pour l'email du compte courant — affichées via
  * app/invites-modal.tsx juste après connexion/inscription (cf. (auth)/login.tsx,
  * (onboarding)/paywall.tsx). La policy RLS `horse_collaborators_invitee_select`

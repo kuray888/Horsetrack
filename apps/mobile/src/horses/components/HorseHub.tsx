@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PRO_ENABLED } from "@/lib/features";
-import { Share, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Share, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -50,7 +50,9 @@ import { featuredReviewYear } from "@/review/yearReview";
 import { healthTileTone } from "@/horses/healthTileTone";
 import { SectionHeader } from "@/components/SectionHeader";
 import { withFromHorse } from "@/horses/components/withFromHorse";
-import { hapticTap } from "@/lib/haptics";
+import { hapticTap, hapticSuccess, hapticError } from "@/lib/haptics";
+import { leaveSharedHorse } from "@/lib/sharing";
+import { track } from "@/lib/analytics";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -80,7 +82,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
   const id = horseId;
   // Identité et alimentation (cf. extras/store.ts), avant tout retour anticipé.
   const details = useHorseDetails(horseId);
-  const { horses, selectHorse, syncFailed, retrySync } = useHorses();
+  const { horses, selectHorse, syncFailed, retrySync, dropSharedHorse } = useHorses();
   const { isActiveOrTrialing, isPro } = useSubscription();
   const { sessions } = useSessions();
   const { measurements } = useWeight();
@@ -102,6 +104,41 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
 
   const horse = horses.find((h) => h.id === id);
   const isOwner = !!horse && !horse.sharedRole;
+  const [leaving, setLeaving] = useState(false);
+
+  /** Une personne à qui le cheval est partagé (DP, cavalier…) le quitte
+   * elle-même, sans attendre que le propriétaire la retire. */
+  function confirmLeave() {
+    if (!horse || !horse.sharedRole || leaving) return;
+    const { id: horseId, name } = horse;
+    Alert.alert(
+      t("Quitter {name} ?", { name }),
+      t("Tu n'auras plus accès à {name}. Tes séances restent chez son propriétaire. Il pourra te réinviter.", { name }),
+      [
+        { text: t("Annuler"), style: "cancel" },
+        {
+          text: t("Quitter"),
+          style: "destructive",
+          onPress: () => {
+            setLeaving(true);
+            leaveSharedHorse(horseId)
+              .then((ok) => {
+                if (!ok) {
+                  hapticError();
+                  Alert.alert(t("Impossible de quitter ce cheval"), t("Vérifie ta connexion et réessaie."));
+                  return;
+                }
+                hapticSuccess();
+                track("shared_horse_left", {});
+                if (!inTab) router.back();
+                dropSharedHorse(horseId);
+              })
+              .finally(() => setLeaving(false));
+          },
+        },
+      ]
+    );
+  }
   // Droits du rôle sur ce cheval (cf. lib/permissions.ts) : budget réservé au
   // propriétaire et au gérant, fiche modifiable par eux seuls.
   const rights = useHorseRights();
@@ -749,6 +786,22 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           emptyMessage={t("Rien à afficher pour l'instant : les séances, soins, entrées de journal et dépenses passées de {name} apparaîtront ici.", { name: horse.name })}
         />
       </FadeInView>
+      {horse.sharedRole ? (
+        <FadeInView delay={250}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("Quitter {name}", { name: horse.name })}
+            activeOpacity={0.8}
+            disabled={leaving}
+            onPress={confirmLeave}
+            className="mt-1 items-center rounded-card border border-border p-4"
+          >
+            <Text className="text-subhead font-semibold text-danger">
+              {leaving ? t("Un instant…") : t("Quitter ce cheval")}
+            </Text>
+          </TouchableOpacity>
+        </FadeInView>
+      ) : null}
       {/* « Ajouter un cheval » vit normalement dans la liste des chevaux,
           que cet onglet remplace ici : sans ce relais, une écurie d'un seul
           cheval n'aurait plus AUCUN moyen d'en ajouter un deuxième — ni

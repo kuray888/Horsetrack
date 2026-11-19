@@ -1,3 +1,4 @@
+import { horsesAfterLeaving } from "@/horses/leaveShared";
 import {
   createContext,
   useCallback,
@@ -268,6 +269,11 @@ type HorsesContextValue = {
    * `selectedHorse` toujours non-null, l'écurie ne doit jamais devenir vide.
    * Réassigne isPrimary/selectedHorse si le cheval supprimé les portait. */
   removeHorse: (id: string) => void;
+  /** Retire de CET appareil un cheval partagé que la personne vient de quitter
+   * (la ligne de partage est déjà supprimée côté serveur, cf. lib/sharing.ts
+   * leaveSharedHorse). Ne supprime rien chez le propriétaire ; no-op pour un
+   * cheval possédé. */
+  dropSharedHorse: (id: string) => void;
   /** Cheval actuellement sélectionné (cf. sélecteur sur Today) — pilote les
    * séances/rendez-vous/journal affichés ailleurs dans l'app. */
   selectedHorse: Horse | null;
@@ -543,6 +549,21 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
     [horses, persist, selectedHorseId]
   );
 
+  const dropSharedHorse = useCallback(
+    (id: string) => {
+      const result = horsesAfterLeaving(horses, id, selectedHorseId);
+      if (!result) return;
+      setHorses(result.horses);
+      // Écriture locale seulement : persist() ne pousse que les chevaux possédés.
+      writeJson(STORAGE_KEY, result.horses);
+      if (result.selectedId !== selectedHorseId) {
+        setSelectedHorseId(result.selectedId);
+        if (result.selectedId) SecureStore.setItemAsync(SELECTED_KEY, result.selectedId).catch(() => {});
+      }
+    },
+    [horses, selectedHorseId]
+  );
+
   const updateHorsePhoto = useCallback(
     (id: string, photoUrl: string) => {
       setHorses((prev) => {
@@ -660,6 +681,7 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
       mergeFromCloud,
       updateHorsePhoto,
       removeHorse,
+      dropSharedHorse,
       selectedHorse,
       selectHorse,
       clearAll,
@@ -677,6 +699,7 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
       mergeFromCloud,
       updateHorsePhoto,
       removeHorse,
+      dropSharedHorse,
       selectedHorse,
       selectHorse,
       clearAll,

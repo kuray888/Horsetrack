@@ -178,6 +178,7 @@ export type AnalyticsEvent =
   | "team_invite_sent"
   | "team_role_changed"
   | "team_member_revoked"
+  | "shared_horse_left"
   | "session_completed"
   // Tests A/B (cf. lib/experiments.ts)
   | "experiment_exposed";
