@@ -29,6 +29,15 @@ describe("unsentCountBeforeSignOut", () => {
     expect(unsentCountBeforeSignOut({ pendingWrites: 0, documents: [local, doc()], journal: [] })).toBe(1);
   });
 
+  it("compte la photo d'un cheval restée sur le téléphone (jamais envoyée)", () => {
+    const horses = [
+      { photoUrl: "file:///cheval.jpg", photoPath: null, sharedRole: null },
+      { photoUrl: "file:///envoyee.jpg", photoPath: "h/photo.jpg", sharedRole: null },
+      { photoUrl: "file:///partage.jpg", photoPath: null, sharedRole: "COACH" },
+    ];
+    expect(unsentCountBeforeSignOut({ pendingWrites: 0, documents: [], journal: [], horses })).toBe(1);
+  });
+
   it("compte une photo de souvenir jamais envoyée", () => {
     const local = entry({ photoUri: "file:///souvenir.jpg" });
     expect(unsentCountBeforeSignOut({ pendingWrites: 1, documents: [], journal: [local] })).toBe(2);

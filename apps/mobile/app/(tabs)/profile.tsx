@@ -277,7 +277,7 @@ function ProfileScreen() {
    * atteint le serveur (cf. lib/signOutGuard.ts). */
   async function confirmSignOut() {
     await ensureSyncQueueLoaded().catch(() => {});
-    const unsent = unsentCountBeforeSignOut({ pendingWrites: pendingSyncCount(), documents, journal });
+    const unsent = unsentCountBeforeSignOut({ pendingWrites: pendingSyncCount(), documents, journal, horses });
     if (unsent === 0) {
       void signOut();
       return;

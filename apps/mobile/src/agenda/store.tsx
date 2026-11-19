@@ -45,7 +45,7 @@ import { isHorseOnServer, noteRemoteSnapshot, syncGuard } from "@/lib/remoteInde
 import { pendingIdsFor } from "@/lib/syncQueue";
 import { cancelRemindersOf, rescheduleReminders } from "@/agenda/remoteMergeEffects";
 import { cleanCompetitionEntry } from "@/agenda/competitionEntry";
-import { hasUnsentJournalMedia, mergeJournalVideo } from "@/agenda/journalMedia";
+import { hasUnsentJournalMedia, mergeJournalVideo, videoRemovedAfterEdit } from "@/agenda/journalMedia";
 import { mergeActivityType } from "@/agenda/activityKinds";
 import { columnCaughtUp, columnState } from "@/lib/schemaGaps";
 import { t } from "@/i18n";
@@ -268,6 +268,9 @@ export type JournalEntry = {
    * serveur. Chemin Storage : "{horseId}/journal/{id}.mp4". */
   videoUri?: string | null;
   videoPath?: string | null;
+  /** Vidéo retirée par l'utilisateur, pas encore supprimée du serveur (cf.
+   * agenda/journalMedia.ts journalVideoAction). Propre à l'appareil. */
+  videoRemoved?: boolean;
   /** Auteur (cf. lib/permissions.ts Author) : undefined tant que la ligne
    * créée sur cet appareil n'a pas été relue du serveur. */
   createdByUserId?: string | null;
@@ -993,7 +996,9 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
   const updateJournalEntry = useCallback(
     (entryId: string, patch: Partial<Omit<JournalEntry, "id" | "horseId" | "photoPath" | "videoPath">>) => {
       setJournal((list) => {
-        const next = list.map((j) => (j.id === entryId ? { ...j, ...patch } : j));
+        const next = list.map((j) =>
+          j.id === entryId ? { ...j, ...patch, videoRemoved: videoRemovedAfterEdit(j, patch) } : j
+        );
         const updated = next.find((j) => j.id === entryId);
         if (updated) {
           // Photo remplacée réenvoyée par pushJournalEntry, photoPath reporté
@@ -1001,7 +1006,13 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
           pushJournalEntry(updated)
             .then((sent) => {
               if (sent && (sent.photoPath !== updated.photoPath || sent.videoPath !== (updated.videoPath ?? null))) {
-                setJournal((list) => list.map((j) => (j.id === entryId ? { ...j, ...sentPaths(sent) } : j)));
+                setJournal((list) =>
+                  list.map((j) =>
+                    j.id === entryId
+                      ? { ...j, ...sentPaths(sent), ...(sent.videoPath === null ? { videoPath: null, videoRemoved: false } : {}) }
+                      : j
+                  )
+                );
               }
             })
             .catch(() => {});

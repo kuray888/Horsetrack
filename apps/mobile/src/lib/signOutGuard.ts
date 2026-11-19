@@ -12,8 +12,12 @@ export function unsentCountBeforeSignOut(input: {
   pendingWrites: number;
   documents: readonly { fileUri?: string | null; filePath?: string | null }[];
   journal: readonly JournalMedia[];
+  /** Chevaux de l'écurie : une photo restée sur le téléphone (jamais envoyée)
+   * est perdue si un autre compte se connecte ensuite. */
+  horses?: readonly { photoUrl: string | null; photoPath: string | null; sharedRole?: unknown }[];
 }): number {
   const unsentDocuments = input.documents.filter((d) => !d.filePath && !!d.fileUri?.startsWith("file://")).length;
   const unsentMedia = input.journal.filter(hasUnsentJournalMedia).length;
-  return input.pendingWrites + unsentDocuments + unsentMedia;
+  const unsentHorsePhotos = (input.horses ?? []).filter((h) => !h.sharedRole && !h.photoPath && !!h.photoUrl?.startsWith("file://")).length;
+  return input.pendingWrites + unsentDocuments + unsentMedia + unsentHorsePhotos;
 }

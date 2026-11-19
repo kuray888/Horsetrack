@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasUnsentJournalMedia, mergeJournalVideo } from "@/agenda/journalMedia";
+import { hasUnsentJournalMedia, journalVideoAction, mergeJournalVideo, videoRemovedAfterEdit } from "@/agenda/journalMedia";
 
 const base = { horseId: "h1", photoUri: null, photoPath: null, videoUri: null, videoPath: null };
 
@@ -40,5 +40,35 @@ describe("médias d'un souvenir", () => {
       videoPath: "h1/journal/j1.mp4",
       resend: false,
     });
+  });
+});
+
+describe("journalVideoAction : la vidéo du serveur n'est supprimée que sur demande", () => {
+  it("lien signé non obtenu (videoUri vide) : la vidéo du serveur est gardée", () => {
+    expect(journalVideoAction({ videoUri: null, videoPath: "h/journal/e.mp4" })).toBe("keep");
+  });
+  it("vidéo retirée par l'utilisateur : supprimée", () => {
+    expect(journalVideoAction({ videoUri: null, videoPath: "h/journal/e.mp4", videoRemoved: true })).toBe("delete");
+  });
+  it("vidéo choisie sur le téléphone : envoyée", () => {
+    expect(journalVideoAction({ videoUri: "file:///v.mp4", videoPath: null })).toBe("upload");
+  });
+});
+
+describe("videoRemovedAfterEdit", () => {
+  it("vrai seulement quand une vidéo affichée est retirée", () => {
+    expect(videoRemovedAfterEdit({ videoUri: "https://signee" }, { videoUri: null })).toBe(true);
+    expect(videoRemovedAfterEdit({ videoUri: null }, { videoUri: null })).toBe(false);
+    expect(videoRemovedAfterEdit({ videoUri: "https://signee" }, { notes: "x" })).toBe(false);
+    expect(videoRemovedAfterEdit({ videoUri: null, videoRemoved: true }, { notes: "x" })).toBe(true);
+    expect(videoRemovedAfterEdit({ videoUri: null, videoRemoved: true }, { videoUri: "file:///v.mp4" })).toBe(false);
+  });
+});
+
+describe("mergeJournalVideo : vidéo retirée ici, pas encore supprimée du serveur", () => {
+  it("ne réapparaît pas à la relecture", () => {
+    const local = { horseId: "h", photoUri: null, photoPath: null, videoUri: null, videoPath: "h/journal/e.mp4", videoRemoved: true };
+    const remote = { horseId: "h", photoUri: null, photoPath: null, videoUri: "https://signee", videoPath: "h/journal/e.mp4" };
+    expect(mergeJournalVideo(local, remote, "present")).toEqual({ videoUri: null, videoPath: "h/journal/e.mp4", videoRemoved: true, resend: false });
   });
 });

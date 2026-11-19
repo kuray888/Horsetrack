@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { horseIdsWithUnsentPhoto } from "./photoSync";
+import { horseIdsWithUnsentPhoto, horsePhotoAction, photoRemovedAfterEdit } from "./photoSync";
 
 const exists = () => true;
 
@@ -47,5 +47,39 @@ describe("horseIdsWithUnsentPhoto", () => {
         (uri) => uri !== "file:///perdu.jpg"
       )
     ).toEqual([]);
+  });
+});
+
+describe("horsePhotoAction : la photo du serveur n'est supprimée que sur demande", () => {
+  it("photo fraîchement choisie : envoyée", () => {
+    expect(horsePhotoAction({ photoUrl: "file:///p.jpg", photoPath: "h/photo.jpg" })).toBe("upload");
+  });
+
+  it("lien signé non obtenu à la restauration (photoUrl vide) : la photo du serveur est GARDÉE", () => {
+    // Cause de photos de chevaux disparues après une reconnexion : cette
+    // absence de lien suffisait à supprimer la photo au prochain envoi.
+    expect(horsePhotoAction({ photoUrl: null, photoPath: "h/photo.jpg" })).toBe("keep");
+  });
+
+  it("photo retirée par l'utilisateur : supprimée", () => {
+    expect(horsePhotoAction({ photoUrl: null, photoPath: "h/photo.jpg", photoRemoved: true })).toBe("delete");
+  });
+
+  it("rien à faire sans photo, ou avec une photo déjà en ligne", () => {
+    expect(horsePhotoAction({ photoUrl: null, photoPath: null, photoRemoved: true })).toBe("keep");
+    expect(horsePhotoAction({ photoUrl: "https://signee", photoPath: "h/photo.jpg" })).toBe("keep");
+  });
+});
+
+describe("photoRemovedAfterEdit", () => {
+  it("vrai seulement si une photo était affichée et que le formulaire la retire", () => {
+    expect(photoRemovedAfterEdit({ photoUrl: "https://signee", photoRemoved: false }, null)).toBe(true);
+    expect(photoRemovedAfterEdit({ photoUrl: null }, null)).toBe(false);
+    expect(photoRemovedAfterEdit({ photoUrl: "https://signee" }, "https://signee")).toBe(false);
+    expect(photoRemovedAfterEdit({ photoUrl: null, photoRemoved: true }, "file:///nouvelle.jpg")).toBe(false);
+  });
+
+  it("une suppression pas encore envoyée le reste après une autre modification", () => {
+    expect(photoRemovedAfterEdit({ photoUrl: null, photoRemoved: true }, null)).toBe(true);
   });
 });

@@ -1,3 +1,4 @@
+import { horsePhotoAction } from "@/horses/photoSync";
 import { File } from "expo-file-system";
 import { supabase } from "@/lib/supabase";
 import { recordWriteSuccess } from "@/lib/remoteIndex";
@@ -241,14 +242,17 @@ export async function pushHorsesImpl(
     // téléphone : perdue au changement d'appareil, à la réinstallation ou à la
     // reconnexion (cf. audit du 2026-10-01).
     let uploadAfterSave = false;
-    if (h.photoUrl?.startsWith("file://")) {
+    const photoAction = horsePhotoAction(h);
+    if (photoAction === "upload" && h.photoUrl) {
       // Photo fraîchement choisie (jamais un chemin distant) : à uploader. En
       // cas d'échec réseau, on garde l'ancien photoPath — retenté au prochain
       // push plutôt que de perdre la référence existante.
       const uploaded = await uploadHorsePhoto(h.id, h.photoUrl);
       if (uploaded) photoPath = uploaded;
       else uploadAfterSave = true;
-    } else if (h.photoUrl === null && h.photoPath) {
+    } else if (photoAction === "delete" && h.photoPath) {
+      // Seulement une photo retirée par l'utilisateur : un photoUrl vide seul
+      // (lien signé raté) effaçait la photo (cf. photoSync.horsePhotoAction).
       await deleteHorsePhotoRemote(h.id, h.photoPath);
       photoPath = null;
     }

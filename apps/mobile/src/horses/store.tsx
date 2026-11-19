@@ -17,7 +17,7 @@ import { noteRemoteSnapshot, syncGuard } from "@/lib/remoteIndex";
 import { pendingIdsFor } from "@/lib/syncQueue";
 import { resolveLocalFileUri } from "@/lib/imagePicker";
 import { File } from "expo-file-system";
-import { horseIdsWithUnsentPhoto } from "@/horses/photoSync";
+import { horseIdsWithUnsentPhoto, photoRemovedAfterEdit } from "@/horses/photoSync";
 import { useSubscription } from "@/subscription/store";
 import { withKeyLock } from "@/lib/keyLock";
 import type { CollaboratorRole } from "@/lib/sharing";
@@ -95,6 +95,10 @@ export type Horse = {
    * modifié directement par le formulaire. Sert à savoir si une photo a déjà
    * été envoyée dans le cloud, indépendamment de la valeur locale de photoUrl. */
   photoPath: string | null;
+  /** Photo retirée par l'utilisateur, suppression pas encore faite côté
+   * serveur (cf. horses/photoSync.ts horsePhotoAction). Propre à l'appareil :
+   * un `photoUrl` vide ne suffit pas, il peut venir d'un lien signé raté. */
+  photoRemoved?: boolean;
   birthYear: number | null;
   sex: HorseSex | null;
   breed: string | null;
@@ -425,7 +429,9 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
             // la prochaine synchro et serait ré-uploadée inutilement.
             let merged = prev.map((h) => {
               const update = photoUpdates.find((u) => u.id === h.id);
-              return update ? { ...h, photoPath: update.photoPath } : h;
+              // Suppression faite côté serveur, ou nouvelle photo envoyée :
+              // plus rien à retirer.
+              return update ? { ...h, photoPath: update.photoPath, photoRemoved: false } : h;
             });
             if (rejectedIds.length > 0 && !keepRejected) {
               // Cheval refusé par le trigger enforce_horse_quota (palier
@@ -480,7 +486,9 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
   const updateHorse = useCallback(
     (id: string, horse: NewHorse) => {
       setHorses((prev) => {
-        const next = prev.map((h) => (h.id === id ? { ...h, ...horse } : h));
+        const next = prev.map((h) =>
+          h.id === id ? { ...h, ...horse, photoRemoved: photoRemovedAfterEdit(h, horse.photoUrl) } : h
+        );
         persist(next, [id]);
         return next;
       });
@@ -567,7 +575,7 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
   const updateHorsePhoto = useCallback(
     (id: string, photoUrl: string) => {
       setHorses((prev) => {
-        const next = prev.map((h) => (h.id === id ? { ...h, photoUrl } : h));
+        const next = prev.map((h) => (h.id === id ? { ...h, photoUrl, photoRemoved: false } : h));
         persist(next, [id]);
         return next;
       });
@@ -629,12 +637,18 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
     }
     // Champs propres à l'appareil : emoji, jours de repos (pas encore
     // synchronisés), photo locale tant que la photo distante n'a pas changé.
-    const preserve = (l: Horse, r: Horse): Horse => ({
-      ...r,
-      emoji: l.emoji,
-      restDayActivities: l.restDayActivities,
-      photoUrl: pickFileUrl(l.photoUrl, l.photoPath, r.photoUrl, r.photoPath),
-    });
+    // Photo retirée ici mais pas encore supprimée du serveur : elle ne doit
+    // pas réapparaître à la relecture (le lien signé relu la rétablirait).
+    const preserve = (l: Horse, r: Horse): Horse => {
+      const removalPending = !!l.photoRemoved && l.photoPath === r.photoPath;
+      return {
+        ...r,
+        emoji: l.emoji,
+        restDayActivities: l.restDayActivities,
+        photoUrl: removalPending ? null : pickFileUrl(l.photoUrl, l.photoPath, r.photoUrl, r.photoPath),
+        ...(removalPending ? { photoRemoved: true } : {}),
+      };
+    };
     setHorses((list) => {
       const result = mergeRemote(list, remote, guard, preserve);
       if (result.changed) writeJson(STORAGE_KEY, result.items);
