@@ -1,3 +1,4 @@
+import { competitionDisciplineFromServer, reminderFromServer } from "./serverValues";
 import { supabase } from "@/lib/supabase";
 import { confirmWrite } from "@/lib/remoteIndex";
 import { parseServerDate, parseServerDateOrNull } from "@/lib/serverDate";
@@ -107,7 +108,7 @@ export async function pullAppointments(): Promise<Appointment[] | null> {
     time: row.time,
     location: row.location,
     notes: row.notes,
-    reminder: row.reminder as Appointment["reminder"],
+    reminder: reminderFromServer(row.reminder),
     // Jamais synchronisés (cf. schema.prisma Appointment) : identifiants de
     // planification propres à l'appareil/au compte qui a créé le rappel.
     reminderNotificationId: null,
@@ -125,7 +126,7 @@ export async function pullAppointments(): Promise<Appointment[] | null> {
     competitionEntries: ((row.competition_entries ?? []) as RemoteCompetitionEntry[]).map((e) => ({
       id: e.id,
       name: e.name,
-      discipline: e.discipline as CompetitionEntry["discipline"],
+      discipline: competitionDisciplineFromServer(e.discipline),
       // Épreuve sans heure de passage : chaîne vide (cf. agenda/competitionEntry.ts).
       time: e.time ?? "",
       result: e.result ?? null,

@@ -1,3 +1,4 @@
+import { moodFromServer } from "./serverValues";
 import { journalVideoAction } from "@/agenda/journalMedia";
 import { File } from "expo-file-system";
 import { supabase } from "@/lib/supabase";
@@ -14,7 +15,7 @@ function moodToDb(mood: JournalEntry["mood"]): string {
   return mood.toUpperCase();
 }
 function moodFromDb(mood: string): JournalEntry["mood"] {
-  return mood.toLowerCase() as JournalEntry["mood"];
+  return moodFromServer(mood);
 }
 /** "Photo du jour" optionnelle d'une entrée de journal — même bucket que la
  * photo de profil du cheval ("horse-photos", cf. uploadHorsePhoto), dans un

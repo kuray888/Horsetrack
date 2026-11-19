@@ -1,3 +1,4 @@
+import { feelingFromServer, intensityFromServer } from "./serverValues";
 import { supabase } from "@/lib/supabase";
 import { parseServerDate } from "@/lib/serverDate";
 import type { TrainingSession } from "@/sessions/store";
@@ -163,7 +164,7 @@ export async function pullTrainingSessions(): Promise<TrainingSession[] | null> 
     date: parseServerDate(row.date),
     time: row.time,
     durationMinutes: row.durationMinutes ?? null,
-    intensity: (row.intensity as TrainingSession["intensity"]) ?? null,
+    intensity: intensityFromServer(row.intensity),
     notes: row.notes,
     completed: row.completed,
     // undefined si la colonne manque (base pas encore migrée) : cf. lib/permissions.ts isMine.
@@ -172,7 +173,7 @@ export async function pullTrainingSessions(): Promise<TrainingSession[] | null> 
     riderName: row.riderName,
     doneByUserId: row.doneByUserId,
     doneAt: row.doneAt === undefined ? undefined : row.doneAt ? parseServerDate(row.doneAt) : null,
-    feeling: row.feeling === undefined ? undefined : ((row.feeling as TrainingSession["feeling"]) ?? null),
+    feeling: row.feeling === undefined ? undefined : feelingFromServer(row.feeling),
     slotId: row.slotId,
     cancelledAt: row.cancelledAt === undefined ? undefined : row.cancelledAt ? parseServerDate(row.cancelledAt) : null,
   }));

@@ -1,3 +1,4 @@
+import { docCategoryFromServer } from "./serverValues";
 import { File } from "expo-file-system";
 import { supabase } from "@/lib/supabase";
 import { parseServerDate } from "@/lib/serverDate";
@@ -11,7 +12,7 @@ function categoryToDb(category: Doc["category"]): string {
   return category.toUpperCase();
 }
 function categoryFromDb(category: string): Doc["category"] {
-  return category.toLowerCase() as Doc["category"];
+  return docCategoryFromServer(category);
 }
 /** Devine l'extension/le type MIME réels du fichier local plutôt que de
  * forcer ".jpg"/"image/jpeg" pour tout (cf. audit pré-publication) : un

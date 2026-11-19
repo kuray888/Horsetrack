@@ -1,3 +1,4 @@
+import { expenseCategoryFromServer } from "./serverValues";
 import { supabase } from "@/lib/supabase";
 import { parseServerDate } from "@/lib/serverDate";
 import type { Expense } from "@/agenda/store";
@@ -10,7 +11,7 @@ function expenseCategoryToDb(category: Expense["category"]): string {
   return category.toUpperCase();
 }
 function expenseCategoryFromDb(category: string): Expense["category"] {
-  return category.toLowerCase() as Expense["category"];
+  return expenseCategoryFromServer(category);
 }
 export async function pushExpenseImpl(expense: Expense, stamp?: number): Promise<void> {
   if (!expense.horseId) return;
