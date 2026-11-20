@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { horsesLabel, isDueToday, isOverdue, toggleHorse, visibleTodos, type Todo } from "./todosModel";
+import { horsesLabel, isDueToday, isOverdue, mergeTodosFromServer, toggleHorse, visibleTodos, type Todo } from "./todosModel";
 
 const NOW = new Date(2026, 10, 19, 15, 0);
 const day = (offset: number) => new Date(2026, 10, 19 + offset);
@@ -72,5 +72,34 @@ describe("toggleHorse", () => {
     expect(toggleHorse([], "e", order)).toEqual(["e"]);
     expect(toggleHorse(["e"], "p", order)).toEqual(["p", "e"]);
     expect(toggleHorse(["p", "e"], "p", order)).toEqual(["e"]);
+  });
+});
+
+describe("mergeTodosFromServer", () => {
+  const guard = (known: string[] = [], protectedIds: string[] = []) => ({
+    isProtected: (id: string) => protectedIds.includes(id),
+    isKnown: (id: string) => known.includes(id),
+    isRecentlyDeleted: () => false,
+  });
+
+  it("une tâche jamais reçue par le serveur est gardée ET renvoyée, jamais jetée", () => {
+    // Cas réel : la table n'existait pas encore en base, les essais de la file
+    // de reprise sont épuisés. La relecture suivante la supprimait du téléphone.
+    const { items, toPush } = mergeTodosFromServer([todo("a")], [], guard());
+    expect(items.map((t) => t.id)).toEqual(["a"]);
+    expect(toPush.map((t) => t.id)).toEqual(["a"]);
+  });
+
+  it("une tâche supprimée sur un autre appareil disparaît ici, sans être renvoyée", () => {
+    const { items, toPush } = mergeTodosFromServer([todo("a")], [], guard(["a"]));
+    expect(items).toEqual([]);
+    expect(toPush).toEqual([]);
+  });
+
+  it("une tâche créée ailleurs arrive ; la version du serveur l'emporte, sauf modification en cours", () => {
+    const local = todo("a", { title: "local" });
+    const remote = [todo("a", { title: "serveur" }), todo("b")];
+    expect(mergeTodosFromServer([local], remote, guard(["a"])).items.map((t) => t.title)).toEqual(["serveur", "b"]);
+    expect(mergeTodosFromServer([local], remote, guard(["a"], ["a"])).items.map((t) => t.title)).toEqual(["local", "b"]);
   });
 });

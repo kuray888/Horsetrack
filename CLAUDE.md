@@ -78,6 +78,12 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   plus anciens et les chevaux partagés ne sont jamais concernés. Nouveautés
   Premium pour tous : bilan du mois des sorties (`RideMonthStatsCard`, la
   séance en direct reste gratuite), rapport du mois en aperçu gratuit.
+- **« À faire » (décision du 2026-11-20, 1.3.0)** : liste de tâches
+  personnelle, pour aucun, un, plusieurs ou tous les chevaux (`src/todos/`,
+  table `todos`, rls.sql section a-faire). GRATUITE et sans limite : c'est un
+  levier de rétention quotidien, pas un argument payant. Jamais visible de
+  l'équipe d'un cheval partagé. Pas de rappel par notification en 1.3.0 (à
+  placer dans le tableau des relances le jour où il existe).
 - **Rétrocompatibilité des droits (règle absolue)** : un abonné existant ne
   perd jamais une fonctionnalité. Les partages existants gardent leurs droits
   d'avant (`horse_collaborators.fullAccess`, rôle `LEGACY` dans rls.sql) ; les

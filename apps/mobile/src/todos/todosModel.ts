@@ -1,3 +1,6 @@
+import { mergeRemote, unsyncedLocalIds } from "@/lib/mergeRemote";
+import type { SyncGuard } from "@/lib/remoteIndex";
+
 /**
  * Tâches « À faire » (1.4.0) : personnelles, pour aucun, un ou plusieurs
  * chevaux, cochées une fois pour tous. Logique pure, testée
@@ -91,4 +94,21 @@ export function horsesLabel(
 export function toggleHorse(selected: string[], horseId: string, order: string[]): string[] {
   const next = selected.includes(horseId) ? selected.filter((id) => id !== horseId) : [...selected, horseId];
   return order.filter((id) => next.includes(id));
+}
+
+/**
+ * Fusion d'une relecture du serveur avec les tâches locales (règles de
+ * lib/mergeRemote.ts, comme les objectifs) : jamais de saisie locale perdue.
+ * `toPush` : tâches que le serveur n'a JAMAIS reçues (table absente au moment
+ * de l'envoi, essais de la file épuisés…) — à renvoyer au lieu de les laisser
+ * disparaître à la relecture suivante.
+ */
+export function mergeTodosFromServer(
+  local: Todo[],
+  remote: Todo[],
+  guard: SyncGuard
+): { items: Todo[]; toPush: Todo[]; changed: boolean } {
+  const resend = new Set(unsyncedLocalIds(local, remote, guard));
+  const result = mergeRemote(local, remote, guard);
+  return { items: result.items, toPush: local.filter((t) => resend.has(t.id)), changed: result.changed };
 }

@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 import { readJsonChecked, removeJson, writeJson } from "@/lib/localStore";
 import { pendingIdsFor } from "@/lib/syncQueue";
 import { deleteTodoRemote, pullTodos, pushTodo } from "@/lib/cloudSync";
-import { mergeByUpdatedAt } from "@/extras/model";
-import { TODO_TITLE_MAX, type Todo } from "@/todos/todosModel";
+import { noteRemoteSnapshot, syncGuard } from "@/lib/remoteIndex";
+import { TODO_TITLE_MAX, mergeTodosFromServer, type Todo } from "@/todos/todosModel";
 
 /**
  * Tâches « À faire » : sur le téléphone d'abord, envoyées au serveur à chaque
@@ -133,8 +133,12 @@ export async function refreshTodos(pullStartedAt: number): Promise<void> {
   if (loadFailed) return;
   const remote = await pullTodos().catch(() => null);
   if (!remote) return;
-  const next = mergeByUpdatedAt(todos, remote, (t) => t.id, pendingIdsFor("todos"), pullStartedAt);
-  setTodos(next);
+  const guard = syncGuard("todos", pullStartedAt, pendingIdsFor("todos"));
+  const { items, toPush, changed } = mergeTodosFromServer(todos, remote, guard);
+  // Tâches que le serveur n'a jamais reçues : renvoyées (cf. mergeTodosFromServer).
+  for (const todo of toPush) pushTodo(todo).catch(() => {});
+  if (changed) setTodos(items);
+  noteRemoteSnapshot("todos", remote.map((t) => t.id), pullStartedAt);
 }
 
 /** Déconnexion, suppression du compte, changement de compte. */
