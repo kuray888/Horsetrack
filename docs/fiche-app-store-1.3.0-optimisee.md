@@ -193,7 +193,7 @@ ne jamais y montrer un vrai client, et mettre à jour la médaille « 5,0 · 12 
 • Nouvelle liste « À faire » : une tâche pour un cheval, plusieurs ou tous, avec une date facultative. Ajoute-la depuis le « + »
 • Invite gratuitement une personne en lecture seule ; 3 questions offertes au coach IA
 • Un cheval partagé avec toi ? Tu peux maintenant le quitter toi-même, d'un toucher
-• Photos de chevaux et vidéos du journal : plus jamais effacées après une reconnexion
+• Photos de chevaux et vidéos du journal : conservées après une reconnexion
 • Annule une suppression pendant 5 secondes, rendez-vous et soins compris
 • Plus confortable : le clavier ne cache plus les champs, une saisie en cours n'est plus perdue sans prévenir, un toucher sur un événement ouvre cet événement
 
@@ -210,7 +210,7 @@ ne jamais y montrer un vrai client, et mettre à jour la médaille « 5,0 · 12 
 • New to-do list: a task for one horse, several or all, with an optional date. Add it from the "+"
 • Invite one person for free (read-only); 3 free AI coach questions
 • A horse shared with you? You can now leave it yourself in one tap
-• Horse photos and journal videos are no longer lost after signing back in
+• Horse photos and journal videos are kept when you sign back in
 • Undo a deletion for 5 seconds, appointments and care included
 • More comfortable: the keyboard no longer hides fields, unsaved input isn't lost without warning, and tapping an event opens that event
 
