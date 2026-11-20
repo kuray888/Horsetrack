@@ -65,6 +65,7 @@ indexé. Sans accent, sans espace après les virgules (Apple ignore accents et p
 >
 > **PLANNING ET JOURNAL**
 > • Planifie tes séances, coche-les une fois faites
+• Une liste « À faire » pour ne rien oublier : pour un cheval, pour plusieurs, pour tous ou pour toi, avec une date si tu veux (gratuit)
 > • Créneaux réguliers : « mardi 18 h, cours » revient chaque semaine (Premium)
 > • Journal d'entraînement avec la météo du jour, alertes gel, chaleur, vent et orage
 > • Progression de ton cheval : régularité, temps de travail, poids
@@ -82,6 +83,7 @@ indexé. Sans accent, sans espace après les virgules (Apple ignore accents et p
 > **À PLUSIEURS**
 > • Invite gratuitement une personne par cheval en lecture seule : ta demi-pension, ton coach ou ton groom suit le planning et les soins
 > • Avec Premium, chacun ses droits : ta DP note ses séances, ton groom les soins courants, ton budget reste à toi
+• Chacun garde la main : tu retires un accès quand tu veux, et la personne peut quitter un cheval partagé d'un toucher
 >
 > **GRATUIT POUR COMMENCER**
 > La version gratuite suit 1 cheval avec le planning, l'agenda, les 90 derniers jours d'historique, les dépenses, la séance en direct, un objectif et un rappel à la fois. Horsetrack Premium ajoute les chevaux illimités, les rappels illimités, tout l'historique et le bilan de l'année, le bilan du mois de tes sorties, le coffre-fort de papiers, les concours détaillés, les créneaux réguliers, le rapport du mois, l'export des dépenses et le partage avec droits d'écriture.
@@ -122,6 +124,7 @@ lignes sont celles vues avant « plus » : elles disent le bénéfice, pas la li
 >
 > PLANNING AND JOURNAL
 > • Plan your rides and tick them off when done
+• A to-do list so nothing slips: for one horse, several, all of them or just you, with an optional date (free)
 > • Regular slots: "Tuesday 6 pm, lesson" repeats every week (Premium)
 > • Training journal with the day's weather, plus frost, heat, wind and storm alerts
 > • Your horse's progress: consistency, work time, weight
@@ -139,6 +142,7 @@ lignes sont celles vues avant « plus » : elles disent le bénéfice, pas la li
 > SHARING
 > • Invite one person per horse for free, read-only: your sharer, coach or groom follows the schedule and care
 > • With Premium, everyone gets their own rights: your sharer logs their rides, your groom routine care, your budget stays yours
+• Everyone stays in control: remove access any time, and a shared person can leave a horse in one tap
 >
 > FREE TO START
 > The free plan tracks 1 horse with the schedule, calendar, journal, expenses, live rides and one reminder at a time. Horsetrack Premium adds unlimited horses and reminders, a document vault, detailed competitions, regular slots, the monthly report, expense export and sharing with edit rights.
@@ -161,6 +165,7 @@ elles portent les mots « soins », « séance », « GPS », « concours ».
 | 3 | Santé et prochaines échéances | Ne rate plus aucun soin | Never miss a care date again |
 | 4 | Relire la séance (allures, dénivelé) | Relis chaque séance, allure par allure | Replay every ride, gait by gait |
 | 5 | Planning (liste ou mois) | Planifie chaque séance | Plan every ride |
+| 5b | Accueil : carte « À faire » (à placer à la place de la capture 10 si tu n'as pas de place) | Ne rien oublier, cheval par cheval | Never forget a thing, horse by horse |
 | 6 | Coach IA | Un coach IA qui connaît ton cheval | An AI coach that knows your horse |
 | 7 | Concours, épreuve par épreuve | Prépare tes concours | Prepare every competition |
 | 8 | Budget | Sache ce que ton cheval te coûte | Know what your horse costs |
@@ -185,7 +190,10 @@ ne jamais y montrer un vrai client, et mettre à jour la médaille « 5,0 · 12 
 • Nouvelles séances : Plat, Barres au sol / cavaletti
 • Météo plus fiable, alertes gel, chaleur, vent et orage
 • Progression de ton cheval : régularité, temps de travail, poids
+• Nouvelle liste « À faire » : une tâche pour un cheval, plusieurs ou tous, avec une date facultative. Ajoute-la depuis le « + »
 • Invite gratuitement une personne en lecture seule ; 3 questions offertes au coach IA
+• Un cheval partagé avec toi ? Tu peux maintenant le quitter toi-même, d'un toucher
+• Photos de chevaux et vidéos du journal : plus jamais effacées après une reconnexion
 • Annule une suppression pendant 5 secondes, rendez-vous et soins compris
 • Plus confortable : le clavier ne cache plus les champs, une saisie en cours n'est plus perdue sans prévenir, un toucher sur un événement ouvre cet événement
 
@@ -199,7 +207,10 @@ ne jamais y montrer un vrai client, et mettre à jour la médaille « 5,0 · 12 
 • New sessions: Flatwork, Ground poles / cavaletti
 • More reliable weather, with frost, heat, wind and storm alerts
 • Your horse's progress: consistency, work time, weight
+• New to-do list: a task for one horse, several or all, with an optional date. Add it from the "+"
 • Invite one person for free (read-only); 3 free AI coach questions
+• A horse shared with you? You can now leave it yourself in one tap
+• Horse photos and journal videos are no longer lost after signing back in
 • Undo a deletion for 5 seconds, appointments and care included
 • More comfortable: the keyboard no longer hides fields, unsaved input isn't lost without warning, and tapping an event opens that event
 
