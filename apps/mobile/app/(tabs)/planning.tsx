@@ -696,6 +696,9 @@ function PlanningScreen() {
       case "journal":
         setShowJournalForm(true);
         return;
+      case "tache":
+        router.push("/todo-modal");
+        return;
     }
   }
 

@@ -129,6 +129,8 @@ export const QUICK_ADD_CAPABILITY = {
   concours: "manage_competitions",
   depense: "manage_expenses",
   journal: "add_journal",
+  // Tâches « À faire » : personnelles, jamais soumises au rôle sur un cheval.
+  tache: null,
 } as const satisfies Record<string, Capability | null>;
 
 export function quickAddAllowed(role: HorseRole | null | undefined, option: keyof typeof QUICK_ADD_CAPABILITY): boolean {

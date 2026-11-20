@@ -1,3 +1,4 @@
+import { clearTodos } from "@/todos/todosStore";
 import { purgeAccountMediaFiles } from "@/lib/localMedia";
 import { useEffect, useRef, useState } from "react";
 import { clearExtras } from "@/extras/store";
@@ -177,6 +178,8 @@ export default function OnboardingAccount() {
         // Écritures en attente d'un autre compte : elles ne doivent pas partir
         // sous cette identité-ci (cf. lib/syncQueue.ts).
         clearSyncQueue(),
+        // Tâches « À faire » : personnelles, jamais héritées d'un autre compte.
+        clearTodos(),
       ]);
       // Fichiers du compte précédent (photos, coffre-fort) restés sur le disque.
       purgeAccountMediaFiles();
