@@ -32,6 +32,9 @@ export type AnalyticsEvent =
   | "onboarding_path_chosen"
   /** Premier soin ou première séance choisi à l'onboarding (cf.
    * (onboarding)/first-action.tsx), puis réellement créé à la fin. */
+  /** Besoins cochés à l'onboarding (identifiants seulement, cf.
+   * onboarding/needs.ts), ou question passée. */
+  | "onboarding_needs_chosen"
   | "onboarding_first_action_saved"
   | "onboarding_first_action_skipped"
   | "onboarding_first_action_created"

@@ -29,7 +29,7 @@ export default function HorseBasics() {
 
   function next() {
     // Touche « Suivant » du clavier ET bouton : une seule ouverture.
-    if (canContinue && guard.tryAdvance()) router.push("/(onboarding)/first-action");
+    if (canContinue && guard.tryAdvance()) router.push("/(onboarding)/needs");
   }
 
   return (

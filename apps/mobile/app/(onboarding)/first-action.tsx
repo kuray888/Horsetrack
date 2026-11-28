@@ -9,6 +9,7 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import { useOnboarding } from "@/onboarding/store";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
 import { TOTAL_STEPS } from "@/onboarding/options";
+import { firstActionKindFor } from "@/onboarding/needs";
 import {
   CARE_DATE_PRESETS,
   FIRST_CARE_TYPES,
@@ -141,17 +142,19 @@ function Chips<T extends string>({
 /**
  * Première action, juste après le cheval : noter son prochain soin (le rappel
  * offert du palier gratuit) ou planifier sa prochaine séance. Quelques
- * touchers, puis l'écran de récompense (summary.tsx). Rien n'est créé ici :
+ * touchers, puis l'écran de résultat (result.tsx). Rien n'est créé ici :
  * le choix part dans le brouillon et devient un vrai rendez-vous ou une vraie
  * séance à la fin du parcours (cf. (onboarding)/paywall.tsx). Étape
  * facultative : « Plus tard » mène au même écran, sans rien noter.
  */
 export default function FirstAction() {
-  const { rider, horses, firstAction, setFirstAction } = useOnboarding();
+  const { rider, horses, firstAction, setFirstAction, needs } = useOnboarding();
   const primary = horses.find((h) => h.isPrimary) ?? horses[0];
   const name = primary?.name.trim() || t("ton cheval");
 
-  const [kind, setKind] = useState<Kind | null>(firstAction?.kind ?? null);
+  // Carte ouverte d'office selon les besoins cochés juste avant : le type de
+  // soin et la date restent à choisir par le cavalier.
+  const [kind, setKind] = useState<Kind | null>(firstAction?.kind ?? firstActionKindFor(needs));
   const [careType, setCareType] = useState<FirstCareType | null>(firstAction?.kind === "care" ? firstAction.careType : null);
   const [careDate, setCareDate] = useState<DatePreset | null>(null);
   const [activity, setActivity] = useState<FirstSessionActivity>(
@@ -185,7 +188,7 @@ export default function FirstAction() {
         setFirstAction({ kind: "session", activity, day: dayKey(presetDate(sessionDate)) });
         track("onboarding_first_action_saved", { kind: "session", type: activity, preset: sessionDate });
       }
-      if (guard.tryAdvance()) router.push("/(onboarding)/summary");
+      if (guard.tryAdvance()) router.push("/(onboarding)/result");
     } finally {
       setSaving(false);
     }
@@ -195,13 +198,13 @@ export default function FirstAction() {
     if (saving || !guard.tryAdvance()) return;
     setFirstAction(null);
     track("onboarding_first_action_skipped", {});
-    router.push("/(onboarding)/summary");
+    router.push("/(onboarding)/result");
   }
 
   return (
     <OnboardingShell
       stepId="first_action"
-      step={3}
+      step={4}
       total={TOTAL_STEPS}
       title={t("Que veux-tu noter pour {name} ?", { name })}
       subtitle={t("Un premier rendez-vous, et Horsetrack s'occupe du reste.")}
