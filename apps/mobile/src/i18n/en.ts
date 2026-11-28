@@ -2651,4 +2651,8 @@ export const EN: Record<string, string> = {
   "Préparer les concours": "Prepare for competitions",
   "Maîtriser le budget": "Keep the budget under control",
   "Concours dans l'agenda offerts · épreuve par épreuve avec Premium": "Competitions in the calendar free · event by event with Premium",
+  "Monter {v}": "Move {v} up",
+  "Descendre {v}": "Move {v} down",
+  "Modifie la liste et range-la avec les flèches, puis enregistre : elle s'applique à tous tes concours à venir, dans cet ordre. Ce que tu as déjà coché est conservé.": "Edit the list and sort it with the arrows, then save: it applies to all your upcoming competitions, in this order. What you've already checked is kept.",
+  "cet élément": "this item",
 };

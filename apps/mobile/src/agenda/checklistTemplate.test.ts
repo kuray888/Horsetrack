@@ -4,6 +4,7 @@ import {
   MAX_CHECKLIST_ITEMS,
   applyChecklistTemplate,
   buildChecklist,
+  moveChecklistItem,
   normalizeChecklistLabels,
 } from "./checklistTemplate";
 
@@ -91,3 +92,20 @@ describe("applyChecklistTemplate", () => {
     ]);
   });
 });
+
+describe("moveChecklistItem", () => {
+  const list = ["Selle", "Bottes", "Casque"];
+
+  it("monte ou descend un élément d'une place", () => {
+    expect(moveChecklistItem(list, 2, -1)).toEqual(["Selle", "Casque", "Bottes"]);
+    expect(moveChecklistItem(list, 0, 1)).toEqual(["Bottes", "Selle", "Casque"]);
+  });
+
+  it("aux extrémités, la liste ne change pas (et reste une copie)", () => {
+    expect(moveChecklistItem(list, 0, -1)).toEqual(list);
+    expect(moveChecklistItem(list, 2, 1)).toEqual(list);
+    expect(moveChecklistItem(list, 5, 1)).toEqual(list);
+    expect(moveChecklistItem(list, 0, -1)).not.toBe(list);
+  });
+});
+

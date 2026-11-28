@@ -5,8 +5,11 @@ import { colors } from "@/theme/colors";
 import {
   DEFAULT_CHECKLIST_LABELS,
   MAX_CHECKLIST_ITEMS,
+  moveChecklistItem,
   normalizeChecklistLabels,
 } from "@/agenda/checklistTemplate";
+import { hapticSelection } from "@/lib/haptics";
+import { animateNextLayout } from "@/lib/motion";
 import { t } from "@/i18n";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
@@ -42,6 +45,14 @@ export function ChecklistTemplateCard({
     if (!label) return;
     setDraft((list) => [...list, label]);
     setNewLabel("");
+  }
+
+  /** Monter (-1) ou descendre (1) un élément : l'ordre enregistré est celui
+   * des concours à venir. */
+  function move(index: number, delta: -1 | 1) {
+    hapticSelection();
+    animateNextLayout();
+    setDraft((list) => moveChecklistItem(list, index, delta));
   }
 
   function handleSave() {
@@ -92,12 +103,40 @@ export function ChecklistTemplateCard({
     <View className={`${CARD} gap-3`}>
       <Text className="text-sm font-bold uppercase tracking-wide text-link">{t("Checklist des concours")}</Text>
       <Text className="text-sm text-muted">
-        {t("Modifie la liste, puis enregistre : elle s'applique à tous tes concours à venir. Ce que tu as déjà coché est conservé.")}
+        {t("Modifie la liste et range-la avec les flèches, puis enregistre : elle s'applique à tous tes concours à venir, dans cet ordre. Ce que tu as déjà coché est conservé.")}
       </Text>
 
       <View className="gap-2">
         {draft.map((label, index) => (
           <View key={index} className="flex-row items-center gap-2">
+            <View className="items-center">
+              <TouchableOpacity
+                onPress={() => move(index, -1)}
+                disabled={index === 0}
+                hitSlop={{ top: 4, bottom: 2, left: 8, right: 8 }}
+                activeOpacity={0.6}
+                accessibilityRole="button"
+                accessibilityLabel={t("Monter {v}", { v: label || t("cet élément") })}
+                accessibilityState={{ disabled: index === 0 }}
+              >
+                <MaterialCommunityIcons name="chevron-up" size={20} color={index === 0 ? colors.border : colors.textMuted} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => move(index, 1)}
+                disabled={index === draft.length - 1}
+                hitSlop={{ top: 2, bottom: 4, left: 8, right: 8 }}
+                activeOpacity={0.6}
+                accessibilityRole="button"
+                accessibilityLabel={t("Descendre {v}", { v: label || t("cet élément") })}
+                accessibilityState={{ disabled: index === draft.length - 1 }}
+              >
+                <MaterialCommunityIcons
+                  name="chevron-down"
+                  size={20}
+                  color={index === draft.length - 1 ? colors.border : colors.textMuted}
+                />
+              </TouchableOpacity>
+            </View>
             <TextInput
               className={`${INPUT} flex-1`}
               value={label}
