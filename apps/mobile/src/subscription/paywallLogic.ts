@@ -138,11 +138,20 @@ export type PaywallCopy = { icon: string; title: string; subtitle: string };
 
 /** Titre + sous-titre selon le contexte. `horseNames` : chevaux possédés
  * connus à ce stade (brouillon d'onboarding, ou cheval concerné dans l'app). */
-export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = []): PaywallCopy {
+/** Bénéfice en tête du paywall d'onboarding (besoin coché, cf.
+ * onboarding/needs.ts) → contexte dont on reprend le titre. Les rappels
+ * gardent le titre des soins, déjà celui de l'onboarding. */
+const ONBOARDING_LEAD_COPY: Partial<Record<BenefitId, PaywallPlacement>> = {
+  competitions: "competitions",
+  budget: "budget",
+  coach: "coach",
+};
+
+export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = [], leadBenefit: BenefitId | null = null): PaywallCopy {
   const names = horseNames.map((n) => n.trim()).filter(Boolean);
   const first = names[0] ?? tr("ton cheval");
   switch (placement) {
-    case "onboarding":
+    case "onboarding": {
       if (names.length >= 2) {
         return {
           icon: "horse-variant",
@@ -150,12 +159,15 @@ export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = 
           subtitle: tr("La version gratuite suit 1 cheval. Premium les suit tous, sans limite."),
         };
       }
+      const leadPlacement = leadBenefit ? ONBOARDING_LEAD_COPY[leadBenefit] : undefined;
+      if (leadPlacement) return paywallCopy(leadPlacement, names);
       return {
         icon: "bell-ring-outline",
         title: tr("Ne rate plus aucun soin de {first}.", { first: first }),
         subtitle:
           tr("Vaccins, maréchal, véto : Horsetrack te prévient à temps et garde tous ses papiers au même endroit."),
       };
+    }
     case "horses":
       return {
         icon: "horse-variant",

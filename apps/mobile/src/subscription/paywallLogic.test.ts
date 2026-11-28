@@ -203,3 +203,19 @@ describe("orderedBenefits : besoin coché à l'onboarding", () => {
   });
 });
 
+describe("paywallCopy : titre de l'onboarding selon le besoin coché", () => {
+  it("concours, budget ou coach : le titre de ce bénéfice", () => {
+    expect(paywallCopy("onboarding", ["Tornado"], "competitions").title).toBe(paywallCopy("competitions", ["Tornado"]).title);
+    expect(paywallCopy("onboarding", ["Tornado"], "budget").title).toBe(paywallCopy("budget", ["Tornado"]).title);
+  });
+
+  it("rappels ou aucun besoin : le titre des soins, inchangé", () => {
+    expect(paywallCopy("onboarding", ["Tornado"], "reminders").title).toBe(paywallCopy("onboarding", ["Tornado"]).title);
+    expect(paywallCopy("onboarding", ["Tornado"], null).title).toBe(paywallCopy("onboarding", ["Tornado"]).title);
+  });
+
+  it("plusieurs chevaux : le titre de l'écurie reste prioritaire", () => {
+    expect(paywallCopy("onboarding", ["A", "B"], "budget").title).toBe(paywallCopy("onboarding", ["A", "B"]).title);
+  });
+});
+

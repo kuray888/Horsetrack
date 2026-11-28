@@ -53,8 +53,9 @@ const ACCESS: Record<OnboardingNeed, FeatureAccess> = {
   care: "partial",
   // Planning, journal et séance en direct : gratuits pour tous.
   training: "free",
-  // Concours détaillés épreuve par épreuve : Premium.
-  competition: "premium",
+  // Un concours dans l'agenda est gratuit ; le détail épreuve par épreuve
+  // (concours multi-épreuves) est Premium.
+  competition: "partial",
   // Dépenses de base gratuites, budget complet Premium.
   budget: "partial",
 };

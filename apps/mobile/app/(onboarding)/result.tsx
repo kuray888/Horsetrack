@@ -77,7 +77,7 @@ const FEATURE_COPY: Record<OnboardingNeed, { icon: IconName; title: string; deta
     icon: "trophy-outline",
     title: t("Ses concours"),
     detail: t("Horaires, épreuves et résultats, épreuve par épreuve."),
-    partialTag: "",
+    partialTag: t("Concours dans l'agenda offerts · épreuve par épreuve avec Premium"),
   },
   budget: {
     icon: "cash-multiple",

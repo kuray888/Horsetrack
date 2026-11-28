@@ -528,7 +528,7 @@ export function PaywallView({
 
   // Lu une fois par montage : la variante ne change pas pendant l'affichage.
   const [focused] = useState(() => variant("paywall_layout") === "focused");
-  const copy = paywallCopy(placement, horseNames);
+  const copy = paywallCopy(placement, horseNames, leadBenefit);
   // Variante « focused » : 3 bénéfices, pour que les formules soient visibles
   // sans faire défiler malgré la grande photo (le reste est dans le comparatif).
   const benefits = orderedBenefits(placement, focused ? 3 : 4, leadBenefit);

@@ -46,6 +46,7 @@ export default function NeedsStep() {
             label={opt.label}
             icon={opt.icon}
             selected={needs.includes(opt.value)}
+            multiple
             onPress={() => {
               hapticSelection();
               setNeeds(toggleNeed(needs, opt.value));

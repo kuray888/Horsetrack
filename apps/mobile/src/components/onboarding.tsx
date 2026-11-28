@@ -182,11 +182,14 @@ export function OptionCard({
   icon,
   selected,
   onPress,
+  multiple = false,
 }: {
   label: string;
   icon?: { name: keyof typeof MaterialCommunityIcons.glyphMap; color: string };
   selected: boolean;
   onPress: () => void;
+  /** Choix multiple : lu par VoiceOver comme une case à cocher. */
+  multiple?: boolean;
 }) {
   const { scale, onPressIn, onPressOut } = usePressScale();
   return (
@@ -197,8 +200,8 @@ export function OptionCard({
         onPressOut={onPressOut}
         activeOpacity={0.8}
         accessibilityLabel={label}
-        accessibilityRole="button"
-        accessibilityState={{ selected }}
+        accessibilityRole={multiple ? "checkbox" : "button"}
+        accessibilityState={multiple ? { checked: selected } : { selected }}
         className={`flex-row items-center gap-3 rounded-card border p-4 ${
           selected ? "border-primary bg-highlight" : "border-border bg-surface"
         }`}

@@ -2650,4 +2650,5 @@ export const EN: Record<string, string> = {
   "Suivre son travail et ses séances": "Track training and rides",
   "Préparer les concours": "Prepare for competitions",
   "Maîtriser le budget": "Keep the budget under control",
+  "Concours dans l'agenda offerts · épreuve par épreuve avec Premium": "Competitions in the calendar free · event by event with Premium",
 };
