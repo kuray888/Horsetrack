@@ -145,11 +145,15 @@ Puis /admin de l'API → **Créer un code** :
   suivi) ou Pourcentage `37` ;
 - Début 30/11, Fin 31/12 · Réservé à : Tous les comptes · Campagne :
   `noel-2026` ;
+- Utilisations max : **laisse vide** ou mets un grand nombre. Le compteur de
+  /admin compte les comptes qui ont ouvert la feuille Apple (une fois par
+  compte, rouvrir ne recompte pas), pas les achats ; les achats se lisent
+  dans RevenueCat ;
 - Message : « 24,99 € la première année au lieu de 39,99 €, après ton mois
   gratuit » (calendrier A) ou « 24,99 € la première année, puis 49,99 €/an »
   (B).
 
-Comment le client l'utilise (1.2.0) : Profil → Premium (le paywall s'ouvre)
+Comment le client l'utilise (1.2.0 et 1.3.0) : Profil → Premium (le paywall s'ouvre)
 → « Tu as un code promo ? » → `NOEL` → feuille Apple avec le vrai prix. Hors de l'app : le lien
 `https://apps.apple.com/redeem?ctx=offercodes&id=<identifiant de l'app>&code=NOEL`
 (dans tes posts, sur le site, dans les e-mails).
@@ -216,7 +220,7 @@ courante :
 - `noel-2026` : **les mêmes deux packages, mêmes identifiants** (sinon le
   paywall affiche « Offre indisponible »), plus des **métadonnées**
   (RevenueCat → Product catalog → Offerings → `noel-2026` → Metadata) :
-  `{"theme":"noel","promo_code":"NOEL","ends_at":"2026-12-31T23:59:00+01:00","currency":"EUR","promo_price":24.99,"reference_price":39.99}`
+  `{"theme":"noel","promo_code":"NOEL","ends_at":"2026-12-31T23:59:00+01:00","currency":"EUR","promo_price":24.99,"reference_price":39.99,"trial_first":true}`
   - `promo_code` : le code créé dans /admin et App Store Connect ;
   - `ends_at` : la vraie fin. Le bandeau disparaît à cette heure sur le
     téléphone, même si tu oublies de rebasculer ;
@@ -225,7 +229,11 @@ courante :
     prix annuel du store est exactement `reference_price` dans cette devise.
     Ailleurs (Suisse, États-Unis, TestFlight en $), le bandeau s'affiche
     sans montant et l'offre de fermeture de l'onboarding ne s'affiche pas.
-    `reference_price` doit être le prix le plus bas des 30 derniers jours.
+    `reference_price` doit être le prix le plus bas des 30 derniers jours ;
+  - `trial_first` : mets `true` **seulement** si le code d'offre `NOEL` a été
+    créé avec « Offre d'introduction : Oui » (§ 2, étape 3). L'app ne peut
+    pas lire ce réglage : sans `true`, l'écran de l'offre n'annonce aucun
+    essai et dit « payés aujourd'hui ».
 - Ce que fait la 1.3.1 : un bandeau « Offre de Noël » sur le paywall (avec
   « Plus que N jours » la dernière semaine), qui ouvre un écran de l'offre
   avec toutes ses conditions ; et, une seule fois, ce même écran juste après
@@ -289,3 +297,20 @@ Sources : [codes d'offre](https://developer.apple.com/help/app-store-connect/man
 [RevenueCat Targeting](https://www.revenuecat.com/docs/tools/targeting),
 [métadonnées d'offering](https://www.revenuecat.com/docs/tools/offering-metadata),
 [win-back dans RevenueCat](https://www.revenuecat.com/docs/subscription-guidance/subscription-offers/ios-subscription-offers).
+
+## Version 1.3.1 : soumission et notes pour la review
+
+Soumettre tôt : la review d'Apple ralentit entre le 23 et le 27/12, et le
+bandeau n'a de valeur que jusqu'au 31/12.
+
+Note à ajouter pour l'App Review (en anglais) :
+
+> Version 1.3.1 adds a limited-time offer screen. When the current
+> RevenueCat offering carries a promotion (until December 31), the paywall
+> shows a banner that opens a screen with the full terms (first-year price,
+> renewal price, automatic renewal, how to cancel). Its button validates the
+> code NOEL on our server, then opens Apple's offer code redemption sheet,
+> which shows the price and handles the purchase. The demo account already
+> has Premium, so the banner does not appear for it; it is visible to a new
+> free account in France.
+

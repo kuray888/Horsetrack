@@ -32,7 +32,7 @@ import {
   trialReminderDate,
   type PaywallPlacement,
 } from "@/subscription/paywallLogic";
-import { hapticError, hapticSelection, hapticSuccess } from "@/lib/haptics";
+import { hapticError, hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { getPromoContext, promoAnalyticsProps } from "@/subscription/promoContext";
 import { t } from "@/i18n";
@@ -412,14 +412,18 @@ function PaywallPhotoHero({ icon, photoUrl, horseName }: { icon: IconName; photo
  * l'offre, qui porte toutes ses conditions (cf. app/promo-offer.tsx). */
 function PromoBanner({ banner, onPress }: { banner: PromoBannerState; onPress: () => void }) {
   const colors = useThemeColors();
+  const { scale, onPressIn, onPressOut } = usePressScale();
   const urgency =
     banner.daysLeft === 1 ? t("Dernier jour") : banner.daysLeft <= 7 ? t("Plus que {n} jours", { n: banner.daysLeft }) : null;
   return (
+    <Animated.View style={{ transform: [{ scale }] }}>
     <TouchableOpacity
       onPress={() => {
-        hapticSelection();
+        hapticTap();
         onPress();
       }}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
       activeOpacity={0.85}
       accessibilityRole="button"
       testID="paywall-promo-banner"
@@ -444,6 +448,7 @@ function PromoBanner({ banner, onPress }: { banner: PromoBannerState; onPress: (
         <MaterialCommunityIcons name="chevron-right" size={16} color={colors.link} />
       </View>
     </TouchableOpacity>
+    </Animated.View>
   );
 }
 

@@ -3,7 +3,8 @@
  * courante (Product catalog → Offerings → Metadata), par exemple :
  *
  *   {"theme":"noel","promo_code":"NOEL","ends_at":"2026-12-31T23:59:00+01:00",
- *    "currency":"EUR","promo_price":24.99,"reference_price":39.99}
+ *    "currency":"EUR","promo_price":24.99,"reference_price":39.99,
+ *    "trial_first":true}
  *
  * Les métadonnées ne portent que des DONNÉES : tous les textes passent par
  * t(). Le code est celui d'une « Remise sur l'abonnement » créée dans /admin
@@ -19,7 +20,11 @@
  *   montant (jamais un prix qui ne serait pas celui facturé). Le prix de
  *   référence affiché est le texte du store, et `reference_price` doit être
  *   le prix le plus bas des 30 jours précédents (art. L112-1-1 du Code de la
- *   consommation).
+ *   consommation) ;
+ * - `trial_first: true` seulement si le code d'offre a été créé dans App
+ *   Store Connect avec « l'offre d'introduction d'abord » (réglage figé à la
+ *   création, que l'app ne peut pas lire) : sans lui, aucun essai n'est
+ *   annoncé sur l'écran de l'offre.
  */
 import { formatStorePrice } from "./paywallLogic";
 
@@ -30,6 +35,8 @@ export type OfferingPromo = {
   code: string;
   endsAt: Date;
   amounts: { currency: string; promoPrice: number; referencePrice: number } | null;
+  /** Le code donne d'abord l'essai gratuit, puis la remise. */
+  trialFirst: boolean;
 };
 
 export type PromoBannerState = {
@@ -40,6 +47,7 @@ export type PromoBannerState = {
   daysLeft: number;
   /** Montants vérifiés contre le store, sinon null (bandeau sans montant). */
   amounts: { promo: string; reference: string } | null;
+  trialFirst: boolean;
 };
 
 /** Lettres, chiffres, tirets : un code qu'on peut afficher et saisir. */
@@ -67,7 +75,7 @@ export function parseOfferingPromo(metadata: unknown): OfferingPromo | null {
       ? { currency, promoPrice, referencePrice }
       : null;
 
-  return { theme: m.theme === "noel" ? "noel" : "generic", code, endsAt, amounts };
+  return { theme: m.theme === "noel" ? "noel" : "generic", code, endsAt, amounts, trialFirst: m.trial_first === true };
 }
 
 export function promoBannerState(
@@ -87,7 +95,14 @@ export function promoBannerState(
     if (promoString) amounts = { promo: promoString, reference: annual.priceString };
   }
 
-  return { theme: promo.theme, code: promo.code, endsAt: promo.endsAt, daysLeft: Math.ceil(remaining / DAY_MS), amounts };
+  return {
+    theme: promo.theme,
+    code: promo.code,
+    endsAt: promo.endsAt,
+    daysLeft: Math.ceil(remaining / DAY_MS),
+    amounts,
+    trialFirst: promo.trialFirst,
+  };
 }
 
 /** Offre proposée une seule fois quand on choisit la version gratuite à la

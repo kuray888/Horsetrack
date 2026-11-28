@@ -47,7 +47,8 @@ type OfferingInfo = { id: string; metadata: unknown } | null;
 
 /** Promo de démonstration, en développement seulement
  * (EXPO_PUBLIC_DEV_PROMO=1) : relire le bandeau et l'offre de fermeture dans
- * Expo Go ou sur simulateur, sans RevenueCat. Fin dans 10 jours. */
+ * Expo Go ou sur simulateur, même avec RevenueCat configuré. Fin dans 10
+ * jours. */
 function devOfferingInfo(): OfferingInfo {
   if (!__DEV__ || process.env.EXPO_PUBLIC_DEV_PROMO !== "1") return null;
   return {
@@ -67,12 +68,15 @@ let cachedOfferingInfo: Promise<OfferingInfo> | null = null;
 
 function getOfferingInfo(): Promise<OfferingInfo> {
   if (!cachedOfferingInfo) {
-    const pending: Promise<OfferingInfo> = isPurchasesAvailable()
+    const dev = devOfferingInfo();
+    const pending: Promise<OfferingInfo> = dev
+      ? Promise.resolve(dev)
+      : isPurchasesAvailable()
       ? Promise.race([
           loadCurrentOfferingInfo(),
           new Promise<OfferingInfo>((resolve) => setTimeout(() => resolve(null), OFFER_TIMEOUT_MS)),
         ])
-      : Promise.resolve(devOfferingInfo());
+      : Promise.resolve(null);
     const chained = pending.then((info) => {
       // Comme l'offre : un échec n'est pas gardé en cache.
       if (!info && cachedOfferingInfo === chained) cachedOfferingInfo = null;

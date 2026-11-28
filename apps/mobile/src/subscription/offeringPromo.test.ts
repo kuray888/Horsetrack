@@ -35,6 +35,13 @@ describe("parseOfferingPromo", () => {
     expect(parseOfferingPromo({ ...META, promo_code: "NOËL <b>" })).toBeNull();
   });
 
+  it("essai d'abord seulement si les métadonnées le disent (réglage du code d'offre invisible pour l'app)", () => {
+    expect(parseOfferingPromo(META)?.trialFirst).toBe(false);
+    expect(parseOfferingPromo({ ...META, trial_first: true })?.trialFirst).toBe(true);
+    expect(parseOfferingPromo({ ...META, trial_first: "oui" })?.trialFirst).toBe(false);
+    expect(promoBannerState(parseOfferingPromo({ ...META, trial_first: true }), ANNUAL_FR, NOW)?.trialFirst).toBe(true);
+  });
+
   it("thème inconnu : promo générique", () => {
     expect(parseOfferingPromo({ ...META, theme: "paques" })?.theme).toBe("generic");
   });

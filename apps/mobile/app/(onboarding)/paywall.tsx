@@ -1,8 +1,8 @@
 import { useRef } from "react";
-import { readJson, writeJson } from "@/lib/localStore";
+import { readJson } from "@/lib/localStore";
 import { usePromoBanner } from "@/subscription/usePromoBanner";
 import { shouldShowExitOffer } from "@/subscription/offeringPromo";
-import type { PromoOfferSource } from "../promo-offer";
+import { EXIT_OFFER_KEY, type PromoOfferSource } from "../promo-offer";
 import { Alert } from "react-native";
 import { router } from "expo-router";
 import { PaywallView } from "@/components/PaywallView";
@@ -36,8 +36,6 @@ import { t } from "@/i18n";
  * premier soin ou la première séance. */
 const HORSE_SYNC_WAIT_MS = 8000;
 
-/** L'offre de sortie a déjà été montrée sur cet appareil (une seule fois). */
-const EXIT_OFFER_KEY = "promo_exit_offer_shown_v1";
 
 /** Pivot freemium du 2026-09-03 (v2) : présente l'abonnement Premium à la fin
  * de l'onboarding, mais reste "skippable" via onSkip — contrairement à
@@ -239,9 +237,10 @@ export default function OnboardingPaywall() {
     // Premium : c'est une action attendue par quelqu'un d'autre.
     if (invites.length > 0) router.push("/invites-modal");
     else if (premium) router.push("/premium-welcome");
-    // L'offre s'ouvre une fois sur l'Accueil : le profil existe alors côté
-    // serveur, qui peut valider le code (impossible pendant l'onboarding).
-    else if (promoNext) router.push({ pathname: "/promo-offer", params: { from: promoNext } });
+    // L'offre s'ouvre sur l'Accueil : le profil existe alors côté serveur, qui
+    // peut valider le code (impossible pendant l'onboarding). Par-dessus les
+    // invitations s'il y en a : elles réapparaissent en la fermant.
+    if (!premium && promoNext) router.push({ pathname: "/promo-offer", params: { from: promoNext } });
   }
 
   /** Version gratuite choisie : une seule fois, l'offre en cours s'il y en a
@@ -250,7 +249,6 @@ export default function OnboardingPaywall() {
   async function skipToFree() {
     const alreadyShown = await readJson<boolean>(EXIT_OFFER_KEY, false);
     const exitOffer = shouldShowExitOffer({ banner: promoBanner ?? null, alreadyShown });
-    if (exitOffer) await writeJson(EXIT_OFFER_KEY, true);
     await finish(undefined, exitOffer ? "onboarding_exit" : undefined);
   }
 

@@ -10,7 +10,8 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import { useSubscribeFlow, useSubscription } from "@/subscription/store";
 import { usePaywallOffer } from "@/subscription/paywall";
 import { usePromoBanner } from "@/subscription/usePromoBanner";
-import { formatFullDate, parseTrialPeriod, trialDurationLabel } from "@/subscription/paywallLogic";
+import { formatFullDate, parseTrialPeriod, trialDurationLabel, trialEndDate } from "@/subscription/paywallLogic";
+import { writeJson } from "@/lib/localStore";
 import { legalUrl, openLegalPage, type LegalPage } from "@/lib/links";
 import { track } from "@/lib/analytics";
 import { hapticError, hapticTap } from "@/lib/haptics";
@@ -19,6 +20,10 @@ import { t } from "@/i18n";
 export type PromoOfferSource = "onboarding_exit" | "onboarding_banner" | "paywall_banner";
 
 const SOURCES: readonly PromoOfferSource[] = ["onboarding_exit", "onboarding_banner", "paywall_banner"];
+/** Offre de sortie de l'onboarding déjà montrée sur cet appareil (une seule
+ * fois) — écrit quand l'écran s'affiche vraiment, pas quand il est demandé. */
+export const EXIT_OFFER_KEY = "promo_exit_offer_shown_v1";
+
 const CANCEL_WHERE = Platform.OS === "ios" ? t("Réglages > Abonnements") : t("Google Play > Abonnements");
 
 /**
@@ -52,6 +57,7 @@ export default function PromoOffer() {
   useEffect(() => {
     if (!banner || viewed.current) return;
     viewed.current = true;
+    if (source === "onboarding_exit") void writeJson(EXIT_OFFER_KEY, true);
     track("promo_offer_viewed", { source, theme: banner.theme, code: banner.code, amounts_shown: !!banner.amounts });
   }, [banner, source]);
 
@@ -94,7 +100,14 @@ export default function PromoOffer() {
     Alert.alert(t("Impossible d'ouvrir"), url ? t("Tu peux la lire sur {url}", { url }) : t("Réessaie dans un instant."));
   }
 
-  const annualTrial = offer?.ANNUAL?.trialEligible === true ? parseTrialPeriod(offer.ANNUAL.trialUnit, offer.ANNUAL.trialCount) : null;
+  // L'essai n'est annoncé que si le code d'offre le donne d'abord
+  // (`trial_first`, cf. offeringPromo.ts) ET que le store le confirme pour ce
+  // compte.
+  const annualTrial =
+    banner?.trialFirst && offer?.ANNUAL?.trialEligible === true
+      ? parseTrialPeriod(offer.ANNUAL.trialUnit, offer.ANNUAL.trialCount)
+      : null;
+  const firstPaymentDate = annualTrial ? formatFullDate(trialEndDate(new Date(), annualTrial)) : null;
   const endDate = banner ? formatFullDate(banner.endsAt) : "";
 
   return (
@@ -163,13 +176,13 @@ export default function PromoOffer() {
         {banner ? (
           <Text className="text-center text-caption leading-4 text-muted">
             {banner.amounts
-              ? annualTrial
-                ? t("Abonnement annuel Premium : essai gratuit de {d}, puis {promo} pour la première année, puis {reference} par an, renouvelé automatiquement.", {
-                    d: trialDurationLabel(annualTrial),
+              ? annualTrial && firstPaymentDate
+                ? t("Abonnement annuel Premium : gratuit jusqu'au {date}, puis {promo} pour la première année, puis {reference} par an, renouvelé automatiquement.", {
+                    date: firstPaymentDate,
                     promo: banner.amounts.promo,
                     reference: banner.amounts.reference,
                   })
-                : t("Abonnement annuel Premium : {promo} pour la première année, puis {reference} par an, renouvelé automatiquement.", {
+                : t("Abonnement annuel Premium : {promo} payés aujourd'hui pour la première année, puis {reference} par an, renouvelé automatiquement.", {
                     promo: banner.amounts.promo,
                     reference: banner.amounts.reference,
                   })
