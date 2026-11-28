@@ -366,10 +366,13 @@ export function trialEndDate(start: Date, t: TrialPeriod): Date {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Quand prévenir avant la fin d'un essai : 3 jours avant, sinon la veille
- * pour un essai déjà presque fini, sinon jamais (null). Jamais dans le passé. */
+/** Quand prévenir avant la fin d'un essai : 2 jours avant (décision du
+ * 2026-11-28), sinon la veille pour un essai déjà presque fini, sinon jamais
+ * (null). Jamais dans le passé. La frise du paywall et le rappel programmé
+ * (trialLifecycle.ts) lisent tous deux cette fonction : la date annoncée est
+ * celle du rappel. */
 export function trialReminderDate(end: Date, now: Date = new Date()): Date | null {
-  for (const daysBefore of [3, 1]) {
+  for (const daysBefore of [2, 1]) {
     const at = new Date(end.getTime() - daysBefore * DAY_MS);
     if (at.getTime() > now.getTime() + 60 * 1000) return at;
   }

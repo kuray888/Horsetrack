@@ -55,13 +55,14 @@ describe("essai", () => {
     expect(end.getDate()).toBe(25);
   });
 
-  it("prévient 3 jours avant la fin, sinon la veille, jamais dans le passé", () => {
+  it("prévient 2 jours avant la fin, sinon la veille, jamais dans le passé", () => {
     const now = new Date(2026, 8, 25, 10, 0);
     const inAMonth = new Date(2026, 9, 25, 10, 0);
-    expect(trialReminderDate(inAMonth, now)?.getDate()).toBe(22);
+    expect(trialReminderDate(inAMonth, now)?.getDate()).toBe(23);
 
-    const inTwoDays = new Date(2026, 8, 27, 10, 0);
-    expect(trialReminderDate(inTwoDays, now)?.getDate()).toBe(26);
+    // Moins de 2 jours avant la fin : la veille.
+    const inThirtyHours = new Date(2026, 8, 26, 16, 0);
+    expect(trialReminderDate(inThirtyHours, now)?.getDate()).toBe(25);
 
     const inTwelveHours = new Date(2026, 8, 25, 22, 0);
     expect(trialReminderDate(inTwelveHours, now)).toBeNull();

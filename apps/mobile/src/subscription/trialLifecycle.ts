@@ -13,7 +13,7 @@ import { t } from "@/i18n";
 /**
  * Tient la promesse du paywall (« on te prévient avant la fin de l'essai ») et
  * accompagne l'essai :
- * - rappel de fin d'essai 3 jours avant (la veille si l'essai est plus court),
+ * - rappel de fin d'essai 2 jours avant (la veille si l'essai est plus court),
  *   par notification si elle est autorisée, sinon par email (cf.
  *   /api/email-reminders, ouvert aux comptes en essai) ;
  * - relance d'activation à J+3 tant qu'aucune fonction Premium n'a servi
