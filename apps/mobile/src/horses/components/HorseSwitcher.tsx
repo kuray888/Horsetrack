@@ -131,16 +131,19 @@ export function HorseSwitcher({
             {/* Deux lignes plutôt qu'une coupée net : « Quinoa du Chêne »
                 s'affichait « Quinoa du Ch… » pour toute une écurie aux noms
                 longs, jusqu'à rendre deux chevaux indiscernables. La largeur
-                reste bornée pour que la rangée garde son rythme, et
-                `adjustsFontSizeToFit` rattrape les noms qui débordent encore
-                sur iOS plutôt que de les tronquer. */}
+                reste bornée pour que la rangée garde son rythme ; au-delà de
+                deux lignes, « … ». Plus de `adjustsFontSizeToFit` : sur iOS,
+                avec deux lignes et une hauteur de ligne fixe, il réduisait
+                certains noms bien en dessous de `minimumFontScale`, jusqu'à
+                les rendre illisibles (remontée du 2026-11-28, même pour un
+                nom court comme « Vivaldi »). */}
             <Text
-              className={`w-[68px] text-center text-xs font-semibold leading-[14px] ${
+              className={`w-[68px] text-center text-caption font-semibold leading-[14px] ${
                 isSelected ? "text-primary" : "text-muted"
               }`}
               numberOfLines={2}
-              adjustsFontSizeToFit
-              minimumFontScale={0.85}
+              ellipsizeMode="tail"
+              maxFontSizeMultiplier={1.4}
             >
               {h.name}
             </Text>
