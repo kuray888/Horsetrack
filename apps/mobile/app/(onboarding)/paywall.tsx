@@ -1,4 +1,8 @@
 import { useRef } from "react";
+import { readJson, writeJson } from "@/lib/localStore";
+import { usePromoBanner } from "@/subscription/usePromoBanner";
+import { shouldShowExitOffer } from "@/subscription/offeringPromo";
+import type { PromoOfferSource } from "../promo-offer";
 import { Alert } from "react-native";
 import { router } from "expo-router";
 import { PaywallView } from "@/components/PaywallView";
@@ -32,6 +36,9 @@ import { t } from "@/i18n";
  * premier soin ou la première séance. */
 const HORSE_SYNC_WAIT_MS = 8000;
 
+/** L'offre de sortie a déjà été montrée sur cet appareil (une seule fois). */
+const EXIT_OFFER_KEY = "promo_exit_offer_shown_v1";
+
 /** Pivot freemium du 2026-09-03 (v2) : présente l'abonnement Premium à la fin
  * de l'onboarding, mais reste "skippable" via onSkip — contrairement à
  * l'ancien palier unique, il existe un vrai palier gratuit permanent pour
@@ -48,6 +55,7 @@ export default function OnboardingPaywall() {
   // « Continuer avec la version gratuite » (ou achat + lien) le relançait en
   // parallèle — premier soin créé en double, deux navigations vers l'Accueil.
   const finishing = useRef(false);
+  const promoBanner = usePromoBanner();
 
   // `justSubscribed` : statut renvoyé par subscribe() juste après un achat/essai
   // réussi — à utiliser au lieu de `subscription` (cf. useSubscription()
@@ -123,11 +131,11 @@ export default function OnboardingPaywall() {
     track("onboarding_first_action_created", { kind: action.kind });
   }
 
-  async function finish(justSubscribed?: Persisted) {
+  async function finish(justSubscribed?: Persisted, promoNext?: PromoOfferSource) {
     if (finishing.current) return;
     finishing.current = true;
     try {
-      await runFinish(justSubscribed);
+      await runFinish(justSubscribed, promoNext);
     } catch (e) {
       // Rien d'irréparable n'a été fait avant l'échec : on rouvre le bouton.
       finishing.current = false;
@@ -135,7 +143,7 @@ export default function OnboardingPaywall() {
     }
   }
 
-  async function runFinish(justSubscribed?: Persisted) {
+  async function runFinish(justSubscribed?: Persisted, promoNext?: PromoOfferSource) {
     const premium = !!justSubscribed && computeIsActiveOrTrialing(justSubscribed);
     track("onboarding_completed", {
       choice: premium ? justSubscribed!.status : "free",
@@ -231,6 +239,19 @@ export default function OnboardingPaywall() {
     // Premium : c'est une action attendue par quelqu'un d'autre.
     if (invites.length > 0) router.push("/invites-modal");
     else if (premium) router.push("/premium-welcome");
+    // L'offre s'ouvre une fois sur l'Accueil : le profil existe alors côté
+    // serveur, qui peut valider le code (impossible pendant l'onboarding).
+    else if (promoNext) router.push({ pathname: "/promo-offer", params: { from: promoNext } });
+  }
+
+  /** Version gratuite choisie : une seule fois, l'offre en cours s'il y en a
+   * une (cf. shouldShowExitOffer), ouverte juste après l'arrivée sur
+   * l'Accueil — fermeture visible immédiatement. */
+  async function skipToFree() {
+    const alreadyShown = await readJson<boolean>(EXIT_OFFER_KEY, false);
+    const exitOffer = shouldShowExitOffer({ banner: promoBanner ?? null, alreadyShown });
+    if (exitOffer) await writeJson(EXIT_OFFER_KEY, true);
+    await finish(undefined, exitOffer ? "onboarding_exit" : undefined);
   }
 
   async function onSubscribe(period: BillingPeriod) {
@@ -243,7 +264,11 @@ export default function OnboardingPaywall() {
       horseNames={namedHorses}
       heroPhotoUrl={heroPhotoUrl}
       onSubscribe={onSubscribe}
-      onSkip={() => finish()}
+      onSkip={() => void skipToFree()}
+      // Bandeau de la promo : seulement avec un seul cheval, que la version
+      // gratuite garde entier (au-delà, finir en gratuit écarterait les
+      // autres chevaux avant que la remise soit confirmée).
+      onPromoSelected={namedHorses.length <= 1 ? () => void finish(undefined, "onboarding_banner") : undefined}
       skipLabel={skipLabel}
       onRestore={restore}
       submitting={submitting}

@@ -123,6 +123,12 @@ ajouter une sans la placer dans ce tableau :
 - Bilan du mois (`monthlyReportReminderLogic.ts`) : notification le 1er à
   10 h, une par mois, cheval possédé, seulement si les notifications sont
   déjà autorisées ; ouvre le rapport (aperçu en gratuit).
+- Promo de l'offering (`offeringPromo.ts`, `app/promo-offer.tsx`) : bandeau
+  du paywall tant que les métadonnées de l'offering RevenueCat courante
+  portent une promo non expirée (fin vérifiée sur l'appareil, montants
+  seulement s'ils correspondent au prix du store) ; et UNE fois par appareil,
+  l'écran de l'offre à la sortie gratuite de l'onboarding (montants vérifiés
+  obligatoires). Fermeture visible immédiatement, jamais pour un abonné.
 - Verrous du gratuit resserré (`OlderHistoryCard`, `RideMonthStatsCard`,
   2e objectif) : affichés là où la limite est atteinte, jamais en relance.
 - Avis App Store (`reviewPromptLogic.ts`) : ≥ 7 jours, après 3 moments
