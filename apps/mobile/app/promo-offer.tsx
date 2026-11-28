@@ -84,14 +84,19 @@ export default function PromoOffer() {
     track("promo_offer_accepted", { source, theme: banner.theme, code: banner.code });
     const result = await redeemPromoCode(banner.code);
     setBusy(false);
-    if (!result.ok || !result.redeemUrl) {
+    // Code inconnu de /admin (pas encore créé, ou oublié) : le code vient de
+    // l'offering RevenueCat, c'est un code d'offre Apple — on ouvre
+    // directement sa feuille de rédemption, qui vérifie l'éligibilité et
+    // affiche le prix. Seul le suivi côté Horsetrack est perdu.
+    const url = result.ok ? result.redeemUrl : result.storeFallbackUrl;
+    if (!url) {
       hapticError();
       setError(result.ok ? t("Cette offre n'est pas disponible pour ton compte.") : result.message);
       return;
     }
-    track("promo_store_redeem_opened", { source: "promo_offer" });
+    track("promo_store_redeem_opened", { source: result.ok ? "promo_offer" : "promo_offer_store_only" });
     awaitingStore.current = true;
-    Linking.openURL(result.redeemUrl).catch(() => setError(t("Impossible d'ouvrir l'App Store. Réessaie dans un instant.")));
+    Linking.openURL(url).catch(() => setError(t("Impossible d'ouvrir l'App Store. Réessaie dans un instant.")));
   }
 
   async function openLegal(page: LegalPage) {
