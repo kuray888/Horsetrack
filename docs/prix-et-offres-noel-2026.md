@@ -2,11 +2,17 @@
 
 Rédigé le 28/11/2026 pour un lancement le lundi 30/11. Tout ce qui suit se
 règle **à distance** (App Store Connect, RevenueCat, /admin de l'API) et
-fonctionne avec la **1.2.0 en ligne**, sauf mention « nouvelle version ».
+fonctionne avec la **1.3.0 en ligne** (comme avec la 1.2.0), sauf mention
+« nouvelle version ».
+
+**Décisions du 28/11** : calendrier A (prix inchangés en décembre, 6,99 € /
+49,99 € pour les nouveaux abonnés à partir du 1/1/2027), cartes cadeaux
+**offertes** (codes « Jours de Premium »), rappel de fin d'essai 2 jours
+avant (1.3.1).
 
 ## Ce que l'app fait aujourd'hui (et pourquoi c'est important)
 
-- L'app lit `offerings.current` de RevenueCat et prend les packages
+- L'app (1.2.0 et 1.3.0) lit `offerings.current` de RevenueCat et prend les packages
   `grand_prix_monthly` et `grand_prix_annual`. Changer de produits ou
   d'offering à distance fonctionne donc sans mise à jour.
 - Elle affiche le prix du store (`product.price`) et ne reconnaît que les
@@ -149,7 +155,7 @@ Comment le client l'utilise (1.2.0) : Profil → Premium (le paywall s'ouvre)
 (dans tes posts, sur le site, dans les e-mails).
 
 À diffuser : réseaux sociaux (Metricool), site, e-mail aux comptes gratuits
-inscrits. Avec la 1.4.0, le paywall affichera la promo lui-même (voir § 6).
+inscrits. Avec la 1.3.1, le paywall affichera la promo lui-même (voir § 5).
 
 ## 3. Offre de retour (à distance)
 
@@ -202,17 +208,30 @@ clubs) ou cadeaux **vendus** à tes utilisateurs ?
 
 ## 5. Offerings RevenueCat et bascule à distance
 
-Aujourd'hui, une seule offering suffit (prix et promo passent par App Store
-Connect et les codes). Organisation conseillée pour la 1.4.0, qui lira les
-métadonnées :
+Avec la 1.3.0, une seule offering suffit (prix et promo passent par App
+Store Connect et les codes). La **1.3.1** lit les métadonnées de l'offering
+courante :
 
 - `standard` (courante) : packages `grand_prix_monthly` / `grand_prix_annual`.
-- `noel-2026` : mêmes produits, **métadonnées** (RevenueCat → Product
-  catalog → Offerings → `noel-2026` → Metadata), par exemple :
-  `{"theme":"noel","promo_code":"NOEL","ends_at":"2026-12-31T23:59:00+01:00"}`.
-  Le paywall 1.4.0 affichera le bandeau, le compte à rebours jusqu'à
-  `ends_at` (la vraie fin) et proposera le code.
-- `retour` : même principe pour un paywall dédié aux anciens abonnés.
+- `noel-2026` : **les mêmes deux packages, mêmes identifiants** (sinon le
+  paywall affiche « Offre indisponible »), plus des **métadonnées**
+  (RevenueCat → Product catalog → Offerings → `noel-2026` → Metadata) :
+  `{"theme":"noel","promo_code":"NOEL","ends_at":"2026-12-31T23:59:00+01:00","currency":"EUR","promo_price":24.99,"reference_price":39.99}`
+  - `promo_code` : le code créé dans /admin et App Store Connect ;
+  - `ends_at` : la vraie fin. Le bandeau disparaît à cette heure sur le
+    téléphone, même si tu oublies de rebasculer ;
+  - `currency`, `promo_price`, `reference_price` : les montants ne sont
+    affichés (« 24,99 € la première année au lieu de 39,99 € ») que si le
+    prix annuel du store est exactement `reference_price` dans cette devise.
+    Ailleurs (Suisse, États-Unis, TestFlight en $), le bandeau s'affiche
+    sans montant et l'offre de fermeture de l'onboarding ne s'affiche pas.
+    `reference_price` doit être le prix le plus bas des 30 derniers jours.
+- Ce que fait la 1.3.1 : un bandeau « Offre de Noël » sur le paywall (avec
+  « Plus que N jours » la dernière semaine), qui ouvre un écran de l'offre
+  avec toutes ses conditions ; et, une seule fois, ce même écran juste après
+  l'onboarding si la personne choisit la version gratuite.
+- `retour` : même principe pour un paywall dédié aux anciens abonnés (plus
+  tard).
 
 Bascule : **Offerings → ⋯ → Make current** (immédiat). Ou automatique avec
 **Targeting** (plan Pro de RevenueCat) : règle « Noël », statut
@@ -222,7 +241,7 @@ limiter. La doc ne dit pas clairement ce qui se passe à l'heure de fin : le
 1/1, vérifie que l'offering courante est bien revenue à `standard`.
 
 Les métadonnées et le Targeting n'ont d'effet que sur les versions de l'app
-qui les lisent (1.4.0 et plus). La 1.2.0 et la 1.3.0 les ignorent sans
+qui les lisent (1.3.1 et plus). La 1.2.0 et la 1.3.0 les ignorent sans
 dommage.
 
 ## 6. Tests A/B et indicateurs
@@ -244,12 +263,12 @@ dommage.
 |---|---|---|
 | Nouveaux prix (garder l'ancien pour les abonnés) | ✅ App Store Connect | |
 | Promo Noël par code `NOEL` | ✅ App Store Connect + /admin | |
-| Promo Noël visible sur le paywall (bandeau, compte à rebours) | | 1.4.0 |
+| Promo Noël visible sur le paywall (bandeau, jours restants) | | 1.3.1 |
 | Offre de retour Apple (win-back) | ✅ App Store Connect | |
 | Offre de retour dans l'app (carte Accueil) | ✅ /admin, campagne `retour` | |
 | Cadeaux offerts (jours de Premium) | ✅ /admin | |
 | Cadeaux vendus | | 1.4.0 + review de l'achat intégré |
-| Basculer d'offering | ✅ RevenueCat | lue en 1.4.0 |
+| Basculer d'offering | ✅ RevenueCat | métadonnées lues en 1.3.1 |
 | Test de prix | ✅ RevenueCat Experiments | |
 
 ## Tester avec un compte sandbox (iPhone, build TestFlight)

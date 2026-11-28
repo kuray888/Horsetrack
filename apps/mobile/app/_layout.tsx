@@ -229,6 +229,7 @@ function AppStack() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
       <Stack.Screen name="premium-welcome" options={{ presentation: "modal" }} />
+      <Stack.Screen name="promo-offer" options={{ presentation: "modal" }} />
       <Stack.Screen name="document-viewer" options={{ presentation: "fullScreenModal", animation: "fade" }} />
       <Stack.Screen name="add-horse-modal" options={{ presentation: "modal" }} />
       <Stack.Screen name="edit-horse-modal" options={{ presentation: "modal" }} />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { router } from "expo-router";
-import { isPurchasesAvailable, loadPaywallOffer, type PaywallOffer, type Plan } from "@/lib/revenuecat";
+import { isPurchasesAvailable, loadCurrentOfferingInfo, loadPaywallOffer, type PaywallOffer, type Plan } from "@/lib/revenuecat";
 import { track } from "@/lib/analytics";
 import type { PaywallPlacement } from "./paywallLogic";
 
@@ -40,6 +40,63 @@ function fetchOffer(plan: Plan): Promise<PaywallOffer> {
 export function invalidatePaywallOffer(): void {
   delete cached.premium;
   delete cached.pro;
+  cachedOfferingInfo = null;
+}
+
+type OfferingInfo = { id: string; metadata: unknown } | null;
+
+/** Promo de démonstration, en développement seulement
+ * (EXPO_PUBLIC_DEV_PROMO=1) : relire le bandeau et l'offre de fermeture dans
+ * Expo Go ou sur simulateur, sans RevenueCat. Fin dans 10 jours. */
+function devOfferingInfo(): OfferingInfo {
+  if (!__DEV__ || process.env.EXPO_PUBLIC_DEV_PROMO !== "1") return null;
+  return {
+    id: "dev-promo",
+    metadata: {
+      theme: "noel",
+      promo_code: "NOEL",
+      ends_at: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(),
+      currency: "EUR",
+      promo_price: 24.99,
+      reference_price: 39.99,
+    },
+  };
+}
+
+let cachedOfferingInfo: Promise<OfferingInfo> | null = null;
+
+function getOfferingInfo(): Promise<OfferingInfo> {
+  if (!cachedOfferingInfo) {
+    const pending: Promise<OfferingInfo> = isPurchasesAvailable()
+      ? Promise.race([
+          loadCurrentOfferingInfo(),
+          new Promise<OfferingInfo>((resolve) => setTimeout(() => resolve(null), OFFER_TIMEOUT_MS)),
+        ])
+      : Promise.resolve(devOfferingInfo());
+    const chained = pending.then((info) => {
+      // Comme l'offre : un échec n'est pas gardé en cache.
+      if (!info && cachedOfferingInfo === chained) cachedOfferingInfo = null;
+      return info;
+    });
+    cachedOfferingInfo = chained;
+  }
+  return cachedOfferingInfo;
+}
+
+/** Offering courante (identifiant et métadonnées) : `undefined` tant qu'elle
+ * charge, `null` si indisponible. */
+export function useOfferingInfo(): OfferingInfo | undefined {
+  const [info, setInfo] = useState<OfferingInfo | undefined>(undefined);
+  useEffect(() => {
+    let cancelled = false;
+    getOfferingInfo().then((i) => {
+      if (!cancelled) setInfo(i);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return info;
 }
 
 // L'offre reste en cache pour toute la durée du process JS (cf. `cached`

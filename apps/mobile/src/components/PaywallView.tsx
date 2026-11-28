@@ -10,7 +10,9 @@ import { usePressScale } from "@/hooks/usePressScale";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useFreeTier } from "@/subscription/useFreeTier";
 import type { BillingPeriod, PromoRedeemResult } from "@/subscription/store";
-import { usePaywallOfferState } from "@/subscription/paywall";
+import { useOfferingInfo, usePaywallOfferState } from "@/subscription/paywall";
+import { usePromoBanner } from "@/subscription/usePromoBanner";
+import type { PromoBannerState } from "@/subscription/offeringPromo";
 import { track } from "@/lib/analytics";
 import { variant } from "@/lib/experiments";
 import { notePaywallSeen } from "@/subscription/premiumNudgeStore";
@@ -404,6 +406,47 @@ function PaywallPhotoHero({ icon, photoUrl, horseName }: { icon: IconName; photo
   );
 }
 
+/** Bandeau de la promo en cours (offering RevenueCat, cf.
+ * subscription/offeringPromo.ts) : montants seulement s'ils sont vérifiés
+ * contre le store, fin à la vraie date de l'offre. Le bouton ouvre l'écran de
+ * l'offre, qui porte toutes ses conditions (cf. app/promo-offer.tsx). */
+function PromoBanner({ banner, onPress }: { banner: PromoBannerState; onPress: () => void }) {
+  const colors = useThemeColors();
+  const urgency =
+    banner.daysLeft === 1 ? t("Dernier jour") : banner.daysLeft <= 7 ? t("Plus que {n} jours", { n: banner.daysLeft }) : null;
+  return (
+    <TouchableOpacity
+      onPress={() => {
+        hapticSelection();
+        onPress();
+      }}
+      activeOpacity={0.85}
+      accessibilityRole="button"
+      testID="paywall-promo-banner"
+      className="gap-2 rounded-card border border-primary/30 bg-highlight p-4"
+    >
+      <View className="flex-row items-center gap-2">
+        <MaterialCommunityIcons name={banner.theme === "noel" ? "gift-outline" : "tag-outline"} size={20} color={colors.primary} />
+        <Text className="flex-1 text-footnote font-bold uppercase tracking-wide text-primary">
+          {banner.theme === "noel" ? t("Offre de Noël") : t("Offre limitée")}
+        </Text>
+        {urgency ? <Text className="text-footnote font-semibold text-text">{urgency}</Text> : null}
+      </View>
+      <Text className="text-subhead font-semibold text-text">
+        {banner.amounts
+          ? t("{promo} la première année au lieu de {reference}", { promo: banner.amounts.promo, reference: banner.amounts.reference })
+          : t("Ta première année d'abonnement annuel à prix réduit")}
+      </Text>
+      <View className="flex-row items-center gap-1">
+        <Text className="text-footnote font-semibold text-link">
+          {t("Jusqu'au {date}, avec le code {code}", { date: formatFullDate(banner.endsAt), code: banner.code })}
+        </Text>
+        <MaterialCommunityIcons name="chevron-right" size={16} color={colors.link} />
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 /**
  * Vue du paywall, réutilisée par l'onboarding (`onSkip` présent, pas
  * `onClose` — cf. (onboarding)/paywall.tsx) et le paywall de l'app (ouvert par
@@ -423,6 +466,7 @@ export function PaywallView({
   onRestore,
   onRedeemPromoCode,
   onStoreOfferOpened,
+  onPromoSelected,
   submitting = false,
   restoring = false,
   currentPeriod = null,
@@ -445,6 +489,9 @@ export function PaywallView({
   /** La feuille de rédemption du store vient d'être ouverte (remise sur
    * l'abonnement) : l'écran parent guette l'activation au retour. */
   onStoreOfferOpened?: () => void;
+  /** Bandeau de la promo en cours touché : l'écran parent ouvre l'offre
+   * (app/promo-offer.tsx). Absent : pas de bandeau. */
+  onPromoSelected?: (banner: PromoBannerState) => void;
   submitting?: boolean;
   restoring?: boolean;
   /** Formule de l'abonnement store en cours, pour un abonné qui ouvre le
@@ -457,6 +504,11 @@ export function PaywallView({
   const [period, setPeriod] = useState<BillingPeriod>(currentPeriod === "ANNUAL" ? "MONTHLY" : "ANNUAL");
   const [compareOpen, setCompareOpen] = useState(false);
   const { offer, retry: retryOffer } = usePaywallOfferState();
+  const offeringInfo = useOfferingInfo();
+  const promoBanner = usePromoBanner();
+  // Jamais pour un abonné (le code d'offre ne le vise pas).
+  const shownBanner = onPromoSelected && !currentPeriod && promoBanner ? promoBanner : null;
+  const bannerTracked = useRef(false);
   // Instant d'ouverture, pour la durée passée sur le paywall (analytics) —
   // posé au montage plutôt qu'au rendu (règle de pureté des composants).
   const openedAt = useRef(0);
@@ -522,11 +574,15 @@ export function PaywallView({
         : t("soit {pricePerMonthString}/mois", { pricePerMonthString: annual.pricePerMonthString });
 
   useEffect(() => {
-    if (loading || viewTracked.current) return;
+    if (loading || offeringInfo === undefined || viewTracked.current) return;
     viewTracked.current = true;
     notePaywallSeen();
     track("paywall_viewed", {
       placement,
+      // Offering servie (standard, promo…) et promo affichée : pour séparer
+      // les périodes de promo dans PostHog.
+      offering: offeringInfo?.id ?? null,
+      promo_theme: shownBanner?.theme ?? null,
       horse_names_shown: horseNames.length,
       trial_eligible: offer?.ANNUAL?.trialEligible ?? null,
       // Essai configuré dans le store (false : aucune offre d'essai sur le
@@ -542,7 +598,13 @@ export function PaywallView({
       promo_field: !!onRedeemPromoCode && !currentPeriod,
       ...promoAnalyticsProps(getPromoContext()),
     });
-  }, [loading, offer, placement, horseNames.length, onRedeemPromoCode, currentPeriod]);
+  }, [loading, offer, placement, horseNames.length, onRedeemPromoCode, currentPeriod, offeringInfo, shownBanner]);
+
+  useEffect(() => {
+    if (!shownBanner || bannerTracked.current) return;
+    bannerTracked.current = true;
+    track("promo_banner_viewed", { placement, theme: shownBanner.theme, code: shownBanner.code, amounts_shown: !!shownBanner.amounts });
+  }, [shownBanner, placement]);
 
   function selectPeriod(p: BillingPeriod) {
     if (p !== period) hapticSelection();
@@ -671,6 +733,18 @@ export function PaywallView({
             <Text className="text-base text-muted">{copy.subtitle}</Text>
           </View>
         </FadeInView>
+
+        {shownBanner ? (
+          <FadeInView delay={60}>
+            <PromoBanner
+              banner={shownBanner}
+              onPress={() => {
+                track("promo_banner_tapped", { placement, theme: shownBanner.theme, code: shownBanner.code });
+                onPromoSelected?.(shownBanner);
+              }}
+            />
+          </FadeInView>
+        ) : null}
 
         {focused ? plansBlock : benefitsBlock}
 

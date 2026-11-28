@@ -82,6 +82,9 @@ export default function AppPaywall() {
       onStoreOfferOpened={() => {
         awaitingStoreOffer.current = true;
       }}
+      // Le paywall laisse sa place à l'écran de l'offre (qui mène à la
+      // bienvenue Premium si la remise est confirmée).
+      onPromoSelected={() => router.replace({ pathname: "/promo-offer", params: { from: "paywall_banner" } })}
       submitting={submitting}
       restoring={restoring}
       currentPeriod={currentPeriod}

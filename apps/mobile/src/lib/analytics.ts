@@ -58,6 +58,14 @@ export type AnalyticsEvent =
   | "winback_offer_viewed"
   | "winback_offer_tapped"
   | "winback_offer_dismissed"
+  /** Promo de l'offering courante (cf. subscription/offeringPromo.ts) :
+   * bandeau du paywall, puis écran de l'offre (app/promo-offer.tsx), ouvert
+   * depuis le bandeau ou une fois à la sortie gratuite de l'onboarding. */
+  | "promo_banner_viewed"
+  | "promo_banner_tapped"
+  | "promo_offer_viewed"
+  | "promo_offer_accepted"
+  | "promo_offer_dismissed"
   // Synchronisation : profil serveur recréé (envoi de fin d'onboarding perdu,
   // cf. lib/sync/profileRepair.ts) — mesure combien de comptes étaient touchés.
   | "sync_profile_repaired"
