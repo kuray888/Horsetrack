@@ -30,6 +30,7 @@ import {
   trialDurationLabel,
   trialEndDate,
   trialReminderDate,
+  type BenefitId,
   type PaywallPlacement,
 } from "@/subscription/paywallLogic";
 import { hapticError, hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
@@ -472,6 +473,7 @@ export function PaywallView({
   onRedeemPromoCode,
   onStoreOfferOpened,
   onPromoSelected,
+  leadBenefit = null,
   submitting = false,
   restoring = false,
   currentPeriod = null,
@@ -497,6 +499,8 @@ export function PaywallView({
   /** Bandeau de la promo en cours touché : l'écran parent ouvre l'offre
    * (app/promo-offer.tsx). Absent : pas de bandeau. */
   onPromoSelected?: (banner: PromoBannerState) => void;
+  /** Bénéfice à mettre en tête (besoin coché à l'onboarding). */
+  leadBenefit?: BenefitId | null;
   submitting?: boolean;
   restoring?: boolean;
   /** Formule de l'abonnement store en cours, pour un abonné qui ouvre le
@@ -527,7 +531,7 @@ export function PaywallView({
   const copy = paywallCopy(placement, horseNames);
   // Variante « focused » : 3 bénéfices, pour que les formules soient visibles
   // sans faire défiler malgré la grande photo (le reste est dans le comparatif).
-  const benefits = orderedBenefits(placement, focused ? 3 : 4);
+  const benefits = orderedBenefits(placement, focused ? 3 : 4, leadBenefit);
 
   const plan = (p: BillingPeriod) => ({
     price: offer?.[p]?.price ?? FALLBACK_PRICE[p].price,

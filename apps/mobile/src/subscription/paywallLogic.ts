@@ -125,9 +125,11 @@ const LEAD_BENEFIT: Partial<Record<PaywallPlacement, BenefitId>> = {
 };
 
 /** Bénéfices affichés, celui du contexte en premier. `count` limite la liste
- * visible (le reste figure dans le comparatif repliable). */
-export function orderedBenefits(placement: PaywallPlacement, count = 4): BenefitId[] {
-  const lead = LEAD_BENEFIT[placement];
+ * visible (le reste figure dans le comparatif repliable). `leadOverride` :
+ * bénéfice du premier besoin coché à l'onboarding (cf. onboarding/needs.ts),
+ * prioritaire sur celui du contexte. */
+export function orderedBenefits(placement: PaywallPlacement, count = 4, leadOverride: BenefitId | null = null): BenefitId[] {
+  const lead = leadOverride ?? LEAD_BENEFIT[placement];
   const order = lead ? [lead, ...DEFAULT_BENEFIT_ORDER.filter((b) => b !== lead)] : DEFAULT_BENEFIT_ORDER;
   return order.slice(0, count);
 }

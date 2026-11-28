@@ -57,7 +57,7 @@ export default function Welcome() {
     setFlow("owner");
     // Première action déjà choisie : directement la récompense. Sinon on la
     // propose (elle se passe d'un « Plus tard ») plutôt que de la sauter.
-    router.push(firstAction ? "/(onboarding)/summary" : "/(onboarding)/first-action");
+    router.push(firstAction ? "/(onboarding)/result" : "/(onboarding)/first-action");
   }
 
   return (

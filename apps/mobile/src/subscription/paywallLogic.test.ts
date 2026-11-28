@@ -190,3 +190,16 @@ describe("isStoreRedeemUrl", () => {
     expect(isStoreRedeemUrl("javascript:alert(1)")).toBe(false);
   });
 });
+
+describe("orderedBenefits : besoin coché à l'onboarding", () => {
+  it("le bénéfice du besoin passe en tête, sans doublon", () => {
+    const list = orderedBenefits("onboarding", 4, "competitions");
+    expect(list[0]).toBe("competitions");
+    expect(new Set(list).size).toBe(4);
+  });
+
+  it("sans besoin : l'ordre habituel", () => {
+    expect(orderedBenefits("onboarding", 4, null)).toEqual(orderedBenefits("onboarding", 4));
+  });
+});
+

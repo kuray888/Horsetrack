@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { readJson } from "@/lib/localStore";
 import { usePromoBanner } from "@/subscription/usePromoBanner";
 import { shouldShowExitOffer } from "@/subscription/offeringPromo";
+import { leadBenefitFor } from "@/onboarding/needs";
 import { EXIT_OFFER_KEY, type PromoOfferSource } from "../promo-offer";
 import { Alert } from "react-native";
 import { router } from "expo-router";
@@ -42,7 +43,7 @@ const HORSE_SYNC_WAIT_MS = 8000;
  * l'ancien palier unique, il existe un vrai palier gratuit permanent pour
  * continuer sans payer (cf. PaywallView "Continuer avec le palier gratuit"). */
 export default function OnboardingPaywall() {
-  const { rider, horses, firstAction } = useOnboarding();
+  const { rider, horses, firstAction, needs } = useOnboarding();
   const { replaceHorses, hydrateFromCloud } = useHorses();
   const { addAppointment } = useAgenda();
   const { addSession } = useSessions();
@@ -259,6 +260,7 @@ export default function OnboardingPaywall() {
   return (
     <PaywallView
       placement="onboarding"
+      leadBenefit={leadBenefitFor(needs)}
       horseNames={namedHorses}
       heroPhotoUrl={heroPhotoUrl}
       onSubscribe={onSubscribe}
