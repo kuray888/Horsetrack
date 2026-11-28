@@ -5,7 +5,7 @@ import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Image } from "@/components/AppImage";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { PrimaryButton } from "@/components/onboarding";
+import { PrimaryButton, ProgressBar } from "@/components/onboarding";
 import { FadeInView } from "@/components/FadeInView";
 import { useOnboarding } from "@/onboarding/store";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
@@ -149,6 +149,8 @@ export default function Result() {
   }
 
   const features = resultFeatures(needs);
+  // Vraie progression : le cheval (toujours), la première action, le compte.
+  const doneCount = 1 + (firstAction ? 1 : 0) + (hasSession ? 1 : 0);
   const title = t("Voici le suivi de {name}", { name: horseName });
   const subtitle = !firstAction
     ? t("Tu pourras noter son prochain soin ou sa prochaine séance depuis l'Accueil.")
@@ -217,12 +219,31 @@ export default function Result() {
             ))}
           </View>
         </FadeInView>
+
+        {/* Progression courte : la dernière case à cocher est le compte, juste
+            après — l'envie de finir pousse à le créer. */}
+        <FadeInView delay={340}>
+          <View className="gap-3 rounded-card bg-surface p-5" testID="result-progress">
+            <View className="gap-2">
+              <Text className="text-footnote font-bold uppercase tracking-wide text-link">
+                {t("Ton écurie · {done} sur 3", { done: doneCount })}
+              </Text>
+              <ProgressBar step={doneCount} total={3} />
+            </View>
+            {!hasSession ? (
+              <View className="flex-row items-start gap-3" accessible accessibilityLabel={t("Sauvegarder ton écurie")}>
+                <MaterialCommunityIcons name="checkbox-blank-circle-outline" size={24} color={colors.textMuted} />
+                <View className="flex-1 gap-1">
+                  <Text className="text-subhead font-semibold text-text">{t("Sauvegarder ton écurie")}</Text>
+                  <Text className="text-footnote text-muted">{t("Ton compte garde tout, sur tous tes appareils.")}</Text>
+                </View>
+              </View>
+            ) : null}
+          </View>
+        </FadeInView>
       </ScrollView>
 
-      <View className="gap-2 px-5 pb-2 pt-3">
-        {!hasSession ? (
-          <Text className="text-center text-footnote text-muted">{t("Ton compte garde tout, sur tous tes appareils.")}</Text>
-        ) : null}
+      <View className="px-5 pb-2 pt-3">
         <PrimaryButton
           testID="result-continue"
           label={hasSession ? t("Continuer") : t("Sauvegarder mon écurie")}
