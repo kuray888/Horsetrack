@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Animated, Text, TouchableOpacity, View } from "react-native";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useSessions, type TrainingSession } from "@/sessions/store";
@@ -12,6 +12,7 @@ import { BadgeMedal } from "@/horses/components/HorseMilestonesCard";
 import { useAgenda } from "@/agenda/store";
 import { useHorses } from "@/horses/store";
 import { track } from "@/lib/analytics";
+import { readJson, writeJson } from "@/lib/localStore";
 import { suggestNextSession } from "@/sessions/nextSession";
 import { isoDay, WEEK_DAYS_FULL } from "@/lib/dateFormat";
 import { LANG, t } from "@/i18n";
@@ -20,6 +21,9 @@ import { LANG, t } from "@/i18n";
  * comprise (deux actions possibles), assez peu pour ne pas encombrer un
  * écran qu'on parcourt. */
 const PROMPT_MS = 10000;
+
+/** Badges déjà fêtés en grand (`cheval:badge`), cf. app/badge-unlocked.tsx. */
+const CELEBRATED_KEY = "milestones_celebrated_v1";
 
 /**
  * « Séance faite ✓ — un mot dessus ? »
@@ -112,7 +116,23 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    if (milestone) track("milestone_unlocked", { milestone: milestone.id });
+    if (!milestone) return;
+    track("milestone_unlocked", { milestone: milestone.id });
+    // Le badge s'ouvre en grand (app/badge-unlocked.tsx) : c'est le pic de
+    // l'expérience. Un badge se gagne rarement (paliers de séances, d'heures,
+    // de semaines), l'écran ne devient donc jamais une routine.
+    // Une seule fois par badge et par cheval : décocher puis recocher la
+    // séance ne refait pas la fête.
+    const key = `${session.horseId}:${milestone.id}`;
+    void readJson<string[]>(CELEBRATED_KEY, []).then((done) => {
+      if (done.includes(key)) return;
+      void writeJson(CELEBRATED_KEY, [...done, key].slice(-200));
+      // Chemin écrit en entier : les types de routes se régénèrent au prochain
+      // `expo start` (nouvel écran).
+      router.push(`/badge-unlocked?horseId=${encodeURIComponent(session.horseId ?? "")}&id=${encodeURIComponent(milestone.id)}` as Href);
+    });
+    // `session` ne change pas pendant la vie du bandeau (remonté par `key`).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [milestone]);
   const text = milestone
     ? t("Nouveau badge{v} : {v2}", { v: horseName ? ` avec ${horseName}` : "", v2: milestone.title.toLowerCase() })
@@ -140,7 +160,7 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
         )}
       </Animated.View>
       <View className="flex-1 gap-2">
-        <Text className={`text-sm text-text ${weekComplete ? "font-semibold" : ""}`}>
+        <Text className={`text-footnote text-text ${weekComplete ? "font-semibold" : ""}`}>
           {text}
           {nextDate ? "" : t(" Un mot dessus ?")}
         </Text>
@@ -161,7 +181,7 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
               className="flex-row items-center gap-1"
             >
               <MaterialCommunityIcons name="calendar-plus" size={16} color={colors.success} />
-              <Text className="text-sm font-bold text-success">{planLabel(nextDate)}</Text>
+              <Text className="text-footnote font-bold text-success">{planLabel(nextDate)}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
@@ -171,7 +191,7 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
               hitSlop={8}
               accessibilityRole="button"
             >
-              <Text className="text-sm font-semibold text-success">{t("Écrire un mot")}</Text>
+              <Text className="text-footnote font-semibold text-success">{t("Écrire un mot")}</Text>
             </TouchableOpacity>
           </View>
         ) : null}
@@ -185,7 +205,7 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
           hitSlop={8}
           accessibilityRole="button"
         >
-          <Text className="text-sm font-bold text-success">{t("Écrire")}</Text>
+          <Text className="text-footnote font-bold text-success">{t("Écrire")}</Text>
         </TouchableOpacity>
       )}
     </View>

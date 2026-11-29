@@ -2729,4 +2729,7 @@ export const EN: Record<string, string> = {
   "{n} mois offerts": "{n} months free",
   "Près d'un mois offert": "Nearly 1 month free",
   "1 mois offert": "1 month free",
+  "Ce badge n'est plus disponible.": "This badge is no longer available.",
+  "Nouveau badge": "New badge",
+  "Avec {name}": "With {name}",
 };

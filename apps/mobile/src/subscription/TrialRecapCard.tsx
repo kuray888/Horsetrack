@@ -81,8 +81,8 @@ export function TrialRecapCard() {
       <View className="gap-3 rounded-card bg-surface p-5 shadow-card">
         <View className="flex-row items-start gap-2">
           <View className="flex-1 gap-1">
-            <Text className="text-xs font-bold uppercase tracking-wide text-link">{t("Ton mois Premium")}</Text>
-            <Text className="text-lg font-display text-text">
+            <Text className="text-caption font-bold uppercase tracking-wide text-link">{t("Ton mois Premium")}</Text>
+            <Text className="text-body font-display text-text">
               {recap.renews ? t("Ton essai se termine {when}", { when }) : t("Premium s'arrête {when}", { when })}
             </Text>
           </View>
@@ -114,12 +114,12 @@ export function TrialRecapCard() {
         ) : null}
 
         {recap.renews ? (
-          <Text className="text-sm text-muted">
+          <Text className="text-footnote text-muted">
             {t("Premium continue ensuite tout seul : tes rappels, ton historique complet et le coach restent là.")}
           </Text>
         ) : (
           <>
-            <Text className="text-sm text-muted">
+            <Text className="text-footnote text-muted">
               {t("Ensuite, retour au gratuit : tes données restent, mais les rappels de soins, l'historique complet et le coach s'arrêtent.")}
             </Text>
             <PrimaryButton

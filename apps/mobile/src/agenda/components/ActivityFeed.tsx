@@ -33,7 +33,7 @@ export function ActivityFeed({
         <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
           <MaterialCommunityIcons name="history" size={22} color={colors.textMuted} />
         </View>
-        <Text className="text-center text-sm text-muted">{emptyMessage}</Text>
+        <Text className="text-center text-footnote text-muted">{emptyMessage}</Text>
       </View>
     );
   }
@@ -46,14 +46,14 @@ export function ActivityFeed({
             <MaterialCommunityIcons name={entry.icon} size={18} color={entry.iconColor} />
           </View>
           <View className="flex-1 gap-0.5">
-            <Text className="text-sm font-bold text-text">{entry.title}</Text>
+            <Text className="text-footnote font-bold text-text">{entry.title}</Text>
             {entry.subtitle ? (
-              <Text className="text-xs text-muted" numberOfLines={1}>
+              <Text className="text-caption text-muted" numberOfLines={1}>
                 {entry.subtitle}
               </Text>
             ) : null}
           </View>
-          <Text className="text-xs text-muted">{formatDate(entry.date)}</Text>
+          <Text className="text-caption text-muted">{formatDate(entry.date)}</Text>
         </View>
       ))}
       {hidden > 0 ? (
