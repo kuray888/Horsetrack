@@ -2,7 +2,6 @@ import { memo, useMemo, useState } from "react";
 import { useStableCallbacks } from "@/hooks/useStableCallbacks";
 import { Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
@@ -29,6 +28,7 @@ import { useFreeTier } from "@/subscription/useFreeTier";
 import { OlderHistoryCard } from "@/subscription/OlderHistoryCard";
 import { EmptyStateButton } from "@/components/EmptyStateButton";
 import { BackToHorseChip } from "@/horses/components/BackToHorseChip";
+import { EmptyIllustration } from "@/components/EmptyIllustration";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -46,7 +46,6 @@ const JOURNAL_PAGE_SIZE = 25;
  * override explicite si le filtre est posé, sinon même fallback qu'avant sur
  * le cheval globalement sélectionné). */
 function JournalScreen() {
-  const colors = useThemeColors();
   const { horses, selectedHorse } = useHorses();
   const { journal, addJournalEntry, updateJournalEntry, removeJournalEntryUndoable } = useAgenda();
   const toast = useToast();
@@ -219,10 +218,8 @@ function JournalScreen() {
 
       {sortedJournal.length === 0 ? (
         <FadeInView delay={120}>
-          <View className={`${CARD} items-center gap-2`}>
-            <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-              <MaterialCommunityIcons name="notebook-outline" size={22} color={colors.textMuted} />
-            </View>
+          <View className={`${CARD} items-center gap-3`}>
+            <EmptyIllustration art="journal" />
             <Text className="text-center text-sm text-muted">
               {filterHorse
                 ? t("Aucun souvenir pour {name} pour l'instant.", { name: filterHorse.name })

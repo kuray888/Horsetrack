@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { HorseMilestonesCard } from "@/horses/components/HorseMilestonesCard";
 import { WeekRecapCard } from "@/today/components/TodayCards";
 import { LivingHorseView } from "@/horses/components/LivingHorseCard";
+import { EmptyIllustration } from "@/components/EmptyIllustration";
 
 /**
  * Aperçu de composants avec des données de démonstration, pour les vérifier
@@ -38,6 +39,12 @@ export default function DevPreview() {
         <LivingHorseView name="Ulysse" coat="alezan" result={{ mood: "calme", streakWeeks: 2, daysSinceActivity: 3 }} onPlan={() => {}} onChooseCoat={() => {}} />
         <LivingHorseView name="Câline" coat="noir" result={{ mood: "attend", streakWeeks: 0, daysSinceActivity: 6 }} onPlan={() => {}} />
         <WeekRecapCard done={2} total={3} streak={9} jokers={1} horseName="Ulysse" />
+        {/* États vides illustrés (cf. components/EmptyIllustration.tsx). */}
+        <View style={{ flexDirection: "row", justifyContent: "space-around" }}>
+          <EmptyIllustration art="journal" size={100} />
+          <EmptyIllustration art="planning" size={100} />
+          <EmptyIllustration art="soins" size={100} />
+        </View>
         <View>
           <HorseMilestonesCard horseId="demo" horseName="Ulysse" sessions={sessions} appointments={appointments} journal={journal} />
         </View>

@@ -14,6 +14,7 @@ import { formatWhen, weeklyRecapMessage } from "@/today/todayFormat";
 import { upcomingEventMeta } from "@/today/upcomingEventMeta";
 import { t } from "@/i18n";
 import { SectionHeader } from "@/components/SectionHeader";
+import { StreakIcon } from "@/components/StreakIcon";
 
 /** Cartes secondaires de l'Accueil, sorties de app/(tabs)/today.tsx. */
 
@@ -267,18 +268,21 @@ export function WeekRecapCard({
           <Text className="text-footnote leading-[17px] text-text">{weeklyRecapMessage(done, total)}</Text>
           {streak >= 2 ? (
             <View className="flex-row items-center gap-1">
-              <MaterialCommunityIcons name="fire" size={14} color={colors.primary} accessibilityElementsHidden />
+              <StreakIcon name="serie" size={16} color={colors.primary} />
               <Text className="flex-1 text-footnote font-semibold text-primary">
                 {streak} {t(" semaines d'affilée avec ")}{horseName ?? t("ton cheval")}
               </Text>
             </View>
           ) : null}
           {streak >= 2 && jokers > 0 ? (
-            <Text className="text-caption text-muted">
-              {jokers > 1
-                ? t("Dont {n} semaines sauvées par un fer porte-bonheur", { n: jokers })
-                : t("Dont 1 semaine sauvée par un fer porte-bonheur")}
-            </Text>
+            <View className="flex-row items-center gap-1">
+              <StreakIcon name="fer" size={16} color={colors.textMuted} />
+              <Text className="flex-1 text-caption text-muted">
+                {jokers > 1
+                  ? t("Dont {n} semaines sauvées par un fer porte-bonheur", { n: jokers })
+                  : t("Dont 1 semaine sauvée par un fer porte-bonheur")}
+              </Text>
+            </View>
           ) : null}
         </View>
       </View>

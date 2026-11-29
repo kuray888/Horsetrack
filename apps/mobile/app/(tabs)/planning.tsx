@@ -81,6 +81,7 @@ import { useToast } from "@/components/Toast";
 import { EmptyStateButton } from "@/components/EmptyStateButton";
 import { GroupLabel, SectionHeader } from "@/components/SectionHeader";
 import { BackToHorseChip } from "@/horses/components/BackToHorseChip";
+import { EmptyIllustration } from "@/components/EmptyIllustration";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -1302,10 +1303,8 @@ function PlanningScreen() {
               {/* « Rien de planifié » ne veut pas dire « rien à faire » : on
                   dit ce qui existe quand même (le passé déjà enregistré, ou
                   le filtre qui masque le reste) et ce qu'on peut faire d'ici. */}
-              <View className={`${CARD} items-center gap-2`}>
-                <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                  <MaterialCommunityIcons name="calendar-blank-outline" size={22} color={colors.textMuted} />
-                </View>
+              <View className={`${CARD} items-center gap-3`}>
+                <EmptyIllustration art="planning" />
                 <Text className="text-center text-sm text-muted">
                   {filter === "all"
                     ? done.length > 0

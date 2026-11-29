@@ -28,6 +28,7 @@ import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { hapticTap } from "@/lib/haptics";
 import { GroupLabel } from "@/components/SectionHeader";
+import { EmptyIllustration } from "@/components/EmptyIllustration";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -281,10 +282,8 @@ export default function HorseSanteScreen() {
             prochaine échéance. Tout est masqué pendant la saisie. */}
         {!showApptForm && history.length === 0 ? (
           <FadeInView delay={60}>
-            <View className={`${CARD} items-center gap-2`}>
-              <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                <MaterialCommunityIcons name="heart-pulse" size={24} color={colors.textMuted} />
-              </View>
+            <View className={`${CARD} items-center gap-3`}>
+              <EmptyIllustration art="soins" />
               <Text className="text-center text-subhead text-muted">
                 {t("Rien à afficher pour l'instant : les soins de {name} apparaîtront ici.", { name: horse.name })}
               </Text>
