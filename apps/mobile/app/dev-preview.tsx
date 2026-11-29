@@ -3,6 +3,7 @@ import { Redirect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HorseMilestonesCard } from "@/horses/components/HorseMilestonesCard";
 import { WeekRecapCard } from "@/today/components/TodayCards";
+import { LivingHorseView } from "@/horses/components/LivingHorseCard";
 
 /**
  * Aperçu de composants avec des données de démonstration, pour les vérifier
@@ -31,6 +32,11 @@ export default function DevPreview() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+        {/* Cheval vivant : les 4 humeurs, dans 4 robes (cf. horses/livingHorse.ts). */}
+        <LivingHorseView name="Ulysse" coat="bai" result={{ mood: "rayonnant", streakWeeks: 5, daysSinceActivity: 0 }} onPlan={() => {}} />
+        <LivingHorseView name="Tornado" coat="gris" result={{ mood: "content", streakWeeks: 1, daysSinceActivity: 1 }} onPlan={() => {}} />
+        <LivingHorseView name="Ulysse" coat="alezan" result={{ mood: "calme", streakWeeks: 2, daysSinceActivity: 3 }} onPlan={() => {}} onChooseCoat={() => {}} />
+        <LivingHorseView name="Câline" coat="noir" result={{ mood: "attend", streakWeeks: 0, daysSinceActivity: 6 }} onPlan={() => {}} />
         <WeekRecapCard done={2} total={3} streak={9} jokers={1} horseName="Ulysse" />
         <View>
           <HorseMilestonesCard horseId="demo" horseName="Ulysse" sessions={sessions} appointments={appointments} journal={journal} />

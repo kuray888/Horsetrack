@@ -34,6 +34,8 @@ import { PremiumNudge } from "@/subscription/PremiumNudge";
 import { FirstStepsCard, MonthlyRecapCard } from "@/components/EngagementCards";
 import { TrialRecapCard } from "@/subscription/TrialRecapCard";
 import { BillingIssueBanner } from "@/subscription/BillingIssueBanner";
+import { LivingHorseCard } from "@/horses/components/LivingHorseCard";
+import { LIVING_HORSE_ENABLED } from "@/lib/features";
 import { useCloudRefresh } from "@/lib/cloudRefresh";
 import { useAppointmentForm } from "@/agenda/hooks/useAppointmentForm";
 import { AppointmentForm } from "@/agenda/components/AppointmentForm";
@@ -417,6 +419,11 @@ function TodayScreen() {
           qui demande une action passe avant tout le reste (2026-11-15). */}
       {alerts.length > 0 ? <AlertsCard alerts={alerts} /> : null}
       {weatherWarning ? <WeatherWarningBanner warning={weatherWarning} /> : null}
+
+      {/* Cheval vivant (1.5.0, éteint par défaut) : son humeur de la semaine,
+          sous ce qui demande une action (cf. horses/livingHorse.ts). */}
+      {/* Rien de prévu : « Aujourd'hui » propose déjà de planifier, pas de doublon. */}
+      {LIVING_HORSE_ENABLED && horse ? <LivingHorseCard horse={horse} hideAction={todayEvents.length === 0 && !nextEvent} /> : null}
 
       {firstSteps}
 
