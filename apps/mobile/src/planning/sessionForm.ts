@@ -111,3 +111,21 @@ export function formFromSession(session: TrainingSession): SessionForm {
     riderOther: !session.riderUserId && !!session.riderName,
   };
 }
+
+/**
+ * Formulaire de « Planifier la prochaine » (cf. sessions/nextSession.ts) :
+ * même type, heure, durée, intensité et cavalier que la séance qui vient
+ * d'être faite, à la date proposée (aujourd'hui si elle est illisible) ; ni notes ni récurrence, et toujours
+ * « à faire ». `isoDate` : AAAA-MM-JJ (date locale), ignorée si invalide.
+ */
+export function nextFormFrom(session: TrainingSession, isoDate: string | undefined): SessionForm {
+  const m = isoDate ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate) : null;
+  const date = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  return {
+    ...formFromSession(session),
+    date: date && !Number.isNaN(date.getTime()) ? date : new Date(),
+    notes: "",
+    completed: false,
+    horseIds: session.horseId ? [session.horseId] : [],
+  };
+}

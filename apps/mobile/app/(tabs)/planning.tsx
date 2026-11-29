@@ -39,7 +39,7 @@ import {
 } from "@/sessions/stats";
 import { AddToggle } from "@/components/FormChips";
 import { addMonths, dayHeaderLabel, groupByDay, startOfMonth } from "@/planning/calendar";
-import { durationFor, emptyForm, formFromSession, type SessionForm } from "@/planning/sessionForm";
+import { durationFor, emptyForm, formFromSession, nextFormFrom, type SessionForm } from "@/planning/sessionForm";
 import { MonthGrid } from "@/planning/components/MonthGrid";
 import { SessionFormCard } from "@/planning/components/SessionFormCard";
 import { assignableRiders, riderColumns } from "@/planning/riders";
@@ -225,6 +225,8 @@ function PlanningScreen() {
     ts: openFormTs,
     focus: focusParam,
     horse: focusHorseParam,
+    from: nextFromParam,
+    date: nextDateParam,
   } = useLocalSearchParams<{
     filter?: string;
     openForm?: string;
@@ -235,6 +237,11 @@ function PlanningScreen() {
     focus?: string;
     /** Cheval de cet événement, pour cadrer le filtre dessus. */
     horse?: string;
+    /** « Planifier la prochaine » (cf. sessions/nextSession.ts) : séance
+     * dont on reprend le type, l'heure, la durée et l'intensité… */
+    from?: string;
+    /** …et date proposée (AAAA-MM-JJ). */
+    date?: string;
   }>();
   const initialFilter = PLANNING_FILTER_VALUES.includes(filterParam as PlanningFilterValue)
     ? (filterParam as PlanningFilterValue)
@@ -288,7 +295,14 @@ function PlanningScreen() {
       // pour le cheval actif — pas pour toute l'écurie si la vue « Tous »
       // était restée sélectionnée depuis une visite précédente.
       setFilterHorseId(selectedHorse?.id ?? null);
-      openCreateForm();
+      const from = nextFromParam ? sessions.find((x) => x.id === nextFromParam) : undefined;
+      if (from) {
+        const next = nextFormFrom(from, nextDateParam);
+        if (from.horseId) setFilterHorseId(from.horseId);
+        openCreateForm(next.date ?? undefined, next);
+      } else {
+        openCreateForm();
+      }
     } else if (requested) {
       setFilterHorseId(selectedHorse?.id ?? null);
       setPendingOpenForm(requested);
@@ -702,9 +716,10 @@ function PlanningScreen() {
     }
   }
 
-  function openCreateForm(date?: Date) {
+  function openCreateForm(date?: Date, prefill?: SessionForm) {
     setEditingId(null);
-    setForm(date ? { ...emptyForm(), date } : emptyForm());
+    const base = prefill ?? emptyForm();
+    setForm(date ? { ...base, date } : base);
     setShowSessionDetails(false);
     setShowForm(true);
   }

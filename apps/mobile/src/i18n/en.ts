@@ -2710,4 +2710,7 @@ export const EN: Record<string, string> = {
   "Séances, kilomètres, plus longue série et photo de l'année, en story à partager.": "Sessions, kilometres, longest streak and photo of the year, as a story to share.",
   "{horseName} est dans ton écurie": "{horseName} is in your stable",
   "Le coach prépare sa réponse…": "The coach is preparing an answer…",
+  "Planifier demain": "Plan tomorrow",
+  "Planifier {day}": "Plan {day}",
+  "Écrire un mot": "Write a note",
 };

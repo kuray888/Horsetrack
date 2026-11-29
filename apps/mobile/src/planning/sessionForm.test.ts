@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { OTHER_OPTION } from "@/onboarding/options";
-import { allowsFullDay, durationFor, emptyForm, formFromSession } from "@/planning/sessionForm";
+import { allowsFullDay, durationFor, emptyForm, formFromSession, nextFormFrom } from "@/planning/sessionForm";
 import type { TrainingSession } from "@/sessions/store";
 
 describe("durationFor", () => {
@@ -39,5 +39,33 @@ describe("allowsFullDay / formFromSession", () => {
     expect(formFromSession({ ...base, activityType: "liberte", durationMinutes: null } as TrainingSession).fullDay).toBe(true);
     expect(formFromSession({ ...base, activityType: "liberte", durationMinutes: 30 } as TrainingSession).fullDay).toBe(false);
     expect(emptyForm().fullDay).toBe(false);
+  });
+});
+
+describe("nextFormFrom", () => {
+  const done = {
+    id: "s1",
+    horseId: "h1",
+    activityType: "plat",
+    customActivityLabel: null,
+    date: new Date(2026, 10, 20),
+    time: "18:00",
+    durationMinutes: 60,
+    intensity: "high",
+    notes: "Super séance",
+    completed: true,
+  } as unknown as TrainingSession;
+
+  it("reprend type, heure, durée et intensité, à la date proposée, à faire et sans notes", () => {
+    const f = nextFormFrom(done, "2026-11-23");
+    expect(f.date).toEqual(new Date(2026, 10, 23));
+    expect([f.activityType, f.time, f.durationMinutes, f.intensity]).toEqual(["plat", "18:00", 60, "high"]);
+    expect(f.completed).toBe(false);
+    expect(f.notes).toBe("");
+    expect(f.horseIds).toEqual(["h1"]);
+  });
+
+  it("une date illisible donne aujourd'hui, jamais la date de la séance faite", () => {
+    expect(nextFormFrom(done, "n'importe quoi").date?.getTime()).not.toBe(done.date.getTime());
   });
 });

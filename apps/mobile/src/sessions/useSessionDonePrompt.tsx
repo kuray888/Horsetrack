@@ -12,11 +12,14 @@ import { BadgeMedal } from "@/horses/components/HorseMilestonesCard";
 import { useAgenda } from "@/agenda/store";
 import { useHorses } from "@/horses/store";
 import { track } from "@/lib/analytics";
-import { t } from "@/i18n";
+import { suggestNextSession } from "@/sessions/nextSession";
+import { isoDay, WEEK_DAYS_FULL } from "@/lib/dateFormat";
+import { LANG, t } from "@/i18n";
 
 /** Combien de temps l'invite reste à l'écran. Assez pour être vue et
- * comprise, assez peu pour ne pas encombrer un écran qu'on parcourt. */
-const PROMPT_MS = 8000;
+ * comprise (deux actions possibles), assez peu pour ne pas encombrer un
+ * écran qu'on parcourt. */
+const PROMPT_MS = 10000;
 
 /**
  * « Séance faite ✓ — un mot dessus ? »
@@ -30,6 +33,10 @@ const PROMPT_MS = 8000;
  * geste d'un seul appui, l'invite s'efface toute seule, et rien n'est créé
  * tant que l'utilisateur ne l'a pas remplie (cf. app/session-note-modal.tsx).
  * Elle n'apparaît qu'en cochant — décocher une séance ne propose rien.
+ *
+ * Elle propose aussi « Planifier {jour} » quand aucune séance n'est prévue
+ * pour ce cheval (cf. sessions/nextSession.ts) : c'est l'instant où l'on
+ * pense à la suivante, et la séance planifiée apporte son propre rappel.
  */
 export function useSessionDonePrompt() {
   const { toggleCompleted } = useSessions();
@@ -97,6 +104,13 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
     return unlocked ?? null;
   });
   const horseName = horses.find((h) => h.id === session.horseId)?.name;
+  // Calculée une fois, au montage : la séance qu'on planifierait ensuite ne
+  // doit pas faire disparaître le bouton pendant qu'on le touche.
+  const [nextDate] = useState(() => suggestNextSession(session, sessions));
+  useEffect(() => {
+    if (nextDate) track("next_session_suggested", { gap_days: Math.round((nextDate.getTime() - session.date.getTime()) / 86_400_000) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     if (milestone) track("milestone_unlocked", { milestone: milestone.id });
   }, [milestone]);
@@ -112,7 +126,7 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
 
   return (
     <View
-      className={`flex-row items-center gap-2.5 rounded-card p-3.5 ${weekComplete ? "bg-success/25" : "bg-success/15"}`}
+      className={`flex-row items-center gap-3 rounded-card p-4 ${weekComplete ? "bg-success/25" : "bg-success/15"}`}
       accessibilityLiveRegion="polite"
     >
       <Animated.View style={{ transform: [{ scale }] }}>
@@ -125,19 +139,65 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
           <MaterialCommunityIcons name="check-circle" size={20} color={colors.success} />
         )}
       </Animated.View>
-      <Text className={`flex-1 text-sm text-text ${weekComplete ? "font-semibold" : ""}`}>
-        {text} {t(" Un mot dessus ?")}
-      </Text>
-      <TouchableOpacity
-        onPress={() => {
-          onDismiss();
-          router.push(`/session-note-modal?sessionId=${session.id}`);
-        }}
-        hitSlop={8}
-        accessibilityRole="button"
-      >
-        <Text className="text-sm font-bold text-success">{t("Écrire")}</Text>
-      </TouchableOpacity>
+      <View className="flex-1 gap-2">
+        <Text className={`text-sm text-text ${weekComplete ? "font-semibold" : ""}`}>
+          {text}
+          {nextDate ? "" : t(" Un mot dessus ?")}
+        </Text>
+        {nextDate ? (
+          <View className="flex-row flex-wrap gap-4">
+            <TouchableOpacity
+              onPress={() => {
+                hapticTap();
+                track("next_session_planned", {});
+                onDismiss();
+                router.navigate({
+                  pathname: "/(tabs)/planning",
+                  params: { openForm: "session", from: session.id, date: isoDay(nextDate), ts: String(Date.now()) },
+                });
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+              className="flex-row items-center gap-1"
+            >
+              <MaterialCommunityIcons name="calendar-plus" size={16} color={colors.success} />
+              <Text className="text-sm font-bold text-success">{planLabel(nextDate)}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                onDismiss();
+                router.push(`/session-note-modal?sessionId=${session.id}`);
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+            >
+              <Text className="text-sm font-semibold text-success">{t("Écrire un mot")}</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+      </View>
+      {nextDate ? null : (
+        <TouchableOpacity
+          onPress={() => {
+            onDismiss();
+            router.push(`/session-note-modal?sessionId=${session.id}`);
+          }}
+          hitSlop={8}
+          accessibilityRole="button"
+        >
+          <Text className="text-sm font-bold text-success">{t("Écrire")}</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
+}
+
+/** « Planifier demain » ou « Planifier jeudi » (la date suggérée est dans
+ * les 7 jours, le jour de la semaine suffit). */
+function planLabel(date: Date): string {
+  const now = new Date();
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  if (date.getTime() === tomorrow.getTime()) return t("Planifier demain");
+  const day = WEEK_DAYS_FULL[(date.getDay() + 6) % 7];
+  return t("Planifier {day}", { day: LANG === "fr" ? day.toLowerCase() : day });
 }

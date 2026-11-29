@@ -105,6 +105,8 @@ export type AnalyticsEvent =
   | "monthly_recap_shared"
   | "milestone_shared"
   | "milestone_unlocked"
+  | "next_session_suggested"
+  | "next_session_planned"
   | "app_recommended"
   | "review_prompt_requested"
   | "support_contacted"
