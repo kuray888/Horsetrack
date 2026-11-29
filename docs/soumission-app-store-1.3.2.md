@@ -12,7 +12,14 @@ inchangés (cf. `soumission-app-store-1.3.0.md`). Aucune nouvelle donnée collec
   parrainage.
 - Gratuit pour tous (il était Premium pour les comptes gratuits créés depuis le 20/11). Budget de l'année et
   comparaison avec l'année d'avant : Premium, en aperçu verrouillé.
-- Partager un écran compte comme un moment positif pour la demande d'avis (plafonds inchangés).
+- Partager un écran compte comme un moment positif pour la demande d'avis (plafonds inchangés). Note : iOS ne dit pas si la
+  feuille de partage a été annulée, le moment compte donc aussi dans ce cas (sans risque, grâce aux plafonds).
+- Une notification par an « Ton année {année} avec {cheval} est prête » : le 2 décembre à 18 h, ou le lendemain
+  à 18 h si l'app est ouverte plus tard ; jamais après le 10 janvier ; seulement si les notifications sont déjà
+  autorisées et que l'année a de quoi faire un bilan ; annulée dès que le Wrapped est ouvert.
+- `horsetrack://wrapped` sans cheval précisé (lien de l'événement in-app) ouvre le premier cheval à soi.
+
+**Version gelée le 29/11 au soir : plus rien n'entre dans la 1.3.2.**
 
 ## Nouveautés (FR)
 
@@ -81,5 +88,8 @@ Repartager les stories des utilisateurs qui identifient le compte : c'est la bou
 2. Ton accord pour pousser `release/1.3.2` et lancer le build EAS (`eas build --platform ios --profile production --auto-submit`).
 3. TestFlight : ouvrir le Wrapped depuis l'Accueil avec ton compte, avancer, reculer, partager un écran, vérifier
    le code de parrainage en bas de l'image, et l'écran budget (Premium) avec un compte gratuit.
+   Puis : ouvrir `horsetrack://wrapped` dans Safari sur l'iPhone (le Wrapped de ton premier cheval doit s'ouvrir) ;
+   la notification arrive le lendemain à 18 h si tu ne l'as pas encore ouvert — pour la voir, installe le build,
+   ouvre l'Accueil SANS ouvrir le Wrapped, et attends 18 h le lendemain.
 4. App Store Connect : version 1.3.2, nouveautés, notes, événement in-app, texte promotionnel, capture.
 5. En janvier : retirer la capture et remettre le texte promotionnel ; la 1.4.0 garde le Wrapped jusqu'au 15/01.

@@ -119,13 +119,16 @@ export default function WrappedScreen() {
     };
   }, [year]);
 
+  // Une fois, dès que les données sont là (ouverture à froid depuis une
+  // notification ou l'événement in-app : les chevaux peuvent arriver après).
+  const openedRef = useRef(false);
   useEffect(() => {
-    if (data) track("wrapped_opened", { year, slides: data.slides.length });
+    if (!data || openedRef.current) return;
+    openedRef.current = true;
+    track("wrapped_opened", { year, slides: data.slides.length });
     // Ouvert : la notification « Ton année est prête » n'a plus lieu d'être.
-    if (data && !devWrappedInput(year)) void markWrappedOpened(year);
-    // Une fois à l'ouverture.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!devWrappedInput(year)) void markWrappedOpened(year);
+  }, [data, year]);
   useEffect(() => {
     if (slide?.id === "end") track("wrapped_completed", { year, slides: slides.length });
   }, [slide?.id, year, slides.length]);
