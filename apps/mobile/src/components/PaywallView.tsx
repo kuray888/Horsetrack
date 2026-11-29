@@ -545,6 +545,8 @@ export function PaywallView({
 
   // Lu une fois par montage : la variante ne change pas pendant l'affichage.
   const [focused] = useState(() => variant("paywall_layout") === "focused");
+  const [annualFirst] = useState(() => variant("paywall_plans") === "annual_first");
+  const [allPlans, setAllPlans] = useState(false);
   const copy = paywallCopy(placement, horseNames, leadBenefit);
   // Variante « focused » : 3 bénéfices, pour que les formules soient visibles
   // sans faire défiler malgré la grande photo (le reste est dans le comparatif).
@@ -726,6 +728,21 @@ export function PaywallView({
           selected={period === "ANNUAL"}
           onPress={() => selectPeriod("ANNUAL")}
         />
+        {annualFirst && !allPlans && currentPeriod !== "MONTHLY" && period !== "MONTHLY" ? (
+          <TouchableOpacity
+            testID="paywall-all-plans"
+            onPress={() => {
+              animateNextLayout();
+              setAllPlans(true);
+              track("paywall_all_plans_tapped", { placement });
+            }}
+            accessibilityRole="button"
+            hitSlop={8}
+            className="items-center py-1"
+          >
+            <Text className="text-sm font-semibold text-link">{t("Voir toutes les formules")}</Text>
+          </TouchableOpacity>
+        ) : (
         <PlanCard
           testID="paywall-plan-monthly"
           label={t("Mensuel")}
@@ -736,6 +753,7 @@ export function PaywallView({
           selected={period === "MONTHLY"}
           onPress={() => selectPeriod("MONTHLY")}
         />
+        )}
       </View>
   );
 

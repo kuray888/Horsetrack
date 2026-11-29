@@ -2705,4 +2705,5 @@ export const EN: Record<string, string> = {
   "Même sous la pluie": "Even in the rain",
   "Aux aurores": "At the crack of dawn",
   "Nouveau badge{v} : {v2}": "New badge{v}: {v2}",
+  "Voir toutes les formules": "See all plans",
 };

@@ -113,6 +113,7 @@ export type AnalyticsEvent =
   | "wrapped_opened"
   | "wrapped_completed"
   | "wrapped_shared"
+  | "paywall_all_plans_tapped"
   | "referral_shared"
   | "referral_claimed"
   | "calendar_event_added"

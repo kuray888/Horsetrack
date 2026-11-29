@@ -37,6 +37,13 @@ export const EXPERIMENTS = {
    * mentions légales et sortie gratuite identiques au témoin. À juger sur
    * paywall_viewed → purchase_completed, par placement. */
   paywall_layout: { variants: ["control", "focused"], enabled: true },
+
+  /** Annuel seul au premier coup d'œil, le mensuel derrière « Voir toutes
+   * les formules » (cas publié par RevenueCat : +15 à 20 % d'annuel). Prix,
+   * essai et mentions identiques au témoin. Éteint : à allumer quand
+   * `paywall_layout` est tranché (deux tests à la fois diluent les chiffres
+   * à notre volume). À juger sur purchase_completed et la part d'annuel. */
+  paywall_plans: { variants: ["control", "annual_first"], enabled: false },
 } as const satisfies Record<string, ExperimentDef>;
 
 export type ExperimentKey = keyof typeof EXPERIMENTS;
