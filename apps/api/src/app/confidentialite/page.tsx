@@ -189,6 +189,11 @@ export default function ConfidentialitePage() {
         <li>Fournir les fonctionnalités de suivi de l&apos;Application (planning, agenda, journal, coffre-fort, finances, objectifs).</li>
         <li>Envoyer les rappels et notifications que vous avez programmés (push et email), et les emails liés à un partage de cheval que vous initiez.</li>
         <li>
+          Vous envoyer quelques emails d&apos;accompagnement sur l&apos;Application (bienvenue, conseil pour noter un premier soin,
+          nouvelles après deux semaines sans activité), au plus un par jour. Chaque email contient un lien de désinscription
+          en un clic.
+        </li>
+        <li>
           Permettre le partage d&apos;un cheval avec une demi-pension ou un coach que vous invitez, et les échanges dans
           le fil de ce cheval (avec notification des participants, et traitement des signalements sous 24 h).
         </li>
@@ -233,8 +238,8 @@ export default function ConfidentialitePage() {
           <tr>
             <td><strong>Resend</strong></td>
             <td>
-              Envoi des emails de rappel de rendez-vous, d&apos;invitation à partager un cheval, et de sécurité en
-              balade (lien de suivi, alerte)
+              Envoi des emails de rappel de rendez-vous, d&apos;invitation à partager un cheval, de sécurité en
+              balade (lien de suivi, alerte) et d&apos;accompagnement (bienvenue, conseils)
             </td>
             <td>
               Adresse email du destinataire, contenu de l&apos;email (nom du cheval, type de rendez-vous ou

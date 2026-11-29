@@ -13,12 +13,17 @@ const resend = apiKey ? new Resend(apiKey) : null;
  * DNS) tant qu'un domaine "horsetrack" n'est pas configuré et vérifié. */
 const FROM = process.env.RESEND_FROM_EMAIL || "Horsetrack <onboarding@resend.dev>";
 
-export async function sendEmail(to: string, subject: string, body: string): Promise<boolean> {
+export async function sendEmail(
+  to: string,
+  subject: string,
+  body: string,
+  headers?: Record<string, string>
+): Promise<boolean> {
   if (!resend) {
     console.warn("[resend] RESEND_API_KEY absent — email non envoyé (no-op) :", { to, subject });
     return false;
   }
-  const { error } = await resend.emails.send({ from: FROM, to, subject, text: body });
+  const { error } = await resend.emails.send({ from: FROM, to, subject, text: body, ...(headers ? { headers } : {}) });
   if (error) {
     console.error("[resend] échec d'envoi :", error);
     return false;
