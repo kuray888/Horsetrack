@@ -577,7 +577,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             iconColor={colors.accent}
             title={t("Bilan {year}", { year: reviewYear })}
             value={t("Ton année avec {name}, à partager", { name: horse.name })}
-            onPress={() => router.push(`/horse/${horse.id}/annee?year=${reviewYear}`)}
+            onPress={() => router.push({ pathname: "/wrapped", params: { id: horse.id, year: String(reviewYear) } })}
           />
         </FadeInView>
       ) : null}
@@ -640,7 +640,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
               iconColor={colors.accent}
               title={t("Bilan {year}", { year: reviewYear })}
               value={t("Ton année avec {name}, à partager", { name: horse.name })}
-              onPress={() => router.push(`/horse/${horse.id}/annee?year=${reviewYear}`)}
+              onPress={() => router.push({ pathname: "/wrapped", params: { id: horse.id, year: String(reviewYear) } })}
             />
           ) : null}
         </HorseModuleGroup>

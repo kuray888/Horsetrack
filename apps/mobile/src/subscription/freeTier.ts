@@ -12,7 +12,9 @@
  *   appareils par la synchro (cf. lib/cloudSync.ts, lignes disparues).
  * - Objectifs : 1 à la fois (aussi appliqué côté serveur, trigger
  *   `goals_free_limit` de rls.sql, section objectifs-gratuits).
- * - « Mon année » : Premium.
+ * - « Mon année » : GRATUITE pour tous depuis la 1.3.2 (Wrapped, décision du
+ *   2026-11-29) ; seuls son budget détaillé et la comparaison avec l'année
+ *   d'avant sont Premium (cf. review/wrapped.ts).
  */
 
 /** Doit rester identique à la date de `rider_free_tier_restricted`

@@ -27,7 +27,7 @@ export function YearReviewBanner({ horse, year }: { horse: Horse; year: number }
       <TouchableOpacity
         accessibilityRole="button"
         activeOpacity={0.85}
-        onPress={() => router.push({ pathname: "/horse/[id]/annee", params: { id: horse.id, year: String(year) } })}
+        onPress={() => router.push({ pathname: "/wrapped", params: { id: horse.id, year: String(year) } })}
         className="flex-row items-center gap-3 rounded-card bg-surface p-4 shadow-card"
       >
         <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
