@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { wrappedReminderTrigger, wrappedSeasonYear, wrappedUrl } from "@/review/wrappedReminderLogic";
+import { isInternalRoute } from "@/lib/notificationLinks";
 
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m, d, h);
 
@@ -18,7 +19,9 @@ describe("wrappedReminderTrigger", () => {
     expect(wrappedSeasonYear(at(2027, 0, 5))).toBe(2026);
     expect(wrappedSeasonYear(at(2026, 11, 5))).toBe(2026);
   });
-  it("ouvre le Wrapped du bon cheval", () => {
-    expect(wrappedUrl("h 1", 2026)).toBe("/wrapped?id=h%201&year=2026");
+  it("ouvre le Wrapped du bon cheval, par un chemin accepté par le routeur des notifications", () => {
+    const url = wrappedUrl("3f2a9c1e-7b4d-4e2a-9c1e-7b4d4e2a9c1e", 2026);
+    expect(url).toBe("/wrapped?id=3f2a9c1e-7b4d-4e2a-9c1e-7b4d4e2a9c1e&year=2026");
+    expect(isInternalRoute(url)).toBe(true);
   });
 });
