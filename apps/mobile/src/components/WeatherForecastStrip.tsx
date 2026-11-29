@@ -74,7 +74,7 @@ export function WeatherForecastStrip() {
       horizontal
       showsHorizontalScrollIndicator={false}
       className="-mx-5 -my-2"
-      contentContainerClassName="gap-2.5 px-5 py-2"
+      contentContainerClassName="gap-3 px-5 py-2"
     >
       {forecast.map((day, i) => (
         <View

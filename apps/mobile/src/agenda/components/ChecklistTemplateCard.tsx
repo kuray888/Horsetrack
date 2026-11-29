@@ -13,7 +13,7 @@ import { animateNextLayout } from "@/lib/motion";
 import { t } from "@/i18n";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface px-3 py-2.5 text-sm text-text";
+const INPUT = "rounded-card border border-border bg-surface px-3 py-3 text-sm text-text";
 
 /** Checklist type des concours : on la règle une fois, et « Enregistrer »
  * l'applique à TOUS les concours à venir (cf. saveChecklistTemplate dans
@@ -89,7 +89,7 @@ export function ChecklistTemplateCard({
             activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityLabel={t("Modifier la checklist des concours")}
-            className="flex-row items-center gap-1.5 rounded-full border border-border px-3.5 py-2"
+            className="flex-row items-center gap-2 rounded-full border border-border px-4 py-2"
           >
             <MaterialCommunityIcons name="pencil-outline" size={15} color={colors.textMuted} accessibilityElementsHidden />
             <Text className="text-sm font-semibold text-text">{t("Modifier")}</Text>

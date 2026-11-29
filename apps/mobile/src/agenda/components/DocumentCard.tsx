@@ -108,7 +108,7 @@ export function DocumentCard({
               <Text className="text-center text-xs font-semibold text-link">{t("Toucher pour ouvrir en grand")}</Text>
             </TouchableOpacity>
           ) : (
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="paperclip" size={15} color={colors.textMuted} />
               <Text className="text-sm text-muted">{t("Aucun fichier joint")}</Text>
             </View>

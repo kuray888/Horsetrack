@@ -207,7 +207,7 @@ export default function CoachScreen() {
         <>
           {status && !status.available ? (
             <FadeInView delay={30}>
-              <View className="flex-row items-center gap-2.5 rounded-card bg-warning/15 p-3.5">
+              <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
                 <MaterialCommunityIcons name="pause-circle-outline" size={18} color={colors.warning} />
                 <Text className="flex-1 text-footnote text-text">{t("Le coach fait une pause pour le moment. Réessaie plus tard.")}</Text>
               </View>
@@ -236,7 +236,7 @@ export default function CoachScreen() {
                     accessibilityRole="button"
                     onPress={() => void send(ex)}
                     disabled={asking}
-                    className="rounded-full bg-highlight px-3 py-1.5"
+                    className="rounded-full bg-highlight px-3 py-2"
                   >
                     <Text className="text-caption font-semibold text-primary">{ex}</Text>
                   </TouchableOpacity>
@@ -256,7 +256,7 @@ export default function CoachScreen() {
                   accessibilityRole="button"
                   onPress={() => void send(question)}
                   disabled={asking || question.trim().length < 2}
-                  className={`flex-row items-center gap-1.5 rounded-full px-4 py-2 ${question.trim().length < 2 ? "bg-border" : "bg-primary"}`}
+                  className={`flex-row items-center gap-2 rounded-full px-4 py-2 ${question.trim().length < 2 ? "bg-border" : "bg-primary"}`}
                 >
                   <Text className={`text-footnote font-bold ${question.trim().length < 2 ? "text-muted" : "text-on-primary"}`}>{t("Demander")}</Text>
                 </TouchableOpacity>
@@ -296,7 +296,7 @@ export default function CoachScreen() {
                   <TouchableOpacity
                     accessibilityRole="button"
                     onPress={() => void Linking.openURL(telUrl(vet.phone)!)}
-                    className="flex-row items-center gap-1.5 self-start rounded-full border border-danger bg-danger/15 px-4 py-2"
+                    className="flex-row items-center gap-2 self-start rounded-full border border-danger bg-danger/15 px-4 py-2"
                   >
                     <MaterialCommunityIcons name="phone" size={16} color={colors.danger} />
                     <Text className="text-footnote font-bold text-danger">{t("Appeler {name}", { name: vet.name })}</Text>

@@ -120,7 +120,7 @@ export function WinbackCard() {
         disabled={busy}
         activeOpacity={0.85}
         accessibilityRole="button"
-        className="items-center rounded-full bg-surface p-3.5"
+        className="items-center rounded-full bg-surface p-4"
       >
         <Text className="text-base font-bold text-primary">{busy ? t("Vérification…") : t("En profiter")}</Text>
       </TouchableOpacity>

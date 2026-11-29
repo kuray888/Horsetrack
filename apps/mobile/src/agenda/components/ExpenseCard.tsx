@@ -53,7 +53,7 @@ export function ExpenseCard({
         <View className="mt-4 gap-2 border-t border-border pt-4">
           {expense.notes ? <Text className="text-sm text-muted">{expense.notes}</Text> : null}
           {linkedAppointment ? (
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="link-variant" size={15} color={colors.textMuted} />
               <Text className="text-sm text-text">
                 {t("Lié à ")}{linkedAppointment.title} ({formatDate(linkedAppointment.date)})
@@ -62,8 +62,8 @@ export function ExpenseCard({
           ) : null}
           {expense.documentId ? (
             linkedDocument ? (
-              <View className="flex-row items-center justify-between gap-1.5">
-                <View className="flex-1 flex-row items-center gap-1.5">
+              <View className="flex-row items-center justify-between gap-2">
+                <View className="flex-1 flex-row items-center gap-2">
                   <MaterialCommunityIcons name="receipt" size={15} color={colors.textMuted} />
                   <Text className="text-sm text-text">{t("Reçu : ")}{linkedDocument.name}</Text>
                 </View>
@@ -72,14 +72,14 @@ export function ExpenseCard({
                 </TouchableOpacity>
               </View>
             ) : (
-              <View className="flex-row items-center gap-1.5">
+              <View className="flex-row items-center gap-2">
                 <MaterialCommunityIcons name="lock-outline" size={15} color={colors.textMuted} />
                 <Text className="text-sm text-muted">{t("Reçu non disponible")}</Text>
               </View>
             )
           ) : (
             <Locked message={t("Joins la facture à cette dépense pour la retrouver en deux secondes")} placement="vault" feature="expense_invoice">
-              <TouchableOpacity onPress={onAttachReceipt} activeOpacity={0.7} className="flex-row items-center gap-1.5">
+              <TouchableOpacity onPress={onAttachReceipt} activeOpacity={0.7} className="flex-row items-center gap-2">
                 <MaterialCommunityIcons name="paperclip" size={15} color={colors.accent} />
                 <Text className="text-sm font-semibold text-link">{t("Joindre une facture")}</Text>
               </TouchableOpacity>

@@ -90,7 +90,7 @@ export function HorseBanner({
       ) : null}
 
       <View className="absolute inset-x-0 bottom-0 gap-1 p-4">
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <Text
             className={`flex-1 text-2xl font-display-bold ${hasPhoto ? "text-white" : "text-text"}`}
             numberOfLines={1}

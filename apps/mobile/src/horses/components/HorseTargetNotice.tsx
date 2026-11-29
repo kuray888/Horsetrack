@@ -26,7 +26,7 @@ export function HorseTargetNotice({ horseName }: { horseName: string | null | un
   if (!horseName || horses.length <= 1) return null;
   return (
     <View
-      className="flex-row items-center gap-1.5 rounded-card bg-highlight px-3 py-2"
+      className="flex-row items-center gap-2 rounded-card bg-highlight px-3 py-2"
       accessibilityLabel={t("Entrée pour {horseName}", { horseName: horseName })}
     >
       <MaterialCommunityIcons name="horse-variant" size={14} color={colors.primary} accessibilityElementsHidden />

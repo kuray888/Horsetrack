@@ -62,11 +62,11 @@ export function PlanningStatsCard({
               </View>
 
               {stats.perDiscipline.length > 0 ? (
-                <View className="gap-1.5">
+                <View className="gap-2">
                   {stats.perDiscipline.map(({ activityType, count }) => {
                     const meta = ACTIVITY_META[activityType];
                     return (
-                      <View key={activityType} className="flex-row items-center gap-2.5">
+                      <View key={activityType} className="flex-row items-center gap-3">
                         <MaterialCommunityIcons name={meta.icon} size={15} color={meta.tint} />
                         <Text className="flex-1 text-sm text-text">{meta.label}</Text>
                         <Text className="text-sm font-semibold text-text">

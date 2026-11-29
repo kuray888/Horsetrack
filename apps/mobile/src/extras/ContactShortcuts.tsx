@@ -25,7 +25,7 @@ export function ContactShortcuts({
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             onPress={() => onPick(c.name)}
-            className={`rounded-full border px-3 py-1.5 ${active ? "border-primary bg-highlight" : "border-border bg-surface"}`}
+            className={`rounded-full border px-3 py-2 ${active ? "border-primary bg-highlight" : "border-border bg-surface"}`}
           >
             <Text className={`text-sm font-semibold ${active ? "text-primary" : "text-text"}`}>{c.name}</Text>
           </TouchableOpacity>

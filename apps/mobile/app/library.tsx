@@ -19,7 +19,7 @@ import { t } from "@/i18n";
 import { ModalHeader } from "@/components/ModalHeader";
 
 const CARD = "rounded-card bg-surface p-4 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-3.5 text-base text-text";
+const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
 
 const PHASE_LABEL: Record<SessionStepPhase, string> = {
   ECHAUFFEMENT: t("Échauffement"),
@@ -144,7 +144,7 @@ export default function LibraryScreen() {
         hapticTap();
         onPress();
       }}
-      className={`rounded-full px-3 py-1.5 ${active ? "bg-primary" : "border border-border bg-surface"}`}
+      className={`rounded-full px-3 py-2 ${active ? "bg-primary" : "border border-border bg-surface"}`}
     >
       <Text className={`text-xs font-semibold ${active ? "text-on-primary" : "text-text"}`}>{label}</Text>
     </TouchableOpacity>
@@ -197,7 +197,7 @@ export default function LibraryScreen() {
                 <TouchableOpacity
                   accessibilityRole="button"
                   onPress={() => addTo(e)}
-                  className="flex-row items-center gap-1.5 self-start rounded-full bg-primary px-4 py-2"
+                  className="flex-row items-center gap-2 self-start rounded-full bg-primary px-4 py-2"
                 >
                   <MaterialCommunityIcons name="plus" size={16} color={colors.textOnPrimary} />
                   <Text className="text-sm font-bold text-on-primary">{t("Ajouter à une séance")}</Text>

@@ -48,7 +48,7 @@ export function FormDetails({
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         accessibilityLabel={open ? t("Masquer les détails") : t("Afficher les détails : {summary}", { summary: summary })}
-        className="flex-row items-center gap-1.5 py-1"
+        className="flex-row items-center gap-2 py-1"
       >
         <MaterialCommunityIcons
           name={open ? "chevron-down" : "chevron-right"}

@@ -45,7 +45,7 @@ export function PlanningFilter({
             accessibilityLabel={opt.label}
             accessibilityRole="button"
             accessibilityState={{ selected }}
-            className={`flex-row items-center gap-1.5 rounded-full border px-3.5 py-2 ${
+            className={`flex-row items-center gap-2 rounded-full border px-4 py-2 ${
               selected ? "border-primary bg-highlight" : "border-border bg-surface"
             }`}
           >

@@ -146,13 +146,13 @@ export function AppointmentCard({
       {expanded ? (
         <View className="mt-4 gap-2 border-t border-border pt-4">
           {appt.location ? (
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="map-marker-outline" size={15} color={colors.textMuted} />
               <Text className="text-sm text-text">{appt.location}</Text>
             </View>
           ) : null}
           {isConcours && appt.competitionLevel ? (
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons
                 name={appt.competitionLevel === "international" ? "earth" : "flag-outline"}
                 size={15}
@@ -164,27 +164,27 @@ export function AppointmentCard({
             </View>
           ) : null}
           {appt.professional ? (
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="account-outline" size={15} color={colors.textMuted} />
               <Text className="text-sm text-text">{appt.professional}</Text>
             </View>
           ) : null}
           {appt.cost !== null ? (
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="cash" size={15} color={colors.textMuted} />
               <Text className="text-sm text-text">{formatAmount(appt.cost, "EUR")}</Text>
             </View>
           ) : null}
           {appt.notes ? <Text className="text-sm text-muted">{appt.notes}</Text> : null}
           {appt.nextDueDate ? (
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="calendar-clock-outline" size={15} color={colors.accent} />
               <Text className="text-sm font-semibold text-link">
                 {t("Prochaine échéance : ")}{formatDate(appt.nextDueDate)} ({daysUntilLabel(appt.nextDueDate)})
               </Text>
             </View>
           ) : null}
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <MaterialCommunityIcons name="bell-outline" size={14} color={colors.textMuted} />
             <Text className="text-sm text-muted">{t("Rappel : ")}{REMINDER_META[appt.reminder].label}</Text>
           </View>
@@ -199,15 +199,15 @@ export function AppointmentCard({
               </Text>
 
               {appt.checklist.length > 0 ? (
-                <View className="gap-1.5">
+                <View className="gap-2">
                   {appt.checklist.map((item) => (
-                    <View key={item.id} className="flex-row items-center gap-2.5 py-1">
+                    <View key={item.id} className="flex-row items-center gap-3 py-1">
                       <TouchableOpacity accessibilityRole="button"
                         onPress={() => onToggleChecklistItem(item.id)}
                         disabled={readOnly}
                         accessibilityState={{ checked: item.checked, disabled: readOnly }}
                         activeOpacity={0.7}
-                        className="flex-1 flex-row items-center gap-2.5"
+                        className="flex-1 flex-row items-center gap-3"
                       >
                         <View
                           className={`h-5 w-5 items-center justify-center rounded-full border ${
@@ -409,7 +409,7 @@ function CompetitionEntryRow({
   }
 
   return (
-    <View className="gap-1.5 rounded-card border border-border p-3">
+    <View className="gap-2 rounded-card border border-border p-3">
       <View className="flex-row items-center justify-between gap-2">
         {/* Toute la ligne ouvre la modification : l'heure de passage arrive
             souvent après l'inscription à l'épreuve. */}
@@ -447,7 +447,7 @@ function CompetitionEntryRow({
             onPress={handleSave}
             disabled={!draftResult.trim()}
             activeOpacity={0.85}
-            className={`items-center rounded-full p-2.5 ${draftResult.trim() ? "bg-primary" : "border border-border"}`}
+            className={`items-center rounded-full p-3 ${draftResult.trim() ? "bg-primary" : "border border-border"}`}
           >
             <Text className={`text-sm font-bold ${draftResult.trim() ? "text-on-primary" : "text-muted"}`}>
               {t("Enregistrer")}
@@ -517,7 +517,7 @@ function CompetitionEntryEditor({
             onCancel();
           }}
           activeOpacity={0.8}
-          className="flex-1 items-center rounded-card border border-border p-2.5"
+          className="flex-1 items-center rounded-card border border-border p-3"
         >
           <Text className="text-sm font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
@@ -525,7 +525,7 @@ function CompetitionEntryEditor({
           onPress={() => cleaned && onSubmit(cleaned)}
           disabled={!cleaned}
           activeOpacity={0.85}
-          className={`flex-1 items-center rounded-card p-2.5 ${cleaned ? "bg-primary" : "border border-border"}`}
+          className={`flex-1 items-center rounded-card p-3 ${cleaned ? "bg-primary" : "border border-border"}`}
         >
           <Text className={`text-sm font-bold ${cleaned ? "text-on-primary" : "text-muted"}`}>{submitLabel}</Text>
         </TouchableOpacity>
@@ -542,7 +542,7 @@ function AddCompetitionEntryForm({ onAdd }: { onAdd: (entry: Omit<CompetitionEnt
       <TouchableOpacity accessibilityRole="button"
         onPress={() => setOpen(true)}
         activeOpacity={0.8}
-        className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-2.5"
+        className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-3"
       >
         <Text className="text-sm font-semibold text-link">{t("＋ Ajouter une épreuve")}</Text>
       </TouchableOpacity>

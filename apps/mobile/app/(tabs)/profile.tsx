@@ -687,7 +687,7 @@ function ProfileScreen() {
                   accessibilityLabel={THEME_LABELS[id]}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
-                  className="w-[30%] items-center gap-1.5"
+                  className="w-[30%] items-center gap-2"
                 >
                   <View
                     className="h-12 w-12 items-center justify-center rounded-full"

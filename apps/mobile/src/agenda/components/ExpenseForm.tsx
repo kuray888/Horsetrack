@@ -141,7 +141,7 @@ export function ExpenseForm({
       />
       <DatePickerField label={t("Date")} value={form.date} onChange={(date) => setForm((f) => ({ ...f, date }))} />
       <FormDetails open={showDetails} onToggle={() => setShowDetails((v) => !v)} summary={detailsSummary}>
-      <View className="gap-1.5">
+      <View className="gap-2">
         <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Notes (optionnel)")}</Text>
         <TextInput
           className={INPUT}

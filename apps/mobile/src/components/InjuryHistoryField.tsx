@@ -107,7 +107,7 @@ export function InjuryHistoryField({
               activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={t("Marquer {type} comme rétablie", { type: t(injury.type) })}
-              className="mt-1 flex-row items-center gap-1.5 self-start"
+              className="mt-1 flex-row items-center gap-2 self-start"
             >
               <MaterialCommunityIcons name="check-circle-outline" size={15} color={colors.success} />
               <Text className="text-sm font-semibold text-success">{t("Marquer comme rétablie")}</Text>
@@ -160,7 +160,7 @@ export function InjuryHistoryField({
             <TouchableOpacity
               onPress={resetForm}
               activeOpacity={0.8}
-              className="flex-1 items-center rounded-card border border-border p-3.5"
+              className="flex-1 items-center rounded-card border border-border p-4"
             >
               <Text className="text-sm font-semibold text-muted">{t("Annuler")}</Text>
             </TouchableOpacity>
@@ -168,7 +168,7 @@ export function InjuryHistoryField({
               onPress={saveInjury}
               disabled={!canSave}
               activeOpacity={0.85}
-              className={`flex-1 items-center rounded-card p-3.5 ${canSave ? "bg-primary" : "bg-border"}`}
+              className={`flex-1 items-center rounded-card p-4 ${canSave ? "bg-primary" : "bg-border"}`}
             >
               <Text className={`text-sm font-bold ${canSave ? "text-on-primary" : "text-muted"}`}>
                 {t("Ajouter à l'historique")}

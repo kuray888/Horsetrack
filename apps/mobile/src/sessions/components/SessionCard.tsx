@@ -157,7 +157,7 @@ export function SessionCard({
         {expanded ? (
           <View className="gap-3 border-t border-border pt-3">
             {session.intensity ? (
-              <View className="flex-row items-center gap-1.5">
+              <View className="flex-row items-center gap-2">
                 <MaterialCommunityIcons name={INTENSITY_META[session.intensity].icon.name} size={12} color={INTENSITY_META[session.intensity].icon.color} />
                 <Text className="text-sm text-muted">{t("Intensité : ")}{INTENSITY_META[session.intensity].label}</Text>
               </View>

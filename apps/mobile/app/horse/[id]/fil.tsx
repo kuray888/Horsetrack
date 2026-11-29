@@ -122,7 +122,7 @@ export default function HorseFeedScreen() {
             activeOpacity={0.85}
             className={`${CARD} gap-1`}
           >
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name={c.targetType === "session" ? "horse-variant" : "notebook-outline"} size={14} color={colors.textMuted} />
               <Text className="flex-1 text-xs text-muted" numberOfLines={1}>
                 {targetLabel(c)}

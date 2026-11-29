@@ -118,7 +118,7 @@ export default function PremiumWelcome() {
                   ? t("Active les notifications pour recevoir tes rappels de soins, et notre message avant la fin de l'essai. Sans elles, on te préviendra par email.")
                   : t("Active les notifications pour recevoir tes rappels de soins avant chaque rendez-vous.")}
               </Text>
-              <TouchableOpacity onPress={enableNotifications} activeOpacity={0.85} className="self-start rounded-full bg-primary px-5 py-2.5">
+              <TouchableOpacity onPress={enableNotifications} activeOpacity={0.85} className="self-start rounded-full bg-primary px-5 py-3">
                 <Text className="text-sm font-bold text-on-primary">{t("Activer les notifications")}</Text>
               </TouchableOpacity>
             </View>

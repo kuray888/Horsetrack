@@ -35,7 +35,7 @@ export function SyncStatusBanners({
           elle, reste tant que le problème dure. */}
       {saveFailed ? (
         <FadeInView delay={50}>
-          <View className="flex-row items-center gap-2.5 rounded-card bg-danger/15 p-3.5">
+          <View className="flex-row items-center gap-3 rounded-card bg-danger/15 p-4">
             <MaterialCommunityIcons name="content-save-off-outline" size={18} color={colors.danger} />
             <Text className="flex-1 text-sm text-text">
               {t("Tes dernières modifications n'ont pas pu être enregistrées sur cet appareil. Vérifie l'espace de stockage disponible.")}
@@ -52,7 +52,7 @@ export function SyncStatusBanners({
           plan) ; le bouton permet juste de ne pas attendre. */}
       {pendingSync > 0 ? (
         <FadeInView delay={55}>
-          <View className="flex-row items-center gap-2.5 rounded-card bg-warning/15 p-3.5">
+          <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
             <MaterialCommunityIcons name="cloud-sync-outline" size={18} color={colors.warning} />
             <Text className="flex-1 text-sm text-text">
               {pendingSync === 1
@@ -70,7 +70,7 @@ export function SyncStatusBanners({
           relecture ; le bouton relance la relecture sans attendre. */}
       {rejectedSync > 0 ? (
         <FadeInView delay={56}>
-          <View className="flex-row items-center gap-2.5 rounded-card bg-danger/15 p-3.5">
+          <View className="flex-row items-center gap-3 rounded-card bg-danger/15 p-4">
             <MaterialCommunityIcons name="cloud-alert-outline" size={18} color={colors.danger} />
             <Text className="flex-1 text-sm text-text">
               {rejectedSync === 1

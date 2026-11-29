@@ -95,7 +95,7 @@ export default function HorseWeightScreen() {
         </FadeInView>
 
         <FadeInView delay={60}>
-          <View className={`${CARD} items-center gap-1.5`}>
+          <View className={`${CARD} items-center gap-2`}>
             {horse.weightKg ? (
               <>
                 <Text className="text-4xl font-display-bold text-text">{horse.weightKg} {t(" kg")}</Text>

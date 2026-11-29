@@ -158,7 +158,7 @@ export function JournalForm({
           </TouchableOpacity>
         )}
       </Locked>
-      <View className="gap-1.5">
+      <View className="gap-2">
         <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Notes (optionnel)")}</Text>
         <TextInput
           className={INPUT}

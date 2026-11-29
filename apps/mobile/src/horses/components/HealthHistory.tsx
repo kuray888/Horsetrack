@@ -55,7 +55,7 @@ export function HealthHistory({ horse }: { horse: Horse }) {
     <View className={`${CARD} gap-4`}>
       <GroupLabel>{tr("Antécédents")}</GroupLabel>
 
-      <View className="gap-2.5">
+      <View className="gap-3">
         <View className="flex-row items-center justify-between">
           <Text className="text-sm font-semibold text-muted">{tr("Problèmes de santé connus")}</Text>
           {readOnly ? null : (
@@ -80,7 +80,7 @@ export function HealthHistory({ horse }: { horse: Horse }) {
         ) : state === "listed" ? (
           <View className="flex-row flex-wrap gap-2">
             {conditions.map((c) => (
-              <View key={c} className="rounded-full bg-highlight px-3 py-1.5">
+              <View key={c} className="rounded-full bg-highlight px-3 py-2">
                 <Text className="text-sm font-semibold text-primary">{tr(c)}</Text>
               </View>
             ))}

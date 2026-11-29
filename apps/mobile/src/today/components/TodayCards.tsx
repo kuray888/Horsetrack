@@ -79,7 +79,7 @@ export function WeatherWarningBanner({
               : {},
           })
         }
-        className="flex-row items-center gap-2.5 rounded-card bg-warning/15 p-3.5"
+        className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4"
       >
         <MaterialCommunityIcons
           name={warning.icon as keyof typeof MaterialCommunityIcons.glyphMap}
@@ -157,7 +157,7 @@ export function AlertsCard({ alerts }: { alerts: HorseAlert[] }) {
   return (
     <FadeInView delay={60}>
       <View className={`${CARD} gap-2`}>
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <MaterialCommunityIcons name="bell-alert-outline" size={16} color={colors.warning} />
           <Text className="text-xs font-bold uppercase tracking-wide text-warning">{t("À surveiller")}</Text>
         </View>
@@ -212,7 +212,7 @@ export function UpcomingCard({ events }: { events: UnifiedEvent[] }) {
                 key={event.id}
                 onPress={() => router.push({ pathname: "/(tabs)/planning", params: planningFocusParams(event) })}
                 activeOpacity={0.7}
-                className={`flex-row items-center gap-3 py-3.5 ${i > 0 ? "border-t border-border" : ""}`}
+                className={`flex-row items-center gap-3 py-4 ${i > 0 ? "border-t border-border" : ""}`}
               >
                 <View className={`h-9 w-9 items-center justify-center rounded-full ${meta.chip}`}>
                   <MaterialCommunityIcons name={meta.icon} size={18} color={meta.tint} />

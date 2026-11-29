@@ -103,7 +103,7 @@ export function Locked({
             onPressIn={onPressIn}
             onPressOut={onPressOut}
             activeOpacity={0.85}
-            className="rounded-full bg-primary px-5 py-2.5"
+            className="rounded-full bg-primary px-5 py-3"
           >
             <Text className="text-sm font-bold text-on-primary">
               {trialConfirmed ? t("Essayer gratuitement") : t("Découvrir Premium")}

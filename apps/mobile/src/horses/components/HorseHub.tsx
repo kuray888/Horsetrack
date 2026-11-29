@@ -423,7 +423,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           2026-09-16). */}
       {inTab && syncFailed ? (
         <FadeInView>
-          <View className="flex-row items-center gap-2.5 rounded-card bg-warning/15 p-3.5">
+          <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
             <MaterialCommunityIcons name="cloud-off-outline" size={18} color={colors.warning} />
             <Text className="flex-1 text-sm text-text">
               {t("Certaines modifications ne sont pas encore synchronisées.")}
@@ -452,7 +452,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           <TouchableOpacity accessibilityRole="button"
             onPress={() => handleQuickAdd("seance")}
             activeOpacity={0.8}
-            className="flex-1 flex-row items-center justify-center gap-1.5 rounded-card bg-primary p-3"
+            className="flex-1 flex-row items-center justify-center gap-2 rounded-card bg-primary p-3"
           >
             <MaterialCommunityIcons name="calendar-plus" size={16} color={colors.textOnPrimary} />
             <Text className="text-sm font-bold text-on-primary">{t("Planifier")}</Text>
@@ -462,7 +462,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
               onPress={() => router.push(`/share-horse-modal?horseId=${horse.id}`)}
               activeOpacity={0.8}
               testID="hub-share"
-              className="flex-1 flex-row items-center justify-center gap-1.5 rounded-card border border-border p-3"
+              className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
             >
               <MaterialCommunityIcons name="account-multiple-plus-outline" size={16} color={colors.text} />
               <Text className="text-sm font-semibold text-text">{t("Partager")}</Text>
@@ -473,7 +473,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
               onPress={() => Share.share({ message: buildHorseShareText(horse, DOWNLOAD_URL) }).catch(() => {})}
               activeOpacity={0.8}
               accessibilityLabel={t("Envoyer la fiche du cheval")}
-              className="flex-1 flex-row items-center justify-center gap-1.5 rounded-card border border-border p-3"
+              className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
             >
               <MaterialCommunityIcons name="export-variant" size={16} color={colors.text} />
               <Text className="text-sm font-semibold text-text">{t("Envoyer")}</Text>
@@ -500,7 +500,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             onPress={() => router.push(`/goal-modal?id=${horseGoal.id}`)}
             className={`${CARD} gap-1`}
           >
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="target" size={16} color={colors.accent} />
               <Text className="text-xs font-bold uppercase tracking-wide text-link">{t("Objectif")}</Text>
             </View>

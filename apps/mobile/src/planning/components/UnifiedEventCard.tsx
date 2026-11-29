@@ -64,7 +64,7 @@ export const UnifiedEventCard = memo(function UnifiedEventCard({
   horseName?: string | null;
 }) {
   return horseName ? (
-    <View className="gap-1.5">
+    <View className="gap-2">
       <HorseNameBadge name={horseName} />
       <EventCard
         event={event}

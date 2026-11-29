@@ -291,7 +291,7 @@ const JournalRow = memo(function JournalRow({
 }) {
   const colors = useThemeColors();
   return (
-    <View className="gap-1.5">
+    <View className="gap-2">
       {badgeName !== null ? <HorseNameBadge name={badgeName} /> : null}
       <SwipeableRow
         trailing={

@@ -42,13 +42,13 @@ export function GlossaryText({ text, className }: Props) {
         )}
       </Text>
       {terms.length > 0 ? (
-        <View className="mt-1.5 flex-row flex-wrap gap-1.5">
+        <View className="mt-2 flex-row flex-wrap gap-2">
           {terms.map((term) => (
             <Pressable
               key={term}
               onPress={() => showTerm(term)}
               hitSlop={6}
-              className="rounded-full bg-highlight px-2.5 py-1"
+              className="rounded-full bg-highlight px-3 py-1"
             >
               <Text className="text-xs font-semibold text-link">ℹ️ {term}</Text>
             </Pressable>

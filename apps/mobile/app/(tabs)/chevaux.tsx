@@ -85,7 +85,7 @@ function HorseRow({
           d'un Link (cheval verrouillé), un simple affichage. */}
       {locked ? avatar : <Link.AppleZoom>{avatar}</Link.AppleZoom>}
       <View className="flex-1 gap-0.5">
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <Text className="flex-1 text-base font-display-bold text-text" numberOfLines={1}>
             {horse.name}
           </Text>
@@ -244,7 +244,7 @@ function ChevauxScreen() {
           que dans les logs — glisse vers le bas pour retenter. */}
       {syncFailed ? (
         <FadeInView delay={20}>
-          <View className="flex-row items-center gap-2.5 rounded-card bg-warning/15 p-3.5">
+          <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
             <MaterialCommunityIcons name="cloud-off-outline" size={18} color={colors.warning} />
             <Text className="flex-1 text-sm text-text">
               {t("Certaines modifications ne sont pas encore synchronisées.")}

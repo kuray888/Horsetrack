@@ -47,7 +47,7 @@ export function TodaySection({
       <FadeInView delay={60}>
         <SectionHeader title={t("Aujourd'hui")} action={{ label: t("Voir le planning"), onPress: () => router.push("/(tabs)/planning") }} />
         {partnerToday ? (
-          <View className="mt-1 flex-row items-center gap-1.5">
+          <View className="mt-1 flex-row items-center gap-2">
             <MaterialCommunityIcons name="account-heart-outline" size={15} color={colors.accent} />
             <Text className="text-sm font-semibold text-link">{t("C'est le jour de {name}", { name: partnerToday })}</Text>
           </View>
@@ -57,7 +57,7 @@ export function TodaySection({
       <FadeInView delay={80}>
         {todayEvents.length === 0 ? (
           <View className={`${CARD} gap-3`}>
-            <View className="gap-1.5">
+            <View className="gap-2">
               <Text className="text-subhead font-semibold text-text">{t("Rien de prévu aujourd'hui.")}</Text>
               {/* « Rien de prévu » n'est pas « tout est à jour » : on dit ce
                   qui attend quand même, plutôt que de laisser une carte vide
@@ -73,7 +73,7 @@ export function TodaySection({
             <TouchableOpacity accessibilityRole="button"
               activeOpacity={0.85}
               onPress={planSession}
-              className="flex-row items-center justify-center gap-2 rounded-card bg-primary p-3.5"
+              className="flex-row items-center justify-center gap-2 rounded-card bg-primary p-4"
             >
               <MaterialCommunityIcons name="plus" size={18} color={colors.textOnPrimary} />
               <Text className="text-base font-bold text-on-primary">{t("Planifier une séance")}</Text>
@@ -82,7 +82,7 @@ export function TodaySection({
               accessibilityRole="button"
               activeOpacity={0.85}
               onPress={() => router.push("/ride")}
-              className="flex-row items-center justify-center gap-2 rounded-card border border-primary/30 p-3.5"
+              className="flex-row items-center justify-center gap-2 rounded-card border border-primary/30 p-4"
             >
               <MaterialCommunityIcons name="play-circle-outline" size={18} color={colors.primary} />
               <Text className="text-base font-bold text-primary">{t("Démarrer une séance en direct")}</Text>

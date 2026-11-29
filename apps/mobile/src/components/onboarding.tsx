@@ -275,7 +275,7 @@ export function MultiSelectChips({
   }
 
   return (
-    <View className="gap-2.5">
+    <View className="gap-3">
       <View className="flex-row flex-wrap gap-2">
         {[...options, ...customValues].map((opt) => {
           const selected = values.includes(opt);
@@ -289,7 +289,7 @@ export function MultiSelectChips({
               activeOpacity={0.8}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: selected }}
-              className={`rounded-full border px-4 py-2.5 ${
+              className={`rounded-full border px-4 py-3 ${
                 selected ? "border-primary bg-highlight" : "border-border bg-surface"
               }`}
             >
@@ -307,7 +307,7 @@ export function MultiSelectChips({
       {allowCustom ? (
         <View className="flex-row items-center gap-2">
           <TextInput
-            className="flex-1 rounded-full border border-border bg-surface px-4 py-2.5 text-sm text-text"
+            className="flex-1 rounded-full border border-border bg-surface px-4 py-3 text-sm text-text"
             placeholder={t("Autre (préciser)…")}
             accessibilityLabel={t("Autre (préciser)…")}
             value={customInput}

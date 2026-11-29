@@ -107,7 +107,7 @@ export function JournalCard({
         expanded ? (
           <JournalVideo uri={entry.videoUri} height={220} />
         ) : (
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <MaterialCommunityIcons name="play-circle" size={16} color={meta.tint} />
             <Text className="text-sm font-semibold text-muted">{t("Vidéo")}</Text>
           </View>

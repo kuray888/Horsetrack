@@ -35,7 +35,7 @@ export function CommentsButton({ horseId, targetType, targetId }: { horseId: str
       accessibilityRole="button"
       onPress={() => router.push({ pathname: "/comments", params: { horseId: horse.id, targetType, targetId } })}
       activeOpacity={0.8}
-      className="flex-row items-center justify-center gap-1.5 rounded-card border border-border p-3"
+      className="flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
     >
       <MaterialCommunityIcons name="message-text-outline" size={15} color={colors.accent} />
       <Text className="text-sm font-semibold text-text">{t("Commentaires")}</Text>

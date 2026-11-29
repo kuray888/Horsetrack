@@ -228,7 +228,7 @@ export default function ContactsScreen() {
                 <View className="flex-row gap-2">
                   {tel ? (
                     <TouchableOpacity
-                      className="flex-1 flex-row items-center justify-center gap-1.5 rounded-card bg-primary p-3"
+                      className="flex-1 flex-row items-center justify-center gap-2 rounded-card bg-primary p-3"
                       accessibilityRole="button"
                       accessibilityLabel={t("Appeler {name}", { name: c.name })}
                       onPress={() => void Linking.openURL(tel)}
@@ -254,7 +254,7 @@ export default function ContactsScreen() {
                   ) : null}
                   {c.email ? (
                     <TouchableOpacity
-                      className="flex-1 flex-row items-center justify-center gap-1.5 rounded-card border border-border p-3"
+                      className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
                       accessibilityRole="button"
                       accessibilityLabel={t("Écrire à {name}", { name: c.name })}
                       onPress={() => void Linking.openURL(`mailto:${encodeURIComponent(c.email)}`)}

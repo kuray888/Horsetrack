@@ -108,7 +108,7 @@ export function HorseMilestonesCard({ horseName, ...input }: MilestoneInput & { 
               activeOpacity={0.8}
               accessibilityRole="button"
               accessibilityLabel={t("{title}, obtenu. Partager", { title: m.title })}
-              className="w-20 items-center gap-1.5"
+              className="w-20 items-center gap-2"
             >
               <BadgeMedal milestone={m} />
               <Text className="text-center text-caption font-semibold leading-[13px] text-text" numberOfLines={2}>

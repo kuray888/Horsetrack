@@ -305,7 +305,7 @@ export function AppointmentForm({
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
                     accessibilityLabel={t("Prochaine échéance dans {label}", { label: shortcut.label })}
-                    className={`rounded-full border px-3 py-1.5 ${
+                    className={`rounded-full border px-3 py-2 ${
                       selected ? "border-primary bg-highlight" : "border-border bg-surface"
                     }`}
                   >

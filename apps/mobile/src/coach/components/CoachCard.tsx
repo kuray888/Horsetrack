@@ -152,7 +152,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
         </View>
 
         {exercises.length > 0 ? (
-          <View className="gap-1.5">
+          <View className="gap-2">
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityState={{ expanded: showExercises }}
@@ -186,7 +186,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
               disabled={planned}
               onPress={plan}
               activeOpacity={0.85}
-              className={`flex-row items-center gap-1.5 rounded-full px-4 py-2 ${planned ? "bg-success/15" : "bg-primary"}`}
+              className={`flex-row items-center gap-2 rounded-full px-4 py-2 ${planned ? "bg-success/15" : "bg-primary"}`}
             >
               <MaterialCommunityIcons
                 name={planned ? "check" : "calendar-plus"}

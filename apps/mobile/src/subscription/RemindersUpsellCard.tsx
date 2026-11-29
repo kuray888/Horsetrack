@@ -83,7 +83,7 @@ export function RemindersUpsellCard() {
       <TouchableOpacity
         onPress={() => openPaywall("reminders", { feature: "home_upsell_card" })}
         activeOpacity={0.85}
-        className="self-start rounded-full bg-primary px-5 py-2.5"
+        className="self-start rounded-full bg-primary px-5 py-3"
       >
         <Text className="text-sm font-bold text-on-primary">{t("Découvrir les rappels")}</Text>
       </TouchableOpacity>

@@ -140,7 +140,7 @@ describe("système de design", () => {
   it("grille 4/8 : les valeurs « entre-deux » ne peuvent que diminuer", () => {
     // gap-1.5, p-3.5, mt-2.5… : à corriger quand on retouche l'écran.
     // Baisser ce plafond à chaque correction ; ne jamais le monter.
-    const PLAFOND = 149;
+    const PLAFOND = 39;
     const total = [...count(/\b(?:gap|gap-x|gap-y|p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr)-(?:0\.5|1\.5|2\.5|3\.5)\b/g).values()].reduce(
       (a, b) => a + b,
       0
@@ -164,7 +164,7 @@ describe("système de design", () => {
     // text-body 17, text-xl / text-title3 20, text-title1 28, text-large 34
     // (cf. tailwind.config.js). Les tailles par défaut de Tailwind se
     // migrent quand on retouche l'écran. Baisser ce plafond, ne jamais le monter.
-    const PLAFOND = 743;
+    const PLAFOND = 715;
     const total = [...count(/\btext-(?:xs|sm|base|lg|2xl)\b/g).values()].reduce((a, b) => a + b, 0);
     expect(total).toBeLessThanOrEqual(PLAFOND);
   });

@@ -204,7 +204,7 @@ export default function CommentsScreen() {
             accessibilityState={{ selected: r.mine }}
             accessibilityLabel={t("{emoji}, {n} réactions", { emoji: r.emoji, n: r.count })}
             onPress={() => void react(r.emoji)}
-            className={`flex-row items-center gap-1 rounded-full px-3 py-1.5 ${r.mine ? "bg-primary/15 border border-primary" : "bg-surface border border-border"}`}
+            className={`flex-row items-center gap-1 rounded-full px-3 py-2 ${r.mine ? "bg-primary/15 border border-primary" : "bg-surface border border-border"}`}
           >
             <Text className="text-base">{r.emoji}</Text>
             {r.count > 0 ? <Text className="text-xs font-semibold text-text">{r.count}</Text> : null}

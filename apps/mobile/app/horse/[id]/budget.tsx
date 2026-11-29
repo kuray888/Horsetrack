@@ -273,7 +273,7 @@ export default function HorseBudgetScreen() {
                         const meta = EXPENSE_META[category];
                         const pct = totalExpenses > 0 ? Math.round((total / totalExpenses) * 100) : 0;
                         return (
-                          <View key={category} className="flex-row items-center gap-2.5">
+                          <View key={category} className="flex-row items-center gap-3">
                             <View className={`h-8 w-8 items-center justify-center rounded-full ${meta.chip}`}>
                               <MaterialCommunityIcons name={meta.icon.name} size={15} color={meta.icon.color} />
                             </View>

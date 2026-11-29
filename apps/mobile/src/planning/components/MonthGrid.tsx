@@ -34,10 +34,10 @@ export function MonthGrid({
           {MONTHS[monthCursor.getMonth()]} {monthCursor.getFullYear()}
         </Text>
         <View className="flex-row gap-1">
-          <TouchableOpacity onPress={() => onChangeMonth(-1)} hitSlop={8} className="p-1.5" accessibilityRole="button" accessibilityLabel={t("Mois précédent")}>
+          <TouchableOpacity onPress={() => onChangeMonth(-1)} hitSlop={8} className="p-2" accessibilityRole="button" accessibilityLabel={t("Mois précédent")}>
             <MaterialCommunityIcons name="chevron-left" size={20} color={colors.textMuted} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => onChangeMonth(1)} hitSlop={8} className="p-1.5" accessibilityRole="button" accessibilityLabel={t("Mois suivant")}>
+          <TouchableOpacity onPress={() => onChangeMonth(1)} hitSlop={8} className="p-2" accessibilityRole="button" accessibilityLabel={t("Mois suivant")}>
             <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
           </TouchableOpacity>
         </View>
@@ -60,7 +60,7 @@ export function MonthGrid({
               key={d.toDateString()}
               onPress={() => onSelectDay(d)}
               activeOpacity={0.7}
-              className="w-[14.28%] items-center gap-1 py-1.5"
+              className="w-[14.28%] items-center gap-1 py-2"
             >
               <View
                 className={`h-8 w-8 items-center justify-center rounded-full ${
