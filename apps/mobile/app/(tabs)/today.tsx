@@ -32,6 +32,7 @@ import { RemindersUpsellCard } from "@/subscription/RemindersUpsellCard";
 import { ReferralNudgeCard } from "@/components/ReferralNudgeCard";
 import { PremiumNudge } from "@/subscription/PremiumNudge";
 import { FirstStepsCard, MonthlyRecapCard } from "@/components/EngagementCards";
+import { TrialRecapCard } from "@/subscription/TrialRecapCard";
 import { useCloudRefresh } from "@/lib/cloudRefresh";
 import { useAppointmentForm } from "@/agenda/hooks/useAppointmentForm";
 import { AppointmentForm } from "@/agenda/components/AppointmentForm";
@@ -455,6 +456,9 @@ function TodayScreen() {
       {/* Offre de retour — comptes redevenus gratuits uniquement, quand le
           serveur en propose une (cf. subscription/WinbackCard.tsx). */}
       <WinbackCard />
+      {/* Fin d'essai : les 3 derniers jours, ce que l'essai a apporté (cf.
+          subscription/trialRecap.ts). */}
+      <TrialRecapCard />
       {horse ? (
         <MonthlyRecapCard horseId={horse.id} horseName={horse.name} sessions={sessions} appointments={appointments} />
       ) : null}

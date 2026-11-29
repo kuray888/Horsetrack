@@ -21,6 +21,9 @@ export type Persisted = {
   /** Formule payante : « pro » quand l'entitlement Écurie Pro est actif
    * (absent des états enregistrés avant Écurie Pro : Premium). */
   plan?: "premium" | "pro";
+  /** Essai store : l'abonnement continuera après l'essai (renouvellement
+   * automatique actif). Absent = inconnu (états enregistrés avant). */
+  willRenew?: boolean;
 };
 
 export const DEFAULT_SUBSCRIPTION_STATE: Persisted = {

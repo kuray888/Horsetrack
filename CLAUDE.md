@@ -122,6 +122,11 @@ ajouter une sans la placer dans ce tableau :
 - Passage à l'annuel : carte Premium du Profil pour un abonné mensuel.
 - Offre de retour (`WinbackCard`) : anciens abonnés, code serveur.
 - Fin d'essai : rappel programmé à l'achat (`trialLifecycle.ts`).
+- Carte « Ton mois Premium » (`subscription/trialRecap.ts`, `TrialRecapCard`) :
+  3 derniers jours de l'essai, faits de l'essai seulement ; une par essai
+  après fermeture. Abonnement qui continuera : pas de bouton d'achat, et
+  rien sans activité ; essai qui s'arrêtera : « Garder Premium »
+  (paywall `trial_ending`).
 - Retour d'inactivité (`comebackReminderLogic.ts`) : J+4 et J+11, repoussés
   à chaque ouverture, seulement si les notifications sont déjà autorisées.
 - Bilan du mois (`monthlyReportReminderLogic.ts`) : notification le 1er à

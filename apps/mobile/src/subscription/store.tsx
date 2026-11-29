@@ -126,7 +126,7 @@ async function persistedFromCustomerInfo(info: CustomerInfo): Promise<Persisted>
     billingPeriod = await billingPeriodOfProduct(entitlement.productIdentifier).catch(() => null);
   }
   if (entitlement.periodType === "TRIAL") {
-    return { status: "trialing", billingPeriod, trialEndsAt: entitlement.expirationDate, plan };
+    return { status: "trialing", billingPeriod, trialEndsAt: entitlement.expirationDate, plan, willRenew: entitlement.willRenew };
   }
   return { status: "active", billingPeriod, trialEndsAt: null, plan };
 }
