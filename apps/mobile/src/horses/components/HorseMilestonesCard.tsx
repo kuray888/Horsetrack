@@ -40,7 +40,7 @@ export function BadgeMedal({ milestone, size = 56 }: { milestone: Milestone; siz
       {milestone.art ? (
         <Image source={ART[milestone.art]} style={{ width: inner, height: inner }} tintColor={colors.primary} contentFit="contain" />
       ) : (
-        <MaterialCommunityIcons name={milestone.icon as IconName} size={28} color={colors.primary} />
+        <MaterialCommunityIcons name={milestone.icon as IconName} size={size >= 48 ? 28 : 16} color={colors.primary} />
       )}
     </View>
   );

@@ -1451,7 +1451,6 @@ export const EN: Record<string, string> = {
   "Notifications désactivées": "Notifications off",
   "Notifications désactivées : tes rappels et ton bilan du dimanche ne s'afficheront pas sur ton téléphone.": "Notifications off: your reminders and Sunday summary won't show on your phone.",
   "Nous écrire": "Write to us",
-  "Nouveau badge{v} : {v2} {emoji}": "New badge{v}: {v2} {emoji}",
   "Nouveau contact": "New contact",
   "Nouveau document": "New document",
   "Nouveau mot de passe": "New password",
@@ -2705,4 +2704,5 @@ export const EN: Record<string, string> = {
   "Noël à l'écurie": "Christmas at the stable",
   "Même sous la pluie": "Even in the rain",
   "Aux aurores": "At the crack of dawn",
+  "Nouveau badge{v} : {v2}": "New badge{v}: {v2}",
 };

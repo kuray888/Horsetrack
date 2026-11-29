@@ -8,6 +8,7 @@ import { hapticSuccess, hapticTap } from "@/lib/haptics";
 import { animateNextLayout, prefersReducedMotion } from "@/lib/motion";
 import { sessionDoneMessage, weekProgress } from "@/lib/progress";
 import { computeMilestones, newlyUnlocked } from "@/horses/milestones";
+import { BadgeMedal } from "@/horses/components/HorseMilestonesCard";
 import { useAgenda } from "@/agenda/store";
 import { useHorses } from "@/horses/store";
 import { track } from "@/lib/analytics";
@@ -100,7 +101,7 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
     if (milestone) track("milestone_unlocked", { milestone: milestone.id });
   }, [milestone]);
   const text = milestone
-    ? t("Nouveau badge{v} : {v2} {emoji}", { v: horseName ? ` avec ${horseName}` : "", v2: milestone.title.toLowerCase(), emoji: milestone.emoji })
+    ? t("Nouveau badge{v} : {v2}", { v: horseName ? ` avec ${horseName}` : "", v2: milestone.title.toLowerCase() })
     : progress.text;
   const weekComplete = !!milestone || progress.weekComplete;
   const [scale] = useState(() => new Animated.Value(prefersReducedMotion() ? 1 : 0.4));
@@ -115,8 +116,11 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
       accessibilityLiveRegion="polite"
     >
       <Animated.View style={{ transform: [{ scale }] }}>
-        {weekComplete ? (
-          <MaterialCommunityIcons name={milestone ? "medal-outline" : "star-circle-outline"} size={22} color={colors.success} />
+        {milestone ? (
+          // Le médaillon dessiné du badge, comme dans la carte des badges.
+          <BadgeMedal milestone={milestone} size={36} />
+        ) : weekComplete ? (
+          <MaterialCommunityIcons name="star-circle-outline" size={22} color={colors.success} />
         ) : (
           <MaterialCommunityIcons name="check-circle" size={20} color={colors.success} />
         )}
