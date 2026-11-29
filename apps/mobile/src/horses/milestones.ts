@@ -1,4 +1,5 @@
 import { streakSummary, type StreakInput } from "@/lib/progress";
+import { isRestActivity, type ActivityType } from "@/agenda/activityKinds";
 import { t as tr } from "@/i18n";
 
 /**
@@ -11,9 +12,21 @@ import { t as tr } from "@/i18n";
  * aucun ne se perd : la meilleure série compte, pas la série en cours.
  */
 
-type SessionLike = { horseId: string | null; date: Date; completed: boolean; durationMinutes: number | null };
+type SessionLike = {
+  horseId: string | null;
+  date: Date;
+  completed: boolean;
+  durationMinutes: number | null;
+  activityType?: ActivityType;
+  /** Heure prévue « HH:MM » (badge secret « Aux aurores »). */
+  time?: string;
+  ride?: { distanceMeters: number; gps: boolean } | null;
+};
 type AppointmentLike = { horseId: string | null; date: Date; type: string };
-type JournalLike = { horseId: string | null; date?: Date };
+type JournalLike = { horseId: string | null; date?: Date; photoUri?: string | null; weather?: { code: number } | null };
+
+/** Dessin du badge (assets/badges, une seule couleur, teinté par le thème). */
+export type BadgeArt = "sessions" | "hours" | "streak_4" | "streak_12" | "streak_52" | "competition" | "care" | "photos" | "together" | "rest";
 
 export type MilestoneInput = {
   horseId: string;
@@ -30,6 +43,10 @@ export type Milestone = {
   emoji: string;
   /** Icône affichée dans l'app (jeu d'icônes du thème, jamais un emoji). */
   icon: string;
+  /** Dessin du badge quand il existe ; sinon l'icône. */
+  art: BadgeArt | null;
+  /** Badge secret : ni titre ni progression tant qu'il n'est pas obtenu. */
+  secret: boolean;
   unlocked: boolean;
   /** Avancement vers le seuil, pour afficher le prochain badge. */
   current: number;
@@ -67,32 +84,53 @@ export function computeMilestones({ horseId, sessions, appointments = [], journa
     Infinity
   );
   const daysTogether = Number.isFinite(firstDate) ? Math.floor((now.getTime() - firstDate) / DAY_MS) : 0;
+  const km = Math.floor(done.reduce((n, s) => n + (s.ride?.gps ? s.ride.distanceMeters : 0), 0) / 1000);
+  const ownJournal = journal.filter((j) => j.horseId === horseId && (!j.date || j.date.getTime() <= now.getTime()));
+  const photos = ownJournal.filter((j) => !!j.photoUri).length;
+  const restDays = done.filter((s) => s.activityType && isRestActivity(s.activityType)).length;
+  // Secrets : de petits faits réels, jamais une incitation (pas de « monte
+  // la nuit »). Noël : quelque chose fait pour le cheval le 24 ou le 25 déc.
+  const isChristmas = (d: Date) => d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25);
+  const christmas = done.some((s) => isChristmas(s.date)) || ownJournal.some((j) => !!j.date && isChristmas(j.date));
+  // Codes WMO de pluie, bruine ou orage (cf. lib/weather.ts).
+  const RAIN = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
+  const rain = ownJournal.some((j) => !!j.weather && RAIN.has(j.weather.code));
+  const dawn = done.some((s) => !!s.time && !(s.activityType && isRestActivity(s.activityType)) && s.time < "07:00" && s.time >= "04:00");
 
-  const m = (id: string, title: string, emoji: string, icon: string, current: number, target: number): Milestone => ({
+  const m = (id: string, title: string, emoji: string, icon: string, current: number, target: number, art: BadgeArt | null = null, secret = false): Milestone => ({
     id,
     title,
     emoji,
     icon,
+    art,
+    secret,
     current: Math.min(current, target),
     target,
     unlocked: current >= target,
   });
 
   return [
-    m("sessions-1", tr("Première séance"), "🐴", "horse-variant", done.length, 1),
-    m("sessions-10", tr("10 séances"), "⭐", "star-outline", done.length, 10),
-    m("sessions-50", tr("50 séances"), "🌟", "star-shooting-outline", done.length, 50),
-    m("sessions-100", tr("100 séances"), "🏆", "trophy-outline", done.length, 100),
-    m("hours-10", tr("10 heures de travail"), "⏱️", "timer-outline", hours, 10),
-    m("hours-50", tr("50 heures de travail"), "💪", "arm-flex-outline", hours, 50),
-    m("hours-100", tr("100 heures de travail"), "🥇", "medal-outline", hours, 100),
-    m("streak-4", tr("4 semaines d'affilée"), "🔥", "fire", streak, 4),
-    m("streak-12", tr("12 semaines d'affilée"), "🔥", "fire", streak, 12),
-    m("competition-1", tr("Premier concours"), "🎖️", "medal", competitions, 1),
-    m("competition-10", tr("10 concours"), "🏅", "trophy-award", competitions, 10),
-    m("care-5", tr("5 soins suivis"), "🩺", "stethoscope", careVisits, 5),
+    m("sessions-1", tr("Première séance"), "🐴", "horse-variant", done.length, 1, "sessions"),
+    m("sessions-10", tr("10 séances"), "⭐", "star-outline", done.length, 10, "sessions"),
+    m("sessions-50", tr("50 séances"), "🌟", "star-shooting-outline", done.length, 50, "sessions"),
+    m("sessions-100", tr("100 séances"), "🏆", "trophy-outline", done.length, 100, "sessions"),
+    m("hours-10", tr("10 heures de travail"), "⏱️", "timer-outline", hours, 10, "hours"),
+    m("hours-50", tr("50 heures de travail"), "💪", "arm-flex-outline", hours, 50, "hours"),
+    m("hours-100", tr("100 heures de travail"), "🥇", "medal-outline", hours, 100, "hours"),
+    m("km-100", tr("100 km parcourus"), "🗺️", "map-marker-distance", km, 100),
+    m("streak-4", tr("4 semaines d'affilée"), "🔥", "fire", streak, 4, "streak_4"),
+    m("streak-12", tr("12 semaines d'affilée"), "🔥", "fire", streak, 12, "streak_12"),
+    m("streak-52", tr("Un an sans interruption"), "🔥", "fire", streak, 52, "streak_52"),
+    m("rest-10", tr("10 jours de repos"), "🌙", "weather-night", restDays, 10, "rest"),
+    m("competition-1", tr("Premier concours"), "🎖️", "medal", competitions, 1, "competition"),
+    m("competition-10", tr("10 concours"), "🏅", "trophy-award", competitions, 10, "competition"),
+    m("care-5", tr("5 soins suivis"), "🩺", "stethoscope", careVisits, 5, "care"),
     m("journal-10", tr("10 souvenirs"), "📖", "book-open-variant", memories, 10),
-    m("together-365", tr("1 an de suivi ensemble"), "🎂", "cake-variant-outline", daysTogether, 365),
+    m("photos-30", tr("30 photos"), "📸", "camera-outline", photos, 30, "photos"),
+    m("together-365", tr("1 an de suivi ensemble"), "🎂", "cake-variant-outline", daysTogether, 365, "together"),
+    m("secret-christmas", tr("Noël à l'écurie"), "🎄", "pine-tree", christmas ? 1 : 0, 1, null, true),
+    m("secret-rain", tr("Même sous la pluie"), "🌧️", "weather-pouring", rain ? 1 : 0, 1, null, true),
+    m("secret-dawn", tr("Aux aurores"), "🌅", "weather-sunset-up", dawn ? 1 : 0, 1, null, true),
   ];
 }
 
@@ -102,9 +140,22 @@ export function newlyUnlocked(before: Milestone[], after: Milestone[]): Mileston
   return after.filter((x) => x.unlocked && !was.has(x.id));
 }
 
+/** Badges obtenus à montrer : le plus haut palier de chaque famille
+ * (« 50 séances » plutôt que 1, 10 et 50), le plus récent palier en premier
+ * dans l'ordre de la liste. Le compteur, lui, compte tout. */
+export function topTierPerFamily(unlocked: Milestone[]): Milestone[] {
+  const byFamily = new Map<string, Milestone>();
+  for (const m of unlocked) {
+    const family = m.secret ? m.id : m.id.replace(/-\d+$/, "");
+    byFamily.set(family, m);
+  }
+  return [...byFamily.values()];
+}
+
 /** Prochain badge à portée : le moins éloigné en proportion. */
 export function nextMilestone(milestones: Milestone[]): Milestone | null {
-  const locked = milestones.filter((x) => !x.unlocked);
+  // Un secret ne se vise pas : il se découvre.
+  const locked = milestones.filter((x) => !x.unlocked && !x.secret);
   if (locked.length === 0) return null;
   return locked.reduce((best, x) => (x.current / x.target > best.current / best.target ? x : best));
 }

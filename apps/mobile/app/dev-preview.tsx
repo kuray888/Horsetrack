@@ -1,0 +1,41 @@
+import { ScrollView, View } from "react-native";
+import { Redirect } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { HorseMilestonesCard } from "@/horses/components/HorseMilestonesCard";
+import { WeekRecapCard } from "@/today/components/TodayCards";
+
+/**
+ * Aperçu de composants avec des données de démonstration, pour les vérifier
+ * sur le simulateur sans compte connecté (développement seulement : dans un
+ * build, la route renvoie à l'accueil). horsetrack://dev-preview
+ */
+export default function DevPreview() {
+  if (!__DEV__) return <Redirect href="/" />;
+  const now = new Date();
+  const day = (offset: number, patch: object = {}) => ({
+    horseId: "demo",
+    date: new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset, 9),
+    completed: true,
+    durationMinutes: 60,
+    activityType: "dressage" as const,
+    time: "09:00",
+    ...patch,
+  });
+  const sessions = [
+    ...Array.from({ length: 40 }, (_, i) => day(i * 4)),
+    ...Array.from({ length: 10 }, (_, i) => day(i * 6 + 1, { activityType: "repos" })),
+    day(3, { activityType: "balade", ride: { distanceMeters: 104_000, gps: true }, time: "06:15" }),
+  ];
+  const appointments = Array.from({ length: 6 }, (_, i) => ({ horseId: "demo", date: day(i * 20).date, type: i === 0 ? "concours" : "marechal" }));
+  const journal = Array.from({ length: 12 }, (_, i) => ({ horseId: "demo", date: day(i * 9).date, photoUri: null, weather: i === 2 ? { code: 61 } : null }));
+  return (
+    <SafeAreaView style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+        <WeekRecapCard done={2} total={3} streak={9} jokers={1} horseName="Ulysse" />
+        <View>
+          <HorseMilestonesCard horseId="demo" horseName="Ulysse" sessions={sessions} appointments={appointments} journal={journal} />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

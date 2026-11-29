@@ -2696,4 +2696,13 @@ export const EN: Record<string, string> = {
   "À l'année prochaine, {name}": "See you next year, {name}",
   "Dont {n} semaines sauvées par un fer porte-bonheur": "Including {n} weeks saved by a lucky horseshoe",
   "Dont 1 semaine sauvée par un fer porte-bonheur": "Including 1 week saved by a lucky horseshoe",
+  "{n} badges secrets à découvrir": "{n} secret badges to discover",
+  "1 badge secret à découvrir": "1 secret badge to discover",
+  "100 km parcourus": "100 km covered",
+  "Un an sans interruption": "A whole year without a break",
+  "10 jours de repos": "10 rest days",
+  "30 photos": "30 photos",
+  "Noël à l'écurie": "Christmas at the stable",
+  "Même sous la pluie": "Even in the rain",
+  "Aux aurores": "At the crack of dawn",
 };
