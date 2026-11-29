@@ -48,7 +48,8 @@ describe("newlyUnlocked / nextMilestone", () => {
   it("repère le jalon franchi par une séance cochée", () => {
     const nine = Array.from({ length: 9 }, (_, i) => done(new Date(2026, 9, 1 + i)));
     const before = computeMilestones({ horseId: "h1", sessions: nine, now });
-    const after = computeMilestones({ horseId: "h1", sessions: [...nine, done(new Date(2026, 9, 20))], now });
+    // Même semaine que les précédentes : seule la séance compte, pas la série.
+    const after = computeMilestones({ horseId: "h1", sessions: [...nine, done(new Date(2026, 9, 10))], now });
     expect(newlyUnlocked(before, after).map((x) => x.id)).toEqual(["sessions-10", "hours-10"]);
   });
   it("propose le jalon le plus proche", () => {

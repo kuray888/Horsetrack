@@ -54,8 +54,8 @@ describe("computeYearReview", () => {
     expect(review.km).toBe(12);
   });
 
-  it("garde la meilleure série de semaines de l'année", () => {
-    expect(review.bestStreakWeeks).toBe(3);
+  it("garde la meilleure série de semaines de l'année (soins et souvenirs compris, fer porte-bonheur pour la semaine du 23 mars)", () => {
+    expect(review.bestStreakWeeks).toBe(5);
   });
 
   it("concours, soins, souvenirs et photos", () => {

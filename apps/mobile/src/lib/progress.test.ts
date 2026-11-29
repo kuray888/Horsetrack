@@ -8,6 +8,8 @@ import {
   weekProgress,
   weekStart,
   weeklyStreak,
+  streakSummary,
+  STREAK_RULES,
 } from "./progress";
 
 const s = (date: Date, completed = true, durationMinutes: number | null = 45, horseId = "h1") => ({
@@ -53,6 +55,73 @@ describe("weeklyStreak", () => {
     const n = new Date(2026, 10, 4, 12);
     const sessions = [s(new Date(2026, 10, 3)), s(new Date(2026, 9, 27)), s(new Date(2026, 9, 20))];
     expect(weeklyStreak(sessions, "h1", n)).toBe(3);
+  });
+});
+
+describe("streakSummary : tout ce qu'on fait pour le cheval, fer porte-bonheur", () => {
+  // Lundi 2 novembre 2026, midi : semaine en cours = 2 nov.
+  const now = new Date(2026, 10, 4, 12);
+  const monday = (weeksAgo: number) => new Date(2026, 10, 2 - weeksAgo * 7, 10);
+  const care = (date: Date, type = "marechal", horseId = "h1") => ({ horseId, date, type });
+
+  it("un soin ou un souvenir compte autant qu'une séance", () => {
+    const r = streakSummary({
+      horseId: "h1",
+      sessions: [s(monday(0))],
+      appointments: [care(monday(1)), care(monday(2), "concours")],
+      journal: [{ horseId: "h1", date: monday(2) }],
+      now,
+    });
+    expect(r.current).toBe(3);
+  });
+
+  it("une semaine vide isolée est sauvée par un fer porte-bonheur", () => {
+    const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(2)), s(monday(3))], now });
+    expect(r).toEqual({ current: 4, best: 4, jokersInCurrent: 1 });
+  });
+
+  it("deux semaines vides de suite arrêtent la série", () => {
+    const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(3)), s(monday(4))], now });
+    expect(r.current).toBe(1);
+    expect(r.best).toBe(2);
+  });
+
+  it("au plus un fer toutes les N semaines", () => {
+    expect(STREAK_RULES.jokerEveryWeeks).toBe(4);
+    // Trous aux semaines -1 et -3 : le second fer viendrait 2 semaines après le premier.
+    const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(2)), s(monday(4)), s(monday(5))], now });
+    // Le fer de la semaine -3 sert ; celui de la semaine -1 viendrait trop tôt.
+    expect(r.current).toBe(1);
+    expect(r.best).toBe(4);
+    // Trous espacés de 4 semaines : deux fers.
+    const r2 = streakSummary({
+      horseId: "h1",
+      sessions: [0, 2, 3, 4, 5, 7, 8].map((w) => s(monday(w))),
+      now,
+    });
+    expect(r2.current).toBe(9);
+    expect(r2.jokersInCurrent).toBe(2);
+  });
+
+  it("la semaine dernière vide est sauvée tant que la semaine en cours n'est pas finie", () => {
+    const r = streakSummary({ horseId: "h1", sessions: [s(monday(2)), s(monday(3))], now });
+    expect(r.current).toBe(3);
+    expect(r.jokersInCurrent).toBe(1);
+  });
+
+  it("ignore les soins futurs et ceux d'un autre cheval", () => {
+    const r = streakSummary({
+      horseId: "h1",
+      sessions: [],
+      appointments: [care(new Date(2026, 10, 20)), care(monday(1), "veto", "h2")],
+      now,
+    });
+    expect(r).toEqual({ current: 0, best: 0, jokersInCurrent: 0 });
+  });
+
+  it("traverse le changement d'heure (25 octobre 2026)", () => {
+    const r = streakSummary({ horseId: "h1", sessions: [monday(0), monday(1), monday(2)].map((d) => s(d)), now });
+    expect(r.current).toBe(3);
   });
 });
 

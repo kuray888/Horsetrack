@@ -7,7 +7,7 @@ import type { Horse } from "@/horses/store";
 import type { TrainingSession } from "@/sessions/store";
 import { buildUnifiedEvents, upcomingUnifiedEvents } from "@/planning/unifiedEvents";
 import { buildHorseAlerts } from "@/horses/alerts";
-import { HEALTH_APPOINTMENT_TYPES, weeklyStreak } from "@/lib/progress";
+import { HEALTH_APPOINTMENT_TYPES, streakSummary } from "@/lib/progress";
 import { upcomingEventMeta } from "@/today/upcomingEventMeta";
 
 /**
@@ -20,12 +20,15 @@ export function useTodayOverview({
   horses,
   sessions,
   appointments,
+  journal = [],
   today,
 }: {
   horse: Horse | null;
   horses: Horse[];
   sessions: TrainingSession[];
   appointments: Appointment[];
+  /** Souvenirs du journal : ils font vivre la série de semaines. */
+  journal?: { horseId: string | null; date: Date }[];
   /** Fixé une fois par montage (cf. today.tsx). */
   today: Date;
 }) {
@@ -54,8 +57,14 @@ export function useTodayOverview({
     [horseSessions, weekStart, weekEnd]
   );
   const weekDoneCount = useMemo(() => weekSessions.filter((s) => s.completed).length, [weekSessions]);
-  // Semaines consécutives avec au moins une séance faite (cf. lib/progress.ts).
-  const streak = useMemo(() => (horse ? weeklyStreak(sessions, horse.id, today) : 0), [sessions, horse, today]);
+  // Semaines consécutives où l'on a fait quelque chose pour le cheval :
+  // séance, repos, soin ou souvenir (cf. lib/progress.ts streakSummary).
+  const streakInfo = useMemo(
+    () => (horse ? streakSummary({ horseId: horse.id, sessions, appointments, journal, now: today }) : null),
+    [sessions, appointments, journal, horse, today]
+  );
+  const streak = streakInfo?.current ?? 0;
+  const streakJokers = streakInfo?.jokersInCurrent ?? 0;
   const hasHealthAppointment = useMemo(
     () => !!horse && appointments.some((a) => a.horseId === horse.id && HEALTH_APPOINTMENT_TYPES.has(a.type)),
     [appointments, horse]
@@ -127,6 +136,7 @@ export function useTodayOverview({
     weekSessions,
     weekDoneCount,
     streak,
+    streakJokers,
     hasHealthAppointment,
     todayEvents,
     laterEvents,

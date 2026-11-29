@@ -76,7 +76,10 @@ export function computeYearReview(
     km: Math.round(meters / 1000),
     favoriteActivity,
     busiestMonth,
-    bestStreakWeeks: bestWeeklyStreak(streakSessions, input.horseId, yearEnd < now ? yearEnd : now),
+    bestStreakWeeks: bestWeeklyStreak(streakSessions, input.horseId, yearEnd < now ? yearEnd : now, {
+      appointments: input.appointments.filter((a) => a.date.getFullYear() === year),
+      journal,
+    }),
     shows: shows.length,
     showResults: shows
       .map((a) => a.result?.trim())

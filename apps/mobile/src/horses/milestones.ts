@@ -1,4 +1,4 @@
-import { weekStart } from "@/lib/progress";
+import { streakSummary, type StreakInput } from "@/lib/progress";
 import { t as tr } from "@/i18n";
 
 /**
@@ -13,7 +13,7 @@ import { t as tr } from "@/i18n";
 
 type SessionLike = { horseId: string | null; date: Date; completed: boolean; durationMinutes: number | null };
 type AppointmentLike = { horseId: string | null; date: Date; type: string };
-type JournalLike = { horseId: string | null };
+type JournalLike = { horseId: string | null; date?: Date };
 
 export type MilestoneInput = {
   horseId: string;
@@ -38,26 +38,15 @@ export type Milestone = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Plus longue suite de semaines consécutives avec au moins une séance faite. */
-export function bestWeeklyStreak(sessions: SessionLike[], horseId: string, now: Date = new Date()): number {
-  const weeks = new Set<number>();
-  for (const s of sessions) {
-    if (s.horseId === horseId && s.completed && s.date.getTime() <= now.getTime()) weeks.add(weekStart(s.date).getTime());
-  }
-  let best = 0;
-  for (const w of weeks) {
-    // Début d'une suite seulement : la semaine d'avant n'en fait pas partie.
-    const previous = weekStart(new Date(w - 3 * DAY_MS)).getTime();
-    if (weeks.has(previous)) continue;
-    let length = 0;
-    let cursor = w;
-    while (weeks.has(cursor)) {
-      length++;
-      cursor = weekStart(new Date(cursor + 10 * DAY_MS)).getTime();
-    }
-    best = Math.max(best, length);
-  }
-  return best;
+/** Meilleure série de semaines (cf. lib/progress.ts streakSummary : séances,
+ * repos, soins et souvenirs comptent, fer porte-bonheur compris). */
+export function bestWeeklyStreak(
+  sessions: SessionLike[],
+  horseId: string,
+  now: Date = new Date(),
+  extra: Pick<StreakInput, "appointments" | "journal"> = {}
+): number {
+  return streakSummary({ horseId, sessions, now, ...extra }).best;
 }
 
 const HEALTH_TYPES = new Set(["veto", "osteo", "masseur", "marechal", "dentiste", "vaccination", "vermifuge", "traitement"]);
@@ -65,7 +54,10 @@ const HEALTH_TYPES = new Set(["veto", "osteo", "masseur", "marechal", "dentiste"
 export function computeMilestones({ horseId, sessions, appointments = [], journal = [], now = new Date() }: MilestoneInput): Milestone[] {
   const done = sessions.filter((s) => s.horseId === horseId && s.completed && s.date.getTime() <= now.getTime());
   const hours = Math.floor(done.reduce((n, s) => n + (s.durationMinutes ?? 0), 0) / 60);
-  const streak = bestWeeklyStreak(sessions, horseId, now);
+  const streak = bestWeeklyStreak(sessions, horseId, now, {
+    appointments,
+    journal: journal.filter((j): j is JournalLike & { date: Date } => !!j.date),
+  });
   const pastAppointments = appointments.filter((a) => a.horseId === horseId && a.date.getTime() <= now.getTime());
   const competitions = pastAppointments.filter((a) => a.type === "concours").length;
   const careVisits = pastAppointments.filter((a) => HEALTH_TYPES.has(a.type)).length;

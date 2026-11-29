@@ -237,11 +237,14 @@ export function WeekRecapCard({
   done,
   total,
   streak,
+  jokers = 0,
   horseName,
 }: {
   done: number;
   total: number;
   streak: number;
+  /** Semaines sauvées par un fer porte-bonheur dans la série en cours. */
+  jokers?: number;
   horseName: string | null;
 }) {
   const colors = useThemeColors();
@@ -269,6 +272,13 @@ export function WeekRecapCard({
                 {streak} {t(" semaines d'affilée avec ")}{horseName ?? t("ton cheval")}
               </Text>
             </View>
+          ) : null}
+          {streak >= 2 && jokers > 0 ? (
+            <Text className="text-caption text-muted">
+              {jokers > 1
+                ? t("Dont {n} semaines sauvées par un fer porte-bonheur", { n: jokers })
+                : t("Dont 1 semaine sauvée par un fer porte-bonheur")}
+            </Text>
           ) : null}
         </View>
       </View>

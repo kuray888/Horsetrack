@@ -78,6 +78,7 @@ function TodayScreen() {
   const { toggleSessionDone, prompted, dismissPrompt } = useSessionDonePrompt();
   const {
     appointments,
+    journal,
     saveFailed,
     addAppointment,
     updateAppointment,
@@ -150,12 +151,13 @@ function TodayScreen() {
     weekSessions,
     weekDoneCount,
     streak,
+    streakJokers,
     hasHealthAppointment,
     todayEvents,
     laterEvents,
     nextEvent,
     alerts,
-  } = useTodayOverview({ horse: horse ?? null, horses, sessions, appointments, today });
+  } = useTodayOverview({ horse: horse ?? null, horses, sessions, appointments, journal, today });
   const reviewYear = featuredReviewYear(today);
   // Jour de la demi-pension (cf. horse/[id]/demi-pension.tsx).
   const partnership = useHorseDetails(horse?.id)?.partnership ?? null;
@@ -496,7 +498,7 @@ function TodayScreen() {
       </FadeInView>
       </View>
 
-      <WeekRecapCard done={weekDoneCount} total={weekSessions.length} streak={streak} horseName={horse?.name ?? null} />
+      <WeekRecapCard done={weekDoneCount} total={weekSessions.length} streak={streak} jokers={streakJokers} horseName={horse?.name ?? null} />
 
     </Screen>
     <QuickAddSheet visible={quickAddVisible} onClose={() => setQuickAddVisible(false)} onSelect={handleQuickAdd} />
