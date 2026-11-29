@@ -27,6 +27,12 @@ struct WidgetData: Codable {
     let nextEventDay: String?
     let nextEventTime: String?
     let alertsCount: Int?
+    /// Cheval vivant (widget « Mon cheval ») : absents tant que la
+    /// fonctionnalité est éteinte dans l'app.
+    let mood: String?
+    let coat: String?
+    let streakWeeks: Int?
+    let lastActivityDay: String?
 
     /// Aperçu de la galerie de widgets uniquement — jamais affiché à la place
     /// de vraies données (cf. `HorsetrackEntry.data == nil`).
@@ -42,7 +48,11 @@ struct WidgetData: Codable {
         nextEventTitle: "Maréchal",
         nextEventDay: dayString(Calendar.current.date(byAdding: .day, value: 2, to: Date()) ?? Date()),
         nextEventTime: nil,
-        alertsCount: 0
+        alertsCount: 0,
+        mood: "rayonnant",
+        coat: "bai",
+        streakWeeks: 5,
+        lastActivityDay: dayString(Date())
     )
 }
 
@@ -90,6 +100,18 @@ struct HorsetrackEntry: TimelineEntry {
     var isCurrentDay: Bool {
         guard let data, let day = parseDay(data.day) else { return false }
         return Calendar.current.isDate(day, inSameDayAs: date)
+    }
+
+    /// Humeur à la date affichée : celle écrite par l'app, ajustée si l'app
+    /// n'a pas été rouverte depuis (mêmes seuils que src/horses/livingHorse.ts :
+    /// « il t'attend » à 5 jours sans rien, plus de « bonne humeur » après 2).
+    var livingMood: String? {
+        guard let data, let mood = data.mood else { return nil }
+        guard let last = parseDay(data.lastActivityDay) else { return mood }
+        let days = Calendar.current.dateComponents([.day], from: last, to: Calendar.current.startOfDay(for: date)).day ?? 0
+        if days >= 5 { return "attend" }
+        if days > 2 && (mood == "content" || mood == "rayonnant") { return "calme" }
+        return mood
     }
 
     /// Prochain événement encore à venir à la date affichée.
@@ -360,6 +382,85 @@ struct CircularView: View {
     }
 }
 
+// MARK: - Mon cheval (cheval vivant)
+
+private let knownCoats: Set<String> = ["bai", "bai_brun", "alezan", "noir", "gris", "isabelle", "palomino"]
+
+private func moodTitle(_ mood: String, _ name: String) -> String {
+    switch mood {
+    case "rayonnant": return L("\(name) rayonne", "\(name) is glowing")
+    case "content": return L("\(name) est de bonne humeur", "\(name) is in a good mood")
+    case "attend": return L("\(name) t'attend", "\(name) is waiting for you")
+    default: return L("\(name) profite du calme", "\(name) is enjoying the quiet")
+    }
+}
+
+struct HorseView: View {
+    let entry: HorsetrackEntry
+    @Environment(\.widgetFamily) var family
+
+    var body: some View {
+        if let data = entry.data, let mood = entry.livingMood {
+            let coat = knownCoats.contains(data.coat ?? "") ? data.coat! : "bai"
+            let image = Image("horse_\(mood)_\(coat)").resizable().scaledToFit()
+            let streak = data.streakWeeks ?? 0
+            if family == .systemSmall {
+                VStack(spacing: 2) {
+                    ZStack {
+                        Circle().fill(Color(red: 0.906, green: 0.925, blue: 0.937))
+                        image.padding(6)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    Text(moodTitle(mood, data.horseName))
+                        .font(.system(size: 12, weight: .bold))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.8)
+                }
+            } else {
+                HStack(spacing: 14) {
+                    ZStack {
+                        Circle().fill(Color(red: 0.906, green: 0.925, blue: 0.937))
+                        image.padding(8)
+                    }
+                    .aspectRatio(1, contentMode: .fit)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(moodTitle(mood, data.horseName))
+                            .font(.system(size: 16, weight: .bold))
+                            .lineLimit(2)
+                        if streak >= 2 {
+                            Label(L("\(streak) semaines d'affilée", "\(streak) weeks in a row"), systemImage: "flame.fill")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(Color.accentColor)
+                        }
+                        Spacer(minLength: 2)
+                        Text(L("Ouvre Horsetrack pour noter ta séance", "Open Horsetrack to log your session"))
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        } else {
+            EmptyStateView()
+        }
+    }
+}
+
+struct HorsetrackHorseWidget: Widget {
+    let kind = "HorsetrackHorseWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: HorsetrackProvider()) { entry in
+            HorseView(entry: entry)
+                .containerBackground(.fill.tertiary, for: .widget)
+        }
+        .configurationDisplayName(L("Mon cheval", "My horse"))
+        .description(L("Ton cheval et son humeur de la semaine.", "Your horse and its mood this week."))
+        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
 // MARK: - Choix de la vue selon la taille
 
 struct HorsetrackWidgetEntryView: View {
@@ -385,6 +486,13 @@ struct HorsetrackWidgetEntryView: View {
 // MARK: - Déclaration
 
 @main
+struct HorsetrackWidgets: WidgetBundle {
+    var body: some Widget {
+        HorsetrackWidget()
+        HorsetrackHorseWidget()
+    }
+}
+
 struct HorsetrackWidget: Widget {
     let kind = "HorsetrackWidget"
 
@@ -413,4 +521,10 @@ struct HorsetrackWidget: Widget {
 } timeline: {
     HorsetrackEntry(date: .now, data: .preview)
     HorsetrackEntry(date: .now, data: nil)
+}
+
+#Preview("Mon cheval", as: .systemMedium) {
+    HorsetrackHorseWidget()
+} timeline: {
+    HorsetrackEntry(date: .now, data: .preview)
 }

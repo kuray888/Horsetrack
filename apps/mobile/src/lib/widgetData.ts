@@ -26,6 +26,13 @@ export type WidgetData = {
   nextEventDay: string | null;
   nextEventTime: string | null;
   alertsCount: number;
+  /** Cheval vivant (widget « Mon cheval », cf. horses/livingHorse.ts) : null
+   * tant que la fonctionnalité est éteinte. Le widget recalcule « il
+   * t'attend » à partir de `lastActivityDay` quand l'app n'est pas rouverte. */
+  mood: string | null;
+  coat: string | null;
+  streakWeeks: number;
+  lastActivityDay: string | null;
 };
 
 export type WidgetSource = {
@@ -36,6 +43,7 @@ export type WidgetSource = {
   weeklyTotal: number;
   nextEvent: { title: string; date: Date; time: string } | null;
   alertsCount: number;
+  living?: { mood: string; coat: string; streakWeeks: number; lastActivity: Date | null } | null;
 };
 
 export function buildWidgetData(src: WidgetSource): WidgetData {
@@ -53,5 +61,9 @@ export function buildWidgetData(src: WidgetSource): WidgetData {
     nextEventDay: src.nextEvent ? isoDay(src.nextEvent.date) : null,
     nextEventTime: time(src.nextEvent?.time),
     alertsCount: src.alertsCount,
+    mood: src.living?.mood ?? null,
+    coat: src.living?.coat ?? null,
+    streakWeeks: src.living?.streakWeeks ?? 0,
+    lastActivityDay: src.living?.lastActivity ? isoDay(src.living.lastActivity) : null,
   };
 }

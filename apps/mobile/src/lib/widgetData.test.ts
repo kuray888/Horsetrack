@@ -27,7 +27,25 @@ describe("buildWidgetData", () => {
       nextEventDay: "2026-10-29",
       nextEventTime: null,
       alertsCount: 1,
+      mood: null,
+      coat: null,
+      streakWeeks: 0,
+      lastActivityDay: null,
     });
+  });
+
+  it("cheval vivant : humeur, robe, série et dernier jour d'activité en AAAA-MM-JJ", () => {
+    const data = buildWidgetData({
+      today,
+      horseName: "Éclair",
+      todaySession: null,
+      weeklyDone: 0,
+      weeklyTotal: 0,
+      nextEvent: null,
+      alertsCount: 0,
+      living: { mood: "rayonnant", coat: "gris", streakWeeks: 4, lastActivity: new Date(2026, 9, 26) },
+    });
+    expect(data).toMatchObject({ mood: "rayonnant", coat: "gris", streakWeeks: 4, lastActivityDay: "2026-10-26" });
   });
 
   it("sans cheval ni séance : nom par défaut et champs vides", () => {

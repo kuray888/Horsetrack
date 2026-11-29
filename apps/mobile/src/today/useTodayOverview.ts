@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { pushWidgetData } from "@/lib/widgetKit";
 import { buildWidgetData } from "@/lib/widgetData";
+import { coatArt, horseMood } from "@/horses/livingHorse";
+import { LIVING_HORSE_ENABLED } from "@/lib/features";
 import { isSameDate } from "@/lib/dateFormat";
 import { ACTIVITY_META, type Appointment } from "@/agenda/store";
 import type { Horse } from "@/horses/store";
@@ -99,6 +101,16 @@ export function useTodayOverview({
   // seulement le cheval actif — une alerte peut concerner un autre cheval.
   const alerts = useMemo(() => buildHorseAlerts(horses, appointments, todayStart), [horses, appointments, todayStart]);
 
+  // Cheval vivant pour le widget « Mon cheval » (éteint avec la carte, cf.
+  // lib/features.ts). Sans aucune activité, « calme » : le widget ne connaît
+  // pas l'âge du cheval et ne doit jamais faire « attendre » un cheval neuf.
+  const livingWidget = useMemo(() => {
+    if (!LIVING_HORSE_ENABLED || !horse) return null;
+    const r = horseMood({ horseId: horse.id, horseCreatedAt: null, sessions, appointments, journal, now: todayStart });
+    const lastActivity = r.daysSinceActivity === null ? null : new Date(todayStart.getTime() - r.daysSinceActivity * 86_400_000);
+    return { mood: r.daysSinceActivity === null ? "calme" : r.mood, coat: coatArt(horse.coat), streakWeeks: r.streakWeeks, lastActivity };
+  }, [horse, sessions, appointments, journal, todayStart]);
+
   // Widget iOS : la séance du jour, la semaine, le prochain événement et le
   // nombre de points à surveiller — réécrit dès que l'un d'eux change
   // (pushWidgetData ignore les écritures identiques, cf. lib/widgetKit.ts).
@@ -125,9 +137,10 @@ export function useTodayOverview({
             }
           : null,
         alertsCount: alerts.length,
+        living: livingWidget,
       })
     );
-  }, [horse?.name, todayStart, todaySession, weekDoneCount, weekSessions.length, nextEvent, alerts.length]);
+  }, [horse?.name, todayStart, todaySession, weekDoneCount, weekSessions.length, nextEvent, alerts.length, livingWidget]);
 
   return {
     todayStart,
