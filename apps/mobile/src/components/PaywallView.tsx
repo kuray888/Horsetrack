@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { PrimaryButton } from "@/components/onboarding";
 import { FadeInView } from "@/components/FadeInView";
+import { StoreRatingLine } from "@/components/StoreRatingLine";
 import { Image } from "@/components/AppImage";
 import { Skeleton } from "@/components/Skeleton";
 import { usePressScale } from "@/hooks/usePressScale";
@@ -547,6 +548,7 @@ export function PaywallView({
   // Lu une fois par montage : la variante ne change pas pendant l'affichage.
   const [focused] = useState(() => variant("paywall_layout") === "focused");
   const [annualFirst] = useState(() => variant("paywall_plans") === "annual_first");
+  const [socialProof] = useState(() => variant("paywall_social_proof") === "rating");
   const [allPlans, setAllPlans] = useState(false);
   const copy = paywallCopy(placement, horseNames, leadBenefit);
   // Variante « focused » : 3 bénéfices, pour que les formules soient visibles
@@ -686,6 +688,7 @@ export function PaywallView({
   // dessous ; le témoin garde bénéfices puis formules.
   const benefitsBlock = (
       <View className="gap-3">
+        {socialProof ? <StoreRatingLine /> : null}
         {benefits.map((id, i) => (
           <FadeInView key={id} delay={80 + i * 60}>
             <View className="flex-row items-center gap-3">

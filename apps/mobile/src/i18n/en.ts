@@ -2734,4 +2734,5 @@ export const EN: Record<string, string> = {
   "Ce badge n'est plus disponible.": "This badge is no longer available.",
   "Nouveau badge": "New badge",
   "Avec {name}": "With {name}",
+  "{rating} · {count} notes sur l'App Store": "{rating} · {count} App Store ratings",
 };

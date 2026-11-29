@@ -44,6 +44,12 @@ export const EXPERIMENTS = {
    * `paywall_layout` est tranché (deux tests à la fois diluent les chiffres
    * à notre volume). À juger sur purchase_completed et la part d'annuel. */
   paywall_plans: { variants: ["control", "annual_first"], enabled: false },
+
+  /** Preuve sociale sur le paywall : « ★★★★★ 5,0 · 15 avis sur l'App
+   * Store », note réelle lue en direct (lib/storeRating.ts), sous le titre.
+   * Éteint : un seul test à la fois à notre volume (après paywall_layout).
+   * À juger sur paywall_viewed → purchase_completed. */
+  paywall_social_proof: { variants: ["control", "rating"], enabled: false },
 } as const satisfies Record<string, ExperimentDef>;
 
 export type ExperimentKey = keyof typeof EXPERIMENTS;

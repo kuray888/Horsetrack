@@ -6,6 +6,7 @@ import { PrimaryButton } from "@/components/onboarding";
 import { FadeInView } from "@/components/FadeInView";
 import { track } from "@/lib/analytics";
 import { BrandMark } from "@/components/BrandMark";
+import { StoreRatingLine } from "@/components/StoreRatingLine";
 import { useOnboarding } from "@/onboarding/store";
 import { hasResumableDraft } from "@/onboarding/draftPersistence";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
@@ -99,6 +100,9 @@ export default function Welcome() {
             <Text className="text-base font-semibold text-text">{t("On m'a invité·e sur un cheval")}</Text>
             <Text className="text-xs text-muted">{t("Demi-pension, coach, groom")}</Text>
           </TouchableOpacity>
+          {/* Note réelle de l'App Store (cf. lib/storeRating.ts) : rien tant
+              qu'elle n'est pas connue, ou si elle passe sous 4,5. */}
+          <StoreRatingLine center />
           <Text className="text-center text-xs text-muted">
             {t("Gratuit · prêt en 1 minute · Premium en option")}
           </Text>
