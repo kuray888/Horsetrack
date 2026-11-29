@@ -41,9 +41,9 @@ export default function CguPage() {
         L&apos;abonnement Premium (cf. article 5) débloque en plus : plusieurs chevaux, le coffre-fort numérique de
         documents (factures, ordonnances, rapports), le partage de l&apos;accès à un cheval avec une personne
         (demi-pension, coach ou groom), le suivi détaillé de plusieurs épreuves par concours, et les rappels
-        illimités (notification et email), plusieurs objectifs en même temps, tout l'historique et le bilan de
-        l'année — la version gratuite permet un rappel par notification à la fois et un objectif à la fois. Pour les
-        comptes gratuits créés à partir du 20 novembre 2026, l'historique et le journal s'affichent sur les 90
+        illimités (notification et email), plusieurs objectifs en même temps, tout l&apos;historique, et le budget et la comparaison du
+        bilan de l&apos;année — la version gratuite permet un rappel par notification à la fois et un objectif à la fois. Pour les
+        comptes gratuits créés à partir du 20 novembre 2026, l&apos;historique et le journal s&apos;affichent sur les 90
         derniers jours ; les données ne sont pas supprimées et réapparaissent avec Premium. Les comptes créés avant
         cette date ne sont pas concernés.
       </p>
