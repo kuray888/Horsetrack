@@ -18,7 +18,13 @@ export function StoreRatingLine({ center = false }: { center?: boolean }) {
     <View className={`flex-row items-center gap-2 ${center ? "self-center" : ""}`} accessible accessibilityLabel={label}>
       <View className="flex-row" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {[0, 1, 2, 3, 4].map((i) => (
-          <MaterialCommunityIcons key={i} name="star" size={16} color={colors.warning} />
+          <MaterialCommunityIcons
+            key={i}
+            // Étoiles fidèles à la note : 4,6 donne 4 pleines et une demie.
+            name={rating.average >= i + 1 ? "star" : rating.average >= i + 0.5 ? "star-half-full" : "star-outline"}
+            size={16}
+            color={colors.warning}
+          />
         ))}
       </View>
       <Text className="text-footnote font-semibold text-muted">{label}</Text>
