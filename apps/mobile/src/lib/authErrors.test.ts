@@ -72,3 +72,13 @@ describe("translateAuthError — pannes réseau", () => {
     );
   });
 });
+
+describe("translateAuthError : connexion Apple interrompue", () => {
+  it("remplace l'erreur technique d'Apple par un message clair", () => {
+    const raw =
+      "RequestUnknownException: The authorization attempt failed for an unknown reason (at ExpoAppleAuthentication/AppleAuthenticationExceptions.swift:61)";
+    const msg = translateAuthError(raw);
+    expect(msg).not.toContain("Exception");
+    expect(msg).toContain("Apple");
+  });
+});

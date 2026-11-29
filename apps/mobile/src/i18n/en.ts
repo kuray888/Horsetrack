@@ -2655,4 +2655,7 @@ export const EN: Record<string, string> = {
   "Descendre {v}": "Move {v} down",
   "Modifie la liste et range-la avec les flèches, puis enregistre : elle s'applique à tous tes concours à venir, dans cet ordre. Ce que tu as déjà coché est conservé.": "Edit the list and sort it with the arrows, then save: it applies to all your upcoming competitions, in this order. What you've already checked is kept.",
   "cet élément": "this item",
+  "La connexion avec Apple n'a pas abouti. Réessaie, ou continue avec ton email ou Google.": "Signing in with Apple didn't go through. Try again, or continue with your email or Google.",
+  "Code valide : l'App Store va t'afficher l'offre et son prix avant toute confirmation.": "Valid code: the App Store will show you the offer and its price before you confirm anything.",
+  "Jusqu'au {date}": "Until {date}",
 };

@@ -128,9 +128,13 @@ function ComparisonCard() {
 function PromoCodeField({
   onRedeem,
   onStoreOfferOpened,
+  knownStoreCode = null,
 }: {
   onRedeem: (code: string) => Promise<PromoRedeemResult>;
   onStoreOfferOpened?: () => void;
+  /** Code de la promo en cours (offering RevenueCat) : c'est un code d'offre
+   * Apple, même s'il n'a pas (encore) été créé dans /admin. */
+  knownStoreCode?: string | null;
 }) {
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
@@ -152,6 +156,21 @@ function PromoCodeField({
     setSubmitting(true);
     setFeedback(null);
     const result = await onRedeem(code.trim());
+    // Code de la promo en cours inconnu de /admin : on ouvre directement
+    // l'offre sur l'App Store, sans message d'erreur (remontée du
+    // 2026-11-29 : « Ce code promo n'existe pas » pour NOEL).
+    if (
+      !result.ok &&
+      result.storeFallbackUrl &&
+      knownStoreCode &&
+      code.trim().toUpperCase() === knownStoreCode
+    ) {
+      hapticSuccess();
+      setSubmitting(false);
+      setFeedback({ ok: true, message: t("Code valide : l'App Store va t'afficher l'offre et son prix avant toute confirmation."), redeemUrl: result.storeFallbackUrl });
+      openStore(result.storeFallbackUrl, "server_offer");
+      return;
+    }
     if (result.ok) hapticSuccess();
     else hapticError();
     animateNextLayout();
@@ -414,41 +433,39 @@ function PaywallPhotoHero({ icon, photoUrl, horseName }: { icon: IconName; photo
 function PromoBanner({ banner, onPress }: { banner: PromoBannerState; onPress: () => void }) {
   const colors = useThemeColors();
   const { scale, onPressIn, onPressOut } = usePressScale();
-  const urgency =
-    banner.daysLeft === 1 ? t("Dernier jour") : banner.daysLeft <= 7 ? t("Plus que {n} jours", { n: banner.daysLeft }) : null;
+  const when =
+    banner.daysLeft === 1
+      ? t("Dernier jour")
+      : banner.daysLeft <= 7
+        ? t("Plus que {n} jours", { n: banner.daysLeft })
+        : t("Jusqu'au {date}", { date: formatDayMonth(banner.endsAt) });
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
-    <TouchableOpacity
-      onPress={() => {
-        hapticTap();
-        onPress();
-      }}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
-      activeOpacity={0.85}
-      accessibilityRole="button"
-      testID="paywall-promo-banner"
-      className="gap-2 rounded-card border border-primary/30 bg-highlight p-4"
-    >
-      <View className="flex-row items-center gap-2">
-        <MaterialCommunityIcons name={banner.theme === "noel" ? "gift-outline" : "tag-outline"} size={20} color={colors.primary} />
-        <Text className="flex-1 text-footnote font-bold uppercase tracking-wide text-primary">
-          {banner.theme === "noel" ? t("Offre de Noël") : t("Offre limitée")}
-        </Text>
-        {urgency ? <Text className="text-footnote font-semibold text-text">{urgency}</Text> : null}
-      </View>
-      <Text className="text-subhead font-semibold text-text">
-        {banner.amounts
-          ? t("{promo} la première année au lieu de {reference}", { promo: banner.amounts.promo, reference: banner.amounts.reference })
-          : t("Ta première année d'abonnement annuel à prix réduit")}
-      </Text>
-      <View className="flex-row items-center gap-1">
-        <Text className="text-footnote font-semibold text-link">
-          {t("Jusqu'au {date}, avec le code {code}", { date: formatFullDate(banner.endsAt), code: banner.code })}
-        </Text>
-        <MaterialCommunityIcons name="chevron-right" size={16} color={colors.link} />
-      </View>
-    </TouchableOpacity>
+      <TouchableOpacity
+        onPress={() => {
+          hapticTap();
+          onPress();
+        }}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        activeOpacity={0.85}
+        accessibilityRole="button"
+        testID="paywall-promo-banner"
+        className="flex-row items-center gap-3 rounded-card border border-primary/30 bg-highlight px-4 py-3"
+      >
+        <MaterialCommunityIcons name={banner.theme === "noel" ? "gift-outline" : "tag-outline"} size={24} color={colors.primary} />
+        <View className="flex-1 gap-1">
+          <Text className="text-caption font-bold uppercase tracking-wide text-primary">
+            {banner.theme === "noel" ? t("Offre de Noël") : t("Offre limitée")} · {when}
+          </Text>
+          <Text className="text-subhead font-semibold text-text">
+            {banner.amounts
+              ? t("{promo} la première année au lieu de {reference}", { promo: banner.amounts.promo, reference: banner.amounts.reference })
+              : t("Ta première année d'abonnement annuel à prix réduit")}
+          </Text>
+        </View>
+        <MaterialCommunityIcons name="chevron-right" size={20} color={colors.link} />
+      </TouchableOpacity>
     </Animated.View>
   );
 }
@@ -531,7 +548,10 @@ export function PaywallView({
   const copy = paywallCopy(placement, horseNames, leadBenefit);
   // Variante « focused » : 3 bénéfices, pour que les formules soient visibles
   // sans faire défiler malgré la grande photo (le reste est dans le comparatif).
-  const benefits = orderedBenefits(placement, focused ? 3 : 4, leadBenefit);
+  // Une promo affichée prend la place d'un bénéfice : les prix restent
+  // visibles dès l'arrivée, sans faire défiler (le reste est dans le
+  // comparatif).
+  const benefits = orderedBenefits(placement, focused || shownBanner ? 3 : 4, leadBenefit);
 
   const plan = (p: BillingPeriod) => ({
     price: offer?.[p]?.price ?? FALLBACK_PRICE[p].price,
@@ -758,10 +778,11 @@ export function PaywallView({
           </View>
         </FadeInView>
 
-        {/* Bandeau de la promo JUSTE SOUS les formules, dans les deux
-            variantes : placé au-dessus, il poussait les prix hors de l'écran
-            dans le témoin (remontée du 2026-11-29). Les prix restent au plus
-            près du bouton (règle 3.1.2). */}
+        {/* Bandeau compact de la promo, visible dès l'arrivée sans pousser les
+            prix hors de l'écran (remontées du 2026-11-29) : juste au-dessus
+            des formules dans le témoin, juste en dessous dans « focused »
+            (où les formules suivent déjà le titre). Un bénéfice de moins
+            quand il s'affiche. */}
         {focused ? (
           <>
             {plansBlock}
@@ -771,15 +792,19 @@ export function PaywallView({
         ) : (
           <>
             {benefitsBlock}
-            {plansBlock}
             {promoBannerBlock}
+            {plansBlock}
           </>
         )}
 
         {trialConfirmed ? <TrialTimeline reminderAt={reminderAt} endAt={trialEnd} priceLine={priceLine} /> : null}
 
         {onRedeemPromoCode && !currentPeriod ? (
-          <PromoCodeField onRedeem={onRedeemPromoCode} onStoreOfferOpened={onStoreOfferOpened} />
+          <PromoCodeField
+            onRedeem={onRedeemPromoCode}
+            onStoreOfferOpened={onStoreOfferOpened}
+            knownStoreCode={promoBanner ? promoBanner.code : null}
+          />
         ) : null}
       </ScrollView>
 
