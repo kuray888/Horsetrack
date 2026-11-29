@@ -5,11 +5,13 @@ import { runNativeInteraction } from "@/lib/nativeInteraction";
 import { WEEKLY_SUMMARY_URL } from "@/lib/notificationLinks";
 import { comebackMessage, comebackTriggers } from "@/lib/comebackReminderLogic";
 import { monthlyReportMessage, monthlyReportUrl, nextMonthlyReportTrigger } from "@/lib/monthlyReportReminderLogic";
+import { wrappedReminderMessage, wrappedReminderTrigger, wrappedSeasonYear, wrappedUrl } from "@/review/wrappedReminderLogic";
 import { t } from "@/i18n";
 
 const WEEKLY_SUMMARY_KEY = "weekly_summary_notif_v1";
 const COMEBACK_KEY = "comeback_notif_v1";
 const MONTHLY_REPORT_KEY = "monthly_report_notif_v1";
+const WRAPPED_KEY = "wrapped_notif_v1";
 
 export type ReminderOption = "none" | "1h" | "1d" | "1w";
 
@@ -357,5 +359,43 @@ export async function scheduleMonthlyReportReminder(horseId: string, horseName: 
     }
   } catch {
     // Best-effort : voir cancelReminder ci-dessus.
+  }
+}
+
+type WrappedNotifState = { year: number; id: string | null; at: string | null; opened: boolean };
+
+/**
+ * « Ton année avec {cheval} est prête » : une fois par an au plus (cf.
+ * review/wrappedReminderLogic.ts), seulement si les notifications sont déjà
+ * autorisées, jamais si le Wrapped de l'année a déjà été ouvert.
+ */
+export async function scheduleWrappedReminder(horseId: string, horseName: string): Promise<void> {
+  try {
+    if (!(await getNotificationStatus())) return;
+    const now = new Date();
+    const year = wrappedSeasonYear(now);
+    const raw = await SecureStore.getItemAsync(WRAPPED_KEY);
+    const saved = raw ? (JSON.parse(raw) as WrappedNotifState) : null;
+    if (saved && saved.year === year && (saved.opened || saved.id)) return;
+    const trigger = wrappedReminderTrigger(now);
+    if (!trigger) return;
+    const { title, body } = wrappedReminderMessage(year, horseName);
+    const id = await scheduleReminder(title, body, trigger, wrappedUrl(horseId, year));
+    if (id) await SecureStore.setItemAsync(WRAPPED_KEY, JSON.stringify({ year, id, at: trigger.toISOString(), opened: false }));
+  } catch {
+    // Best-effort.
+  }
+}
+
+/** Le Wrapped de l'année a été ouvert : la notification n'a plus lieu d'être. */
+export async function markWrappedOpened(year: number): Promise<void> {
+  try {
+    const raw = await SecureStore.getItemAsync(WRAPPED_KEY);
+    const saved = raw ? (JSON.parse(raw) as WrappedNotifState) : null;
+    if (saved?.year === year && saved.opened) return;
+    if (saved?.year === year && saved.id && saved.at && new Date(saved.at).getTime() > Date.now()) await cancelReminder(saved.id);
+    await SecureStore.setItemAsync(WRAPPED_KEY, JSON.stringify({ year, id: null, at: null, opened: true }));
+  } catch {
+    // Best-effort.
   }
 }

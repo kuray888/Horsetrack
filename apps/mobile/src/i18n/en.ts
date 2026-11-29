@@ -2670,4 +2670,6 @@ export const EN: Record<string, string> = {
   "et {n} h de plus en selle": "and {n} more hours in the saddle",
   "Merci pour cette année": "Thank you for this year",
   "À l'année prochaine, {name}": "See you next year, {name}",
+  "Ton année {year} avec {horseName} est prête": "Your {year} with {horseName} is ready",
+  "Séances, kilomètres, plus longue série et photo de l'année, en story à partager.": "Sessions, kilometres, longest streak and photo of the year, as a story to share.",
 };
