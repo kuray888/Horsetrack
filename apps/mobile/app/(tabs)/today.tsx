@@ -7,6 +7,7 @@ import {
   scheduleWeeklySummary,
   scheduleComebackReminders,
   scheduleMonthlyReportReminder,
+  scheduleWrappedReminder,
   type NotificationPermissionState,
 } from "@/lib/notifications";
 import { FadeInView } from "@/components/FadeInView";
@@ -40,7 +41,8 @@ import { useJournalForm } from "@/agenda/hooks/useJournalForm";
 import { JournalForm } from "@/agenda/components/JournalForm";
 import { lazyTab } from "@/components/LazyTab";
 import { WinbackCard } from "@/subscription/WinbackCard";
-import { featuredReviewYear } from "@/review/yearReview";
+import { computeYearReview, featuredReviewYear, hasYearReview } from "@/review/yearReview";
+import { wrappedSeasonYear } from "@/review/wrappedReminderLogic";
 import { useHorseDetails } from "@/extras/store";
 import { isPartnerDay } from "@/extras/model";
 import { useTodayOverview } from "@/today/useTodayOverview";
@@ -78,6 +80,7 @@ function TodayScreen() {
   const { toggleSessionDone, prompted, dismissPrompt } = useSessionDonePrompt();
   const {
     appointments,
+    journal,
     saveFailed,
     addAppointment,
     updateAppointment,
@@ -187,6 +190,24 @@ function TodayScreen() {
     if (!reportHorseId || !reportHorseName || !notifPermission) return;
     void scheduleMonthlyReportReminder(reportHorseId, reportHorseName);
   }, [reportHorseId, reportHorseName, notifPermission]);
+
+  // « Ton année avec {cheval} est prête » : une fois par an, en décembre (cf.
+  // review/wrappedReminderLogic.ts), seulement si l'année a de quoi faire un
+  // bilan — jamais pour annoncer un écran vide.
+  const wrappedYear = wrappedSeasonYear(today);
+  // Calculé de novembre (programmation d'avance) au 10 janvier seulement.
+  const wrappedWindow = today.getMonth() >= 10 || (today.getMonth() === 0 && today.getDate() <= 10);
+  const wrappedReady = useMemo(
+    () =>
+      !!reportHorseId &&
+      wrappedWindow &&
+      hasYearReview(computeYearReview({ horseId: reportHorseId, sessions, appointments, journal }, wrappedYear, today)),
+    [reportHorseId, wrappedWindow, sessions, appointments, journal, wrappedYear, today]
+  );
+  useEffect(() => {
+    if (!reportHorseId || !reportHorseName || !notifPermission || !wrappedReady) return;
+    void scheduleWrappedReminder(reportHorseId, reportHorseName);
+  }, [reportHorseId, reportHorseName, notifPermission, wrappedReady]);
 
   // Relance d'inactivité (cf. lib/comebackReminderLogic.ts) : repoussée à
   // chaque affichage et à chaque retour au premier plan, elle ne part que si
