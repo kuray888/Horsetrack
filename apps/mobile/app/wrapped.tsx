@@ -65,7 +65,9 @@ export default function WrappedScreen() {
 
   const now = useMemo(() => new Date(), []);
   const year = Number(yearParam) || featuredReviewYear(now) || now.getFullYear();
-  const horse = horses.find((h) => h.id === id);
+  // Sans cheval précisé (lien de l'événement in-app horsetrack://wrapped) :
+  // le premier cheval à soi, sinon le premier de la liste.
+  const horse = id ? horses.find((h) => h.id === id) : (horses.find((h) => !h.sharedRole) ?? horses[0]);
 
   const [photoFailed, setPhotoFailed] = useState(false);
   const [photoReady, setPhotoReady] = useState(false);
