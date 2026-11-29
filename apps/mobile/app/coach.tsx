@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { PRO_ENABLED } from "@/lib/features";
-import { ActivityIndicator, Linking, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Linking, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
@@ -13,7 +13,7 @@ import { openPaywall } from "@/subscription/paywall";
 import { useContacts } from "@/extras/store";
 import { telUrl } from "@/extras/model";
 import { track } from "@/lib/analytics";
-import { hapticTap } from "@/lib/haptics";
+import { hapticSuccess, hapticTap } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { buildMonthFacts, buildRecordsFacts } from "@/coach/facts";
 import { coachGate } from "@/coach/coachGate";
@@ -24,7 +24,7 @@ import { CoachConsentCard } from "@/coach/components/CoachConsentCard";
 import { monthName } from "@/lib/progress";
 import { LANG, t } from "@/i18n";
 import { ModalHeader } from "@/components/ModalHeader";
-import { ListSkeleton } from "@/components/Skeleton";
+import { ListSkeleton, Skeleton } from "@/components/Skeleton";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
@@ -59,6 +59,9 @@ export default function CoachScreen() {
   const [status, setStatus] = useState<CoachStatus | null>(null);
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
+  /** Question envoyée dont la réponse est attendue : affichée tout de suite,
+   * avec la forme de la réponse à venir, plutôt qu'une simple roue. */
+  const [pending, setPending] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [history, setHistory] = useState<Exchange[]>([]);
   const [summary, setSummary] = useState<{ status: SummaryStatus; text: string | null } | null>(null);
@@ -112,12 +115,16 @@ export default function CoachScreen() {
   async function send(text: string) {
     const q = text.trim();
     if (!ctx || q.length < 2 || asking) return;
+    hapticTap();
     setAsking(true);
+    setPending(q);
     setNotice(null);
     const r = await askCoach(LANG, q, buildRecordsFacts(ctx));
     setAsking(false);
+    setPending(null);
     track("coach_question_asked", { status: r.status, medical: r.status === "ok" && r.medical, free: gate === "free" });
     if (r.status === "ok") {
+      hapticSuccess();
       animateNextLayout();
       setHistory((h) => [{ question: q, answer: r.answer, found: r.found, medical: r.medical }, ...h]);
       setQuestion("");
@@ -251,7 +258,6 @@ export default function CoachScreen() {
                   disabled={asking || question.trim().length < 2}
                   className={`flex-row items-center gap-1.5 rounded-full px-4 py-2 ${question.trim().length < 2 ? "bg-border" : "bg-primary"}`}
                 >
-                  {asking ? <ActivityIndicator size="small" color={colors.textOnPrimary} /> : null}
                   <Text className={`text-sm font-bold ${question.trim().length < 2 ? "text-muted" : "text-on-primary"}`}>{t("Demander")}</Text>
                 </TouchableOpacity>
               </View>
@@ -269,6 +275,17 @@ export default function CoachScreen() {
               </Text>
             </View>
           </FadeInView>
+
+          {pending ? (
+            <FadeInView>
+              <View className={`${CARD} gap-2`} accessibilityLiveRegion="polite" accessibilityLabel={t("Le coach prépare sa réponse…")}>
+                <Text className="text-sm font-semibold text-muted">{pending}</Text>
+                <Skeleton width="100%" />
+                <Skeleton width="92%" />
+                <Skeleton width="60%" />
+              </View>
+            </FadeInView>
+          ) : null}
 
           {history.map((h, i) => (
             <FadeInView key={`${h.question}-${history.length - i}`}>
@@ -300,7 +317,10 @@ export default function CoachScreen() {
                   <PrimaryButton label={t("Découvrir Premium")} onPress={() => openPaywall("coach", { feature: "coach_summary" })} />
                 </View>
               ) : summary === null ? (
-                <ActivityIndicator size="small" color={colors.textMuted} />
+                <View className="gap-2">
+                  <Skeleton width="100%" />
+                  <Skeleton width="85%" />
+                </View>
               ) : summary.status === "DONE" && summary.text ? (
                 <Text className="text-subhead leading-5 text-text">{summary.text}</Text>
               ) : summary.status === "PENDING" || summary.status === "SUBMITTED" ? (

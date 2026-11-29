@@ -5,6 +5,7 @@ import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { FadeInView } from "@/components/FadeInView";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { track } from "@/lib/analytics";
+import { hapticTap } from "@/lib/haptics";
 import { DOWNLOAD_URL } from "@/lib/links";
 import { recordPositiveMoment } from "@/lib/reviewPrompt";
 import {
@@ -48,6 +49,12 @@ function useDismissed(key: string): [boolean | undefined, () => void] {
  * que l'app apporte dès le premier jour (photo du cheval, première séance,
  * premier rendez-vous santé). Chaque étape se coche d'elle-même quand elle
  * est faite ; la carte disparaît une fois tout fait, ou si on la ferme.
+ *
+ * La première ligne, « {cheval} est dans ton écurie », est toujours cochée : le cheval
+ * existe déjà quand la carte s'affiche. Une liste déjà entamée (1/4, 2/4)
+ * se termine plus volontiers qu'une liste à zéro. Les événements
+ * analytiques comptent toujours les trois actions seules, pour rester
+ * comparables avec les versions précédentes.
  */
 export function FirstStepsCard({
   horseName,
@@ -70,6 +77,7 @@ export function FirstStepsCard({
   const [dismissed, dismiss] = useDismissed("first_steps_dismissed_v1");
 
   const steps: { key: string; done: boolean; icon: IconName; label: string; onPress: () => void }[] = [
+    { key: "horse", done: true, icon: "horse-variant", label: t("{horseName} est dans ton écurie", { horseName }), onPress: () => {} },
     { key: "photo", done: hasPhoto, icon: "camera-outline", label: t("Ajoute une photo de {horseName}", { horseName: horseName }), onPress: onAddPhoto },
     { key: "session", done: hasSession, icon: "horse-variant", label: t("Planifie ta première séance"), onPress: onPlanSession },
     {
@@ -81,6 +89,8 @@ export function FirstStepsCard({
     },
   ];
   const doneCount = steps.filter((s) => s.done).length;
+  /** Actions faites, sans la ligne du cheval (toujours cochée). */
+  const actionsDone = doneCount - 1;
   // Une seule carte d'engagement à la fois sur l'Accueil (cf. engagementSlotLogic.ts).
   const shown = useEngagementSlot("first_steps", dismissed === false && doneCount < steps.length);
   if (!shown) return null;
@@ -94,7 +104,7 @@ export function FirstStepsCard({
           </Text>
           <TouchableOpacity
             onPress={() => {
-              track("first_steps_dismissed", { done: doneCount });
+              track("first_steps_dismissed", { done: actionsDone });
               dismiss();
             }}
             hitSlop={12}
@@ -109,6 +119,7 @@ export function FirstStepsCard({
             key={step.key}
             disabled={step.done}
             onPress={() => {
+              hapticTap();
               track("first_steps_action", { step: step.key });
               step.onPress();
             }}

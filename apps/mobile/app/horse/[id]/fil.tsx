@@ -14,6 +14,7 @@ import { fetchHorseFeed, isHorseShared, myUserId } from "@/community/api";
 import { t } from "@/i18n";
 import { ListSkeleton } from "@/components/Skeleton";
 import { SubScreenHeader } from "@/components/SubScreenHeader";
+import { hapticTap } from "@/lib/haptics";
 
 const CARD = "rounded-card bg-surface p-4 shadow-card";
 
@@ -98,6 +99,7 @@ export default function HorseFeedScreen() {
           <Text className="text-sm text-muted">{t("Le fil n'a pas pu être chargé. Vérifie ta connexion.")}</Text>
           <TouchableOpacity
             onPress={() => {
+              hapticTap();
               setFailed(false);
               setAttempt((n) => n + 1);
             }}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
@@ -13,6 +13,7 @@ import { formatDate } from "@/lib/dateFormat";
 import { MIN_QUERY_LENGTH, searchEntries, type SearchKind, type SearchResult } from "@/search/search";
 import { t } from "@/i18n";
 import { ModalHeader } from "@/components/ModalHeader";
+import { PressableCard } from "@/components/PressableCard";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
@@ -180,7 +181,7 @@ export default function SearchScreen() {
           const go = destinationFor(result);
           return (
             <FadeInView key={`${result.kind}-${result.id}`} delay={80 + Math.min(i, 8) * 30}>
-              <TouchableOpacity
+              <PressableCard
                 onPress={() => go?.()}
                 disabled={!go}
                 accessibilityRole={go ? "button" : "text"}
@@ -204,7 +205,7 @@ export default function SearchScreen() {
                   ) : null}
                 </View>
                 {go ? <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textMuted} /> : null}
-              </TouchableOpacity>
+              </PressableCard>
             </FadeInView>
           );
         })

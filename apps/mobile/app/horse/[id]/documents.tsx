@@ -13,6 +13,7 @@ import { DocumentCard } from "@/agenda/components/DocumentCard";
 import { useDocumentForm } from "@/agenda/hooks/useDocumentForm";
 import { t } from "@/i18n";
 import { SubScreenHeader } from "@/components/SubScreenHeader";
+import { hapticTap } from "@/lib/haptics";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -119,7 +120,7 @@ export default function HorseDocumentsScreen() {
                 {t("Aucun document pour l'instant. Carnet de vaccination, licence, factures : rangés ici, ils restent consultables même sans réseau.")}
               </Text>
               {!showDocForm ? (
-                <TouchableOpacity onPress={() => setShowDocForm(true)} activeOpacity={0.7}>
+                <TouchableOpacity onPress={() => { hapticTap(); setShowDocForm(true); }} activeOpacity={0.7}>
                   <Text className="text-sm font-semibold text-link">{t("Ajouter un document")}</Text>
                 </TouchableOpacity>
               ) : null}

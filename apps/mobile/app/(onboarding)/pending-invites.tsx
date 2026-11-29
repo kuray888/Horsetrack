@@ -11,6 +11,7 @@ import { pullAndMergeHorseData } from "@/lib/cloudRefresh";
 import { markOnboardingCompleted } from "@/onboarding/completion";
 import { acceptInvite, pullPendingInvites, pullSharedHorses, ROLE_LABEL_SHORT, type PendingInvite } from "@/lib/sharing";
 import { t } from "@/i18n";
+import { hapticTap } from "@/lib/haptics";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -119,13 +120,13 @@ export default function PendingInvitesOnboarding() {
             </Text>
             <View className="flex-row gap-2">
               <TouchableOpacity
-                onPress={() => handleLater(invite.id)}
+                onPress={() => { hapticTap(); handleLater(invite.id); }}
                 className="flex-1 items-center rounded-card border border-border p-3"
               >
                 <Text className="text-sm font-semibold text-muted">{t("Plus tard")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => handleAccept(invite)}
+                onPress={() => { hapticTap(); handleAccept(invite); }}
                 disabled={acceptingId === invite.id}
                 activeOpacity={0.85}
                 className="flex-1 items-center rounded-card bg-primary p-3"

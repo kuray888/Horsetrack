@@ -15,6 +15,7 @@ import { t } from "@/i18n";
 import { visibleTodos } from "@/todos/todosModel";
 import { useTodos, useTodosLoaded } from "@/todos/todosStore";
 import { TodoRow } from "@/todos/components/TodoRow";
+import { hapticTap } from "@/lib/haptics";
 
 const CARD = "rounded-card bg-surface px-4 py-2 shadow-card";
 
@@ -44,7 +45,10 @@ export default function TodoListScreen() {
           subtitle={horse ? horse.name : null}
           right={
             <TouchableOpacity
-              onPress={add}
+              onPress={() => {
+                hapticTap();
+                add();
+              }}
               accessibilityRole="button"
               accessibilityLabel={t("Ajouter une tâche")}
               className="h-11 w-11 items-center justify-center"

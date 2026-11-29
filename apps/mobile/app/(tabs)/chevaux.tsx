@@ -24,6 +24,7 @@ import { QuickAddSheet, openQuickAddFromTab } from "@/components/QuickAddSheet";
 import { t } from "@/i18n";
 import { EmptyStateButton } from "@/components/EmptyStateButton";
 import { GroupLabel } from "@/components/SectionHeader";
+import { hapticTap } from "@/lib/haptics";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -248,7 +249,7 @@ function ChevauxScreen() {
             <Text className="flex-1 text-sm text-text">
               {t("Certaines modifications ne sont pas encore synchronisées.")}
             </Text>
-            <TouchableOpacity accessibilityRole="button" onPress={onRefresh} hitSlop={8}>
+            <TouchableOpacity accessibilityRole="button" onPress={() => { hapticTap(); onRefresh(); }} hitSlop={8}>
               <Text className="text-sm font-bold text-warning">{t("Réessayer")}</Text>
             </TouchableOpacity>
           </View>

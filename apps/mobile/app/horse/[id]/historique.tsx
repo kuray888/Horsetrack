@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
@@ -25,7 +26,11 @@ export default function HorseHistoriqueScreen() {
 
   const horse = horses.find((h) => h.id === id);
   const freeTier = useFreeTier();
-  const allEntries = id ? buildActivityEntries(id, { sessions, appointments, journal, expenses }) : [];
+  // Recalculé seulement quand les données changent, pas à chaque rendu.
+  const allEntries = useMemo(
+    () => (id ? buildActivityEntries(id, { sessions, appointments, journal, expenses }) : []),
+    [id, sessions, appointments, journal, expenses]
+  );
   // Gratuit resserré : 90 jours affichés, le reste gardé (cf. freeTier.ts).
   // Jamais sur un cheval partagé : son historique est celui du propriétaire.
   const { visible: entries, hiddenCount } = splitHistory(

@@ -2708,4 +2708,6 @@ export const EN: Record<string, string> = {
   "Voir toutes les formules": "See all plans",
   "Ton année {year} avec {horseName} est prête": "Your {year} with {horseName} is ready",
   "Séances, kilomètres, plus longue série et photo de l'année, en story à partager.": "Sessions, kilometres, longest streak and photo of the year, as a story to share.",
+  "{horseName} est dans ton écurie": "{horseName} is in your stable",
+  "Le coach prépare sa réponse…": "The coach is preparing an answer…",
 };

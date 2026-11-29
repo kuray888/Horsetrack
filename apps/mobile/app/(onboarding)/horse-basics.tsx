@@ -10,6 +10,7 @@ import { TOTAL_STEPS } from "@/onboarding/options";
 import { chooseAndPersistImage } from "@/lib/imagePicker";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { t } from "@/i18n";
+import { hapticTap } from "@/lib/haptics";
 
 const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
 
@@ -45,7 +46,10 @@ export default function HorseBasics() {
     >
       <View className="items-center gap-2">
         <TouchableOpacity
-          onPress={pickPhoto}
+          onPress={() => {
+            hapticTap();
+            pickPhoto();
+          }}
           activeOpacity={0.8}
           accessibilityRole="button"
           accessibilityLabel={editingHorse.photoUrl ? t("Changer la photo") : t("Choisir une photo du cheval")}

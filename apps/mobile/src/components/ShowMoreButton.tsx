@@ -1,5 +1,6 @@
 import { Text, TouchableOpacity } from "react-native";
 import { animateNextLayout } from "@/lib/motion";
+import { hapticTap } from "@/lib/haptics";
 import { t } from "@/i18n";
 
 /** Taille de page des listes qui grandissent avec l'usage (journal,
@@ -12,6 +13,7 @@ export function ShowMoreButton({ hidden, label, onPress }: { hidden: number; lab
   return (
     <TouchableOpacity
       onPress={() => {
+        hapticTap();
         animateNextLayout();
         onPress();
       }}
