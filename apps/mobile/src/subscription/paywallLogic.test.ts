@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   annualSavingsPercent,
+  annualFreeMonths,
   formatDayMonth,
   formatFullDate,
   joinNames,
@@ -219,3 +220,20 @@ describe("paywallCopy : titre de l'onboarding selon le besoin coché", () => {
   });
 });
 
+
+describe("annualFreeMonths", () => {
+  it("3,99 €/mois et 39,99 €/an : près de 2 mois (1,98), jamais « 2 mois » tout court", () => {
+    expect(annualFreeMonths(3.99, 39.99)).toEqual({ months: 2, approx: true });
+  });
+  it("compte rond : 10 €/mois et 100 €/an font exactement 2 mois", () => {
+    expect(annualFreeMonths(10, 100)).toEqual({ months: 2, approx: false });
+  });
+  it("au-dessus d'un entier, arrondi vers le bas sans « près de »", () => {
+    expect(annualFreeMonths(10, 97)).toEqual({ months: 2, approx: false });
+  });
+  it("moins d'un mois d'économie, ou annuel plus cher : rien", () => {
+    expect(annualFreeMonths(3.99, 44.99)).toBeNull();
+    expect(annualFreeMonths(3.99, 49.99)).toBeNull();
+    expect(annualFreeMonths(0, 39.99)).toBeNull();
+  });
+});

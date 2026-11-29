@@ -22,6 +22,7 @@ import {
   DEFAULT_TRIAL,
   FALLBACK_PRICE,
   annualSavingsPercent,
+  annualFreeMonths,
   formatDayMonth,
   formatFullDate,
   orderedBenefits,
@@ -563,6 +564,8 @@ export function PaywallView({
   const monthly = plan("MONTHLY");
   const annual = plan("ANNUAL");
   const savings = offer?.MONTHLY && offer?.ANNUAL ? annualSavingsPercent(monthly.price, annual.price) : null;
+  // « près de 2 mois offerts » : plus parlant que « −17 % », mêmes prix du store.
+  const freeMonths = offer?.MONTHLY && offer?.ANNUAL ? annualFreeMonths(monthly.price, annual.price) : null;
   const selected = period === "ANNUAL" ? annual : monthly;
   const selectedInfo = offer?.[period];
 
@@ -721,9 +724,11 @@ export function PaywallView({
           badge={
             currentPeriod === "ANNUAL"
               ? t("Ta formule")
-              : savings
-                ? t("Le plus avantageux · −{savings} %", { savings: savings })
-                : t("Le plus avantageux")
+              : freeMonths
+                ? freeMonthsLabel(freeMonths)
+                : savings
+                  ? t("Le plus avantageux · −{savings} %", { savings: savings })
+                  : t("Le plus avantageux")
           }
           selected={period === "ANNUAL"}
           onPress={() => selectPeriod("ANNUAL")}
@@ -890,4 +895,10 @@ export function PaywallView({
       </View>
     </SafeAreaView>
   );
+}
+
+/** Badge de l'annuel en mois offerts (cf. annualFreeMonths). */
+function freeMonthsLabel({ months, approx }: { months: number; approx: boolean }): string {
+  if (months === 1) return approx ? t("Près d'un mois offert") : t("1 mois offert");
+  return approx ? t("Près de {n} mois offerts", { n: months }) : t("{n} mois offerts", { n: months });
 }

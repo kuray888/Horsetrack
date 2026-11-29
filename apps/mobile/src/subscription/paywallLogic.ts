@@ -329,6 +329,24 @@ export function annualSavingsPercent(monthlyPrice: number, annualPrice: number):
   return pct > 0 ? pct : null;
 }
 
+/**
+ * Économie de l'annuel en mois de mensuel : (12 × mensuel − annuel) / mensuel.
+ * « 2 mois offerts » se comprend plus vite qu'un pourcentage. Calculé sur
+ * les prix RÉELS du store, jamais surestimé : 1,98 mois devient « près de
+ * 2 mois » (`approx`, à 0,1 mois près), 2,3 ou 1,7 mois deviennent « 2 » et
+ * « 1 mois ». null sous un mois.
+ */
+export function annualFreeMonths(monthlyPrice: number, annualPrice: number): { months: number; approx: boolean } | null {
+  if (!(monthlyPrice > 0) || !(annualPrice > 0)) return null;
+  const x = (monthlyPrice * 12 - annualPrice) / monthlyPrice;
+  const n = Math.round(x);
+  if (n >= 1 && Math.abs(x - n) < 0.01) return { months: n, approx: false };
+  // « Près de » seulement à moins d'un dixième de mois de l'entier suivant.
+  if (n >= 1 && x < n && n - x <= 0.1) return { months: n, approx: true };
+  const floor = Math.floor(x);
+  return floor >= 1 ? { months: floor, approx: false } : null;
+}
+
 // --- Essai ------------------------------------------------------------------
 
 export type TrialPeriod = { unit: "DAY" | "WEEK" | "MONTH" | "YEAR"; count: number };

@@ -2725,4 +2725,8 @@ export const EN: Record<string, string> = {
   "Premium s'arrête {when}": "Premium stops {when}",
   "Premium continue ensuite tout seul : tes rappels, ton historique complet et le coach restent là.": "Premium then continues on its own: your reminders, full history and coach stay.",
   "Ensuite, retour au gratuit : tes données restent, mais les rappels de soins, l'historique complet et le coach s'arrêtent.": "After that, back to free: your data stays, but care reminders, full history and the coach stop.",
+  "Près de {n} mois offerts": "Nearly {n} months free",
+  "{n} mois offerts": "{n} months free",
+  "Près d'un mois offert": "Nearly 1 month free",
+  "1 mois offert": "1 month free",
 };
