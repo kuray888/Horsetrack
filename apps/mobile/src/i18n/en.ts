@@ -2631,4 +2631,7 @@ export const EN: Record<string, string> = {
   "Plus que {n} jours": "{n} days left",
   "{promo} la première année au lieu de {reference}": "{promo} for the first year instead of {reference}",
   "Jusqu'au {date}, avec le code {code}": "Until {date}, with the code {code}",
+  "La connexion avec Apple n'a pas abouti. Réessaie, ou continue avec ton email ou Google.": "Signing in with Apple didn't go through. Try again, or continue with your email or Google.",
+  "Code valide : l'App Store va t'afficher l'offre et son prix avant toute confirmation.": "Valid code: the App Store will show you the offer and its price before you confirm anything.",
+  "Jusqu'au {date}": "Until {date}",
 };
