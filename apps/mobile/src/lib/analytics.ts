@@ -111,6 +111,8 @@ export type AnalyticsEvent =
   | "trial_recap_viewed"
   | "trial_recap_dismissed"
   | "trial_recap_cta"
+  | "billing_issue_banner_viewed"
+  | "billing_issue_banner_tapped"
   | "app_recommended"
   | "review_prompt_requested"
   | "support_contacted"

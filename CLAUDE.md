@@ -157,6 +157,10 @@ ajouter une sans la placer dans ce tableau :
   `LIFECYCLE_EMAILS_ENABLED` ≠ "true".
 - Planifier la prochaine (`sessions/nextSession.ts`) : dans le bandeau de la
   séance cochée seulement, et seulement si rien n'est prévu pour ce cheval.
+- Échec de paiement (`BillingIssueBanner`, webhook BILLING_ISSUE) : bandeau
+  en tête de l'Accueil tant que le store signale l'incident, non fermable
+  (ce n'est pas une relance commerciale) ; un e-mail transactionnel par
+  incident.
 - Avis App Store (`reviewPromptLogic.ts`) : ≥ 7 jours, après 3 moments
   positifs, 120 j entre deux.
 - Parrainage (`referralNudgeLogic.ts`, carte de l'Accueil) : ≥ 10 jours,

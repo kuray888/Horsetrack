@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { billingIssueEmail } from "@/lib/billingIssue";
 import { secretMatches } from "@/lib/rateLimit";
 import { z } from "zod";
 import { db, Prisma, SubscriptionStatus, SubscriptionTier } from "@cheval/db";
@@ -236,6 +237,20 @@ async function applyEvent(
         where: { userId, ...orderingWhere },
         data: { ...tierFields, lastWebhookEventAt: eventTimestamp ?? undefined },
       });
+      break;
+    }
+    case "BILLING_ISSUE": {
+      // Paiement refusé au renouvellement : e-mail tout de suite (envoyé par
+      // le cron des rappels sous 15 min, cf. cron/email-reminders), une fois
+      // par événement (déduplication ci-dessus). L'accès ne change pas ici :
+      // délai de grâce ou EXPIRATION décident.
+      if (event.store === "APP_STORE" || event.store === "PLAY_STORE") {
+        const { subject, body } = billingIssueEmail(event.store);
+        await db.emailReminder.create({ data: { userId, sendAt: new Date(), subject, body } }).catch((e) => {
+          // Compte sans ligne users (supprimé) : rien à prévenir.
+          console.warn("[revenuecat:webhook] e-mail d'échec de paiement non programmé", e);
+        });
+      }
       break;
     }
     default:

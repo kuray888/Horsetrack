@@ -24,6 +24,8 @@ export type Persisted = {
   /** Essai store : l'abonnement continuera après l'essai (renouvellement
    * automatique actif). Absent = inconnu (états enregistrés avant). */
   willRenew?: boolean;
+  /** Abonnement store dont le dernier paiement a échoué (délai de grâce). */
+  billingIssue?: boolean;
 };
 
 export const DEFAULT_SUBSCRIPTION_STATE: Persisted = {

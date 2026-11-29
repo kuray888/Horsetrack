@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 const db = vi.hoisted(() => ({
   riderProfile: { findUnique: vi.fn(), updateMany: vi.fn() },
   revenueCatWebhookEvent: { create: vi.fn() },
+  emailReminder: { create: vi.fn() },
 }));
 
 vi.mock("@cheval/db", () => ({
@@ -48,6 +49,7 @@ beforeEach(() => {
   db.riderProfile.findUnique.mockResolvedValue({ id: "rp1" });
   db.riderProfile.updateMany.mockResolvedValue({ count: 1 });
   db.revenueCatWebhookEvent.create.mockResolvedValue({});
+  db.emailReminder.create.mockResolvedValue({});
   rcApi.isRevenueCatApiConfigured.mockReturnValue(true);
 });
 
@@ -189,5 +191,20 @@ describe("webhook RevenueCat — TRANSFER", () => {
       "RENTREE30",
       new Date(1_800_000_000_000)
     );
+  });
+
+  it("échec de paiement : un e-mail programmé tout de suite, accès inchangé", async () => {
+    const res = await call({
+      id: "evt-billing",
+      type: "BILLING_ISSUE",
+      app_user_id: "user-1",
+      entitlement_ids: ["grand_prix"],
+      store: "APP_STORE",
+      event_timestamp_ms: Date.now(),
+    });
+    expect(res.status).toBe(200);
+    expect(db.emailReminder.create).toHaveBeenCalledTimes(1);
+    expect(db.emailReminder.create.mock.calls[0][0].data.userId).toBe("user-1");
+    expect(db.riderProfile.updateMany).not.toHaveBeenCalled();
   });
 });

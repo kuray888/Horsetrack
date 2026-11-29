@@ -2735,4 +2735,7 @@ export const EN: Record<string, string> = {
   "Nouveau badge": "New badge",
   "Avec {name}": "With {name}",
   "{rating} · {count} notes sur l'App Store": "{rating} · {count} App Store ratings",
+  "Ton dernier paiement Premium n'est pas passé": "Your last Premium payment didn't go through",
+  "Mets à jour ton moyen de paiement pour garder Premium. Tes données ne bougent pas.": "Update your payment method to keep Premium. Your data stays put.",
+  "Corriger": "Fix",
 };

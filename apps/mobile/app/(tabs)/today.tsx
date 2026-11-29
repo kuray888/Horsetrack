@@ -33,6 +33,7 @@ import { ReferralNudgeCard } from "@/components/ReferralNudgeCard";
 import { PremiumNudge } from "@/subscription/PremiumNudge";
 import { FirstStepsCard, MonthlyRecapCard } from "@/components/EngagementCards";
 import { TrialRecapCard } from "@/subscription/TrialRecapCard";
+import { BillingIssueBanner } from "@/subscription/BillingIssueBanner";
 import { useCloudRefresh } from "@/lib/cloudRefresh";
 import { useAppointmentForm } from "@/agenda/hooks/useAppointmentForm";
 import { AppointmentForm } from "@/agenda/components/AppointmentForm";
@@ -386,6 +387,8 @@ function TodayScreen() {
         </FadeInView>
       ) : null}
 
+      {/* Paiement refusé : en tête, avant tout (cf. subscription/BillingIssueBanner.tsx). */}
+      <BillingIssueBanner />
       <SyncStatusBanners
         saveFailed={saveFailed}
         pendingSync={pendingSync}

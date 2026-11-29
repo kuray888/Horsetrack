@@ -128,7 +128,9 @@ async function persistedFromCustomerInfo(info: CustomerInfo): Promise<Persisted>
   if (entitlement.periodType === "TRIAL") {
     return { status: "trialing", billingPeriod, trialEndsAt: entitlement.expirationDate, plan, willRenew: entitlement.willRenew };
   }
-  return { status: "active", billingPeriod, trialEndsAt: null, plan };
+  // Paiement refusé au renouvellement (délai de grâce Apple/Google en
+  // cours) : l'accès reste, l'app invite à corriger (BillingIssueBanner).
+  return { status: "active", billingPeriod, trialEndsAt: null, plan, billingIssue: !!entitlement.billingIssueDetectedAt };
 }
 
 export function SubscriptionProvider({ children }: { children: ReactNode }) {
