@@ -583,7 +583,10 @@ export function PaywallView({
         : t("soit {pricePerMonthString}/mois", { pricePerMonthString: annual.pricePerMonthString });
 
   useEffect(() => {
-    if (loading || offeringInfo === undefined || viewTracked.current) return;
+    // Attendre aussi la promo calculée (même cache, un instant de plus) :
+    // sinon l'événement pouvait partir avec promo_theme null alors que le
+    // bandeau s'affichait juste après.
+    if (loading || offeringInfo === undefined || promoBanner === undefined || viewTracked.current) return;
     viewTracked.current = true;
     notePaywallSeen();
     track("paywall_viewed", {
@@ -607,7 +610,7 @@ export function PaywallView({
       promo_field: !!onRedeemPromoCode && !currentPeriod,
       ...promoAnalyticsProps(getPromoContext()),
     });
-  }, [loading, offer, placement, horseNames.length, onRedeemPromoCode, currentPeriod, offeringInfo, shownBanner]);
+  }, [loading, offer, placement, horseNames.length, onRedeemPromoCode, currentPeriod, offeringInfo, promoBanner, shownBanner]);
 
   useEffect(() => {
     if (!shownBanner || bannerTracked.current) return;
