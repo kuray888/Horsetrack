@@ -14,6 +14,9 @@ type Props = {
   refreshControl?: ReactElement<RefreshControlProps>;
   /** Accès au ScrollView, pour faire défiler vers un élément (ex. un formulaire ouvert plus bas). */
   scrollRef?: Ref<ScrollView>;
+  /** Faux pendant un geste qui déplace un élément (glisser une tâche) : la
+   * page ne doit pas défiler sous le doigt. */
+  scrollEnabled?: boolean;
   /** En-tête FIXE au-dessus du contenu qui défile (titre, bouton Fermer) :
    * toujours accessible, même tout en bas d'une longue liste. */
   header?: ReactNode;
@@ -26,7 +29,7 @@ type Props = {
  * Conteneur d'écran standard : fond de page + safe area + padding/gap cohérents.
  * Encapsule la logique SafeAreaView + ScrollView ; le style passe par Tailwind.
  */
-export function Screen({ children, scroll = true, edges = ["top"], className, refreshControl, scrollRef, header, footer }: Props) {
+export function Screen({ children, scroll = true, edges = ["top"], className, refreshControl, scrollRef, header, footer, scrollEnabled = true }: Props) {
   const insets = useSafeAreaInsets();
   const content = `p-5 gap-4 ${header ? "pt-3" : ""} ${className ?? ""}`;
   // Sous la barre d'onglets native d'iOS, l'écran s'étend jusqu'en bas et la
@@ -43,6 +46,7 @@ export function Screen({ children, scroll = true, edges = ["top"], className, re
       {scroll ? (
         <ScrollView
           ref={scrollRef}
+          scrollEnabled={scrollEnabled}
           contentContainerClassName={content}
           contentContainerStyle={bottomInset > 0 ? { paddingBottom: 20 + bottomInset } : undefined}
           showsVerticalScrollIndicator={false}

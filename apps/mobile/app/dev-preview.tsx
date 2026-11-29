@@ -5,6 +5,7 @@ import { HorseMilestonesCard } from "@/horses/components/HorseMilestonesCard";
 import { WeekRecapCard } from "@/today/components/TodayCards";
 import { LivingHorseView } from "@/horses/components/LivingHorseCard";
 import { EmptyIllustration } from "@/components/EmptyIllustration";
+import { DraggableTodoList } from "@/todos/components/DraggableTodoList";
 
 /**
  * Aperçu de composants avec des données de démonstration, pour les vérifier
@@ -33,6 +34,25 @@ export default function DevPreview() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+        {/* « À faire » à glisser (données factices, absentes du store :
+            déplacer ne change rien d'enregistré). */}
+        <View style={{ borderRadius: 20, backgroundColor: "white", paddingHorizontal: 16, paddingVertical: 8 }}>
+          <DraggableTodoList
+            todos={["Commander le foin", "Appeler le maréchal", "Laver les tapis", "Renouveler la licence"].map((title, i) => ({
+              id: `demo-${i}`,
+              title,
+              horseIds: [],
+              dueDate: i === 1 ? now : null,
+              doneAt: null,
+              createdAt: now.toISOString(),
+              updatedAt: now.toISOString(),
+            }))}
+            horses={[]}
+            now={now}
+            showHorses={() => false}
+            onDraggingChange={() => {}}
+          />
+        </View>
         {/* Cheval vivant : les 4 humeurs, dans 4 robes (cf. horses/livingHorse.ts). */}
         <LivingHorseView name="Ulysse" coat="bai" result={{ mood: "rayonnant", streakWeeks: 5, daysSinceActivity: 0 }} onPlan={() => {}} />
         <LivingHorseView name="Tornado" coat="gris" result={{ mood: "content", streakWeeks: 1, daysSinceActivity: 1 }} onPlan={() => {}} />

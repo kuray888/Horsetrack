@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -15,9 +15,12 @@ import { t } from "@/i18n";
 import { visibleTodos } from "@/todos/todosModel";
 import { useTodos, useTodosLoaded } from "@/todos/todosStore";
 import { TodoRow } from "@/todos/components/TodoRow";
+import { DraggableTodoList } from "@/todos/components/DraggableTodoList";
+import { readJson, writeJson } from "@/lib/localStore";
 import { hapticTap } from "@/lib/haptics";
 
 const CARD = "rounded-card bg-surface px-4 py-2 shadow-card";
+const HINT_KEY = "todo_reorder_hint_seen_v1";
 
 /**
  * Toutes les tâches (ou celles d'un cheval, `horseId`) : à faire, par pages,
@@ -30,6 +33,14 @@ export default function TodoListScreen() {
   const loaded = useTodosLoaded();
   const { horses } = useHorses();
   const [shown, setShown] = useState(LIST_PAGE_SIZE);
+  // Défilement coupé pendant qu'on fait glisser une tâche.
+  const [dragging, setDragging] = useState(false);
+  // Le geste n'est pas visible : une ligne d'aide, jusqu'au premier déplacement.
+  const [hintSeen, setHintSeen] = useState(true);
+  useEffect(() => {
+    void readJson<boolean>(HINT_KEY, false).then(setHintSeen);
+  }, []);
+
   const now = new Date();
   const known = useMemo(() => new Set(horses.map((h) => h.id)), [horses]);
   const { open, done } = visibleTodos(todos, known, now, horseId);
@@ -38,7 +49,7 @@ export default function TodoListScreen() {
   const add = () => router.push({ pathname: "/todo-modal", params: horseId ? { horseId } : {} });
 
   return (
-    <Screen>
+    <Screen scrollEnabled={!dragging}>
       <FadeInView>
         <SubScreenHeader
           title={t("À faire")}
@@ -76,10 +87,25 @@ export default function TodoListScreen() {
           {open.length > 0 ? (
             <FadeInView delay={60}>
               <View className={CARD}>
-                {open.slice(0, shown).map((todo) => (
-                  <TodoRow key={todo.id} todo={todo} horses={horses} now={now} showHorses={!horseId || todo.horseIds.length > 1} />
-                ))}
+                <DraggableTodoList
+                  todos={open.slice(0, shown)}
+                  horses={horses}
+                  now={now}
+                  showHorses={(todo) => !horseId || todo.horseIds.length > 1}
+                  onDraggingChange={(d) => {
+                    setDragging(d);
+                    if (d && !hintSeen) {
+                      setHintSeen(true);
+                      void writeJson(HINT_KEY, true);
+                    }
+                  }}
+                />
               </View>
+              {open.length > 1 && !hintSeen ? (
+                <Text className="mt-2 text-center text-footnote text-muted">
+                  {t("Appui long sur une tâche pour la déplacer, balaie pour la cocher ou la supprimer.")}
+                </Text>
+              ) : null}
               {open.length > shown ? (
                 <View className="mt-2">
                   <ShowMoreButton hidden={open.length - shown} label={t("Afficher la suite")} onPress={() => setShown((n) => n + LIST_PAGE_SIZE)} />

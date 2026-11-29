@@ -2751,4 +2751,7 @@ export const EN: Record<string, string> = {
   "{name} t'attend": "{name} is waiting for you",
   "Note une première séance, une balade ou un soin.": "Log a first session, a hack or a care visit.",
   "Rien de noté depuis {n} jours. Une balade ou un pansage, tout compte.": "Nothing logged for {n} days. A hack or a grooming, it all counts.",
+  "Monter": "Move up",
+  "Descendre": "Move down",
+  "Appui long sur une tâche pour la déplacer, balaie pour la cocher ou la supprimer.": "Long-press a task to move it, swipe to tick it off or delete it.",
 };

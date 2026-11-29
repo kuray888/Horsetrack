@@ -30,11 +30,16 @@ export function TodoRow({
   horses,
   now,
   showHorses = true,
+  onLongPress,
+  onPressOut,
 }: {
   todo: Todo;
   horses: { id: string; name: string }[];
   now: Date;
   showHorses?: boolean;
+  /** Appui long : soulever la tâche pour la déplacer (cf. DraggableTodoList). */
+  onLongPress?: () => void;
+  onPressOut?: () => void;
 }) {
   const colors = useThemeColors();
   const done = !!todo.doneAt;
@@ -70,6 +75,9 @@ export function TodoRow({
       </TouchableOpacity>
       <TouchableOpacity
         onPress={() => router.push({ pathname: "/todo-modal", params: { id: todo.id } })}
+        onLongPress={onLongPress}
+        onPressOut={onPressOut}
+        delayLongPress={300}
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityHint={t("Modifier la tâche")}

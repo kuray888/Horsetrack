@@ -3,7 +3,7 @@ import { readJsonChecked, removeJson, writeJson } from "@/lib/localStore";
 import { pendingIdsFor } from "@/lib/syncQueue";
 import { deleteTodoRemote, pullTodos, pushTodo } from "@/lib/cloudSync";
 import { noteRemoteSnapshot, syncGuard } from "@/lib/remoteIndex";
-import { TODO_TITLE_MAX, mergeTodosFromServer, type Todo } from "@/todos/todosModel";
+import { TODO_TITLE_MAX, mergeTodosFromServer, positionForNewTodo, reorderTodos, type Todo } from "@/todos/todosModel";
 
 /**
  * Tâches « À faire » : sur le téléphone d'abord, envoyées au serveur à chaque
@@ -86,6 +86,7 @@ export function addTodo(input: TodoInput): Todo {
     doneAt: null,
     createdAt: now,
     updatedAt: now,
+    position: positionForNewTodo(todos),
   };
   setTodos([...todos, todo]);
   pushTodo(todo).catch(() => {});
@@ -102,6 +103,17 @@ function patchTodo(id: string, patch: Partial<Omit<Todo, "id" | "createdAt" | "u
 
 export function updateTodo(id: string, input: TodoInput): void {
   patchTodo(id, { title: input.title.trim().slice(0, TODO_TITLE_MAX), horseIds: input.horseIds, dueDate: input.dueDate });
+}
+
+/** Glisser une tâche dans la liste affichée `ordered` (de `from` à `to`). */
+export function moveTodo(ordered: Todo[], from: number, to: number): void {
+  const changes = reorderTodos(ordered, from, to);
+  if (changes.length === 0) return;
+  const stamp = new Date().toISOString();
+  const byId = new Map(changes.map((c) => [c.id, c.position]));
+  const next = todos.map((t) => (byId.has(t.id) ? { ...t, position: byId.get(t.id)!, updatedAt: stamp } : t));
+  setTodos(next);
+  for (const t of next) if (byId.has(t.id)) pushTodo(t).catch(() => {});
 }
 
 export function setTodoDone(id: string, done: boolean): void {

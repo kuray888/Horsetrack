@@ -116,6 +116,7 @@ export type AnalyticsEvent =
   | "living_horse_viewed"
   | "living_horse_cta"
   | "living_horse_coat_set"
+  | "todo_reordered"
   | "app_recommended"
   | "review_prompt_requested"
   | "support_contacted"

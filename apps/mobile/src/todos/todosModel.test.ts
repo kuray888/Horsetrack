@@ -103,3 +103,51 @@ describe("mergeTodosFromServer", () => {
     expect(mergeTodosFromServer([local], remote, guard(["a"], ["a"])).items.map((t) => t.title)).toEqual(["local", "b"]);
   });
 });
+
+describe("ordre choisi à la main", () => {
+  const mk = (id: string, patch: Partial<import("./todosModel").Todo> = {}) =>
+    ({ id, title: id, horseIds: [], dueDate: null, doneAt: null, createdAt: `2026-11-0${id.length}`, updatedAt: "2026-11-01", ...patch }) as import("./todosModel").Todo;
+
+  it("les tâches placées passent devant, dans leur ordre ; les autres gardent le tri d'avant", async () => {
+    const { compareOpen } = await import("./todosModel");
+    const list = [mk("a", { dueDate: new Date(2026, 10, 1) }), mk("bb", { position: 1 }), mk("ccc", { position: 0 })];
+    expect([...list].sort(compareOpen).map((t) => t.id)).toEqual(["ccc", "bb", "a"]);
+  });
+
+  it("déplacer renumérote seulement ce qui change", async () => {
+    const { reorderTodos } = await import("./todosModel");
+    const list = [mk("a"), mk("b"), mk("c")];
+    expect(reorderTodos(list, 2, 0)).toEqual([
+      { id: "c", position: 0 },
+      { id: "a", position: 1 },
+      { id: "b", position: 2 },
+    ]);
+    const placed = [mk("a", { position: 0 }), mk("b", { position: 1 }), mk("c", { position: 2 })];
+    expect(reorderTodos(placed, 1, 2)).toEqual([
+      { id: "c", position: 1 },
+      { id: "b", position: 2 },
+    ]);
+    expect(reorderTodos(placed, 1, 1)).toEqual([]);
+  });
+
+  it("une nouvelle tâche va en haut d'une liste déjà ordonnée, sinon rien ne change", async () => {
+    const { positionForNewTodo } = await import("./todosModel");
+    expect(positionForNewTodo([mk("a")])).toBeNull();
+    expect(positionForNewTodo([mk("a", { position: 0 }), mk("b", { position: 3 })])).toBe(-1);
+  });
+});
+
+describe("mergeTodosFromServer : ordre", () => {
+  const guard = { isProtected: () => false, isKnown: () => true, isRecentlyDeleted: () => false };
+  it("base sans la colonne position : l'ordre du téléphone est gardé", () => {
+    const local = [todo("a", { position: 3 })];
+    const remote = [todo("a", { updatedAt: "2026-11-02T00:00:00Z" })];
+    delete (remote[0] as Partial<Todo>).position;
+    expect(mergeTodosFromServer(local, remote, guard).items[0].position).toBe(3);
+  });
+  it("le serveur connaît l'ordre : c'est le sien qui compte", () => {
+    const local = [todo("a", { position: 3 })];
+    const remote = [todo("a", { updatedAt: "2026-11-02T00:00:00Z", position: 0 })];
+    expect(mergeTodosFromServer(local, remote, guard).items[0].position).toBe(0);
+  });
+});
