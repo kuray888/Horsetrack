@@ -37,5 +37,7 @@ export function wrappedReminderMessage(year: number, horseName: string): { title
 }
 
 export function wrappedUrl(horseId: string, year: number): string {
-  return `/wrapped?id=${encodeURIComponent(horseId)}&year=${year}`;
+  // Identifiant tel quel (uuid) : le routeur des notifications n'accepte que
+  // des caractères de route (cf. lib/notificationLinks.ts isInternalRoute).
+  return `/wrapped?id=${horseId}&year=${year}`;
 }
