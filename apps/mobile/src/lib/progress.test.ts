@@ -76,36 +76,46 @@ describe("streakSummary : tout ce qu'on fait pour le cheval, fer porte-bonheur",
   });
 
   it("une semaine vide isolée est sauvée par un fer porte-bonheur", () => {
-    const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(2)), s(monday(3))], now });
-    expect(r).toEqual({ current: 4, best: 4, jokersInCurrent: 1 });
+    const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(2)), s(monday(3)), s(monday(4))], now });
+    expect(r).toEqual({ current: 5, best: 5, jokersInCurrent: 1 });
   });
 
   it("deux semaines vides de suite arrêtent la série", () => {
-    const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(3)), s(monday(4))], now });
+    const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(3)), s(monday(4)), s(monday(5))], now });
     expect(r.current).toBe(1);
-    expect(r.best).toBe(2);
+    expect(r.best).toBe(3);
   });
 
-  it("au plus un fer toutes les N semaines", () => {
-    expect(STREAK_RULES.jokerEveryWeeks).toBe(4);
-    // Trous aux semaines -1 et -3 : le second fer viendrait 2 semaines après le premier.
-    const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(2)), s(monday(4)), s(monday(5))], now });
-    // Le fer de la semaine -3 sert ; celui de la semaine -1 viendrait trop tôt.
+  it("un fer seulement après 3 semaines actives", () => {
+    expect(STREAK_RULES.activeWeeksBeforeJoker).toBe(3);
+    // Trous aux semaines -1 et -3 : la semaine -1 n'a qu'une semaine active avant elle.
+    const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(2)), s(monday(4)), s(monday(5)), s(monday(6))], now });
     expect(r.current).toBe(1);
-    expect(r.best).toBe(4);
+    expect(r.best).toBe(5);
     // Trous espacés de 4 semaines : deux fers.
     const r2 = streakSummary({
       horseId: "h1",
-      sessions: [0, 2, 3, 4, 5, 7, 8].map((w) => s(monday(w))),
+      sessions: [0, 2, 3, 4, 5, 7, 8, 9].map((w) => s(monday(w))),
       now,
     });
-    expect(r2.current).toBe(9);
+    expect(r2.current).toBe(10);
     expect(r2.jokersInCurrent).toBe(2);
   });
 
+  it("ajouter une donnée ne raccourcit jamais une série", () => {
+    const base = [0, 1, 2, 3, 5, 6, 7];
+    const before = streakSummary({ horseId: "h1", sessions: base.map((w) => s(monday(w))), now });
+    expect(before.current).toBe(8);
+    for (let extra = 0; extra <= 12; extra++) {
+      const after = streakSummary({ horseId: "h1", sessions: [...base, extra].map((w) => s(monday(w))), now });
+      expect(after.current).toBeGreaterThanOrEqual(before.current);
+      expect(after.best).toBeGreaterThanOrEqual(before.best);
+    }
+  });
+
   it("la semaine dernière vide est sauvée tant que la semaine en cours n'est pas finie", () => {
-    const r = streakSummary({ horseId: "h1", sessions: [s(monday(2)), s(monday(3))], now });
-    expect(r.current).toBe(3);
+    const r = streakSummary({ horseId: "h1", sessions: [s(monday(2)), s(monday(3)), s(monday(4))], now });
+    expect(r.current).toBe(4);
     expect(r.jokersInCurrent).toBe(1);
   });
 

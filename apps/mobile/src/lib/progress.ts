@@ -33,10 +33,11 @@ export function weekStart(d: Date): Date {
 
 /** Règles de la série hebdomadaire, réunies ici pour s'ajuster facilement. */
 export const STREAK_RULES = {
-  /** Un fer porte-bonheur sauve une semaine sans rien, au plus une fois
-   * toutes les N semaines (≈ un par mois). Le même pour tous, gratuit ou
-   * Premium : on ne paie jamais pour réparer une série. */
-  jokerEveryWeeks: 4,
+  /** Un fer porte-bonheur sauve une semaine vide isolée quand les N semaines
+   * d'avant étaient toutes actives (N = 3 : au plus un fer toutes les 4
+   * semaines, ≈ un par mois). Le même pour tous, gratuit ou Premium : on ne
+   * paie jamais pour réparer une série. */
+  activeWeeksBeforeJoker: 3,
 } as const;
 
 type JournalLikeForStreak = { horseId: string | null; date: Date };
@@ -78,53 +79,54 @@ function activeWeekKeys({ horseId, sessions, appointments = [], journal = [], no
 /**
  * Série de semaines consécutives où l'on a fait quelque chose pour ce cheval
  * (séance, repos, soin, souvenir). Une semaine vide isolée est sauvée par un
- * fer porte-bonheur s'il en reste (cf. STREAK_RULES) ; deux semaines vides
- * de suite arrêtent la série. Calcul pur, sans rien stocker : le même
- * historique donne toujours la même série, sur tous les appareils.
+ * fer porte-bonheur si les semaines d'avant étaient actives (cf.
+ * STREAK_RULES) et que la suivante l'est aussi (ou est la semaine en cours) ;
+ * deux semaines vides de suite arrêtent la série.
+ *
+ * Le fer ne dépend QUE des semaines actives, jamais d'un fer déjà « utilisé » :
+ * ajouter une donnée (séance ancienne, synchro d'un collaborateur) ne peut
+ * qu'allonger une série, jamais la raccourcir — un badge débloqué le reste.
+ * Calcul pur, sans rien stocker.
  */
 export function streakSummary(input: StreakInput): StreakSummary {
   const now = input.now ?? new Date();
   const active = activeWeekKeys({ ...input, now });
   if (active.size === 0) return { current: 0, best: 0, jokersInCurrent: 0 };
-  // Semaines (lundis) de la plus ancienne active à la semaine en cours.
-  // On recalcule le lundi à chaque pas : un pas brut de 7 jours se décale
-  // aux changements d'heure.
+  // Semaines (lundis) de la plus ancienne active à la semaine en cours. On
+  // recalcule le lundi à chaque pas : un pas brut de 7 jours se décale aux
+  // changements d'heure.
   const first = Math.min(...active);
   const weeks: number[] = [];
   for (let w = weekStart(now).getTime(); w >= first; w = weekStart(new Date(w - 3 * DAY_MS)).getTime()) weeks.push(w);
   weeks.reverse();
   const last = weeks.length - 1;
+  const isActive = weeks.map((w) => active.has(w));
+  const n = STREAK_RULES.activeWeeksBeforeJoker;
+  const saved = weeks.map((_, i) => {
+    if (isActive[i] || i === last || i < n) return false;
+    for (let k = 1; k <= n; k++) if (!isActive[i - k]) return false;
+    return isActive[i + 1] || i + 1 === last;
+  });
 
   let run = 0;
   let jokers = 0;
-  let lastJoker = -Infinity;
   let best = 0;
-  let current = 0;
-  let currentJokers = 0;
-  for (let i = 0; i <= last; i++) {
-    const isActive = active.has(weeks[i]);
-    if (isActive) {
+  for (let i = 0; i < last; i++) {
+    if (isActive[i] || saved[i]) {
       run++;
-    } else if (i === last) {
-      // Semaine en cours pas encore remplie : elle ne casse rien.
+      if (saved[i]) jokers++;
+      if (isActive[i]) best = Math.max(best, run);
     } else {
-      const nextIsActiveOrCurrent = active.has(weeks[i + 1]) || i + 1 === last;
-      if (run > 0 && nextIsActiveOrCurrent && i - lastJoker >= STREAK_RULES.jokerEveryWeeks) {
-        run++;
-        jokers++;
-        lastJoker = i;
-      } else {
-        run = 0;
-        jokers = 0;
-      }
-    }
-    if (isActive) best = Math.max(best, run);
-    if (i === last - 1 || i === last) {
-      current = run;
-      currentJokers = jokers;
+      run = 0;
+      jokers = 0;
     }
   }
-  return { current, best, jokersInCurrent: run > 0 ? currentJokers : 0 };
+  // Semaine en cours : elle compte si elle est active, et ne casse rien sinon.
+  if (isActive[last]) {
+    run++;
+    best = Math.max(best, run);
+  }
+  return { current: run, best, jokersInCurrent: run > 0 ? jokers : 0 };
 }
 
 /** Série en cours (cf. streakSummary). */

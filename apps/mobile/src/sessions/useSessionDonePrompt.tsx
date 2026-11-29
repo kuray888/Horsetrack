@@ -8,6 +8,7 @@ import { hapticSuccess, hapticTap } from "@/lib/haptics";
 import { animateNextLayout, prefersReducedMotion } from "@/lib/motion";
 import { sessionDoneMessage, weekProgress } from "@/lib/progress";
 import { computeMilestones, newlyUnlocked } from "@/horses/milestones";
+import { useAgenda } from "@/agenda/store";
 import { useHorses } from "@/horses/store";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
@@ -79,6 +80,9 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
   // Lu dans le store (déjà à jour) plutôt que sur `session`, qui est l'état
   // d'avant la bascule.
   const { horses } = useHorses();
+  // Mêmes données que la carte des badges (HorseMilestonesCard) : soins et
+  // souvenirs font aussi vivre la série, le toast et la carte s'accordent.
+  const { appointments, journal } = useAgenda();
   const progress = sessionDoneMessage(weekProgress(sessions, session.horseId, session.date));
   // Badge obtenu grâce à CETTE séance (10 séances, 10 heures…) : il passe avant
   // le message de la semaine. Calculé une fois, au montage du bandeau.
@@ -86,8 +90,8 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
     if (!session.horseId) return null;
     const before = sessions.map((s) => (s.id === session.id ? { ...s, completed: false } : s));
     const unlocked = newlyUnlocked(
-      computeMilestones({ horseId: session.horseId, sessions: before }),
-      computeMilestones({ horseId: session.horseId, sessions })
+      computeMilestones({ horseId: session.horseId, sessions: before, appointments, journal }),
+      computeMilestones({ horseId: session.horseId, sessions, appointments, journal })
     )[0];
     return unlocked ?? null;
   });
