@@ -73,8 +73,12 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   `subscription/freeTier.ts`, même date dans `rider_free_tier_restricted`,
   rls.sql section objectifs-gratuits) : historique et journal affichés sur
   90 jours (limite d'affichage seulement : masquer côté serveur ferait
-  supprimer les lignes des appareils par la synchro), « Mon année »
-  Premium, un objectif à la fois (aussi refusé côté serveur). Les comptes
+  supprimer les lignes des appareils par la synchro), un objectif à
+  la fois (aussi refusé côté serveur). « Mon année » était Premium en
+  1.3.0 ; depuis la 1.3.2 elle est GRATUITE pour tous (décision du
+  2026-11-29, Wrapped en story, `app/wrapped.tsx`, `review/wrapped.ts`) :
+  seuls le budget de l'année et la comparaison avec l'année d'avant sont
+  Premium, et le budget n'apparaît qu'à qui a `manage_expenses`. Les comptes
   plus anciens et les chevaux partagés ne sont jamais concernés. Nouveautés
   Premium pour tous : bilan du mois des sorties (`RideMonthStatsCard`, la
   séance en direct reste gratuite), rapport du mois en aperçu gratuit.
@@ -129,6 +133,11 @@ ajouter une sans la placer dans ce tableau :
   seulement s'ils correspondent au prix du store) ; et UNE fois par appareil,
   l'écran de l'offre à la sortie gratuite de l'onboarding (montants vérifiés
   obligatoires). Fermeture visible immédiatement, jamais pour un abonné.
+- Bilan de l'année (Wrapped, `YearReviewBanner`, carte de la fiche du
+  cheval) : du 1er décembre au 15 janvier seulement
+  (`featuredReviewYear`), aucune notification. Les écrans Premium du
+  Wrapped (budget, comparaison) ne sont qu'un aperçu verrouillé, jamais
+  un paywall qui s'ouvre seul.
 - Verrous du gratuit resserré (`OlderHistoryCard`, `RideMonthStatsCard`,
   2e objectif) : affichés là où la limite est atteinte, jamais en relance.
 - Avis App Store (`reviewPromptLogic.ts`) : ≥ 7 jours, après 3 moments

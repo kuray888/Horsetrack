@@ -29,7 +29,7 @@ export type PaywallPlacement =
   | "live_ride"
   /** Meilleur créneau pour monter, sur la météo de l'Accueil (1.3.0). */
   | "weather"
-  /** Historique au-delà de 90 jours et « Mon année » (gratuit resserré, 1.3.0). */
+  /** Historique au-delà de 90 jours (gratuit resserré, 1.3.0) et bilan détaillé de l'année (Wrapped, 1.3.2). */
   | "history"
   /** Deuxième objectif (gratuit resserré, 1.3.0). */
   | "goals";
@@ -89,7 +89,7 @@ export const BENEFITS: Record<BenefitId, { icon: string; text: string }> = {
   // n'apporte que son bilan du mois.
   ride: { icon: "map-marker-path", text: tr("Le bilan de tes sorties : kilomètres du mois, allures comparées, records") },
   weather: { icon: "weather-partly-cloudy", text: tr("Le meilleur moment pour monter, chaque jour, d'après la météo") },
-  history: { icon: "history", text: tr("Tout l'historique de tes chevaux, et le bilan de l'année à partager") },
+  history: { icon: "history", text: tr("Tout l'historique de tes chevaux, et le bilan détaillé de l'année") },
 };
 
 const DEFAULT_BENEFIT_ORDER: BenefitId[] = [
@@ -245,7 +245,7 @@ export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = 
       return {
         icon: "history",
         title: tr("Garde toute l'histoire de {first}.", { first: first }),
-        subtitle: tr("Séances, soins et souvenirs de tous les mois, et le bilan de l'année à partager. Rien n'est effacé : tout réapparaît avec Premium."),
+        subtitle: tr("Séances, soins et souvenirs de tous les mois, et le bilan détaillé de l'année. Rien n'est effacé : tout réapparaît avec Premium."),
       };
     case "goals":
       return {

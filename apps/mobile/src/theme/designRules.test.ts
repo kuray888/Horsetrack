@@ -69,6 +69,9 @@ describe("système de design", () => {
       // Image partagée en story : couleurs de la marque et des allures du tracé,
       // identiques quel que soit le thème choisi.
       "src/rides/components/RideShareCard.tsx": 11,
+      // Wrapped en story : couleurs de la marque, l'image partagée est la même
+      // pour tout le monde (5 couleurs + voiles blancs de la barre du haut).
+      "app/wrapped.tsx": 8,
       // Liseré clair sous le tracé : se lit sur un plan comme sur un satellite, quel que soit le thème.
       "src/rides/components/RideMap.tsx": 1,
     });
@@ -102,7 +105,6 @@ describe("système de design", () => {
       // 🐴 dans les messages envoyés à d'autres personnes (partage, invitation,
       // carte de l'année) : texte hors de l'app, gardé volontairement.
       "app/share-horse-modal.tsx": 1,
-      "app/horse/[id]/annee.tsx": 1,
       "src/horses/store.tsx": 2,
     });
   });
@@ -129,8 +131,6 @@ describe("système de design", () => {
   it("un seul text-3xl par écran", () => {
     const found = count(/\btext-3xl\b/g);
     expectWithin(found, {
-      // Carte « Mon année » à partager : nom du cheval et chiffres en affiche.
-      "app/horse/[id]/annee.tsx": 2,
     }, 1);
     // ScreenTitle porte déjà le text-3xl de l'écran.
     const withTitle = FILES.filter((f) => /<ScreenTitle\b/.test(f.src) && /\btext-3xl\b/.test(code(f.src)));
