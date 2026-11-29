@@ -716,6 +716,18 @@ export function PaywallView({
       </View>
   );
 
+  const promoBannerBlock = shownBanner ? (
+    <FadeInView delay={60}>
+      <PromoBanner
+        banner={shownBanner}
+        onPress={() => {
+          track("promo_banner_tapped", { placement, theme: shownBanner.theme, code: shownBanner.code });
+          onPromoSelected?.(shownBanner);
+        }}
+      />
+    </FadeInView>
+  ) : null;
+
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       {onClose ? (
@@ -743,21 +755,23 @@ export function PaywallView({
           </View>
         </FadeInView>
 
-        {shownBanner ? (
-          <FadeInView delay={60}>
-            <PromoBanner
-              banner={shownBanner}
-              onPress={() => {
-                track("promo_banner_tapped", { placement, theme: shownBanner.theme, code: shownBanner.code });
-                onPromoSelected?.(shownBanner);
-              }}
-            />
-          </FadeInView>
-        ) : null}
-
-        {focused ? plansBlock : benefitsBlock}
-
-        {focused ? benefitsBlock : plansBlock}
+        {/* Bandeau de la promo JUSTE SOUS les formules, dans les deux
+            variantes : placé au-dessus, il poussait les prix hors de l'écran
+            dans le témoin (remontée du 2026-11-29). Les prix restent au plus
+            près du bouton (règle 3.1.2). */}
+        {focused ? (
+          <>
+            {plansBlock}
+            {promoBannerBlock}
+            {benefitsBlock}
+          </>
+        ) : (
+          <>
+            {benefitsBlock}
+            {plansBlock}
+            {promoBannerBlock}
+          </>
+        )}
 
         {trialConfirmed ? <TrialTimeline reminderAt={reminderAt} endAt={trialEnd} priceLine={priceLine} /> : null}
 
