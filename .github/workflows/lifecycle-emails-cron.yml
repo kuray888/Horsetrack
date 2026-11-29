@@ -1,0 +1,27 @@
+name: Lifecycle emails cron
+
+# E-mails de cycle de vie (bienvenue, premier soin, retour), un passage par
+# jour à 8 h UTC. La route ne fait rien tant que LIFECYCLE_EMAILS_ENABLED
+# n'est pas "true" côté Vercel (cf. apps/api/src/app/api/cron/lifecycle-emails/route.ts).
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch: {}
+
+env:
+  API_BASE_URL: https://api-mu-tan-94.vercel.app
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call /api/cron/lifecycle-emails
+        run: |
+          status=$(curl -s -o /tmp/body.txt -w "%{http_code}" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "$API_BASE_URL/api/cron/lifecycle-emails")
+          cat /tmp/body.txt
+          if [ "$status" -ge 300 ]; then
+            echo "Request failed with HTTP $status"
+            exit 1
+          fi

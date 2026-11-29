@@ -150,6 +150,13 @@ ajouter une sans la placer dans ce tableau :
   (`hasYearReview`) ; annulée dès que le Wrapped est ouvert.
 - Verrous du gratuit resserré (`OlderHistoryCard`, `RideMonthStatsCard`,
   2e objectif) : affichés là où la limite est atteinte, jamais en relance.
+- E-mails de cycle de vie (`apps/api/src/lib/lifecycleEmails.ts`, cron
+  quotidien) : bienvenue (J0–J2), premier soin (J3–J6, aucun soin noté),
+  retour (14 à 60 jours sans rien noter, une fois par période) ; un e-mail
+  par jour au plus, lien de désinscription obligatoire, éteint tant que
+  `LIFECYCLE_EMAILS_ENABLED` ≠ "true".
+- Planifier la prochaine (`sessions/nextSession.ts`) : dans le bandeau de la
+  séance cochée seulement, et seulement si rien n'est prévu pour ce cheval.
 - Avis App Store (`reviewPromptLogic.ts`) : ≥ 7 jours, après 3 moments
   positifs, 120 j entre deux.
 - Parrainage (`referralNudgeLogic.ts`, carte de l'Accueil) : ≥ 10 jours,

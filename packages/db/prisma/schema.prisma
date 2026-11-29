@@ -30,6 +30,7 @@ model User {
   horseComments    HorseComment[]
   horseReactions   HorseReaction[]
   pushTokens       PushToken[]
+  lifecycleEmails  LifecycleEmailState?
 
   @@map("users")
 }
@@ -1114,6 +1115,21 @@ model EmailReminder {
   @@index([userId])
   @@index([sendAt, sentAt])
   @@map("email_reminders")
+}
+
+/// E-mails de cycle de vie (bienvenue, premier soin, retour) : ce qui a été
+/// envoyé et la désinscription (cf. apps/api/src/lib/lifecycleEmails.ts).
+/// Écrit uniquement par le backend ; RLS activée sans politique (aucun accès
+/// client), cf. emails-cycle-de-vie-2026-11-29.sql.
+model LifecycleEmailState {
+  userId     String    @id
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Clés envoyées : "welcome", "first_care", "comeback:AAAA-MM-JJ".
+  sent       String[]  @default([])
+  optedOutAt DateTime?
+  updatedAt  DateTime  @updatedAt
+
+  @@map("lifecycle_email_state")
 }
 
 /// Sécurité en balade (Premium) : position partagée avec des proches pendant
