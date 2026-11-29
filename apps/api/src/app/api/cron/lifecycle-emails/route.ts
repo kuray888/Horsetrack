@@ -103,7 +103,13 @@ export async function GET(req: NextRequest) {
     if (!to) continue;
     const unsubscribeUrl = `${req.nextUrl.origin}/api/email/unsubscribe?u=${encodeURIComponent(r.id)}&t=${unsubscribeToken(r.id, secret)}`;
     const { subject, body } = lifecycleEmailContent(due.kind, r.horse_name, unsubscribeUrl);
-    if (await sendEmail(to, subject, body)) {
+    // Désinscription en un clic depuis la messagerie (RFC 8058) : Gmail et
+    // Apple Mail affichent leur propre bouton, qui envoie un POST.
+    const listHeaders = {
+      "List-Unsubscribe": `<${unsubscribeUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    };
+    if (await sendEmail(to, subject, body, listHeaders)) {
       sent++;
     } else {
       await db.lifecycleEmailState.update({ where: { userId: r.id }, data: { sent: previous } });

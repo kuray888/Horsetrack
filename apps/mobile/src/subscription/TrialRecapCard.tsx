@@ -120,7 +120,7 @@ export function TrialRecapCard() {
         ) : (
           <>
             <Text className="text-footnote text-muted">
-              {t("Ensuite, retour au gratuit : tes données restent, mais les rappels de soins, l'historique complet et le coach s'arrêtent.")}
+              {t("Ensuite, retour au gratuit : toutes tes données restent, seules les fonctions Premium s'arrêtent.")}
             </Text>
             <PrimaryButton
               label={t("Garder Premium")}

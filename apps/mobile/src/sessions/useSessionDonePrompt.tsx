@@ -12,7 +12,6 @@ import { BadgeMedal } from "@/horses/components/HorseMilestonesCard";
 import { useAgenda } from "@/agenda/store";
 import { useHorses } from "@/horses/store";
 import { track } from "@/lib/analytics";
-import { readJson, writeJson } from "@/lib/localStore";
 import { suggestNextSession } from "@/sessions/nextSession";
 import { isoDay, WEEK_DAYS_FULL } from "@/lib/dateFormat";
 import { LANG, t } from "@/i18n";
@@ -21,9 +20,6 @@ import { LANG, t } from "@/i18n";
  * comprise (deux actions possibles), assez peu pour ne pas encombrer un
  * écran qu'on parcourt. */
 const PROMPT_MS = 10000;
-
-/** Badges déjà fêtés en grand (`cheval:badge`), cf. app/badge-unlocked.tsx. */
-const CELEBRATED_KEY = "milestones_celebrated_v1";
 
 /**
  * « Séance faite ✓ — un mot dessus ? »
@@ -118,21 +114,6 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
   useEffect(() => {
     if (!milestone) return;
     track("milestone_unlocked", { milestone: milestone.id });
-    // Le badge s'ouvre en grand (app/badge-unlocked.tsx) : c'est le pic de
-    // l'expérience. Un badge se gagne rarement (paliers de séances, d'heures,
-    // de semaines), l'écran ne devient donc jamais une routine.
-    // Une seule fois par badge et par cheval : décocher puis recocher la
-    // séance ne refait pas la fête.
-    const key = `${session.horseId}:${milestone.id}`;
-    void readJson<string[]>(CELEBRATED_KEY, []).then((done) => {
-      if (done.includes(key)) return;
-      void writeJson(CELEBRATED_KEY, [...done, key].slice(-200));
-      // Chemin écrit en entier : les types de routes se régénèrent au prochain
-      // `expo start` (nouvel écran).
-      router.push(`/badge-unlocked?horseId=${encodeURIComponent(session.horseId ?? "")}&id=${encodeURIComponent(milestone.id)}` as Href);
-    });
-    // `session` ne change pas pendant la vie du bandeau (remonté par `key`).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [milestone]);
   const text = milestone
     ? t("Nouveau badge{v} : {v2}", { v: horseName ? ` avec ${horseName}` : "", v2: milestone.title.toLowerCase() })
@@ -151,8 +132,18 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
     >
       <Animated.View style={{ transform: [{ scale }] }}>
         {milestone ? (
-          // Le médaillon dessiné du badge, comme dans la carte des badges.
-          <BadgeMedal milestone={milestone} size={36} />
+          // Le médaillon dessiné du badge : le toucher l'ouvre en grand.
+          <TouchableOpacity
+            onPress={() => {
+              hapticTap();
+              onDismiss();
+              openBadge(session.horseId, milestone.id);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t("Voir le badge")}
+          >
+            <BadgeMedal milestone={milestone} size={36} />
+          </TouchableOpacity>
         ) : weekComplete ? (
           <MaterialCommunityIcons name="star-circle-outline" size={22} color={colors.success} />
         ) : (
@@ -162,8 +153,22 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
       <View className="flex-1 gap-2">
         <Text className={`text-footnote text-text ${weekComplete ? "font-semibold" : ""}`}>
           {text}
-          {nextDate ? "" : t(" Un mot dessus ?")}
+          {nextDate || milestone ? "" : t(" Un mot dessus ?")}
         </Text>
+        {milestone ? (
+          <TouchableOpacity
+            onPress={() => {
+              hapticTap();
+              onDismiss();
+              openBadge(session.horseId, milestone.id);
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+            className="self-start"
+          >
+            <Text className="text-footnote font-bold text-success">{t("Voir le badge")}</Text>
+          </TouchableOpacity>
+        ) : null}
         {nextDate ? (
           <View className="flex-row flex-wrap gap-4">
             <TouchableOpacity
@@ -212,12 +217,24 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
   );
 }
 
+/** Ouvre le badge en grand (app/badge-unlocked.tsx), sur demande : cocher
+ * une séance reste un geste d'un seul appui, rien ne s'ouvre tout seul. */
+function openBadge(horseId: string | null, milestoneId: string) {
+  // Chemin écrit en entier : les types de routes se régénèrent au prochain
+  // `expo start` (nouvel écran).
+  router.push(`/badge-unlocked?horseId=${encodeURIComponent(horseId ?? "")}&id=${encodeURIComponent(milestoneId)}` as Href);
+}
+
 /** « Planifier demain » ou « Planifier jeudi » (la date suggérée est dans
  * les 7 jours, le jour de la semaine suffit). */
 function planLabel(date: Date): string {
   const now = new Date();
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   if (date.getTime() === tomorrow.getTime()) return t("Planifier demain");
-  const day = WEEK_DAYS_FULL[(date.getDay() + 6) % 7];
-  return t("Planifier {day}", { day: LANG === "fr" ? day.toLowerCase() : day });
+  const name = WEEK_DAYS_FULL[(date.getDay() + 6) % 7];
+  const lower = LANG === "fr" ? name.toLowerCase() : name;
+  // Même jour de la semaine qu'aujourd'hui (écart de 7 jours) : « jeudi »
+  // se lirait comme aujourd'hui.
+  const day = date.getDay() === now.getDay() ? t("{day} prochain", { day: lower }) : lower;
+  return t("Planifier {day}", { day });
 }
