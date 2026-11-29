@@ -17,6 +17,8 @@ import { useHorseRights } from "@/horses/useHorseRights";
 import { useSubscription } from "@/subscription/store";
 import { monthName } from "@/lib/progress";
 import { DOWNLOAD_URL } from "@/lib/links";
+import { fetchReferral } from "@/lib/referral";
+import { shareLabel } from "@/rides/shareCardLogic";
 import { track } from "@/lib/analytics";
 import { hapticSelection, hapticTap } from "@/lib/haptics";
 import { runNativeInteraction } from "@/lib/nativeInteraction";
@@ -96,6 +98,23 @@ export default function WrappedScreen() {
   const slideRef = useRef<View>(null);
   const [sharing, setSharing] = useState(false);
 
+  // Code de parrainage au pied de chaque image partagée (comme la carte de
+  // séance) : chaque story devient une invitation. Sans réseau : pas de code.
+  // Démo (développement seulement) : un code fictif pour voir le rendu.
+  const [code, setCode] = useState<string | null>(() => (devWrappedInput(year) ? "DEMO24" : null));
+  useEffect(() => {
+    if (devWrappedInput(year)) return;
+    let cancelled = false;
+    fetchReferral()
+      .then((info) => {
+        if (!cancelled && info?.code) setCode(info.code);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [year]);
+
   useEffect(() => {
     if (data) track("wrapped_opened", { year, slides: data.slides.length });
     // Une fois à l'ouverture.
@@ -141,16 +160,16 @@ export default function WrappedScreen() {
     if (slide.id === "photo" && !photoReady) return;
     setSharing(true);
     hapticTap();
-    track("wrapped_shared", { year, slide: slide.id });
+    track("wrapped_shared", { year, slide: slide.id, with_code: !!code });
     try {
       const uri = await captureRef(slideRef, { format: "jpg", quality: 0.92, result: "tmpfile", width: 1080, height: 1920 });
       if (await Sharing.isAvailableAsync()) {
         await runNativeInteraction(() => Sharing.shareAsync(uri, { mimeType: "image/jpeg", UTI: "public.jpeg" }));
       } else {
-        await Share.share({ message: shareText(data!.name, year) });
+        await Share.share({ message: shareText(data!.name, year, code) });
       }
     } catch {
-      await Share.share({ message: shareText(data!.name, year) }).catch(() => {});
+      await Share.share({ message: shareText(data!.name, year, code) }).catch(() => {});
     } finally {
       setSharing(false);
     }
@@ -202,7 +221,7 @@ export default function WrappedScreen() {
               onPhotoReady={() => setPhotoReady(true)}
               onPhotoError={() => setPhotoFailed(true)}
             />
-            <Footer u={u} />
+            <Footer u={u} code={code} />
           </View>
           {/* Zones de toucher : gauche recule, droite avance. Sous le contenu
               verrouillé (son bouton reste touchable). */}
@@ -300,11 +319,14 @@ function backgroundFor(slide: WrappedSlide): keyof typeof BACKGROUNDS {
   return "numbers";
 }
 
-function shareText(name: string, year: number): string {
+function shareText(name: string, year: number, code: string | null): string {
   return [
     t("Mon année {year} avec {name}", { year, name }),
+    shareLabel(code),
     DOWNLOAD_URL ? t("Suivi avec Horsetrack : {downloadUrl}", { downloadUrl: DOWNLOAD_URL }) : t("Suivi avec Horsetrack"),
-  ].join("\n");
+  ]
+    .filter((l): l is string => !!l)
+    .join("\n");
 }
 
 function activityLabel(activity: YearReview["favoriteActivity"]): string | null {
@@ -521,14 +543,15 @@ function SlideBody({
 
 /** Signature de l'image partagée : pastille blanche centrée, lisible sur
  * tous les fonds (aplats clairs comme foncés). */
-function Footer({ u }: { u: number }) {
+function Footer({ u, code }: { u: number; code: string | null }) {
+  const label = shareLabel(code);
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 20 * u, alignItems: "center" }}>
       <View
         style={{ flexDirection: "row", alignItems: "center", gap: 8 * u, backgroundColor: WHITE, borderRadius: 999, paddingVertical: 6 * u, paddingHorizontal: 12 * u }}
       >
         <BrandMark size={16 * u} style={{ tintColor: INK }} />
-        <Text style={{ color: INK, fontSize: 13 * u, fontWeight: "700" }}>horsetrack.fr</Text>
+        <Text style={{ color: INK, fontSize: 13 * u, fontWeight: "700" }}>{label ? `horsetrack.fr · ${label}` : "horsetrack.fr"}</Text>
       </View>
     </View>
   );
