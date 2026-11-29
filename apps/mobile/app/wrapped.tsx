@@ -18,6 +18,7 @@ import { useSubscription } from "@/subscription/store";
 import { monthName } from "@/lib/progress";
 import { DOWNLOAD_URL } from "@/lib/links";
 import { fetchReferral } from "@/lib/referral";
+import { recordPositiveMoment } from "@/lib/reviewPrompt";
 import { shareLabel } from "@/rides/shareCardLogic";
 import { track } from "@/lib/analytics";
 import { hapticSelection, hapticTap } from "@/lib/haptics";
@@ -165,6 +166,9 @@ export default function WrappedScreen() {
       const uri = await captureRef(slideRef, { format: "jpg", quality: 0.92, result: "tmpfile", width: 1080, height: 1920 });
       if (await Sharing.isAvailableAsync()) {
         await runNativeInteraction(() => Sharing.shareAsync(uri, { mimeType: "image/jpeg", UTI: "public.jpeg" }));
+        // Moment positif : compte pour la demande d'avis (plafonnée, cf.
+        // reviewPromptLogic.ts) et pour la carte de parrainage.
+        recordPositiveMoment("recap_shared");
       } else {
         await Share.share({ message: shareText(data!.name, year, code) });
       }
