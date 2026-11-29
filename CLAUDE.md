@@ -138,6 +138,11 @@ ajouter une sans la placer dans ce tableau :
   (`featuredReviewYear`), aucune notification. Les écrans Premium du
   Wrapped (budget, comparaison) ne sont qu'un aperçu verrouillé, jamais
   un paywall qui s'ouvre seul.
+- Notification du Wrapped (`review/wrappedReminderLogic.ts`) : UNE par an,
+  le 2 décembre à 18 h (ou le lendemain 18 h si l'app est ouverte plus
+  tard), jamais le 1er janvier ni après le 10 janvier ; seulement si les
+  notifications sont déjà autorisées, cheval possédé avec assez de données
+  (`hasYearReview`) ; annulée dès que le Wrapped est ouvert.
 - Verrous du gratuit resserré (`OlderHistoryCard`, `RideMonthStatsCard`,
   2e objectif) : affichés là où la limite est atteinte, jamais en relance.
 - Avis App Store (`reviewPromptLogic.ts`) : ≥ 7 jours, après 3 moments

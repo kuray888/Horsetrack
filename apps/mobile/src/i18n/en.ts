@@ -2706,4 +2706,6 @@ export const EN: Record<string, string> = {
   "Aux aurores": "At the crack of dawn",
   "Nouveau badge{v} : {v2}": "New badge{v}: {v2}",
   "Voir toutes les formules": "See all plans",
+  "Ton année {year} avec {horseName} est prête": "Your {year} with {horseName} is ready",
+  "Séances, kilomètres, plus longue série et photo de l'année, en story à partager.": "Sessions, kilometres, longest streak and photo of the year, as a story to share.",
 };

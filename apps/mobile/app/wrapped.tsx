@@ -19,6 +19,7 @@ import { monthName } from "@/lib/progress";
 import { DOWNLOAD_URL } from "@/lib/links";
 import { fetchReferral } from "@/lib/referral";
 import { recordPositiveMoment } from "@/lib/reviewPrompt";
+import { markWrappedOpened } from "@/lib/notifications";
 import { shareLabel } from "@/rides/shareCardLogic";
 import { track } from "@/lib/analytics";
 import { hapticSelection, hapticTap } from "@/lib/haptics";
@@ -120,6 +121,8 @@ export default function WrappedScreen() {
 
   useEffect(() => {
     if (data) track("wrapped_opened", { year, slides: data.slides.length });
+    // Ouvert : la notification « Ton année est prête » n'a plus lieu d'être.
+    if (data && !devWrappedInput(year)) void markWrappedOpened(year);
     // Une fois à l'ouverture.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
