@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState, type ComponentProps } from "react";
+import { useStableCallbacks } from "@/hooks/useStableCallbacks";
 import { Text, TouchableOpacity, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -166,6 +167,16 @@ export default function HorseBudgetScreen() {
   // Dépenses réservées au propriétaire et au gérant (la base ne les envoie
   // même pas aux autres, cf. rls.sql) : un lien direct ne doit pas montrer un
   // budget vide comme si le cheval ne coûtait rien.
+  // Identité stable : saisir dans le formulaire de dépense ne redessine plus
+  // toute la liste (cf. ExpenseRow, hooks/useStableCallbacks.ts).
+  const expenseHandlers = useStableCallbacks({
+    onDelete: (e: Expense) => confirmDeleteExpense(e),
+    onEdit: (e: Expense) => startEditExpense(e),
+    onTogglePaid: (e: Expense) => toggleExpensePaid(e.id),
+    onAttachReceipt: (e: Expense) => handleAttachReceipt(e),
+    onRemoveReceipt: (e: Expense) => linkExpenseDocument(e.id, null),
+  });
+
   if (!horse || !canSeeBudget) {
     return (
       <Screen>
@@ -213,6 +224,7 @@ export default function HorseBudgetScreen() {
   }
 
   const historyMax = Math.max(...monthlyHistory.map((m) => m.total), 1);
+
 
   return (
     <>
@@ -361,15 +373,11 @@ export default function HorseBudgetScreen() {
         ) : (
           visibleExpenses.map((expense, i) => (
             <FadeInView key={expense.id} delay={120 + i * 60}>
-              <ExpenseCard
+              <ExpenseRow
                 expense={expense}
                 linkedAppointment={horseAppointments.find((a) => a.id === expense.appointmentId) ?? null}
                 linkedDocument={documents.find((d) => d.id === expense.documentId) ?? null}
-                onDelete={() => confirmDeleteExpense(expense)}
-                onEdit={() => startEditExpense(expense)}
-                onTogglePaid={() => toggleExpensePaid(expense.id)}
-                onAttachReceipt={() => handleAttachReceipt(expense)}
-                onRemoveReceipt={() => linkExpenseDocument(expense.id, null)}
+                handlers={expenseHandlers}
               />
             </FadeInView>
           ))
@@ -392,3 +400,37 @@ export default function HorseBudgetScreen() {
     </>
   );
 }
+
+type ExpenseHandlers = {
+  onDelete: (e: Expense) => void;
+  onEdit: (e: Expense) => void;
+  onTogglePaid: (e: Expense) => void;
+  onAttachReceipt: (e: Expense) => void;
+  onRemoveReceipt: (e: Expense) => void;
+};
+
+/** Une dépense de la liste, redessinée seulement quand SES données changent. */
+const ExpenseRow = memo(function ExpenseRow({
+  expense,
+  linkedAppointment,
+  linkedDocument,
+  handlers,
+}: {
+  expense: Expense;
+  linkedAppointment: ComponentProps<typeof ExpenseCard>["linkedAppointment"];
+  linkedDocument: ComponentProps<typeof ExpenseCard>["linkedDocument"];
+  handlers: ExpenseHandlers;
+}) {
+  return (
+    <ExpenseCard
+      expense={expense}
+      linkedAppointment={linkedAppointment}
+      linkedDocument={linkedDocument}
+      onDelete={() => handlers.onDelete(expense)}
+      onEdit={() => handlers.onEdit(expense)}
+      onTogglePaid={() => handlers.onTogglePaid(expense)}
+      onAttachReceipt={() => handlers.onAttachReceipt(expense)}
+      onRemoveReceipt={() => handlers.onRemoveReceipt(expense)}
+    />
+  );
+});

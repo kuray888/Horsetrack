@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
+import { useStableCallbacks } from "@/hooks/useStableCallbacks";
 import { Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -154,6 +155,14 @@ function JournalScreen() {
     else openQuickAddFromTab(option);
   }
 
+  // Identité stable : saisir dans le formulaire ne redessine plus toutes
+  // les cartes du Journal (cf. JournalRow, hooks/useStableCallbacks.ts).
+  const journalHandlers = useStableCallbacks({
+    onToggleExpand: (id: string) => setExpandedId((cur) => (cur === id ? null : id)),
+    onDelete: (entry: JournalEntry) => confirmDeleteJournalEntry(entry),
+    onEdit: (entry: JournalEntry) => startEditJournal(entry),
+  });
+
   return (
     <>
     <Screen>
@@ -227,28 +236,13 @@ function JournalScreen() {
       ) : (
         visibleJournal.map((entry, i) => (
           <FadeInView key={entry.id} delay={120 + i * 60}>
-            <View className="gap-1.5">
-              {filterHorseId === null && horses.length > 1 ? (
-                <HorseNameBadge name={horseName(entry.horseId)} />
-              ) : null}
-              <SwipeableRow
-                trailing={!rights.journal(entry) ? null : {
-                  label: t("Supprimer"),
-                  icon: "trash-can-outline",
-                  color: colors.danger,
-                  onPress: () => confirmDeleteJournalEntry(entry),
-                }}
-              >
-                <JournalCard
-                  entry={entry}
-                  expanded={expandedId === entry.id}
-                  onToggleExpand={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
-                  onDelete={() => confirmDeleteJournalEntry(entry)}
-                  onEdit={() => startEditJournal(entry)}
-                  readOnly={!rights.journal(entry)}
-                />
-              </SwipeableRow>
-            </View>
+            <JournalRow
+              entry={entry}
+              badgeName={filterHorseId === null && horses.length > 1 ? horseName(entry.horseId) : null}
+              expanded={expandedId === entry.id}
+              readOnly={!rights.journal(entry)}
+              handlers={journalHandlers}
+            />
           </FadeInView>
         ))
       )}
@@ -274,3 +268,52 @@ function JournalScreen() {
 }
 
 export default lazyTab(JournalScreen);
+
+type JournalHandlers = {
+  onToggleExpand: (id: string) => void;
+  onDelete: (entry: JournalEntry) => void;
+  onEdit: (entry: JournalEntry) => void;
+};
+
+/** Une carte du Journal, redessinée seulement quand SES données changent. */
+const JournalRow = memo(function JournalRow({
+  entry,
+  badgeName,
+  expanded,
+  readOnly,
+  handlers,
+}: {
+  entry: JournalEntry;
+  badgeName: string | null;
+  expanded: boolean;
+  readOnly: boolean;
+  handlers: JournalHandlers;
+}) {
+  const colors = useThemeColors();
+  return (
+    <View className="gap-1.5">
+      {badgeName !== null ? <HorseNameBadge name={badgeName} /> : null}
+      <SwipeableRow
+        trailing={
+          readOnly
+            ? null
+            : {
+                label: t("Supprimer"),
+                icon: "trash-can-outline",
+                color: colors.danger,
+                onPress: () => handlers.onDelete(entry),
+              }
+        }
+      >
+        <JournalCard
+          entry={entry}
+          expanded={expanded}
+          onToggleExpand={() => handlers.onToggleExpand(entry.id)}
+          onDelete={() => handlers.onDelete(entry)}
+          onEdit={() => handlers.onEdit(entry)}
+          readOnly={readOnly}
+        />
+      </SwipeableRow>
+    </View>
+  );
+});
