@@ -101,3 +101,14 @@ export function moveChecklistItem<T>(list: readonly T[], index: number, delta: -
   [next[index], next[target]] = [next[target], next[index]];
   return next;
 }
+
+/** Déplace l'élément `from` à la place `to` (glisser-déposer, cf.
+ * components/ReorderableList.tsx). Toujours une copie ; hors limites, la
+ * liste reste dans le même ordre. */
+export function moveChecklistItemTo<T>(list: readonly T[], from: number, to: number): T[] {
+  const next = list.slice();
+  if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return next;
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  return next;
+}

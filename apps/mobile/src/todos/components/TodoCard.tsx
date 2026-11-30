@@ -9,7 +9,7 @@ import { useHorses } from "@/horses/store";
 import { t } from "@/i18n";
 import { visibleTodos } from "@/todos/todosModel";
 import { useTodos, useTodosLoaded } from "@/todos/todosStore";
-import { TodoRow } from "@/todos/components/TodoRow";
+import { DraggableTodoList } from "@/todos/components/DraggableTodoList";
 
 const PREVIEW = 3;
 
@@ -69,15 +69,14 @@ export function TodoCard({ horseId, horseName }: { horseId?: string; horseName?:
         </View>
       ) : (
         <View>
-          {preview.map((todo) => (
-            <TodoRow
-              key={todo.id}
-              todo={todo}
-              horses={horses}
-              now={now}
-              showHorses={!horseId || todo.horseIds.length > 1}
-            />
-          ))}
+          {/* Même geste que l'écran À faire : appui long pour déplacer,
+              balayer pour cocher ou supprimer. */}
+          <DraggableTodoList
+            todos={preview}
+            horses={horses}
+            now={now}
+            showHorses={(todo) => !horseId || todo.horseIds.length > 1}
+          />
           <TouchableOpacity onPress={add} activeOpacity={0.7} accessibilityRole="button" className="min-h-[44px] flex-row items-center gap-2">
             <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
             <Text className="text-footnote font-semibold text-link">{t("Ajouter une tâche")}</Text>

@@ -33,6 +33,7 @@ import {
   DEFAULT_CHECKLIST_LABELS,
   applyChecklistTemplate,
   buildChecklist,
+  moveChecklistItemTo,
   normalizeChecklistLabels,
 } from "@/agenda/checklistTemplate";
 import { resolveLocalFileUri } from "@/lib/imagePicker";
@@ -380,6 +381,8 @@ type AgendaContextValue = {
   toggleChecklistItem: (apptId: string, itemId: string) => void;
   addChecklistItem: (apptId: string, label: string) => void;
   removeChecklistItem: (apptId: string, itemId: string) => void;
+  /** Range un élément de la checklist d'un concours (glisser-déposer). */
+  moveChecklistItem: (apptId: string, from: number, to: number) => void;
   addCompetitionEntry: (apptId: string, entry: Omit<CompetitionEntry, "id" | "result">) => void;
   /** Modifie une épreuve existante : heure ajoutée après coup, nom, discipline
    * ou résultat. Ignoré si le nom deviendrait vide (cf. cleanCompetitionEntry). */
@@ -831,6 +834,15 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
       const next = list.map((a) =>
         a.id === apptId ? { ...a, checklist: a.checklist.filter((c) => c.id !== itemId) } : a
       );
+      const updated = next.find((a) => a.id === apptId);
+      if (updated) pushAppointment(updated).catch(() => {});
+      return next;
+    });
+  }, []);
+
+  const moveChecklistItem = useCallback((apptId: string, from: number, to: number) => {
+    setAppointments((list) => {
+      const next = list.map((a) => (a.id === apptId ? { ...a, checklist: moveChecklistItemTo(a.checklist, from, to) } : a));
       const updated = next.find((a) => a.id === apptId);
       if (updated) pushAppointment(updated).catch(() => {});
       return next;
@@ -1304,6 +1316,7 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
       toggleChecklistItem,
       addChecklistItem,
       removeChecklistItem,
+      moveChecklistItem,
       addCompetitionEntry,
       updateCompetitionEntry,
       deleteCompetitionEntry,
@@ -1345,6 +1358,7 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
       toggleChecklistItem,
       addChecklistItem,
       removeChecklistItem,
+      moveChecklistItem,
       addCompetitionEntry,
       updateCompetitionEntry,
       deleteCompetitionEntry,

@@ -175,6 +175,7 @@ function PlanningScreen() {
     toggleChecklistItem,
     addChecklistItem,
     removeChecklistItem,
+    moveChecklistItem,
     addCompetitionEntry,
     updateCompetitionEntry,
     deleteCompetitionEntry,
@@ -498,6 +499,7 @@ function PlanningScreen() {
     onToggleChecklistItem: (a: Appointment, itemId: string) => toggleChecklistItem(a.id, itemId),
     onAddChecklistItem: (a: Appointment, label: string) => addChecklistItem(a.id, label),
     onRemoveChecklistItem: (a: Appointment, itemId: string) => removeChecklistItem(a.id, itemId),
+    onMoveChecklistItem: (a: Appointment, from: number, to: number) => moveChecklistItem(a.id, from, to),
     onAddCompetitionEntry: (a: Appointment, entry: Omit<CompetitionEntry, "id" | "result">) => addCompetitionEntry(a.id, entry),
     onUpdateCompetitionEntry: (a: Appointment, entryId: string, patch: Partial<Omit<CompetitionEntry, "id">>) =>
       updateCompetitionEntry(a.id, entryId, patch),

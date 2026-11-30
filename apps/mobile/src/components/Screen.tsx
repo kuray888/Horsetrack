@@ -1,7 +1,8 @@
-import { ReactElement, ReactNode, Ref } from "react";
+import { ReactElement, ReactNode, Ref, useState } from "react";
 import { RefreshControlProps, ScrollView, View } from "react-native";
 import { SafeAreaView, Edge, useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAvoider } from "@/components/KeyboardAvoider";
+import { ScrollLockContext } from "@/components/ScrollLock";
 
 type Props = {
   children: ReactNode;
@@ -31,6 +32,9 @@ type Props = {
  */
 export function Screen({ children, scroll = true, edges = ["top"], className, refreshControl, scrollRef, header, footer, scrollEnabled = true }: Props) {
   const insets = useSafeAreaInsets();
+  // Une liste qu'on réordonne au doigt coupe le défilement pendant le geste
+  // (cf. components/ReorderableList.tsx).
+  const [locked, setLocked] = useState(false);
   const content = `p-5 gap-4 ${header ? "pt-3" : ""} ${className ?? ""}`;
   // Sous la barre d'onglets native d'iOS, l'écran s'étend jusqu'en bas et la
   // zone de sécurité du bas inclut la barre elle-même (cf. app/(tabs)/_layout) :
@@ -40,13 +44,14 @@ export function Screen({ children, scroll = true, edges = ["top"], className, re
   // qu'une barre fixe (footer) occupe cet espace.
   const bottomInset = edges.includes("bottom") || footer ? 0 : insets.bottom;
   return (
+    <ScrollLockContext.Provider value={setLocked}>
     <SafeAreaView className="flex-1 bg-background" edges={edges}>
       {header ? <View className="border-b border-border px-5 pb-3 pt-2">{header}</View> : null}
       <Body withFooter={!!footer}>
       {scroll ? (
         <ScrollView
           ref={scrollRef}
-          scrollEnabled={scrollEnabled}
+          scrollEnabled={scrollEnabled && !locked}
           contentContainerClassName={content}
           contentContainerStyle={bottomInset > 0 ? { paddingBottom: 20 + bottomInset } : undefined}
           showsVerticalScrollIndicator={false}
@@ -74,6 +79,7 @@ export function Screen({ children, scroll = true, edges = ["top"], className, re
       ) : null}
       </Body>
     </SafeAreaView>
+    </ScrollLockContext.Provider>
   );
 }
 

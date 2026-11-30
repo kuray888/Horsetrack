@@ -30,6 +30,7 @@ type AppointmentHandlers = {
   onToggleChecklistItem: (appt: Appointment, itemId: string) => void;
   onAddChecklistItem: (appt: Appointment, label: string) => void;
   onRemoveChecklistItem: (appt: Appointment, itemId: string) => void;
+  onMoveChecklistItem: (appt: Appointment, from: number, to: number) => void;
   onAddCompetitionEntry: (appt: Appointment, entry: Omit<CompetitionEntry, "id" | "result">) => void;
   onUpdateCompetitionEntry: (appt: Appointment, entryId: string, patch: Partial<Omit<CompetitionEntry, "id">>) => void;
   onDeleteCompetitionEntry: (appt: Appointment, entryId: string) => void;
@@ -133,6 +134,7 @@ function EventCard({
       onToggleChecklistItem={(itemId) => appointmentHandlers.onToggleChecklistItem(appt, itemId)}
       onAddChecklistItem={(label) => appointmentHandlers.onAddChecklistItem(appt, label)}
       onRemoveChecklistItem={(itemId) => appointmentHandlers.onRemoveChecklistItem(appt, itemId)}
+      onMoveChecklistItem={(from, to) => appointmentHandlers.onMoveChecklistItem(appt, from, to)}
       onAddCompetitionEntry={(entry) => appointmentHandlers.onAddCompetitionEntry(appt, entry)}
       onUpdateCompetitionEntry={(entryId, patch) => appointmentHandlers.onUpdateCompetitionEntry(appt, entryId, patch)}
       onDeleteCompetitionEntry={(entryId) => appointmentHandlers.onDeleteCompetitionEntry(appt, entryId)}

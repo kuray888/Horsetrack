@@ -10,6 +10,8 @@ import { APPT_META, REMINDER_META, DISCIPLINE_META, formatAmount, daysUntilLabel
 import { cleanCompetitionEntry, competitionEntryTimeLabel } from "@/agenda/competitionEntry";
 import type { Discipline } from "@/onboarding/store";
 import { animateNextLayout } from "@/lib/motion";
+import { ReorderableList } from "@/components/ReorderableList";
+import { track } from "@/lib/analytics";
 import { addToCalendar } from "@/agenda/addToCalendar";
 import { useHorses } from "@/horses/store";
 import { t } from "@/i18n";
@@ -29,6 +31,7 @@ export function AppointmentCard({
   onToggleChecklistItem,
   onAddChecklistItem,
   onRemoveChecklistItem,
+  onMoveChecklistItem,
   onAddCompetitionEntry,
   onUpdateCompetitionEntry,
   onDeleteCompetitionEntry,
@@ -43,6 +46,8 @@ export function AppointmentCard({
   onToggleChecklistItem: (itemId: string) => void;
   onAddChecklistItem: (label: string) => void;
   onRemoveChecklistItem: (itemId: string) => void;
+  /** Absent : la checklist ne se range pas (cf. components/ReorderableList). */
+  onMoveChecklistItem?: (from: number, to: number) => void;
   onAddCompetitionEntry: (entry: Omit<CompetitionEntry, "id" | "result">) => void;
   onUpdateCompetitionEntry: (entryId: string, patch: Partial<Omit<CompetitionEntry, "id">>) => void;
   onDeleteCompetitionEntry: (entryId: string) => void;
@@ -199,11 +204,23 @@ export function AppointmentCard({
               </Text>
 
               {appt.checklist.length > 0 ? (
-                <View className="gap-2">
-                  {appt.checklist.map((item) => (
-                    <View key={item.id} className="flex-row items-center gap-3 py-1">
+                <View className="gap-1">
+                  {/* Appui long sur un élément pour le ranger (même geste que
+                      les tâches À faire). */}
+                  <ReorderableList
+                    items={appt.checklist}
+                    keyOf={(item) => item.id}
+                    disabled={readOnly || !onMoveChecklistItem}
+                    onMove={(from, to, { voiceover }) => {
+                      track("checklist_reordered", { distance: Math.abs(to - from), voiceover });
+                      onMoveChecklistItem?.(from, to);
+                    }}
+                    renderItem={(item, _index, drag) => (
+                    <View className="flex-row items-center gap-3 py-2">
                       <TouchableOpacity accessibilityRole="button"
                         onPress={() => onToggleChecklistItem(item.id)}
+                        onLongPress={drag.onLongPress}
+                        onPressOut={drag.onPressOut}
                         disabled={readOnly}
                         accessibilityState={{ checked: item.checked, disabled: readOnly }}
                         activeOpacity={0.7}
@@ -233,7 +250,11 @@ export function AppointmentCard({
                         </TouchableOpacity>
                       )}
                     </View>
-                  ))}
+                    )}
+                  />
+                  {appt.checklist.length > 1 && !readOnly && onMoveChecklistItem ? (
+                    <Text className="text-footnote text-muted">{t("Appui long sur un élément pour le déplacer.")}</Text>
+                  ) : null}
                 </View>
               ) : null}
 

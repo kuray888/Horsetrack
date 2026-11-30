@@ -5,15 +5,20 @@ import { colors } from "@/theme/colors";
 import {
   DEFAULT_CHECKLIST_LABELS,
   MAX_CHECKLIST_ITEMS,
-  moveChecklistItem,
+  moveChecklistItemTo,
   normalizeChecklistLabels,
 } from "@/agenda/checklistTemplate";
-import { hapticSelection } from "@/lib/haptics";
-import { animateNextLayout } from "@/lib/motion";
+import { ReorderableList } from "@/components/ReorderableList";
 import { t } from "@/i18n";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 const INPUT = "rounded-card border border-border bg-surface px-3 py-3 text-sm text-text";
+
+/** Ligne de la liste en cours de modification : une clé stable, pour que
+ * la ligne qu'on fait glisser reste la même pendant le geste. */
+type DraftItem = { key: string; label: string };
+let nextKey = 0;
+const toDraft = (labels: readonly string[]): DraftItem[] => labels.map((label) => ({ key: `d${nextKey++}`, label }));
 
 /** Checklist type des concours : on la règle une fois, et « Enregistrer »
  * l'applique à TOUS les concours à venir (cf. saveChecklistTemplate dans
@@ -31,11 +36,11 @@ export function ChecklistTemplateCard({
   onSave: (labels: string[]) => number;
 }) {
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<string[]>(template);
+  const [draft, setDraft] = useState<DraftItem[]>(() => toDraft(template));
   const [newLabel, setNewLabel] = useState("");
 
   function startEditing() {
-    setDraft(template);
+    setDraft(toDraft(template));
     setNewLabel("");
     setEditing(true);
   }
@@ -43,24 +48,18 @@ export function ChecklistTemplateCard({
   function addItem() {
     const label = newLabel.trim();
     if (!label) return;
-    setDraft((list) => [...list, label]);
+    setDraft((list) => [...list, ...toDraft([label])]);
     setNewLabel("");
   }
 
-  /** Monter (-1) ou descendre (1) un élément : l'ordre enregistré est celui
-   * des concours à venir. */
-  function move(index: number, delta: -1 | 1) {
-    hapticSelection();
-    animateNextLayout();
-    setDraft((list) => moveChecklistItem(list, index, delta));
-  }
 
   function handleSave() {
     // Un élément saisi mais pas encore ajouté (touche « + » oubliée) part
     // quand même : l'enregistrement d'une liste qui ignore ce qu'on vient de
     // taper serait une perte silencieuse.
     const pending = newLabel.trim();
-    const labels = normalizeChecklistLabels(pending ? [...draft, pending] : draft);
+    const current = draft.map((d) => d.label);
+    const labels = normalizeChecklistLabels(pending ? [...current, pending] : current);
     const updated = onSave(labels);
     setEditing(false);
     setNewLabel("");
@@ -103,57 +102,48 @@ export function ChecklistTemplateCard({
     <View className={`${CARD} gap-3`}>
       <Text className="text-sm font-bold uppercase tracking-wide text-link">{t("Checklist des concours")}</Text>
       <Text className="text-sm text-muted">
-        {t("Modifie la liste et range-la avec les flèches, puis enregistre : elle s'applique à tous tes concours à venir, dans cet ordre. Ce que tu as déjà coché est conservé.")}
+        {t("Modifie la liste et range-la en maintenant la poignée, puis enregistre : elle s'applique à tous tes concours à venir, dans cet ordre. Ce que tu as déjà coché est conservé.")}
       </Text>
 
       <View className="gap-2">
-        {draft.map((label, index) => (
-          <View key={index} className="flex-row items-center gap-2">
-            <View className="items-center">
+        {/* Même geste que partout : maintenir la poignée puis glisser (les
+            champs de texte gardent l'appui long pour la sélection). */}
+        <ReorderableList
+          items={draft}
+          keyOf={(d) => d.key}
+          onMove={(from, to) => setDraft((list) => moveChecklistItemTo(list, from, to))}
+          renderItem={(d, index, drag) => (
+            <View className="flex-row items-center gap-2 py-1">
               <TouchableOpacity
-                onPress={() => move(index, -1)}
-                disabled={index === 0}
-                hitSlop={{ top: 4, bottom: 2, left: 8, right: 8 }}
+                onLongPress={drag.onLongPress}
+                onPressOut={drag.onPressOut}
+                delayLongPress={150}
+                hitSlop={8}
                 activeOpacity={0.6}
                 accessibilityRole="button"
-                accessibilityLabel={t("Monter {v}", { v: label || t("cet élément") })}
-                accessibilityState={{ disabled: index === 0 }}
+                accessibilityLabel={t("Déplacer {v}", { v: d.label || t("cet élément") })}
+                accessibilityHint={t("Maintenir puis glisser pour ranger.")}
               >
-                <MaterialCommunityIcons name="chevron-up" size={20} color={index === 0 ? colors.border : colors.textMuted} />
+                <MaterialCommunityIcons name="drag" size={22} color={colors.textMuted} />
               </TouchableOpacity>
+              <TextInput
+                className={`${INPUT} flex-1`}
+                value={d.label}
+                onChangeText={(text) => setDraft((list) => list.map((l) => (l.key === d.key ? { ...l, label: text } : l)))}
+                accessibilityLabel={t("Élément {v}", { v: index + 1 })}
+              />
               <TouchableOpacity
-                onPress={() => move(index, 1)}
-                disabled={index === draft.length - 1}
-                hitSlop={{ top: 2, bottom: 4, left: 8, right: 8 }}
-                activeOpacity={0.6}
+                onPress={() => setDraft((list) => list.filter((l) => l.key !== d.key))}
+                hitSlop={8}
+                activeOpacity={0.7}
                 accessibilityRole="button"
-                accessibilityLabel={t("Descendre {v}", { v: label || t("cet élément") })}
-                accessibilityState={{ disabled: index === draft.length - 1 }}
+                accessibilityLabel={t("Retirer {v}", { v: d.label || "cet élément" })}
               >
-                <MaterialCommunityIcons
-                  name="chevron-down"
-                  size={20}
-                  color={index === draft.length - 1 ? colors.border : colors.textMuted}
-                />
+                <Text className="text-sm text-muted">✕</Text>
               </TouchableOpacity>
             </View>
-            <TextInput
-              className={`${INPUT} flex-1`}
-              value={label}
-              onChangeText={(text) => setDraft((list) => list.map((l, i) => (i === index ? text : l)))}
-              accessibilityLabel={t("Élément {v}", { v: index + 1 })}
-            />
-            <TouchableOpacity
-              onPress={() => setDraft((list) => list.filter((_, i) => i !== index))}
-              hitSlop={8}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel={t("Retirer {v}", { v: label || "cet élément" })}
-            >
-              <Text className="text-sm text-muted">✕</Text>
-            </TouchableOpacity>
-          </View>
-        ))}
+          )}
+        />
         {draft.length === 0 ? <Text className="text-sm text-muted">{t("Aucun élément pour l'instant.")}</Text> : null}
       </View>
 
@@ -182,7 +172,7 @@ export function ChecklistTemplateCard({
         <Text className="text-xs text-muted">{t("Maximum {n} éléments.", { n: MAX_CHECKLIST_ITEMS })}</Text>
       )}
 
-      <TouchableOpacity onPress={() => setDraft([...DEFAULT_CHECKLIST_LABELS])} activeOpacity={0.7} className="self-start">
+      <TouchableOpacity onPress={() => setDraft(toDraft(DEFAULT_CHECKLIST_LABELS))} activeOpacity={0.7} className="self-start">
         <Text className="text-sm font-semibold text-link">{t("Revenir à la liste d'origine")}</Text>
       </TouchableOpacity>
 

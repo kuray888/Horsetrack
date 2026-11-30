@@ -5,6 +5,7 @@ import {
   applyChecklistTemplate,
   buildChecklist,
   moveChecklistItem,
+  moveChecklistItemTo,
   normalizeChecklistLabels,
 } from "./checklistTemplate";
 
@@ -109,3 +110,17 @@ describe("moveChecklistItem", () => {
   });
 });
 
+
+describe("moveChecklistItemTo", () => {
+  it("déplace un élément à sa nouvelle place, vers le bas comme vers le haut", () => {
+    expect(moveChecklistItemTo(["a", "b", "c", "d"], 0, 2)).toEqual(["b", "c", "a", "d"]);
+    expect(moveChecklistItemTo(["a", "b", "c", "d"], 3, 1)).toEqual(["a", "d", "b", "c"]);
+  });
+  it("ne change rien hors limites ou sur place, et ne modifie jamais l'original", () => {
+    const list = ["a", "b"];
+    expect(moveChecklistItemTo(list, 0, 5)).toEqual(["a", "b"]);
+    expect(moveChecklistItemTo(list, 1, 1)).toEqual(["a", "b"]);
+    moveChecklistItemTo(list, 0, 1);
+    expect(list).toEqual(["a", "b"]);
+  });
+});

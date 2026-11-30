@@ -105,6 +105,8 @@ export type AnalyticsEvent =
   // des invitations), puis crée peut-être son propre cheval (horse_added
   // avec shared_count > 0).
   | "invite_accepted"
+  // Check-list d'un concours rangée au doigt (cf. components/ReorderableList).
+  | "checklist_reordered"
   | "horse_shared"
   | "monthly_recap_shared"
   | "milestone_shared"
