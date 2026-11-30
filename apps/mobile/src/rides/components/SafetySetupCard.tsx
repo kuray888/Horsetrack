@@ -7,7 +7,7 @@ import type { SafetySettings } from "@/rides/safety";
 import { t } from "@/i18n";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface px-4 py-3 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface px-4 py-3 text-base text-text";
 
 /**
  * « Prévenir mes proches » — réglage de la sécurité en balade, avant le

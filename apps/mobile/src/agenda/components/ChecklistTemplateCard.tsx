@@ -12,7 +12,7 @@ import { ReorderableList } from "@/components/ReorderableList";
 import { t } from "@/i18n";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface px-3 py-3 text-sm text-text";
+const INPUT = "rounded-field border border-border bg-surface px-3 py-3 text-sm text-text";
 
 /** Ligne de la liste en cours de modification : une clé stable, pour que
  * la ligne qu'on fait glisser reste la même pendant le geste. */

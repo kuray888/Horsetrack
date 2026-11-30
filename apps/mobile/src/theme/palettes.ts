@@ -16,7 +16,7 @@ import { t } from "@/i18n";
  * Marine — accents secondaires/décoratifs, pas la couleur de marque
  * perçue de l'app.
  */
-export type ThemeId = "marine" | "bordeaux" | "paturage" | "ardoise" | "coucher-de-soleil" | "lavande";
+export type ThemeId = "indigo-lin" | "marine" | "bordeaux" | "paturage" | "ardoise" | "coucher-de-soleil" | "lavande";
 
 /** Les 9 rôles qui varient réellement d'une palette à l'autre. */
 export type PaletteColors = {
@@ -46,9 +46,10 @@ export type ThemeColors = PaletteColors & {
   link: string;
 };
 
-export const THEME_ORDER: ThemeId[] = ["marine", "bordeaux", "paturage", "ardoise", "coucher-de-soleil", "lavande"];
+export const THEME_ORDER: ThemeId[] = ["indigo-lin", "marine", "bordeaux", "paturage", "ardoise", "coucher-de-soleil", "lavande"];
 
 export const THEME_LABELS: Record<ThemeId, string> = {
+  "indigo-lin": t("Indigo Lin"),
   marine: t("Marine"),
   bordeaux: t("Bordeaux"),
   paturage: t("Pâturage"),
@@ -58,6 +59,22 @@ export const THEME_LABELS: Record<ThemeId, string> = {
 };
 
 export const PALETTES: Record<ThemeId, PaletteColors> = {
+  // Charte « Indigo Lin » (Design/DESIGN.md, palette par défaut depuis la
+  // 1.4.0) : fond lin, cartes blanches, indigo pour les actions, terracotta
+  // pour l'accent. Deux écarts à la charte, pour l'AA (palettes.test) :
+  // terracotta #b4532f au lieu de #d96b43 (3,2:1 sur le lin) et texte
+  // secondaire #6f675f au lieu de #8a8178 (3,6:1).
+  "indigo-lin": {
+    primary: "#231b6b",
+    accent: "#b4532f",
+    highlight: "#e9e8f0",
+    background: "#faf6f2",
+    surface: "#ffffff",
+    text: "#2d3a3a",
+    textMuted: "#6f675f",
+    textOnPrimary: "#ffffff",
+    border: "#f0e4d8",
+  },
   marine: {
     primary: "#274c77",
     accent: "#6096ba",
@@ -140,6 +157,20 @@ export const PALETTES: Record<ThemeId, PaletteColors> = {
  * pour lui-même sur une carte sombre.
  */
 export const DARK_PALETTES: Record<ThemeId, PaletteColors> = {
+  // Option A « Écurie de nuit » : espresso chaud plutôt que noir ou violet.
+  // Bouton clair à texte foncé (seule palette ainsi) ; pervenche décalée
+  // vers le bleu (#a0a8ff au lieu de #a39bff) pour ne pas tirer au violet.
+  "indigo-lin": {
+    primary: "#a0a8ff",
+    accent: "#eb8a62",
+    highlight: "#312c36",
+    background: "#161311",
+    surface: "#221d1a",
+    text: "#f3ede6",
+    textMuted: "#a89e93",
+    textOnPrimary: "#161311",
+    border: "#352e29",
+  },
   marine: {
     primary: "#4a82bd",
     accent: "#7fb0d4",
@@ -253,10 +284,51 @@ export function onStatusColorFor(scheme: ColorScheme): string {
  * prend `accent`.
  */
 export function linkColorFor(p: PaletteColors, scheme: ColorScheme): string {
-  return scheme === "dark" ? p.accent : p.primary;
+  // Indigo Lin sombre : primary est assez clair pour du texte (bouton clair
+  // à texte foncé), le lien garde la couleur des actions, comme en clair.
+  if (scheme === "dark" && contrastRatio(p.primary, p.surface) < 4.5) return p.accent;
+  return p.primary;
 }
 
-export const DEFAULT_THEME: ThemeId = "marine";
+function relativeLuminance(hex: string): number {
+  const c = hex.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const v = parseInt(c.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(a: string, b: string): number {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Couleurs de catégorie (charte Indigo Lin) : même sens dans toute l'app
+ * (planning, journal, filtres, pastilles), quelle que soit la palette. En
+ * icône ou en pastille pleine, jamais en fond de texte blanc (le jaune n'y
+ * fait que 2:1). */
+export const CATEGORY_COLORS = {
+  seance: "#5e9e6e",
+  soin: "#3d6fd1",
+  journal: "#e3b341",
+  repos: "#a99be0",
+  planning: "#e58a4e",
+};
+
+export const DARK_CATEGORY_COLORS: typeof CATEGORY_COLORS = {
+  seance: "#74b985",
+  soin: "#6e95ea",
+  journal: "#edc45e",
+  repos: "#bbaef0",
+  planning: "#f09d63",
+};
+
+export function categoryColorsFor(scheme: ColorScheme): typeof CATEGORY_COLORS {
+  return scheme === "dark" ? DARK_CATEGORY_COLORS : CATEGORY_COLORS;
+}
+
+export const DEFAULT_THEME: ThemeId = "indigo-lin";
 
 function hexToRgbTriplet(hex: string): string {
   const clean = hex.replace("#", "");
@@ -292,5 +364,8 @@ export function cssVarsForTheme(id: ThemeId, scheme: ColorScheme = "light"): Rec
     "--color-danger": hexToRgbTriplet(status.danger),
     "--color-text-on-status": hexToRgbTriplet(onStatusColorFor(scheme)),
     "--color-link": hexToRgbTriplet(linkColorFor(p, scheme)),
+    ...Object.fromEntries(
+      Object.entries(categoryColorsFor(scheme)).map(([k, v]) => [`--color-cat-${k}`, hexToRgbTriplet(v)])
+    ),
   };
 }

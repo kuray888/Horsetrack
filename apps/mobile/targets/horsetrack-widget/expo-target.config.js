@@ -7,8 +7,8 @@ module.exports = {
   entitlements: {
     "com.apple.security.application-groups": ["group.com.horsetrack.app"],
   },
-  // Couleurs de la marque (palette « marine » par défaut, cf.
-  // src/theme/palettes.ts) : sans elles, le widget retombait sur le bleu
+  // Couleurs de la marque (palette « Indigo Lin » par défaut depuis la
+  // 1.4.0, cf. src/theme/palettes.ts et Design/DESIGN.md) : sans elles, le widget retombait sur le bleu
   // système. `$accent` = couleur d'accent globale de la cible (Color.accentColor).
   // Cheval vivant (widget « Mon cheval ») : humeur × robe, copiés dans
   // Assets.xcassets (généré, ignoré par git) à chaque prebuild.
@@ -19,7 +19,7 @@ module.exports = {
       .map((f) => [f.replace(/\.png$/, ""), `./images/${f}`])
   ),
   colors: {
-    $accent: { light: "#274c77", dark: "#7fb0d4" },
-    $widgetBackground: { light: "#ffffff", dark: "#0e1621" },
+    $accent: { light: "#231b6b", dark: "#a0a8ff" },
+    $widgetBackground: { light: "#faf6f2", dark: "#161311" },
   },
 };

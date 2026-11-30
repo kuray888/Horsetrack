@@ -1,19 +1,13 @@
 export const palette: {
-  navy: string;
-  blue: string;
-  sky: string;
-  mist: string;
-  stone: string;
+  indigo: string;
+  terracotta: string;
+  linen: string;
+  linenDeep: string;
+  ink: string;
   night: string;
 };
 
-export const colors: {
-  navy: string;
-  blue: string;
-  sky: string;
-  mist: string;
-  stone: string;
-  night: string;
+export const colors: typeof palette & {
   primary: string;
   accent: string;
   highlight: string;
@@ -22,10 +16,16 @@ export const colors: {
   text: string;
   textMuted: string;
   textOnPrimary: string;
+  link: string;
   border: string;
   success: string;
   warning: string;
   danger: string;
+  catSeance: string;
+  catSoin: string;
+  catJournal: string;
+  catRepos: string;
+  catPlanning: string;
   onNight: string;
   onNightMuted: string;
   nightAccent: string;

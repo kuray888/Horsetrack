@@ -25,7 +25,7 @@ import { track } from "@/lib/analytics";
 import { LOCALE, t } from "@/i18n";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 const NOBODY = "__nobody";
 const OTHER = "__other";
 const DAYS = [

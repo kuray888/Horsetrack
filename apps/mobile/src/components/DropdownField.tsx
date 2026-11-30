@@ -83,7 +83,7 @@ export function DropdownField<T extends string>({
         activeOpacity={0.8}
         accessibilityLabel={selected ? selected.label : placeholder}
         accessibilityRole="button"
-        className="flex-row items-center gap-2 rounded-card border border-border bg-surface p-4"
+        className="flex-row items-center gap-2 rounded-field border border-border bg-surface p-4"
       >
         {selected?.icon ? (
           <MaterialCommunityIcons name={selected.icon.name} size={17} color={selected.icon.color} accessibilityElementsHidden />

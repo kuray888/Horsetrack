@@ -131,7 +131,7 @@ export function DatePickerField({
       <TouchableOpacity
         onPress={openPicker}
         activeOpacity={0.8}
-        className="rounded-card border border-border bg-surface p-4"
+        className="rounded-field border border-border bg-surface p-4"
       >
         <Text className={value ? "text-base text-text" : "text-base text-muted"}>
           {value ? formatDate(value) : t("Sélectionner une date")}

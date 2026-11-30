@@ -1337,6 +1337,7 @@ export const EN: Record<string, string> = {
   "Marche en main": "Walk in hand",
   "Marche le parcours en comptant tes foulées : tu montes plus sereinement quand tu as un plan.": "Walk the course counting your strides: you ride more calmly with a plan.",
   "Mardi": "Tuesday",
+  "Indigo Lin": "Indigo Linen",
   "Marine": "Navy",
   "Marquer comme rétablie": "Mark as recovered",
   "Marquer comme rétablie ?": "Mark as recovered?",

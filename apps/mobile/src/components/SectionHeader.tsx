@@ -3,7 +3,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 
 /**
  * Titre de section d'un écran (« Aujourd'hui », « À venir », « Compte ») :
- * 20 pt Bricolage, annoncé comme titre à VoiceOver, avec une action
+ * 20 pt Fraunces, annoncé comme titre à VoiceOver, avec une action
  * facultative à droite (« Voir tout ») dans une cible de 44 pt. Quatre styles
  * coexistaient (gras système, Bricolage, petites majuscules, 13 px).
  */

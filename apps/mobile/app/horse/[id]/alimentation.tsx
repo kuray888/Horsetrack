@@ -18,7 +18,7 @@ import { SubScreenHeader } from "@/components/SubScreenHeader";
 import { GroupLabel } from "@/components/SectionHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 /**
  * Ration du cheval : repas par repas, foin, compléments, consignes. Partagée

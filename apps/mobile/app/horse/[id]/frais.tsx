@@ -24,7 +24,7 @@ import { LOCALE, localDecimal, t } from "@/i18n";
 import { SubScreenHeader } from "@/components/SubScreenHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 const OTHER = "__other";
 
 /**

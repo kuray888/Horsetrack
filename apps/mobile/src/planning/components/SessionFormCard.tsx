@@ -22,7 +22,7 @@ import { t } from "@/i18n";
 
 const FULL_DAY = "full_day";
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 /**
  * Formulaire de séance du Planning (création et modification) — sorti de

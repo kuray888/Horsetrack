@@ -42,20 +42,29 @@ module.exports = {
         // Liens et petit texte d'action : primary en clair, accent en sombre
         // (cf. linkColorFor). Pour du texte, jamais text-accent.
         link: themed("--color-link"),
+        // Catégories (charte Indigo Lin) : même couleur pour la même chose
+        // partout (planning, journal, filtres) ; clair/sombre via palettes.ts.
+        "cat-seance": themed("--color-cat-seance"),
+        "cat-soin": themed("--color-cat-soin"),
+        "cat-journal": themed("--color-cat-journal"),
+        "cat-repos": themed("--color-cat-repos"),
+        "cat-planning": themed("--color-cat-planning"),
         // Carte du cheval vivant : fond nuit fixe, quelle que soit la palette.
         night: tokens.night,
         "on-night": tokens.onNight,
         "on-night-muted": tokens.onNightMuted,
         "night-accent": tokens.nightAccent,
       },
-      // Police d'affichage (titres d'écran, en-têtes de section, titre du
-      // paywall) — chargée dans app/_layout.tsx (useFonts). Volontairement
-      // limitée aux titres plutôt qu'appliquée partout : le corps de texte
-      // reste sur la police système (SF Pro/Roboto), déjà parfaitement
-      // lisible et gratuite en poids de bundle — cf. plan refonte visuelle.
+      // Police d'affichage (charte Indigo Lin) : Fraunces SemiBold pour les
+      // titres et les chiffres clés, chargée dans app/_layout.tsx. Le corps
+      // de texte reste sur la police système (SF Pro) : lisibilité native et
+      // Dynamic Type. Ne jamais combiner font-display avec font-bold : sur
+      // iOS, une police chargée par fichier ignore le poids.
+      // `display-italic` : le mot mis en avant d'un titre (« Bonsoir *Camille* »).
       fontFamily: {
-        display: ["BricolageGrotesque_800ExtraBold"],
-        "display-bold": ["BricolageGrotesque_700Bold"],
+        display: ["Fraunces_600SemiBold"],
+        "display-bold": ["Fraunces_600SemiBold"],
+        "display-italic": ["Fraunces_600SemiBold_Italic"],
       },
       // Échelle typographique de l'app (CLAUDE.md § Design : 11 / 13 / 15 /
       // 17 / 20 / 28 / 34, celle d'iOS). Les tailles par défaut de Tailwind
@@ -71,14 +80,17 @@ module.exports = {
         large: "34px",
       },
       borderRadius: {
-        card: "20px",
+        // Cartes : 26 pt (charte Indigo Lin). Boutons : rounded-full (pilule).
+        card: "26px",
+        // Champs de saisie et sélecteurs : un rectangle arrondi plutôt qu'une
+        // pilule (un champ de plusieurs lignes à 26 pt ressemble à une bulle).
+        field: "16px",
       },
       boxShadow: {
-        // Ombre de carte neutre — pas pilotée par le thème (les shadows RN ne
-        // suivent pas les variables CSS comme les couleurs de fond/texte),
-        // volontairement discrète (opacité 8%) pour rester correcte quelle
-        // que soit la palette active.
-        card: "0px 4px 12px rgba(20, 20, 30, 0.08)",
+        // Ombre douce teintée indigo (charte Indigo Lin : rayon 20, y 10),
+        // fixe (les ombres RN ne suivent pas les variables CSS) et discrète
+        // (8 %) pour rester correcte avec toutes les palettes et en sombre.
+        card: "0px 10px 20px rgba(35, 27, 107, 0.08)",
       },
     },
   },

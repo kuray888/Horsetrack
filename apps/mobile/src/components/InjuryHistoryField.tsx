@@ -10,7 +10,7 @@ import { colors } from "@/theme/colors";
 import type { HorseRecoveryStatus } from "@/onboarding/store";
 import { t } from "@/i18n";
 
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 export type InjuryEntry = {
   key: string;

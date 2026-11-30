@@ -16,7 +16,7 @@ import { ModalHeader } from "@/components/ModalHeader";
 import { PressableCard } from "@/components/PressableCard";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 /** Où mène un résultat, et sous quelle apparence. Chaque type garde l'icône
  * et la couleur qu'il a déjà dans le reste de l'app — un résultat de

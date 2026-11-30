@@ -20,7 +20,7 @@ import { pickAndPersistVideo } from "@/lib/imagePicker";
 import { JournalVideo } from "@/agenda/components/JournalVideo";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 /** Formulaire de journal (création/édition) d'AgendaScreen — JSX extrait tel
  * quel (cf. plan Phase 3 Étape 1), aucun changement de comportement. */

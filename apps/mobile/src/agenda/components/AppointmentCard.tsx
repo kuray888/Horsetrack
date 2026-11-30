@@ -19,7 +19,7 @@ import { useContacts } from "@/extras/store";
 import { contactForAppointment, telUrl } from "@/extras/model";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 export function AppointmentCard({
   appt,
@@ -261,7 +261,7 @@ export function AppointmentCard({
               {readOnly ? null : (
                 <View className="mt-1 flex-row items-center gap-2">
                   <TextInput
-                    className="flex-1 rounded-card border border-border bg-surface px-3 py-3 text-sm text-text"
+                    className="flex-1 rounded-field border border-border bg-surface px-3 py-3 text-sm text-text"
                     placeholder={t("Ajouter un élément…")}
                     value={newItemLabel}
                     onChangeText={setNewItemLabel}

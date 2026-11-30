@@ -164,7 +164,7 @@ export function PrimaryButton({
         accessibilityRole="button"
         accessibilityState={{ disabled }}
         testID={testID}
-        className={`items-center rounded-card p-4 ${disabled ? "bg-border" : "bg-primary"}`}
+        className={`min-h-[54px] items-center justify-center rounded-full px-6 py-4 ${disabled ? "bg-border" : "bg-primary"}`}
       >
         <Text
           className={`text-base font-bold ${disabled ? "text-muted" : "text-on-primary"}`}

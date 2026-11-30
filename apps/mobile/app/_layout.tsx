@@ -10,7 +10,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as Sentry from "@sentry/react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useFonts, BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold } from "@expo-google-fonts/bricolage-grotesque";
+import { useFonts, Fraunces_600SemiBold, Fraunces_600SemiBold_Italic } from "@expo-google-fonts/fraunces";
 import { TrialLifecycleSync } from "@/subscription/TrialLifecycleSync";
 import { startAnalytics } from "@/lib/analytics";
 import { markFirstSeen } from "@/lib/reviewPrompt";
@@ -72,7 +72,7 @@ markFirstSeen();
 markReferralFirstSeen();
 
 function RootLayout() {
-  const [fontsLoaded] = useFonts({ BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold });
+  const [fontsLoaded] = useFonts({ Fraunces_600SemiBold, Fraunces_600SemiBold_Italic });
 
   useEffect(() => {
     if (fontsLoaded) SplashScreen.hideAsync().catch(() => {});

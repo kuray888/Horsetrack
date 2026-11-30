@@ -47,7 +47,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { GOOGLE_AUTH_ENABLED, signInWithGoogle } from "@/lib/googleAuth";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 export default function LoginScreen() {
   // Pré-rempli quand on arrive depuis l'inscription avec un email déjà pris

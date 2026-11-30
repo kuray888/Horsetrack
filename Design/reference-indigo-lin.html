@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Horsetrack — Indigo Lin · 3 modes sombres</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600;1,9..144,700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --page:#FAF6F2; --bg:#FAF6F2; --card:#FFFFFF; --border:#F0E4D8; --text:#2D3A3A; --muted:#8A8178;
+    --primary:#231B6B; --on-primary:#FFFFFF; --accent:#D96B43; --track:#F3E9DF;
+    --g-seance:#5E9E6E; --g-soin:#3D6FD1; --g-journal:#E3B341; --g-repos:#A99BE0; --g-planning:#E58A4E;
+    --radius:26px; --btn-radius:999px; --border-w:1px; --shadow:none;
+    --font-head:'Fraunces',serif; --font-body:'DM Sans',sans-serif; --font-num:'Fraunces',serif;
+    --head-weight:600; --head-tracking:-0.015em; --em-color:var(--accent);
+  }
+  *{ -webkit-font-smoothing:antialiased; }
+  body{ background:var(--page); color:var(--text); font-family:var(--font-body); }
+  .t, .t *{ transition:background-color .35s ease, border-color .35s ease, color .35s ease, fill .35s ease, stroke .35s ease, box-shadow .35s ease; }
+
+  .h-font{ font-family:var(--font-head); font-weight:var(--head-weight); letter-spacing:var(--head-tracking); }
+  .h-font em{ font-style:italic; color:var(--em-color); }
+  .num{ font-family:var(--font-num); font-variant-numeric:tabular-nums; }
+  .muted{ color:var(--muted); }
+  .c-primary{ color:var(--primary); } .c-accent{ color:var(--accent); }
+
+  .card{ background:var(--card); border:var(--border-w) solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .btn-primary{ background:var(--primary); color:var(--on-primary); border-radius:var(--btn-radius); font-weight:700; }
+  .btn-primary:active{ transform:scale(.98); }
+  .chip{ display:inline-flex; align-items:center; justify-content:center; border-radius:calc(var(--radius) * .55); }
+  .soft-primary{ background:color-mix(in srgb, var(--primary) 12%, transparent); color:var(--primary); }
+  .soft-accent{ background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent); }
+  .soft-seance{ background:color-mix(in srgb, var(--g-seance) 16%, transparent); color:var(--g-seance); }
+  .soft-soin{ background:color-mix(in srgb, var(--g-soin) 15%, transparent); color:var(--g-soin); }
+  .soft-journal{ background:color-mix(in srgb, var(--g-journal) 20%, transparent); color:color-mix(in srgb, var(--g-journal) 75%, var(--text)); }
+  .soft-repos{ background:color-mix(in srgb, var(--g-repos) 20%, transparent); color:color-mix(in srgb, var(--g-repos) 70%, var(--text)); }
+  .soft-planning{ background:color-mix(in srgb, var(--g-planning) 16%, transparent); color:var(--g-planning); }
+
+  /* iPhone */
+  .phone{ width:350px; height:740px; flex:0 0 auto; border-radius:54px; padding:11px;
+    background:linear-gradient(145deg,#2a2a2e,#0b0b0d 40%,#1c1c20);
+    box-shadow:0 0 0 1.5px #3a3a40, 0 40px 80px -30px rgba(0,0,0,.45), 0 18px 36px -18px rgba(0,0,0,.35); position:relative; }
+  .screen{ position:relative; height:100%; border-radius:44px; overflow:hidden; background:var(--bg); }
+  .island{ position:absolute; top:11px; left:50%; transform:translateX(-50%); width:112px; height:32px; border-radius:20px; background:#000; z-index:40; }
+  .statusbar{ position:absolute; top:0; left:0; right:0; height:52px; padding:17px 28px 0; display:flex; justify-content:space-between; z-index:30; font-family:-apple-system,'Inter',sans-serif; font-weight:600; font-size:15px; color:var(--text); }
+  .scroll{ position:absolute; inset:52px 0 0 0; overflow-y:auto; scrollbar-width:none; }
+  .scroll::-webkit-scrollbar{ display:none; }
+  .home-ind{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:124px; height:5px; border-radius:3px; background:var(--text); opacity:.85; z-index:50; }
+
+  .tabbar{ position:absolute; left:0; right:0; bottom:0; height:82px; padding:9px 14px 0; display:flex; justify-content:space-between;
+    background:color-mix(in srgb, var(--card) 90%, transparent); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    border-top:1px solid var(--border); z-index:35; }
+  .tab{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10px; font-weight:600; color:var(--muted); width:54px; }
+  .tab.active{ color:var(--primary); }
+  .fab{ position:absolute; right:18px; bottom:96px; width:56px; height:56px; border-radius:calc(var(--btn-radius) * 1); z-index:36;
+    background:var(--primary); color:var(--on-primary); display:flex; align-items:center; justify-content:center;
+    box-shadow:0 14px 28px -10px color-mix(in srgb, var(--primary) 70%, transparent); }
+
+  .opt{ background:var(--card); border:1.5px solid var(--border); border-radius:var(--radius); text-align:left; width:100%; }
+  .opt[data-selected="true"]{ border-color:var(--primary); background:color-mix(in srgb, var(--primary) 7%, var(--card)); box-shadow:0 0 0 1px var(--primary); }
+  .opt .check{ width:24px; height:24px; border-radius:999px; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; color:transparent; flex:0 0 auto; }
+  .opt[data-selected="true"] .check{ background:var(--primary); border-color:var(--primary); color:var(--on-primary); }
+
+  .robe{ border:1.5px solid var(--border); border-radius:calc(var(--radius) * .7); background:var(--card); }
+  .robe[data-selected="true"]{ border-color:var(--primary); box-shadow:0 0 0 1px var(--primary); background:color-mix(in srgb, var(--primary) 6%, var(--card)); }
+  .robe .dot{ width:44px; height:44px; border-radius:999px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+
+  .tl-line{ position:absolute; left:17px; top:30px; bottom:30px; width:3px; border-radius:3px; background:linear-gradient(to bottom, var(--primary), var(--accent)); }
+
+  .switch-btn{ border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:999px; }
+  .switch-btn.active{ background:var(--primary); color:var(--on-primary); border-color:var(--primary); }
+  .topbar{ background:color-mix(in srgb, var(--page) 84%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+  .seg{ background:var(--track); border-radius:999px; padding:3px; display:inline-flex; }
+  .seg button{ border-radius:999px; padding:6px 14px; font-size:13px; font-weight:600; color:var(--muted); }
+  .seg button.active{ background:var(--card); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+
+  .swatch-block{ border:1px solid color-mix(in srgb, var(--text) 12%, transparent); }
+  .toast{ transform:translate(-50%, 160%); transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+  .toast.show{ transform:translate(-50%, 0); }
+  .no-scrollbar{ scrollbar-width:none; } .no-scrollbar::-webkit-scrollbar{ display:none; }
+
+  .horse-zone{ border:1.5px dashed color-mix(in srgb, var(--primary) 35%, transparent); }
+</style>
+</head>
+
+<body class="t min-h-screen">
+
+<!-- ================= BARRE DU HAUT ================= -->
+<header class="topbar sticky top-0 z-50 t">
+  <div class="max-w-[1560px] mx-auto px-5 py-3 flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-5">
+    <div class="flex items-center gap-3 shrink-0">
+      <div class="w-9 h-9 flex items-center justify-center btn-primary h-font text-[18px]" style="border-radius:12px">h.</div>
+      <div>
+        <div class="h-font text-[17px] leading-tight">Horsetrack</div>
+        <div class="text-[11px] muted font-medium">Indigo Lin · choix du mode sombre</div>
+      </div>
+    </div>
+    <nav id="switcher" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0"></nav>
+    <div class="flex items-center gap-3 lg:ml-auto">
+      <div class="seg" id="mode-seg">
+        <button data-mode="light" class="flex items-center gap-1.5"><i data-lucide="sun" class="w-4 h-4"></i>Clair</button>
+        <button data-mode="dark" class="active flex items-center gap-1.5"><i data-lucide="moon" class="w-4 h-4"></i>Sombre</button>
+      </div>
+      <span class="hidden xl:inline text-[11px] muted whitespace-nowrap">Touches 1–3 · D = clair/sombre</span>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-[1560px] mx-auto px-5 pt-8 pb-16">
+
+  <section class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-[.14em] muted" id="theme-index"></div>
+      <h1 class="h-font text-3xl md:text-[40px] leading-tight mt-1" id="theme-name">Indigo Lin</h1>
+      <p class="muted mt-2 max-w-2xl text-[15px]" id="theme-mood"></p>
+      <div class="flex flex-wrap gap-2 mt-4 text-xs font-semibold" id="theme-tags"></div>
+    </div>
+  </section>
+
+  <!-- ================= 4 ÉCRANS ================= -->
+  <section class="flex gap-8 overflow-x-auto no-scrollbar pb-6 -mx-5 px-5 2xl:justify-between">
+
+    <!-- ===== 1. ACCUEIL ===== -->
+    <div class="flex flex-col items-center gap-4">
+      <div class="text-xs font-bold uppercase tracking-[.14em] muted">01 — Accueil · cheval vivant</div>
+      <div class="phone"><div class="screen t">
+        <div class="island"></div>
+        <div class="statusbar"><span>9:41</span><span class="flex items-center gap-1.5"><i data-lucide="signal" class="w-4 h-4"></i><i data-lucide="wifi" class="w-4 h-4"></i><i data-lucide="battery-full" class="w-5 h-5"></i></span></div>
+        <div class="scroll px-4 pb-32">
+          <div class="flex items-center justify-between pt-3">
+            <div>
+              <div class="text-[12px] muted font-medium">Lundi 30 novembre</div>
+              <div class="h-font text-[25px] leading-tight">Bonsoir <em>Camille</em></div>
+            </div>
+            <div class="flex gap-2">
+              <button class="w-10 h-10 card flex items-center justify-center" style="border-radius:999px"><i data-lucide="search" class="w-[18px] h-[18px]"></i></button>
+              <button class="w-10 h-10 card flex items-center justify-center relative" style="border-radius:999px"><i data-lucide="bell" class="w-[18px] h-[18px]"></i><span class="absolute top-2 right-2.5 w-2 h-2 rounded-full" style="background:var(--accent)"></span></button>
+            </div>
+          </div>
+
+          <!-- Scène cheval vivant -->
+          <div class="card mt-3 p-3 relative overflow-hidden" style="background:linear-gradient(160deg, color-mix(in srgb, var(--primary) 9%, var(--card)), color-mix(in srgb, var(--accent) 10%, var(--card)))">
+            <div class="flex items-center justify-between relative z-10">
+              <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-bold" style="background:var(--card)">Gatsby <i data-lucide="chevron-down" class="w-4 h-4 muted"></i></button>
+              <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-bold" style="background:var(--card)"><i data-lucide="magnet" class="w-4 h-4 rotate-180 c-accent"></i><span class="num">340</span> fers</div>
+            </div>
+            <div class="horse-zone mt-3 h-[150px] flex flex-col items-center justify-center text-center relative z-10" style="border-radius:calc(var(--radius) * .8)">
+              <i data-lucide="sparkles" class="w-6 h-6 c-primary"></i>
+              <div class="text-[12px] font-bold mt-1.5">Animation du cheval vivant</div>
+              <div class="text-[11px] muted">Robe alezan · humeur « Rayonnant »</div>
+            </div>
+            <svg class="absolute left-0 right-0 bottom-0 w-full" viewBox="0 0 320 60" preserveAspectRatio="none" style="height:60px">
+              <path d="M0 40 Q80 10 160 32 T320 26 V60 H0Z" fill="color-mix(in srgb, var(--g-seance) 18%, transparent)"/>
+            </svg>
+            <div class="flex items-center justify-between mt-3 relative z-10">
+              <span class="text-[12px] font-bold px-2.5 py-1 rounded-full soft-primary flex items-center gap-1"><i data-lucide="sun" class="w-3.5 h-3.5"></i>Rayonnant</span>
+              <span class="text-[11px] font-semibold muted">Complices · niv. 7</span>
+            </div>
+          </div>
+
+          <!-- Jauge -->
+          <div class="card mt-3 p-3.5">
+            <div class="flex items-center justify-between">
+              <div class="text-[13px] font-bold">Bien-être du jour</div>
+              <div class="num text-[18px] font-bold">80 %</div>
+            </div>
+            <div class="flex h-3 rounded-full overflow-hidden mt-2.5 gap-[2px]" style="background:var(--track)">
+              <span style="width:30%;background:var(--g-seance)"></span>
+              <span style="width:20%;background:var(--g-soin)"></span>
+              <span style="width:15%;background:var(--g-journal)"></span>
+              <span style="width:15%;background:var(--g-planning)"></span>
+            </div>
+            <div class="grid grid-cols-5 gap-1 mt-2.5 text-[9.5px] font-semibold muted">
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--g-seance)"></i>Séance</span>
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--g-soin)"></i>Soin</span>
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--g-journal)"></i>Journal</span>
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--g-repos)"></i>Repos</span>
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--g-planning)"></i>Planning</span>
+            </div>
+          </div>
+
+          <!-- Série -->
+          <div class="card mt-3 p-3.5 flex items-center gap-3">
+            <div class="chip soft-accent w-11 h-11"><i data-lucide="flame" class="w-5 h-5"></i></div>
+            <div class="flex-1">
+              <div class="text-[14px] font-bold"><span class="num">6</span> semaines de suite</div>
+              <div class="flex gap-1 mt-1.5">
+                <span class="w-5 h-5 rounded-full text-[9px] font-bold flex items-center justify-center" style="background:var(--accent);color:#fff">L</span>
+                <span class="w-5 h-5 rounded-full text-[9px] font-bold flex items-center justify-center" style="background:var(--g-repos);color:#fff">M</span>
+                <span class="w-5 h-5 rounded-full text-[9px] font-bold flex items-center justify-center" style="background:var(--accent);color:#fff">M</span>
+                <span class="w-5 h-5 rounded-full text-[9px] font-bold flex items-center justify-center muted" style="background:var(--track)">J</span>
+                <span class="w-5 h-5 rounded-full text-[9px] font-bold flex items-center justify-center muted" style="background:var(--track)">V</span>
+                <span class="w-5 h-5 rounded-full text-[9px] font-bold flex items-center justify-center muted" style="background:var(--track)">S</span>
+                <span class="w-5 h-5 rounded-full text-[9px] font-bold flex items-center justify-center muted" style="background:var(--track)">D</span>
+              </div>
+            </div>
+            <div class="text-center">
+              <i data-lucide="magnet" class="w-5 h-5 rotate-180 mx-auto c-primary"></i>
+              <div class="text-[10px] font-bold muted mt-0.5">2 fers<br/>porte-bonheur</div>
+            </div>
+          </div>
+
+          <!-- Bento -->
+          <div class="grid grid-cols-2 gap-3 mt-3">
+            <div class="card p-3.5">
+              <div class="chip soft-soin w-9 h-9"><i data-lucide="hammer" class="w-[18px] h-[18px]"></i></div>
+              <div class="text-[10.5px] font-bold uppercase tracking-wider muted mt-2.5">Prochain soin</div>
+              <div class="text-[14px] font-semibold">Maréchal</div>
+              <div class="num text-[26px] font-bold leading-none mt-1.5" style="color:var(--g-soin)">3 j</div>
+              <div class="text-[11px] muted mt-1">Jeu. 3 déc. · Ferrure</div>
+            </div>
+            <div class="card p-3.5">
+              <div class="chip soft-seance w-9 h-9"><i data-lucide="activity" class="w-[18px] h-[18px]"></i></div>
+              <div class="text-[10.5px] font-bold uppercase tracking-wider muted mt-2.5">Dernière séance</div>
+              <div class="text-[14px] font-semibold">Barres au sol</div>
+              <div class="num text-[26px] font-bold leading-none mt-1.5" style="color:var(--g-seance)">45 min</div>
+              <div class="text-[11px] muted mt-1">Hier · 3,2 km</div>
+            </div>
+            <div class="card p-3 col-span-2 flex items-center gap-3">
+              <div class="chip soft-planning w-9 h-9"><i data-lucide="list-checks" class="w-[18px] h-[18px]"></i></div>
+              <div class="flex-1"><div class="text-[13px] font-bold">2 choses à faire</div><div class="text-[11px] muted">Vermifuge · Payer l'engagement CSO</div></div>
+              <i data-lucide="chevron-right" class="w-5 h-5 muted"></i>
+            </div>
+          </div>
+        </div>
+        <button class="fab"><i data-lucide="plus" class="w-7 h-7" stroke-width="2.6"></i></button>
+        <nav class="tabbar">
+          <div class="tab active"><i data-lucide="house" class="w-[22px] h-[22px]"></i>Accueil</div>
+          <div class="tab"><i data-lucide="calendar-days" class="w-[22px] h-[22px]"></i>Planning</div>
+          <div class="tab"><i data-lucide="book-open" class="w-[22px] h-[22px]"></i>Journal</div>
+          <div class="tab"><i data-lucide="message-circle-heart" class="w-[22px] h-[22px]"></i>Coach</div>
+          <div class="tab"><i data-lucide="users" class="w-[22px] h-[22px]"></i>Équipe</div>
+        </nav>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- ===== 2. PLANNING ===== -->
+    <div class="flex flex-col items-center gap-4">
+      <div class="text-xs font-bold uppercase tracking-[.14em] muted">02 — Planning & concours</div>
+      <div class="phone"><div class="screen t">
+        <div class="island"></div>
+        <div class="statusbar"><span>9:41</span><span class="flex items-center gap-1.5"><i data-lucide="signal" class="w-4 h-4"></i><i data-lucide="wifi" class="w-4 h-4"></i><i data-lucide="battery-full" class="w-5 h-5"></i></span></div>
+        <div class="scroll px-4 pb-32">
+          <div class="flex items-center justify-between pt-3">
+            <div class="h-font text-[27px]">Planning</div>
+            <div class="seg"><button class="active">Semaine</button><button>Mois</button></div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 mt-3" id="week"></div>
+
+          <div class="text-[12px] font-bold uppercase tracking-wider muted mt-5 mb-2">Aujourd'hui</div>
+          <div class="card p-3 flex gap-3 items-center">
+            <span class="w-1 self-stretch rounded-full" style="background:var(--g-seance)"></span>
+            <div class="chip soft-seance w-10 h-10"><i data-lucide="activity" class="w-5 h-5"></i></div>
+            <div class="flex-1"><div class="text-[14px] font-bold">Plat · transitions</div><div class="text-[11.5px] muted">18:00 · 40 min · avec Léa (coach)</div></div>
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold text-white" style="background:var(--primary)">LM</span>
+          </div>
+
+          <div class="text-[12px] font-bold uppercase tracking-wider muted mt-4 mb-2">Cette semaine</div>
+          <div class="space-y-2">
+            <div class="card p-3 flex gap-3 items-center">
+              <span class="w-1 self-stretch rounded-full" style="background:var(--g-soin)"></span>
+              <div class="chip soft-soin w-10 h-10"><i data-lucide="hammer" class="w-5 h-5"></i></div>
+              <div class="flex-1"><div class="text-[14px] font-bold">Maréchal · ferrure</div><div class="text-[11.5px] muted">Jeu. 3 déc. · 9:30</div></div>
+              <i data-lucide="bell-ring" class="w-4 h-4 muted"></i>
+            </div>
+            <div class="card p-3 flex gap-3 items-center">
+              <span class="w-1 self-stretch rounded-full" style="background:var(--g-seance)"></span>
+              <div class="chip soft-seance w-10 h-10"><i data-lucide="align-justify" class="w-5 h-5 rotate-90"></i></div>
+              <div class="flex-1"><div class="text-[14px] font-bold">Barres au sol</div><div class="text-[11.5px] muted">Sam. 5 déc. · 45 min</div></div>
+            </div>
+            <div class="card p-3 flex gap-3 items-center">
+              <span class="w-1 self-stretch rounded-full" style="background:var(--g-repos)"></span>
+              <div class="chip soft-repos w-10 h-10"><i data-lucide="moon" class="w-5 h-5"></i></div>
+              <div class="flex-1"><div class="text-[14px] font-bold">Repos au pré</div><div class="text-[11.5px] muted">Dim. 6 déc. · compte dans ta série</div></div>
+            </div>
+          </div>
+
+          <div class="card mt-4 p-3.5" style="background:linear-gradient(150deg, var(--primary), color-mix(in srgb, var(--primary) 70%, var(--accent))); border-color:transparent; color:#fff">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider opacity-80 flex items-center gap-1"><i data-lucide="trophy" class="w-3.5 h-3.5"></i>Concours</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,.18)">J-13</span>
+            </div>
+            <div class="h-font text-[19px] mt-1.5" style="color:#fff">CSO Amateur 2 · 105 cm</div>
+            <div class="text-[12px] opacity-80">Dim. 13 déc. · Haras de Jardy</div>
+            <div class="mt-3 space-y-1.5 text-[12.5px]">
+              <div class="flex items-center gap-2"><i data-lucide="circle-check" class="w-4 h-4"></i>Engagement payé</div>
+              <div class="flex items-center gap-2"><i data-lucide="circle-check" class="w-4 h-4"></i>Carnet & vaccins à jour</div>
+              <div class="flex items-center gap-2 opacity-75"><i data-lucide="circle" class="w-4 h-4"></i>Tresses & protections</div>
+            </div>
+            <div class="h-1.5 rounded-full mt-3" style="background:rgba(255,255,255,.2)"><div class="h-full rounded-full" style="width:66%;background:#fff"></div></div>
+          </div>
+        </div>
+        <button class="fab"><i data-lucide="plus" class="w-7 h-7" stroke-width="2.6"></i></button>
+        <nav class="tabbar">
+          <div class="tab"><i data-lucide="house" class="w-[22px] h-[22px]"></i>Accueil</div>
+          <div class="tab active"><i data-lucide="calendar-days" class="w-[22px] h-[22px]"></i>Planning</div>
+          <div class="tab"><i data-lucide="book-open" class="w-[22px] h-[22px]"></i>Journal</div>
+          <div class="tab"><i data-lucide="message-circle-heart" class="w-[22px] h-[22px]"></i>Coach</div>
+          <div class="tab"><i data-lucide="users" class="w-[22px] h-[22px]"></i>Équipe</div>
+        </nav>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- ===== 3. ONBOARDING ===== -->
+    <div class="flex flex-col items-center gap-4">
+      <div class="text-xs font-bold uppercase tracking-[.14em] muted">03 — Onboarding · la robe</div>
+      <div class="phone"><div class="screen t">
+        <div class="island"></div>
+        <div class="statusbar"><span>9:41</span><span class="flex items-center gap-1.5"><i data-lucide="signal" class="w-4 h-4"></i><i data-lucide="wifi" class="w-4 h-4"></i><i data-lucide="battery-full" class="w-5 h-5"></i></span></div>
+        <div class="scroll px-4 pb-36">
+          <div class="flex items-center gap-3 pt-3">
+            <button class="w-9 h-9 card flex items-center justify-center" style="border-radius:999px"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+            <div class="flex-1 flex gap-1.5">
+              <span class="h-1.5 flex-1 rounded-full" style="background:var(--primary)"></span>
+              <span class="h-1.5 flex-1 rounded-full" style="background:var(--primary)"></span>
+              <span class="h-1.5 flex-1 rounded-full" style="background:var(--track)"></span>
+              <span class="h-1.5 flex-1 rounded-full" style="background:var(--track)"></span>
+              <span class="h-1.5 flex-1 rounded-full" style="background:var(--track)"></span>
+            </div>
+            <span class="text-[12px] font-bold muted num">2/5</span>
+          </div>
+          <div class="mt-6">
+            <div class="text-[12px] font-bold uppercase tracking-[.12em] c-accent">Ton cheval</div>
+            <h2 class="h-font text-[26px] leading-[1.12] mt-2">Quelle est la robe de <em>Gatsby</em>&nbsp;?</h2>
+            <p class="text-[13.5px] muted mt-2 leading-snug">On s'en sert pour dessiner ton cheval. Tu pourras la changer quand tu veux.</p>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-5" id="robes"></div>
+        </div>
+        <div class="absolute left-0 right-0 bottom-0 px-4 pt-6 pb-9 z-30" style="background:linear-gradient(to top, var(--bg) 70%, transparent)">
+          <button class="btn-primary w-full h-[54px] text-[16px] flex items-center justify-center gap-2">Continuer <i data-lucide="arrow-right" class="w-5 h-5"></i></button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+
+    <!-- ===== 4. PAYWALL ===== -->
+    <div class="flex flex-col items-center gap-4">
+      <div class="text-xs font-bold uppercase tracking-[.14em] muted">04 — Paywall Premium</div>
+      <div class="phone"><div class="screen t">
+        <div class="island"></div>
+        <div class="statusbar"><span>9:41</span><span class="flex items-center gap-1.5"><i data-lucide="signal" class="w-4 h-4"></i><i data-lucide="wifi" class="w-4 h-4"></i><i data-lucide="battery-full" class="w-5 h-5"></i></span></div>
+        <div class="scroll px-4 pb-48">
+          <div class="flex items-center justify-between pt-2">
+            <button class="w-8 h-8 flex items-center justify-center rounded-full" style="background:var(--track)"><i data-lucide="x" class="w-4 h-4"></i></button>
+            <span class="text-[13px] muted font-semibold">Restaurer</span>
+          </div>
+          <div class="text-center mt-2">
+            <div class="w-14 h-14 mx-auto flex items-center justify-center h-font text-[24px]" style="border-radius:calc(var(--radius) * .7); background:var(--primary); color:var(--on-primary)">h.</div>
+            <h2 class="h-font text-[26px] leading-tight mt-3">Horsetrack <em>Premium</em></h2>
+            <p class="text-[13.5px] muted mt-1">Moins d'admin, plus de cheval.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-4 text-[12px] font-semibold">
+            <div class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 c-accent" stroke-width="3"></i>Chevaux illimités</div>
+            <div class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 c-accent" stroke-width="3"></i>Coach IA complet</div>
+            <div class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 c-accent" stroke-width="3"></i>Rappels illimités</div>
+            <div class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 c-accent" stroke-width="3"></i>Coffre-fort docs</div>
+            <div class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 c-accent" stroke-width="3"></i>Partage par rôles</div>
+            <div class="flex items-center gap-1.5"><i data-lucide="check" class="w-4 h-4 c-accent" stroke-width="3"></i>Export PDF</div>
+          </div>
+          <div class="relative mt-4 space-y-3 card p-3.5">
+            <div class="tl-line" style="left:33px"></div>
+            <div class="flex gap-3 relative"><div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 z-10" style="background:var(--primary);color:var(--on-primary)"><i data-lucide="lock-open" class="w-4 h-4"></i></div><div><div class="text-[13px] font-bold">Aujourd'hui</div><div class="text-[11.5px] muted leading-snug">Tout Premium est débloqué, 0 € débité.</div></div></div>
+            <div class="flex gap-3 relative"><div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 z-10" style="background:color-mix(in srgb, var(--primary) 50%, var(--accent));color:#fff"><i data-lucide="bell-ring" class="w-4 h-4"></i></div><div><div class="text-[13px] font-bold">2 jours avant la fin</div><div class="text-[11.5px] muted leading-snug">On te prévient par notification.</div></div></div>
+            <div class="flex gap-3 relative"><div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 z-10" style="background:var(--accent);color:#fff"><i data-lucide="star" class="w-4 h-4"></i></div><div><div class="text-[13px] font-bold">Après 1 mois</div><div class="text-[11.5px] muted leading-snug">Début de l'abonnement. Annule avant : rien à payer.</div></div></div>
+          </div>
+          <div class="mt-4 space-y-2.5" id="plans">
+            <button class="opt p-3 flex items-center gap-3 relative" data-selected="true" data-plan="annual">
+              <span class="check"><i data-lucide="check" class="w-3.5 h-3.5" stroke-width="3.5"></i></span>
+              <span class="flex-1"><span class="block text-[14.5px] font-bold">Annuel</span><span class="block text-[11.5px] muted"><span class="num">39,99 €</span> / an · soit 3,33 €/mois</span></span>
+              <span class="absolute -top-2.5 right-3 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wide" style="background:var(--accent);color:#fff">2 mois offerts</span>
+            </button>
+            <button class="opt p-3 flex items-center gap-3" data-selected="false" data-plan="monthly">
+              <span class="check"><i data-lucide="check" class="w-3.5 h-3.5" stroke-width="3.5"></i></span>
+              <span class="flex-1"><span class="block text-[14.5px] font-bold">Mensuel</span><span class="block text-[11.5px] muted"><span class="num">3,99 €</span> / mois · sans engagement</span></span>
+            </button>
+          </div>
+        </div>
+        <div class="absolute left-0 right-0 bottom-0 px-4 pt-5 pb-7 z-30" style="background:linear-gradient(to top, var(--bg) 78%, transparent)">
+          <button class="btn-primary w-full h-[54px] text-[15.5px] flex items-center justify-center gap-2"><i data-lucide="sparkles" class="w-5 h-5"></i>Essayer 1 mois gratuitement</button>
+          <div class="text-center text-[10px] muted mt-2 leading-snug" id="pw-fine">1 mois gratuit, puis 39,99 €/an. Renouvellement automatique sauf annulation au moins 24 h avant la fin de la période, dans Réglages › Abonnements.</div>
+          <div class="flex justify-center gap-3 text-[10px] font-semibold mt-1.5 underline muted"><span>Conditions d'utilisation</span><span>Confidentialité</span></div>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+    </div>
+  </section>
+
+  <p class="text-[12px] muted -mt-2 mb-6 flex items-center gap-1.5"><i data-lucide="info" class="w-4 h-4"></i>Les prix des maquettes sont des exemples : dans l'app, ils viennent de l'App Store (jamais écrits en dur).</p>
+
+  <!-- ================= PALETTE ================= -->
+  <section class="card p-5 md:p-6 t">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-[.14em] muted">Charte complète</div>
+        <h3 class="h-font text-2xl mt-1" id="palette-title">Palette</h3>
+        <p class="text-[13px] muted mt-1" id="palette-typo"></p>
+      </div>
+      <div class="flex gap-2">
+        <button id="copy-tw" class="switch-btn px-4 h-11 text-[13px] font-semibold flex items-center gap-2"><i data-lucide="code-xml" class="w-4 h-4"></i>Tailwind</button>
+        <button id="copy-swift" class="switch-btn px-4 h-11 text-[13px] font-semibold flex items-center gap-2"><i data-lucide="smartphone" class="w-4 h-4"></i>SwiftUI</button>
+        <button id="copy-palette" class="btn-primary px-5 h-11 text-[14px] flex items-center gap-2"><i data-lucide="copy" class="w-4 h-4"></i>Copier la palette</button>
+      </div>
+    </div>
+    <div class="mt-6 text-[12px] font-bold uppercase tracking-wider muted">Marque · mode clair</div>
+    <div id="sw-light" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mt-3"></div>
+    <div class="mt-6 text-[12px] font-bold uppercase tracking-wider muted">Jauge « Bien-être du jour »</div>
+    <div id="sw-gauge" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mt-3"></div>
+    <div class="mt-6 text-[12px] font-bold uppercase tracking-wider muted">Mode sombre (cette option)</div>
+    <div id="sw-dark" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mt-3"></div>
+    <div class="mt-6 grid md:grid-cols-2 gap-4 text-[13px]">
+      <div><div class="font-bold mb-1.5">Règles d'usage</div><ul id="rules" class="space-y-1 muted list-disc pl-5"></ul></div>
+      <div><div class="font-bold mb-1.5">Mode sombre</div><ul id="dark-rules" class="space-y-1 muted list-disc pl-5"></ul></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast fixed left-1/2 bottom-6 z-[60] px-4 py-2.5 rounded-full text-sm font-semibold flex items-center gap-2 shadow-xl" style="background:var(--text);color:var(--bg)">
+  <i data-lucide="check" class="w-4 h-4"></i><span id="toast-text">Copié</span>
+</div>
+
+<script>
+/* ============ LES 4 PROPOSITIONS ============
+   Constantes : primaire #231B6B · texte #2D3A3A · texte secondaire #8A8178 (mode clair) */
+const LIGHT = { Fond:"#FAF6F2", Carte:"#FFFFFF", Primaire:"#231B6B", Accent:"#D96B43", Texte:"#2D3A3A" };
+const LIGHT_X = { border:"#F0E4D8", muted:"#8A8178", track:"#F3E9DF", onPrimary:"#FFFFFF", shadow:"0 12px 30px -20px rgba(35,27,107,.35)" };
+const GAUGE = { "Séance":"#5E9E6E", "Soin":"#3D6FD1", "Journal":"#E3B341", "Repos":"#A99BE0", "Planning":"#E58A4E" };
+const GAUGE_DARK = { "Séance":"#74B985", "Soin":"#6E95EA", "Journal":"#EDC45E", "Repos":"#BBAEF0", "Planning":"#F09D63" };
+const STYLE = { "--radius":"26px","--btn-radius":"999px","--border-w":"1px",
+  "--font-head":"'Fraunces', 'New York', Georgia, serif","--font-body":"'DM Sans', -apple-system, system-ui, sans-serif","--font-num":"'Fraunces', Georgia, serif",
+  "--head-weight":"600","--head-tracking":"-0.015em" };
+const RULES = ["Indigo réservé aux actions : boutons, onglet actif, bouton +.", "Terracotta pour l'accent : mots en italique, badges, série. Jamais pour du texte courant (contraste trop faible).", "Fond lin partout, cartes blanches avec une bordure lin très légère."];
+const base = (o) => Object.assign({ light:LIGHT, lightExtra:LIGHT_X, gauge:GAUGE, gaugeDark:GAUGE_DARK, style:STYLE, rules:RULES,
+  typo:"Titres : Fraunces (mots clés en italique terracotta) · Texte : DM Sans" }, o);
+const THEMES = {
+  ecurie: base({
+    name: "Sombre A · Écurie de nuit",
+    mood: "Le lin la nuit : un brun espresso chaud plutôt qu'un fond violet. Boutons pervenche, accent terracotta. Le plus fidèle à l'ambiance chaude du mode clair.",
+    tags: ["Recommandé", "Chaud", "Pervenche + terracotta"],
+    dark: { Fond:"#161311", Carte:"#221D1A", Primaire:"#A39BFF", Accent:"#EB8A62", Texte:"#F3EDE6" },
+    darkExtra: { border:"#352E29", muted:"#A89E93", track:"#2C2622", onPrimary:"#161311" },
+    darkRules: ["Fond espresso chaud, jamais noir pur ni violet.", "Primaire éclaircie en pervenche #A39BFF pour rester lisible.", "Couleurs de jauge éclaircies d'un cran."]
+  }),
+  indigo: base({
+    name: "Sombre B · Indigo crème",
+    mood: "Fond indigo très sombre et désaturé, boutons inversés crème avec texte indigo. Très premium, proche des posts « bleu nuit » d'Instagram.",
+    tags: ["Premium", "Boutons crème", "Marque très présente"],
+    dark: { Fond:"#121120", Carte:"#1C1A2D", Primaire:"#F4EFE9", Accent:"#EB8A62", Texte:"#F4EFE9" },
+    darkExtra: { border:"#2D2A44", muted:"#A7A1BC", track:"#26233A", onPrimary:"#231B6B" },
+    darkRules: ["Fond indigo désaturé #121120 : moins violet qu'avant.", "Boutons crème avec texte #231B6B (l'indigo d'origine).", "Terracotta pour l'accent, inchangée."]
+  }),
+  graphite: base({
+    name: "Sombre C · Graphite iOS",
+    mood: "Gris graphite neutre, proche des réglages système d'iOS. Discret, très lisible, l'indigo et la terracotta ressortent nettement.",
+    tags: ["Natif iOS", "Neutre", "Contraste net"],
+    dark: { Fond:"#0E0E10", Carte:"#1C1C1F", Primaire:"#8E86FF", Accent:"#EE8A63", Texte:"#F2F2F4" },
+    darkExtra: { border:"#2C2C30", muted:"#A1A1A8", track:"#26262A", onPrimary:"#0E0E10" },
+    darkRules: ["Gris proches des couleurs système d'iOS.", "Indigo éclairci #8E86FF.", "Le plus sobre : la couleur ne vient que des actions et de la jauge."]
+  })
+};
+const ORDER = ["ecurie","indigo","graphite"];
+let current = "ecurie", mode = "dark";
+
+/* ============ RENDU DES DONNÉES DES ÉCRANS ============ */
+const ROBES = [
+  ["Bai","linear-gradient(135deg,#9B5A33 55%,#1C1512 55%)"],
+  ["Bai brun","linear-gradient(135deg,#4B2E20 55%,#14100E 55%)"],
+  ["Alezan","linear-gradient(135deg,#C06A35,#9E4F25)"],
+  ["Alezan crins lavés","linear-gradient(135deg,#B5602F 55%,#EAD9B5 55%)"],
+  ["Gris","linear-gradient(135deg,#DADAD8,#9C9C9A)"],
+  ["Gris pommelé","radial-gradient(circle at 30% 30%,#fff 0 16%,transparent 17%),radial-gradient(circle at 70% 62%,#fff 0 15%,transparent 16%),radial-gradient(circle at 35% 75%,#fff 0 11%,transparent 12%),#A3A3A1"],
+  ["Noir","linear-gradient(135deg,#2B2826,#121110)"],
+  ["Isabelle","linear-gradient(135deg,#D9B77A 55%,#2A211C 55%)"],
+  ["Palomino","linear-gradient(135deg,#DDB25E 55%,#F5EBD3 55%)"],
+  ["Pie","radial-gradient(circle at 30% 35%,#1E1C1B 0 30%,transparent 31%),radial-gradient(circle at 75% 72%,#1E1C1B 0 24%,transparent 25%),#F6F3EE"],
+  ["Appaloosa","radial-gradient(circle at 25% 30%,#3A2A22 0 9%,transparent 10%),radial-gradient(circle at 60% 55%,#3A2A22 0 8%,transparent 9%),radial-gradient(circle at 40% 78%,#3A2A22 0 7%,transparent 8%),radial-gradient(circle at 76% 26%,#3A2A22 0 8%,transparent 9%),#EFE9E0"],
+  ["Rouan","linear-gradient(135deg,#A58F88,#7D6B66)"]
+];
+document.getElementById("robes").innerHTML = ROBES.map(([n,bg],i) => `
+  <button class="robe p-2.5 flex flex-col items-center gap-1.5" data-selected="${i===2}">
+    <span class="dot" style="background:${bg}"></span>
+    <span class="text-[11px] font-semibold leading-tight text-center">${n}</span>
+  </button>`).join("");
+document.querySelectorAll(".robe").forEach(r => r.addEventListener("click", () => {
+  document.querySelectorAll(".robe").forEach(x => x.dataset.selected = "false"); r.dataset.selected = "true";
+}));
+
+const DAYS = [["L",30,"seance"],["M",1,"seance"],["M",2,""],["J",3,"soin"],["V",4,""],["S",5,"seance"],["D",6,"repos"]];
+document.getElementById("week").innerHTML = DAYS.map(([d,n,c],i) => `
+  <div class="flex flex-col items-center gap-1 py-2 ${i===0?'btn-primary':''}" style="border-radius:calc(var(--radius) * .6)">
+    <span class="text-[10px] font-bold ${i===0?'':'muted'}">${d}</span>
+    <span class="num text-[16px] font-bold">${n}</span>
+    <span class="w-1.5 h-1.5 rounded-full" style="background:${c?`var(--g-${c})`:'transparent'}${i===0&&c?';background:var(--on-primary)':''}"></span>
+  </div>`).join("");
+
+document.querySelectorAll("#plans .opt").forEach(p => p.addEventListener("click", () => {
+  document.querySelectorAll("#plans .opt").forEach(x => x.dataset.selected = "false"); p.dataset.selected = "true";
+  const annual = p.dataset.plan === "annual";
+  document.getElementById("pw-fine").textContent = (annual ? "1 mois gratuit, puis 39,99 €/an." : "1 mois gratuit, puis 3,99 €/mois.") +
+    " Renouvellement automatique sauf annulation au moins 24 h avant la fin de la période, dans Réglages › Abonnements.";
+}));
+
+/* ============ SWITCHER ============ */
+const switcher = document.getElementById("switcher");
+ORDER.forEach((key,i) => {
+  const t = THEMES[key];
+  const b = document.createElement("button");
+  b.className = "switch-btn t shrink-0 h-10 pl-2 pr-4 text-[13px] font-semibold flex items-center gap-2 whitespace-nowrap";
+  b.dataset.theme = key;
+  b.innerHTML = `<span class="flex -space-x-1.5">${[t.dark.Fond,t.dark.Primaire,t.dark.Accent].map(c=>`<span class="w-5 h-5 rounded-full" style="background:${c};box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 3px rgba(0,0,0,.08)"></span>`).join("")}</span><span><span class="opacity-60 mr-1">${i+1}.</span>${t.name}</span>`;
+  b.addEventListener("click", () => apply(key, mode));
+  switcher.appendChild(b);
+});
+document.querySelectorAll("#mode-seg button").forEach(b => b.addEventListener("click", () => apply(current, b.dataset.mode)));
+
+function varsFor(t, m){
+  const p = m === "dark" ? t.dark : t.light, x = m === "dark" ? t.darkExtra : t.lightExtra;
+  const g = m === "dark" ? t.gaugeDark : t.gauge;
+  return Object.assign({}, t.style, {
+    "--page":p.Fond, "--bg":p.Fond, "--card":p.Carte, "--border":x.border, "--text":p.Texte, "--muted":x.muted,
+    "--primary":p.Primaire, "--on-primary":x.onPrimary, "--accent":p.Accent, "--track":x.track,
+    "--shadow": m === "dark" ? "0 20px 40px -24px rgba(0,0,0,.7)" : x.shadow,
+    "--g-seance":g["Séance"], "--g-soin":g["Soin"], "--g-journal":g["Journal"], "--g-repos":g["Repos"], "--g-planning":g["Planning"]
+  });
+}
+
+function swatches(obj){
+  return Object.entries(obj).map(([label,hex]) => `
+    <button class="text-left group" data-hex="${hex}" title="Copier ${hex}">
+      <div class="swatch-block h-16 w-full" style="background:${hex};border-radius:calc(var(--radius) * .55)"></div>
+      <div class="flex items-center justify-between mt-2">
+        <div><div class="text-[11px] font-bold uppercase tracking-wider muted">${label}</div>
+        <div class="text-[14px] font-semibold" style="font-family:ui-monospace,Menlo,monospace">${hex}</div></div>
+        <i data-lucide="copy" class="w-4 h-4 muted opacity-0 group-hover:opacity-100 transition-opacity"></i>
+      </div>
+    </button>`).join("");
+}
+
+function apply(key, m){
+  current = key; mode = m;
+  const t = THEMES[key], root = document.documentElement;
+  Object.entries(varsFor(t, m)).forEach(([k,v]) => root.style.setProperty(k, v));
+  root.style.colorScheme = m;
+  document.querySelectorAll("#switcher .switch-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === key));
+  document.querySelectorAll("#mode-seg button").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  document.getElementById("theme-index").textContent = `Indigo Lin · mode sombre ${ORDER.indexOf(key)+1} / 3${key==="ecurie"?" · recommandé":""}`;
+  document.getElementById("theme-name").innerHTML = t.name.replace(/· (.+)$/, "· <em>$1</em>");
+  document.getElementById("theme-mood").textContent = t.mood;
+  document.getElementById("theme-tags").innerHTML = t.tags.map(x => `<span class="px-3 py-1 rounded-full soft-primary">${x}</span>`).join("");
+  document.getElementById("palette-title").textContent = `Palette — ${t.name}`;
+  document.getElementById("palette-typo").textContent = t.typo;
+  document.getElementById("sw-light").innerHTML = swatches(t.light);
+  document.getElementById("sw-gauge").innerHTML = swatches(t.gauge);
+  document.getElementById("sw-dark").innerHTML = swatches(t.dark);
+  document.getElementById("rules").innerHTML = t.rules.map(r => `<li>${r}</li>`).join("");
+  document.getElementById("dark-rules").innerHTML = t.darkRules.map(r => `<li>${r}</li>`).join("");
+  document.querySelectorAll("[data-hex]").forEach(el => el.addEventListener("click", () => copy(el.dataset.hex, `${el.dataset.hex} copié`)));
+  if (window.lucide) lucide.createIcons();
+  try { localStorage.setItem("ht-dark", key); localStorage.setItem("ht-dmode", m); } catch(e){}
+  history.replaceState(null, "", `#${key}-${m}`);
+}
+
+/* ============ COPIE ============ */
+const KEY = { Fond:"bg", Carte:"card", Primaire:"primary", Accent:"accent", Texte:"text" };
+const GKEY = { "Séance":"gauge-seance", "Soin":"gauge-soin", "Journal":"gauge-journal", "Repos":"gauge-repos", "Planning":"gauge-planning" };
+document.getElementById("copy-palette").addEventListener("click", () => {
+  const t = THEMES[current];
+  const l = Object.entries(t.light).map(([k,h]) => `  --ht-${KEY[k]}: ${h};`).join("\n");
+  const le = `  --ht-border: ${t.lightExtra.border};\n  --ht-muted: ${t.lightExtra.muted};\n  --ht-track: ${t.lightExtra.track};`;
+  const g = Object.entries(t.gauge).map(([k,h]) => `  --ht-${GKEY[k]}: ${h};`).join("\n");
+  const d = Object.entries(t.dark).map(([k,h]) => `  --ht-${KEY[k]}: ${h};`).join("\n");
+  const de = `  --ht-border: ${t.darkExtra.border};\n  --ht-muted: ${t.darkExtra.muted};\n  --ht-track: ${t.darkExtra.track};`;
+  copy(`/* Horsetrack — ${t.name} */\n/* ${t.typo} */\n:root {\n${l}\n${le}\n${g}\n}\n@media (prefers-color-scheme: dark) {\n  :root {\n${d.replace(/^/gm,"  ")}\n${de.replace(/^/gm,"  ")}\n  }\n}`, "Palette copiée (CSS clair + sombre + jauge)");
+});
+document.getElementById("copy-tw").addEventListener("click", () => {
+  const t = THEMES[current];
+  const l = Object.entries(t.light).map(([k,h]) => `        ${KEY[k]}: '${h}',`).join("\n");
+  const g = Object.entries(t.gauge).map(([k,h]) => `        '${GKEY[k]}': '${h}',`).join("\n");
+  const d = Object.entries(t.dark).map(([k,h]) => `          ${KEY[k]}: '${h}',`).join("\n");
+  copy(`// Horsetrack — ${t.name}\ntheme: {\n  extend: {\n    colors: {\n      ht: {\n${l}\n${g}\n        dark: {\n${d}\n        }\n      }\n    }\n  }\n}`, "Config Tailwind copiée");
+});
+document.getElementById("copy-swift").addEventListener("click", () => {
+  const t = THEMES[current];
+  const all = [...Object.entries(t.light).map(([k,h]) => [KEY[k], h, t.dark[k]]), ...Object.entries(t.gauge).map(([k,h]) => [GKEY[k].replace(/-(\w)/g,(_,c)=>c.toUpperCase()), h, h])];
+  const camel = s => s.replace(/-(\w)/g,(_,c)=>c.toUpperCase());
+  const lines = all.map(([n,l,d]) => `    static let ht${camel(n).replace(/^\w/,c=>c.toUpperCase())} = Color(light: "${l}", dark: "${d}")`).join("\n");
+  copy(`// Horsetrack — ${t.name}\n// À coller dans un fichier Color+Horsetrack.swift\nimport SwiftUI\n\nextension Color {\n${lines}\n}\n\nextension Color {\n    init(light: String, dark: String) {\n        self.init(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })\n    }\n}\n\nextension UIColor {\n    convenience init(hex: String) {\n        let v = Int(hex.dropFirst(), radix: 16) ?? 0\n        self.init(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: 1)\n    }\n}`, "Code SwiftUI copié");
+});
+function copy(text, msg){
+  const done = () => toast(msg);
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(() => fb(text, done));
+  else fb(text, done);
+}
+function fb(text, cb){ const ta = document.createElement("textarea"); ta.value = text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} document.body.removeChild(ta); cb(); }
+let tt; function toast(msg){ const el = document.getElementById("toast"); document.getElementById("toast-text").textContent = msg; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 1800); }
+
+document.addEventListener("keydown", e => {
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 3) apply(ORDER[n-1], mode);
+  if (e.key.toLowerCase() === "d") apply(current, mode === "dark" ? "light" : "dark");
+});
+
+(function init(){
+  let [k, m] = location.hash.replace("#","").split("-");
+  if (!THEMES[k]) { try { k = localStorage.getItem("ht-dark"); } catch(e){} }
+  apply(THEMES[k] ? k : "ecurie", m === "dark" ? "dark" : "light");
+})();
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { t } from "@/i18n";
 import { KeyboardAvoider } from "@/components/KeyboardAvoider";
 
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState("");

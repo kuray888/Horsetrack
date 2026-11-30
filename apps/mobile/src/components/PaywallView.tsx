@@ -203,7 +203,7 @@ function PromoCodeField({
       <View className="gap-2">
         <View className="flex-row gap-2">
           <TextInput
-            className="flex-1 rounded-card border border-border bg-surface p-3 text-base text-text"
+            className="flex-1 rounded-field border border-border bg-surface p-3 text-base text-text"
             placeholder={t("Code promo")}
             placeholderTextColor={colors.textMuted}
             value={code}

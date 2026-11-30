@@ -19,7 +19,7 @@ import { t } from "@/i18n";
 import { TODO_TITLE_MAX, toggleHorse } from "@/todos/todosModel";
 import { addTodo, deleteTodoUndoable, updateTodo, useTodos } from "@/todos/todosStore";
 
-const INPUT = "rounded-card border border-border bg-surface p-4 text-body text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 function chipClass(selected: boolean): string {
   return `flex-row items-center gap-2 rounded-full border px-4 py-2 ${selected ? "border-primary bg-highlight" : "border-border bg-surface"}`;

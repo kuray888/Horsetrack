@@ -19,7 +19,7 @@ import { t } from "@/i18n";
 import { ModalHeader } from "@/components/ModalHeader";
 
 const CARD = "rounded-card bg-surface p-4 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 const PHASE_LABEL: Record<SessionStepPhase, string> = {
   ECHAUFFEMENT: t("Échauffement"),

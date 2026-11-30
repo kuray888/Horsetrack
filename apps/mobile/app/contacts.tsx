@@ -20,7 +20,7 @@ import { ModalHeader } from "@/components/ModalHeader";
 import { useDiscardGuard } from "@/components/useDiscardGuard";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 type Draft = { id?: string; name: string; role: ContactRole; phone: string; email: string; notes: string; address: string };
 const EMPTY: Draft = { name: "", role: "veto", phone: "", email: "", notes: "", address: "" };

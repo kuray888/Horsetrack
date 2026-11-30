@@ -32,7 +32,7 @@ import { KeyboardAvoider } from "@/components/KeyboardAvoider";
 import { ModalHeader } from "@/components/ModalHeader";
 import { useDiscardGuard } from "@/components/useDiscardGuard";
 
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 /** Comme NewHorse, mais discipline/niveau pas encore choisis tant que le
  * formulaire d'ajout est vide (l'édition reçoit toujours un Horse complet). */

@@ -45,7 +45,7 @@ const INK = "#1c2430";
 const PAPER = "#f5f3ef";
 const SKY = "#a3cef1";
 const WHITE = "#ffffff";
-const DISPLAY = "BricolageGrotesque_800ExtraBold";
+const DISPLAY = "Fraunces_600SemiBold";
 
 const BACKGROUNDS = {
   cover: require("../assets/wrapped/cover.jpg"),

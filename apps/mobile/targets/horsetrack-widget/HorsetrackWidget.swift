@@ -407,7 +407,7 @@ struct HorseView: View {
             if family == .systemSmall {
                 VStack(spacing: 2) {
                     ZStack {
-                        Circle().fill(Color(red: 0.906, green: 0.925, blue: 0.937))
+                        Circle().fill(Color(red: 0.953, green: 0.914, blue: 0.875))
                         image.padding(6)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -420,7 +420,7 @@ struct HorseView: View {
             } else {
                 HStack(spacing: 14) {
                     ZStack {
-                        Circle().fill(Color(red: 0.906, green: 0.925, blue: 0.937))
+                        Circle().fill(Color(red: 0.953, green: 0.914, blue: 0.875))
                         image.padding(8)
                     }
                     .aspectRatio(1, contentMode: .fit)

@@ -222,12 +222,25 @@ ajouter une sans la placer dans ce tableau :
   `p-5`, `gap-6`, `gap-8`). Pas de nouvelles valeurs « entre-deux »
   (`gap-1.5`, `p-3.5`, `gap-2.5`) ; les existantes se corrigent quand on
   retouche l'écran.
-- **Typo** : titres en `font-display` (Bricolage Grotesque), corps en police
-  système. Échelle : 11 / 13 / 15 / 17 / 20 / 28 / 34. Un seul `text-3xl`
-  par écran.
+- **Charte « Indigo Lin »** (1.4.0, `Design/DESIGN.md`, plan dans
+  `docs/refonte-indigo-lin-plan.md`) : palette par défaut `indigo-lin` (fond
+  lin, cartes blanches, indigo pour les actions, terracotta pour l'accent),
+  sombre « Écurie de nuit ». Les 5 autres palettes restent au choix. Écarts
+  voulus à la charte : terracotta `#b4532f` et texte secondaire `#6f675f`
+  (AA), pervenche sombre `#a0a8ff` (moins violette), échelle typo d'iOS
+  gardée, corps de texte en police système. Carte du cheval vivant : reste
+  bleu nuit (« carte forte », dessins à fond incrusté).
+- **Typo** : titres et chiffres clés en `font-display` (Fraunces SemiBold) ;
+  le mot mis en avant d'un titre en `font-display-italic` + `text-accent` ;
+  jamais `font-display` avec `font-bold`. Corps en police système. Échelle :
+  11 / 13 / 15 / 17 / 20 / 28 / 34. Un seul `text-3xl` par écran.
+- **Formes** : cartes `rounded-card` (26 pt), boutons en pilule
+  (`rounded-full`, 54 pt pour le principal), champs `rounded-field` (16 pt).
 - **Couleurs** : jetons du thème uniquement (`bg-surface`, `text-danger`,
   `useThemeColors()`), jamais d'hexadécimal ni de `text-red-500` ; contraste
-  AA vérifié par `palettes.test.ts`.
+  AA vérifié par `palettes.test.ts`. Catégories : `cat-seance`, `cat-soin`,
+  `cat-journal`, `cat-repos`, `cat-planning` (même sens partout ; en icône
+  ou pastille, jamais sous du texte blanc).
 - **Chaque interaction répond** :
   - pression : `usePressScale` sur les cartes et boutons principaux
     (`PrimaryButton` le fait déjà, avec `hapticTap`) ;

@@ -79,7 +79,7 @@ export const RideShareCard = forwardRef<View, {
           <Image source={{ uri: horsePhoto }} style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: WHITE }} />
         ) : null}
         <View style={{ flex: 1 }}>
-          <Text style={{ color: WHITE, fontSize: 22, fontFamily: "BricolageGrotesque_800ExtraBold" }} numberOfLines={1}>
+          <Text style={{ color: WHITE, fontSize: 22, fontFamily: "Fraunces_600SemiBold" }} numberOfLines={1}>
             {horseName ?? activity}
           </Text>
           <Text style={{ color: PALE_BLUE, fontSize: 13 }} numberOfLines={1}>
@@ -179,7 +179,7 @@ export const RideShareCard = forwardRef<View, {
 
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <BrandMark size={22} style={{ tintColor: WHITE }} />
-        <Text style={{ color: WHITE, fontSize: 15, fontFamily: "BricolageGrotesque_800ExtraBold" }}>Horsetrack</Text>
+        <Text style={{ color: WHITE, fontSize: 15, fontFamily: "Fraunces_600SemiBold" }}>Horsetrack</Text>
         <Text style={{ color: LIGHT_BLUE, fontSize: 12, marginLeft: "auto" }}>{codeLine ?? "horsetrack.fr"}</Text>
       </View>
     </View>
@@ -193,7 +193,7 @@ function Big({ label, value, small = false }: { label: string; value: string; sm
         {label}
       </Text>
       <Text
-        style={{ color: WHITE, fontSize: small ? 22 : 34, fontFamily: "BricolageGrotesque_800ExtraBold" }}
+        style={{ color: WHITE, fontSize: small ? 22 : 34, fontFamily: "Fraunces_600SemiBold" }}
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.5}

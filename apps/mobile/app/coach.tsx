@@ -27,7 +27,7 @@ import { ModalHeader } from "@/components/ModalHeader";
 import { ListSkeleton, Skeleton } from "@/components/Skeleton";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 const EXAMPLES = [
   t("C'est quand le prochain vermifuge ?"),

@@ -31,7 +31,7 @@ import { defaultInviteRole, inviteRoleAvailable } from "@/lib/shareRoles";
 import { ModalHeader } from "@/components/ModalHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 const ROLE_ICON: Record<CollaboratorRole, keyof typeof MaterialCommunityIcons.glyphMap> = {
   DEMI_PENSION: "handshake-outline",

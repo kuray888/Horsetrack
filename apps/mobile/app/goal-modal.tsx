@@ -18,7 +18,7 @@ import { KeyboardAvoider } from "@/components/KeyboardAvoider";
 import { ModalHeader } from "@/components/ModalHeader";
 import { sameDay, useDiscardGuard } from "@/components/useDiscardGuard";
 
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 /** Valeur locale au sélecteur de type, en plus des `RiderGoal` existants (cf.
  * garder les types existants) — même sentinelle `OTHER_OPTION` que
