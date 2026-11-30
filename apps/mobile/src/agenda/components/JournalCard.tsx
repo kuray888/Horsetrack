@@ -11,6 +11,7 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import { weatherIconName } from "@/lib/weatherForecast";
 import { JournalVideo } from "@/agenda/components/JournalVideo";
 import { CommentsButton } from "@/community/components/CommentsButton";
+import { BravoButton } from "@/community/components/BravoButton";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -126,6 +127,7 @@ export function JournalCard({
             {t("Ressenti : ")}{mood.label}
             {entry.weather ? ` · ${entry.weather.label}` : ""}
           </Text>
+          <BravoButton horseId={entry.horseId} targetType="journal" targetId={entry.id} author={entry} />
           <CommentsButton horseId={entry.horseId} targetType="journal" targetId={entry.id} />
           {readOnly ? null : (
             <View className="flex-row gap-2">

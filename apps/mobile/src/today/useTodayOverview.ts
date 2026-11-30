@@ -2,6 +2,8 @@ import { useEffect, useMemo } from "react";
 import { pushWidgetData } from "@/lib/widgetKit";
 import { buildWidgetData } from "@/lib/widgetData";
 import { coatArt, horseMood } from "@/horses/livingHorse";
+import { gestureDates } from "@/horses/gestures";
+import { useGestureLog } from "@/horses/gestureStore";
 import { LIVING_HORSE_ENABLED } from "@/lib/features";
 import { isSameDate } from "@/lib/dateFormat";
 import { ACTIVITY_META, type Appointment } from "@/agenda/store";
@@ -104,12 +106,19 @@ export function useTodayOverview({
   // Cheval vivant pour le widget « Mon cheval » (éteint avec la carte, cf.
   // lib/features.ts). Sans aucune activité, « calme » : le widget ne connaît
   // pas l'âge du cheval et ne doit jamais faire « attendre » un cheval neuf.
+  const gestureLog = useGestureLog();
   const livingWidget = useMemo(() => {
     if (!LIVING_HORSE_ENABLED || !horse) return null;
-    const r = horseMood({ horseId: horse.id, horseCreatedAt: null, sessions, appointments, journal, now: todayStart });
-    const lastActivity = r.daysSinceActivity === null ? null : new Date(todayStart.getTime() - r.daysSinceActivity * 86_400_000);
-    return { mood: r.daysSinceActivity === null ? "calme" : r.mood, coat: coatArt(horse.coat), streakWeeks: r.streakWeeks, lastActivity };
-  }, [horse, sessions, appointments, journal, todayStart]);
+    const r = horseMood({ horseId: horse.id, horseCreatedAt: null, sessions, appointments, journal, gestures: gestureDates(gestureLog, horse.id), now: todayStart });
+    // Le geste du jour sert de point de départ au widget, qui fait ensuite
+    // évoluer l'humeur seul si l'app n'est pas rouverte.
+    const lastActivity = r.gestureToday
+      ? todayStart
+      : r.daysSinceActivity === null
+        ? null
+        : new Date(todayStart.getTime() - r.daysSinceActivity * 86_400_000);
+    return { mood: r.daysSinceActivity === null && !r.gestureToday ? "calme" : r.mood, coat: coatArt(horse.coat), streakWeeks: r.streakWeeks, lastActivity };
+  }, [horse, sessions, appointments, journal, gestureLog, todayStart]);
 
   // Widget iOS : la séance du jour, la semaine, le prochain événement et le
   // nombre de points à surveiller — réécrit dès que l'un d'eux change

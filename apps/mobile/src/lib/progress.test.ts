@@ -77,7 +77,7 @@ describe("streakSummary : tout ce qu'on fait pour le cheval, fer porte-bonheur",
 
   it("une semaine vide isolée est sauvée par un fer porte-bonheur", () => {
     const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(2)), s(monday(3)), s(monday(4))], now });
-    expect(r).toEqual({ current: 5, best: 5, jokersInCurrent: 1 });
+    expect(r).toEqual({ current: 5, best: 5, jokersInCurrent: 1, jokerHolding: false });
   });
 
   it("deux semaines vides de suite arrêtent la série", () => {
@@ -117,6 +117,11 @@ describe("streakSummary : tout ce qu'on fait pour le cheval, fer porte-bonheur",
     const r = streakSummary({ horseId: "h1", sessions: [s(monday(2)), s(monday(3)), s(monday(4))], now });
     expect(r.current).toBe(4);
     expect(r.jokersInCurrent).toBe(1);
+    // Le fer tient la série : c'est le moment de le dire.
+    expect(r.jokerHolding).toBe(true);
+    // Une séance cette semaine : la série est gardée, plus rien à dire.
+    const kept = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(2)), s(monday(3)), s(monday(4))], now });
+    expect(kept.jokerHolding).toBe(false);
   });
 
   it("ignore les soins futurs et ceux d'un autre cheval", () => {
@@ -126,7 +131,7 @@ describe("streakSummary : tout ce qu'on fait pour le cheval, fer porte-bonheur",
       appointments: [care(new Date(2026, 10, 20)), care(monday(1), "veto", "h2")],
       now,
     });
-    expect(r).toEqual({ current: 0, best: 0, jokersInCurrent: 0 });
+    expect(r).toEqual({ current: 0, best: 0, jokersInCurrent: 0, jokerHolding: false });
   });
 
   it("traverse le changement d'heure (25 octobre 2026)", () => {

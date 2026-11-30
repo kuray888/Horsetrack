@@ -12,9 +12,15 @@ import { LIVING_ART } from "@/horses/livingArt";
 import { HORSE_COATS, OTHER_OPTION } from "@/onboarding/options";
 import { readJson, writeJson } from "@/lib/localStore";
 import { prefersReducedMotion } from "@/lib/motion";
-import { hapticSelection, hapticTap } from "@/lib/haptics";
+import { hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
+import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { useThemeColors } from "@/theme/ThemeProvider";
+import { GESTURE_KINDS, gestureDates, gestureToday, type GestureKind } from "@/horses/gestures";
+import { recordGesture, useGestureLog } from "@/horses/gestureStore";
+import { useHorseTeam } from "@/horses/team";
+import { useReceivedBravo, type ReceivedBravoView } from "@/community/useReceivedBravo";
 
 const FIRST_SEEN_KEY = "living_horse_first_seen_v1";
 /** Disque clair derrière le dessin, le même dans toutes les palettes : les
@@ -51,10 +57,15 @@ export function LivingHorseCard({ horse, hideAction = false }: { horse: Horse; h
     };
   }, [horse.id]);
 
+  const gestureLog = useGestureLog();
   const result = useMemo(
-    () => horseMood({ horseId: horse.id, horseCreatedAt: firstSeen, sessions, appointments, journal }),
-    [horse.id, firstSeen, sessions, appointments, journal]
+    () => horseMood({ horseId: horse.id, horseCreatedAt: firstSeen, sessions, appointments, journal, gestures: gestureDates(gestureLog, horse.id) }),
+    [horse.id, firstSeen, sessions, appointments, journal, gestureLog]
   );
+  const gesture = gestureToday(gestureLog, horse.id)?.kind ?? null;
+  // Plus d'une personne autour du cheval : la série est celle de l'équipe.
+  const team = useHorseTeam(horse.id).length > 1;
+  const bravo = useReceivedBravo(horse);
   const coat = coatArt(horse.coat);
   const ready = firstSeen !== null;
 
@@ -94,6 +105,14 @@ export function LivingHorseCard({ horse, hideAction = false }: { horse: Horse; h
       name={horse.name}
       coat={coat}
       result={result}
+      gesture={gesture}
+      team={team}
+      bravo={bravo}
+      onGesture={(kind) => {
+        if (!recordGesture(horse.id, kind)) return;
+        hapticSuccess();
+        track("living_horse_gesture", { kind, mood_before: result.mood });
+      }}
       onChooseCoat={canEditCoat && !horse.coat ? chooseCoat : undefined}
       onPlan={hideAction ? undefined : () => {
         track("living_horse_cta", { mood: result.mood });
@@ -108,17 +127,37 @@ export function LivingHorseView({
   name,
   coat,
   result,
+  gesture = null,
+  team = false,
+  bravo = null,
+  onGesture,
   onChooseCoat,
   onPlan,
 }: {
   name: string;
   coat: CoatArt;
   result: MoodResult;
+  /** Geste du jour déjà fait (cf. horses/gestures.ts). */
+  gesture?: GestureKind | null;
+  /** Cheval suivi à plusieurs : la série est celle de l'équipe. */
+  team?: boolean;
+  /** Dernier bravo reçu de l'équipe (cf. community/useReceivedBravo.ts). */
+  bravo?: ReceivedBravoView | null;
+  /** Absent : pas de geste du jour proposé. */
+  onGesture?: (kind: GestureKind) => void;
   onChooseCoat?: () => void;
   /** Absent : pas de bouton (l'Accueil propose déjà de planifier). */
   onPlan?: () => void;
 }) {
-  const { title, line, action } = moodText(result.mood, name, result.streakWeeks, result.daysSinceActivity);
+  const colors = useThemeColors();
+  const text = moodText(result.mood, name, result.streakWeeks, result.daysSinceActivity, team);
+  const title = gesture && result.gestureToday && result.mood === "content" && result.daysSinceActivity !== 0 ? gestureTitle(gesture, name) : text.title;
+  const line = result.jokerHolding
+    ? t("Un fer porte-bonheur tient ta série de {n} semaines : une séance, un soin ou un souvenir cette semaine la garde.", { n: result.streakWeeks })
+    : gesture && result.gestureToday && result.daysSinceActivity !== 0
+      ? t("Note aussi la séance ou le soin du jour : c'est ce qui fait la série.")
+      : text.line;
+  const action = text.action;
 
   // Petite respiration à chaque changement d'humeur (figée si « Réduire les animations »).
   const [scale] = useState(() => new Animated.Value(1));
@@ -146,6 +185,40 @@ export function LivingHorseView({
             </Text>
             <Text className="text-footnote text-muted">{line}</Text>
           </View>
+          {onGesture && !gesture ? (
+            <View className="flex-row flex-wrap gap-2 pt-1" accessibilityRole="toolbar">
+              {GESTURE_KINDS.map((kind) => (
+                <TouchableOpacity
+                  key={kind}
+                  onPress={() => onGesture(kind)}
+                  hitSlop={4}
+                  accessibilityRole="button"
+                  accessibilityLabel={GESTURE_META[kind].a11y(name)}
+                  className="flex-row items-center gap-1 rounded-full bg-highlight px-3 py-1"
+                >
+                  <MaterialCommunityIcons name={GESTURE_META[kind].icon} size={16} color={colors.primary} accessibilityElementsHidden />
+                  <Text className="text-footnote font-semibold text-text">{GESTURE_META[kind].label()}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : null}
+          {bravo ? (
+            <TouchableOpacity
+              onPress={() => {
+                hapticTap();
+                track("bravo_received_opened", { target: bravo.targetType });
+                bravo.dismiss();
+                router.push({ pathname: "/comments", params: { horseId: bravo.horseId, targetType: bravo.targetType, targetId: bravo.targetId } });
+              }}
+              accessibilityRole="button"
+              className="flex-row items-center gap-2 pt-1"
+            >
+              <MaterialCommunityIcons name="hand-clap" size={16} color={colors.accent} accessibilityElementsHidden />
+              <Text className="flex-1 text-footnote font-semibold text-text" numberOfLines={2}>
+                {bravoText(bravo)}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
           <View className="flex-row flex-wrap gap-x-4 gap-y-1 pt-1">
             {action && onPlan ? (
               <TouchableOpacity
@@ -176,13 +249,16 @@ function moodText(
   mood: HorseMood,
   name: string,
   streakWeeks: number,
-  daysSince: number | null
+  daysSince: number | null,
+  team: boolean
 ): { title: string; line: string; action: string | null } {
   switch (mood) {
     case "rayonnant":
       return {
         title: t("{name} rayonne", { name }),
-        line: t("{n} semaines d'affilée ensemble. Continuez comme ça.", { n: streakWeeks }),
+        line: team
+          ? t("{n} semaines d'affilée avec toute son équipe. Continuez comme ça.", { n: streakWeeks })
+          : t("{n} semaines d'affilée ensemble. Continuez comme ça.", { n: streakWeeks }),
         action: null,
       };
     case "content":
@@ -201,4 +277,31 @@ function moodText(
         action: t("Planifier une séance"),
       };
   }
+}
+
+type IconName = "carrot" | "brush" | "heart-outline";
+
+/** Gestes du jour : un toucher, un mot doux (sans accord de genre). */
+const GESTURE_META: Record<GestureKind, { icon: IconName; label: () => string; a11y: (name: string) => string }> = {
+  carotte: { icon: "carrot", label: () => t("Carotte"), a11y: (name) => t("Donner une carotte à {name}", { name }) },
+  pansage: { icon: "brush", label: () => t("Pansage"), a11y: (name) => t("Faire un pansage à {name}", { name }) },
+  calin: { icon: "heart-outline", label: () => t("Câlin"), a11y: (name) => t("Faire un câlin à {name}", { name }) },
+};
+
+function gestureTitle(kind: GestureKind, name: string): string {
+  switch (kind) {
+    case "carotte":
+      return t("{name} a croqué sa carotte", { name });
+    case "pansage":
+      return t("{name} brille après son pansage", { name });
+    case "calin":
+      return t("{name} a eu son câlin", { name });
+  }
+}
+
+function bravoText(b: ReceivedBravoView): string {
+  const what = b.targetType === "journal" ? t("ton souvenir") : t("ta séance");
+  return b.others > 0
+    ? t("{name} et {n} autre{s} t'ont dit bravo pour {what}", { name: b.name, n: b.others, s: b.others > 1 ? "s" : "", what })
+    : t("{name} t'a dit bravo pour {what}", { name: b.name, what });
 }

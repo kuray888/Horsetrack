@@ -33,6 +33,7 @@ import { ReferralNudgeCard } from "@/components/ReferralNudgeCard";
 import { PremiumNudge } from "@/subscription/PremiumNudge";
 import { FirstStepsCard, MonthlyRecapCard } from "@/components/EngagementCards";
 import { TrialRecapCard } from "@/subscription/TrialRecapCard";
+import { MemoryCard } from "@/agenda/components/MemoryCard";
 import { BillingIssueBanner } from "@/subscription/BillingIssueBanner";
 import { LivingHorseCard } from "@/horses/components/LivingHorseCard";
 import { LIVING_HORSE_ENABLED } from "@/lib/features";
@@ -469,6 +470,7 @@ function TodayScreen() {
       {/* Fin d'essai : les 3 derniers jours, ce que l'essai a apporté (cf.
           subscription/trialRecap.ts). */}
       <TrialRecapCard />
+      <MemoryCard />
       {horse ? (
         <MonthlyRecapCard horseId={horse.id} horseName={horse.name} sessions={sessions} appointments={appointments} />
       ) : null}

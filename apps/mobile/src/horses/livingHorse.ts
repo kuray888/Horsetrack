@@ -14,6 +14,11 @@ import { HEALTH_APPOINTMENT_TYPES, streakSummary } from "@/lib/progress";
  *   journal. Sur un cheval partagé, l'activité de toute l'équipe compte (les
  *   données synchronisées du cheval).
  * - Un cheval ajouté il y a moins de 7 jours n'est jamais « il t'attend ».
+ * - Le geste du jour (carotte, pansage, câlin : un toucher, cf.
+ *   horses/gestureStore.ts) le rend « content » pour la journée. Il ne
+ *   compte QUE pour l'humeur : ni la série, ni les badges, ni les stats
+ *   (gardé sur l'appareil, il ferait diverger la série d'un téléphone à
+ *   l'autre et se « farmerait » d'un toucher par semaine).
  */
 
 export type HorseMood = "rayonnant" | "content" | "calme" | "attend";
@@ -40,6 +45,11 @@ export type MoodResult = {
   streakWeeks: number;
   /** Jours depuis la dernière activité (null : jamais). */
   daysSinceActivity: number | null;
+  /** Un geste du jour a été fait aujourd'hui pour ce cheval. */
+  gestureToday: boolean;
+  /** Un fer porte-bonheur tient la série (semaine dernière vide) : une
+   * activité cette semaine la garde (cf. lib/progress.ts). */
+  jokerHolding: boolean;
 };
 
 export function horseMood(input: {
@@ -48,6 +58,8 @@ export function horseMood(input: {
   sessions: SessionLike[];
   appointments: AppointmentLike[];
   journal: JournalLike[];
+  /** Gestes du jour de CE cheval (dates). */
+  gestures?: Date[];
   now?: Date;
 }): MoodResult {
   const now = input.now ?? new Date();
@@ -65,7 +77,9 @@ export function horseMood(input: {
     ...memories.map((j) => startOfDay(j.date))
   );
   const daysSinceActivity = Number.isFinite(lastDay) ? Math.round((today - lastDay) / DAY_MS) : null;
-  const streakWeeks = streakSummary({ horseId: id, sessions: input.sessions, appointments: input.appointments, journal: input.journal, now }).current;
+  const streak = streakSummary({ horseId: id, sessions: input.sessions, appointments: input.appointments, journal: input.journal, now });
+  const streakWeeks = streak.current;
+  const gestureToday = (input.gestures ?? []).some((d) => startOfDay(d) === today);
 
   // Repos déclaré aujourd'hui ou hier : il se repose, c'est bien.
   const restedRecently = done.some((s) => s.activityType === "repos" && today - startOfDay(s.date) <= DAY_MS);
@@ -78,8 +92,11 @@ export function horseMood(input: {
   else if (daysSinceActivity !== null && daysSinceActivity <= 2) mood = "content";
   else if (daysSinceActivity === null ? !isNew : daysSinceActivity >= WAITING_AFTER_DAYS && !isNew) mood = "attend";
   else mood = "calme";
+  // Le geste du jour réveille un cheval qui attendait ou s'ennuyait (pas un
+  // jour de repos : se reposer est déjà une bonne humeur).
+  if (gestureToday && (mood === "attend" || (mood === "calme" && !restedRecently))) mood = "content";
 
-  return { mood, streakWeeks, daysSinceActivity };
+  return { mood, streakWeeks, daysSinceActivity, gestureToday, jokerHolding: streak.jokerHolding };
 }
 
 /** Robe saisie (champ libre `coat`, cf. HORSE_COATS) → dessin. */

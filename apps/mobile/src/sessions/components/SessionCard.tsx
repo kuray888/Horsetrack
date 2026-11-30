@@ -19,6 +19,7 @@ import { exportRideGpx } from "@/rides/exportRideGpx";
 import { hapticTap } from "@/lib/haptics";
 import { t } from "@/i18n";
 import { CommentsButton } from "@/community/components/CommentsButton";
+import { BravoButton } from "@/community/components/BravoButton";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -164,6 +165,7 @@ export function SessionCard({
             ) : null}
             {session.notes.trim() ? <Text className="text-sm leading-5 text-text">{session.notes}</Text> : null}
             {session.ride?.gps ? <RideDetails ride={session.ride} name={session.customActivityLabel || meta.label} sessionId={session.id} /> : null}
+            <BravoButton horseId={session.horseId} targetType="session" targetId={session.id} author={session} />
             <CommentsButton horseId={session.horseId} targetType="session" targetId={session.id} />
             {readOnly && canToggleDone ? (
               <>

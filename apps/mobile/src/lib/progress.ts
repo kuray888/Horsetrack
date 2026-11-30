@@ -62,6 +62,9 @@ export type StreakSummary = {
   best: number;
   /** Fers porte-bonheur utilisés dans la série en cours. */
   jokersInCurrent: number;
+  /** La semaine dernière était vide et un fer la sauve, mais seulement si
+   * cette semaine compte : le moment de le dire, sans dramatiser. */
+  jokerHolding: boolean;
 };
 
 function activeWeekKeys({ horseId, sessions, appointments = [], journal = [], now = new Date() }: StreakInput): Set<number> {
@@ -91,7 +94,7 @@ function activeWeekKeys({ horseId, sessions, appointments = [], journal = [], no
 export function streakSummary(input: StreakInput): StreakSummary {
   const now = input.now ?? new Date();
   const active = activeWeekKeys({ ...input, now });
-  if (active.size === 0) return { current: 0, best: 0, jokersInCurrent: 0 };
+  if (active.size === 0) return { current: 0, best: 0, jokersInCurrent: 0, jokerHolding: false };
   // Semaines (lundis) de la plus ancienne active à la semaine en cours. On
   // recalcule le lundi à chaque pas : un pas brut de 7 jours se décale aux
   // changements d'heure.
@@ -126,7 +129,8 @@ export function streakSummary(input: StreakInput): StreakSummary {
     run++;
     best = Math.max(best, run);
   }
-  return { current: run, best, jokersInCurrent: run > 0 ? jokers : 0 };
+  const jokerHolding = run > 0 && !isActive[last] && last > 0 && saved[last - 1];
+  return { current: run, best, jokersInCurrent: run > 0 ? jokers : 0, jokerHolding };
 }
 
 /** Série en cours (cf. streakSummary). */

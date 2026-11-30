@@ -16,3 +16,12 @@ export const PRO_ENABLED = false;
  * vérifier sur simulateur.
  */
 export const LIVING_HORSE_ENABLED = false || (__DEV__ && process.env.EXPO_PUBLIC_DEV_LIVING_HORSE === "1");
+
+/** « Bravo » sur les séances et souvenirs d'un cheval partagé, et bravos
+ * reçus sur la carte du cheval (cf. community/bravo.ts) : allumés avec le
+ * cheval vivant. */
+export const TEAM_BRAVO_ENABLED = LIVING_HORSE_ENABLED;
+
+/** Souvenirs « Il y a un an… » sur l'Accueil (cf. agenda/memories.ts) :
+ * allumés avec le cheval vivant. */
+export const MEMORIES_ENABLED = LIVING_HORSE_ENABLED;

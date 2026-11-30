@@ -1,4 +1,6 @@
 import { supabase } from "@/lib/supabase";
+import { parseServerDate } from "@/lib/serverDate";
+import { BRAVO_EMOJI } from "@/community/bravo";
 import { listCollaborators } from "@/lib/sharing";
 import { generateCommentId, type AuthorRole, type Comment, type Emoji, type Reaction, type TargetType } from "@/community/model";
 
@@ -157,4 +159,37 @@ export async function isHorseShared(horseId: string, sharedRole: string | null):
   const shared = list.some((c) => c.status === "ACCEPTED");
   sharedCache.set(horseId, shared);
   return shared;
+}
+
+/** Bravos (applaudissements) d'une séance ou d'un souvenir ; null si la lecture échoue. */
+export async function fetchBravos(horseId: string, targetType: TargetType, targetId: string): Promise<Reaction[] | null> {
+  const { data, error } = await supabase
+    .from("horse_reactions")
+    .select("id, userId, emoji, targetType, targetId")
+    .eq("horseId", horseId)
+    .eq("targetType", targetType)
+    .eq("targetId", targetId)
+    .eq("emoji", BRAVO_EMOJI);
+  if (error || !data) return null;
+  return data as Reaction[];
+}
+
+/** Bravos récents d'un cheval (cf. community/bravo.ts) ; null si la lecture échoue. */
+export async function fetchRecentBravos(horseId: string, since: Date): Promise<{ id: string; userId: string; targetType: TargetType; targetId: string; createdAt: Date }[] | null> {
+  const { data, error } = await supabase
+    .from("horse_reactions")
+    .select("id, userId, targetType, targetId, createdAt")
+    .eq("horseId", horseId)
+    .eq("emoji", BRAVO_EMOJI)
+    .gte("createdAt", since.toISOString())
+    .order("createdAt", { ascending: false })
+    .limit(50);
+  if (error || !data) return null;
+  return (data as { id: string; userId: string; targetType: string; targetId: string; createdAt: string }[]).map((r) => ({
+    id: r.id,
+    userId: r.userId,
+    targetType: r.targetType === "journal" ? "journal" : "session",
+    targetId: r.targetId,
+    createdAt: parseServerDate(r.createdAt),
+  }));
 }

@@ -48,6 +48,34 @@ describe("horseMood", () => {
   });
 });
 
+describe("geste du jour", () => {
+  const today = (h: number) => new Date(2026, 11, 10, h);
+  it("rend content pour la journée un cheval qui attendait", () => {
+    expect(horseMood({ ...base, gestures: [today(8)] })).toMatchObject({ mood: "content", gestureToday: true });
+    expect(horseMood({ ...base, sessions: [session(-3)], gestures: [today(8)] }).mood).toBe("content");
+  });
+  it("celui d'hier ne compte plus, et il ne touche ni la série ni les jours sans activité", () => {
+    const r = horseMood({ ...base, sessions: [session(-6)], gestures: [day(-1)] });
+    expect(r).toMatchObject({ mood: "attend", gestureToday: false, daysSinceActivity: 6, streakWeeks: 1 });
+    expect(horseMood({ ...base, sessions: [session(-6)], gestures: [today(8)] }).daysSinceActivity).toBe(6);
+  });
+  it("un jour de repos reste calme, un cheval rayonnant le reste", () => {
+    expect(horseMood({ ...base, sessions: [session(0, "repos")], gestures: [today(8)] }).mood).toBe("calme");
+    expect(horseMood({ ...base, sessions: [session(-14), session(-7), session(0)], gestures: [today(8)] }).mood).toBe("rayonnant");
+  });
+  it("compte toute la journée (le widget calcule à minuit)", () => {
+    expect(horseMood({ ...base, gestures: [today(18)], now: new Date(2026, 11, 10) }).gestureToday).toBe(true);
+  });
+});
+
+describe("fer porte-bonheur", () => {
+  it("signale la série tenue par un fer quand la semaine dernière est vide", () => {
+    // 3 semaines actives, semaine dernière (30 nov.) vide, rien cette semaine.
+    const sessions = [session(-17), session(-24), session(-31)];
+    expect(horseMood({ ...base, sessions })).toMatchObject({ jokerHolding: true, streakWeeks: 4 });
+  });
+});
+
 describe("coatArt", () => {
   it("relie la robe saisie au dessin, la plus proche pour les robes à motifs", () => {
     expect(coatArt("Bai")).toBe("bai");

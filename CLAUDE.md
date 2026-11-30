@@ -155,6 +155,19 @@ ajouter une sans la placer dans ce tableau :
   retour (14 à 60 jours sans rien noter, une fois par période) ; un e-mail
   par jour au plus, lien de désinscription obligatoire, éteint tant que
   `LIFECYCLE_EMAILS_ENABLED` ≠ "true".
+- Cheval vivant (1.5.0, éteint, `LIVING_HORSE_ENABLED`) : carte de l'Accueil
+  et widget « Mon cheval », humeur sans jamais de tristesse. Geste du jour
+  (`horses/gestures.ts`) : un toucher, compte pour l'humeur seulement (ni
+  série, ni badges, ni stats), aucune notification. Fer porte-bonheur : dit
+  sur la carte quand il tient la série (`jokerHolding`), jamais de « série
+  perdue ».
+- Souvenirs « Il y a un an… » (`agenda/memories.ts`, `MemoryCard`, même
+  interrupteur) : carte de l'Accueil (créneau `memory`), 1 à 5 ans jour pour
+  jour, ou un mois avec photo ; 3 jours par souvenir, plus jamais une fois
+  fermé ; respecte l'historique du gratuit resserré ; aucune notification.
+- Bravo (`community/bravo.ts`, même interrupteur) : applaudissement du fil
+  sur une séance ou un souvenir d'un cheval partagé ; le dernier reçu
+  (7 jours) s'affiche une fois sur la carte du cheval, aucune notification.
 - Planifier la prochaine (`sessions/nextSession.ts`) : dans le bandeau de la
   séance cochée seulement, et seulement si rien n'est prévu pour ce cheval.
 - Échec de paiement (`BillingIssueBanner`, webhook BILLING_ISSUE) : bandeau

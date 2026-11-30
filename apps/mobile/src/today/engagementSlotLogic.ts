@@ -12,16 +12,19 @@
  *    (subscription/trialRecap.ts) ; jamais en même temps que l'offre de
  *    retour (un compte en essai n'est pas un ancien abonné).
  * 2. Premiers pas — le premier succès d'un nouveau compte passe avant tout.
+ * 2 bis. Souvenir « Il y a un an… » (agenda/memories.ts) — 3 jours par
+ *    anniversaire, pas une relance : de la valeur, passe avant le reste.
  * 3. Bilan du mois — de la valeur, quelques jours en début de mois.
  * 4. Carte rappels — offre Premium liée à l'usage (soins notés).
  * 5. Parrainage — le moins urgent.
  */
-export type EngagementCardId = "winback" | "trial_recap" | "first_steps" | "monthly_recap" | "reminders_upsell" | "referral";
+export type EngagementCardId = "winback" | "trial_recap" | "first_steps" | "memory" | "monthly_recap" | "reminders_upsell" | "referral";
 
 export const ENGAGEMENT_PRIORITY: readonly EngagementCardId[] = [
   "winback",
   "trial_recap",
   "first_steps",
+  "memory",
   "monthly_recap",
   "reminders_upsell",
   "referral",
