@@ -139,6 +139,8 @@ describe("système de design", () => {
       "src/today/components/TodayHeader.tsx": 1,
       // AccentTitle (mot en italique) et sur-titre des étapes, en gras.
       "src/components/onboarding.tsx": 2,
+      // « Premium » en italique dans le titre du paywall.
+      "src/components/PaywallView.tsx": 1,
     });
   });
 

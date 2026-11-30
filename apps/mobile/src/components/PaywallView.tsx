@@ -314,17 +314,19 @@ export function PlanCard({
           selected ? "border-primary bg-highlight" : "border-border bg-surface"
         }`}
       >
-        <MaterialCommunityIcons
-          name={selected ? "radiobox-marked" : "radiobox-blank"}
-          size={22}
-          color={selected ? colors.primary : colors.textMuted}
-        />
+        <View
+          className={`h-6 w-6 items-center justify-center rounded-full border-2 ${
+            selected ? "border-primary bg-primary" : "border-border"
+          }`}
+        >
+          {selected ? <MaterialCommunityIcons name="check" size={16} color={colors.textOnPrimary} /> : null}
+        </View>
         <View className="flex-1 gap-1">
           <View className="flex-row flex-wrap items-center gap-2">
             <Text className="text-base font-bold text-text">{label}</Text>
             {badge ? (
-              <View className="rounded-full bg-primary px-2 py-1">
-                <Text className="text-caption font-bold text-on-primary">{badge}</Text>
+              <View className="rounded-full px-2 py-1" style={{ backgroundColor: colors.accent }}>
+                <Text className="text-caption font-bold uppercase text-on-primary">{badge}</Text>
               </View>
             ) : null}
           </View>
@@ -334,7 +336,7 @@ export function PlanCard({
         {price === null ? (
           <Skeleton width={84} height={20} />
         ) : (
-          <Text className="text-lg font-display-bold text-text">{price}</Text>
+          <Text className="text-title3 font-display text-text">{price}</Text>
         )}
       </TouchableOpacity>
     </Animated.View>
@@ -363,10 +365,15 @@ function TrialTimeline({ reminderAt, endAt, priceLine }: { reminderAt: Date | nu
       {steps.map((s, i) => (
         <View key={s.when} className="flex-row gap-3">
           <View className="items-center">
-            <View className="h-8 w-8 items-center justify-center rounded-full bg-highlight">
-              <MaterialCommunityIcons name={s.icon} size={16} color={colors.primary} />
+            {/* Charte Indigo Lin : de l'indigo (aujourd'hui) à la terracotta
+                (début de l'abonnement). */}
+            <View
+              className="h-9 w-9 items-center justify-center rounded-full"
+              style={{ backgroundColor: i === steps.length - 1 ? colors.accent : colors.primary }}
+            >
+              <MaterialCommunityIcons name={s.icon} size={16} color={colors.textOnPrimary} />
             </View>
-            {i < steps.length - 1 ? <View className="w-0.5 flex-1 bg-primary/25" style={{ minHeight: 14 }} /> : null}
+            {i < steps.length - 1 ? <View className="w-1 flex-1 rounded-full bg-primary/25" style={{ minHeight: 14 }} /> : null}
           </View>
           <View className={`flex-1 gap-1 ${i < steps.length - 1 ? "pb-3" : ""}`}>
             <Text className="text-sm font-bold text-text">{s.when}</Text>
@@ -800,7 +807,19 @@ export function PaywallView({
             ) : (
               <PaywallHero icon={copy.icon as IconName} photoUrl={heroPhotoUrl} />
             )}
-            <Text className="text-3xl font-display leading-tight tracking-tight text-text">{copy.title}</Text>
+            {/* « Premium » en italique terracotta quand le titre le nomme
+                (charte Indigo Lin). */}
+            <Text className="text-3xl font-display leading-tight tracking-tight text-text" accessibilityRole="header">
+              {copy.title.includes("Premium") ? (
+                <>
+                  {copy.title.slice(0, copy.title.indexOf("Premium"))}
+                  <Text className="font-display-italic text-accent">Premium</Text>
+                  {copy.title.slice(copy.title.indexOf("Premium") + "Premium".length)}
+                </>
+              ) : (
+                copy.title
+              )}
+            </Text>
             <Text className="text-base text-muted">{copy.subtitle}</Text>
           </View>
         </FadeInView>
