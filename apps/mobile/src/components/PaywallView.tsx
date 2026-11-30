@@ -359,7 +359,7 @@ function TrialTimeline({ reminderAt, endAt, priceLine }: { reminderAt: Date | nu
     },
   ];
   return (
-    <View className="gap-0 rounded-card bg-surface p-4">
+    <View className="gap-0 rounded-card border border-border bg-surface p-4">
       {steps.map((s, i) => (
         <View key={s.when} className="flex-row gap-3">
           <View className="items-center">

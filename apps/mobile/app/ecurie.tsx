@@ -86,7 +86,7 @@ function StableScreen() {
               onPress={() => router.push("/planning-semaine")}
               activeOpacity={0.85}
               accessibilityRole="button"
-              className="flex-row items-center gap-3 rounded-card bg-surface p-4"
+              className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
             >
               <MaterialCommunityIcons name="calendar-week" size={20} color={colors.primary} />
               <Text className="flex-1 text-sm font-semibold text-text">{t("Planning de la semaine : qui monte quoi, quand")}</Text>
@@ -98,7 +98,7 @@ function StableScreen() {
               onPress={() => router.push("/equipe")}
               activeOpacity={0.85}
               accessibilityRole="button"
-              className="flex-row items-center gap-3 rounded-card bg-surface p-4"
+              className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
             >
               <MaterialCommunityIcons name="account-group-outline" size={20} color={colors.primary} />
               <Text className="flex-1 text-sm font-semibold text-text">{t("Équipe : rôles, invitations, accès")}</Text>
@@ -110,7 +110,7 @@ function StableScreen() {
               onPress={() => router.push("/taches")}
               activeOpacity={0.85}
               accessibilityRole="button"
-              className="flex-row items-center gap-3 rounded-card bg-surface p-4"
+              className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
             >
               <MaterialCommunityIcons name="clipboard-check-outline" size={20} color={colors.primary} />
               <Text className="flex-1 text-sm font-semibold text-text">{t("Tâches du jour : qui fait quoi")}</Text>
@@ -136,7 +136,7 @@ function StableRow({ row }: { row: StableHorseRow }) {
       accessibilityRole="button"
       activeOpacity={0.85}
       onPress={() => router.push(`/horse/${row.horseId}`)}
-      className="gap-3 rounded-card bg-surface p-4 shadow-card"
+      className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
     >
       <View className="flex-row items-center gap-3">
         <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-highlight">

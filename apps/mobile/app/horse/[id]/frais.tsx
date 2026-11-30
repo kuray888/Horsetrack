@@ -185,7 +185,7 @@ function HorseFeesScreen() {
             </View>
           ) : null}
           {rows.map((f) => (
-            <View key={f.id} className="flex-row items-center gap-3 rounded-card bg-surface p-4">
+            <View key={f.id} className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4">
               <DoneCheckbox
                 checked={!!f.paidAt}
                 onToggle={() => {

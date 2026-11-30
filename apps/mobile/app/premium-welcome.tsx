@@ -134,7 +134,7 @@ export default function PremiumWelcome() {
                 key={a.key}
                 onPress={() => go(a.key, a.href)}
                 activeOpacity={0.85}
-                className="flex-row items-center gap-3 rounded-card bg-surface p-4 shadow-card"
+                className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
               >
                 <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
                   <MaterialCommunityIcons name={a.icon} size={20} color={colors.primary} />

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { CategoryAccent } from "@/components/CategoryAccent";
+import { categoryOfAppointment } from "@/theme/categories";
 import { Linking, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -19,7 +21,7 @@ import { t } from "@/i18n";
 import { useContacts } from "@/extras/store";
 import { contactForAppointment, telUrl } from "@/extras/model";
 
-const CARD = "rounded-card bg-surface p-5 shadow-card";
+const CARD = "rounded-card border border-border bg-surface p-4 shadow-card";
 const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
 
 export function AppointmentCard({
@@ -129,9 +131,7 @@ export function AppointmentCard({
       className={CARD}
     >
       <View className="flex-row items-center gap-3">
-        <View className={`h-11 w-11 items-center justify-center rounded-full ${meta.chip}`}>
-          <MaterialCommunityIcons name={meta.icon.name} size={20} color={meta.icon.color} />
-        </View>
+        <CategoryAccent category={categoryOfAppointment(appt.type)} icon={meta.icon.name} />
         <View className="flex-1 gap-0.5">
           <Text className="text-base font-bold text-text">{appt.title}</Text>
           <View className="flex-row items-center gap-1">

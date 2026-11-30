@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { WeekStrip } from "@/planning/components/WeekStrip";
+import { weekStripDays } from "@/planning/weekStrip";
 import { ActionSheetIOS, Alert, Platform, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
@@ -411,6 +413,7 @@ function PlanningScreen() {
     [horseSessions, horseAppointments]
   );
   const filteredEvents = useMemo(() => filterUnifiedEvents(unifiedEvents, filter), [unifiedEvents, filter]);
+  const weekStrip = useMemo(() => weekStripDays(filteredEvents, new Date()), [filteredEvents]);
 
   // Vue mensuelle (cf. MonthGrid) : regroupe les événements déjà filtrés par
   // jour pour poser les puces de la grille et la liste du jour sélectionné —
@@ -1045,7 +1048,7 @@ function PlanningScreen() {
           onPress={() => router.push("/planning-semaine")}
           activeOpacity={0.85}
           accessibilityRole="button"
-          className="flex-row items-center gap-3 rounded-card bg-surface p-4"
+          className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
         >
           <MaterialCommunityIcons name="calendar-week" size={20} color={colors.primary} />
           <Text className="flex-1 text-sm font-semibold text-text">
@@ -1077,7 +1080,7 @@ function PlanningScreen() {
 
       <FadeInView delay={20}>
         {/* Sélecteur segmenté pleine largeur, 44 pt de haut (cible iOS). */}
-        <View className="flex-row gap-1 rounded-full bg-surface p-1" accessibilityRole="tablist">
+        <View className="flex-row gap-1 rounded-full bg-highlight p-1" accessibilityRole="tablist">
           {(["list", "month"] as const).map((mode) => (
             <TouchableOpacity
               key={mode}
@@ -1088,15 +1091,29 @@ function PlanningScreen() {
               activeOpacity={0.85}
               accessibilityRole="tab"
               accessibilityState={{ selected: viewMode === mode }}
-              className={`min-h-9 flex-1 items-center justify-center rounded-full ${viewMode === mode ? "bg-primary" : ""}`}
+              className={`min-h-9 flex-1 items-center justify-center rounded-full ${viewMode === mode ? "bg-surface shadow-card" : ""}`}
             >
-              <Text className={`text-subhead font-semibold ${viewMode === mode ? "text-on-primary" : "text-muted"}`}>
+              <Text className={`text-subhead font-semibold ${viewMode === mode ? "text-text" : "text-muted"}`}>
                 {mode === "list" ? t("Liste") : t("Mois")}
               </Text>
             </TouchableOpacity>
           ))}
         </View>
       </FadeInView>
+
+      {/* Bandeau de la semaine (charte Indigo Lin) : un coup d'œil sur les
+          7 jours ; un toucher ouvre le jour dans la vue Mois. */}
+      {viewMode === "list" ? (
+        <FadeInView delay={30}>
+          <WeekStrip
+            days={weekStrip}
+            onSelectDay={(d) => {
+              setSelectedDay(d);
+              setViewMode("month");
+            }}
+          />
+        </FadeInView>
+      ) : null}
 
       {/* Bilan de la semaine : seulement sans filtre de type, il compte
           toutes les séances et se répétait au-dessus d'une liste filtrée. */}

@@ -32,7 +32,7 @@ export function OlderHistoryCard({
 
   if (hiddenCount <= 0) return null;
   return (
-    <View className="items-center gap-3 rounded-card bg-surface p-5 shadow-card">
+    <View className="items-center gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
       <View className="h-11 w-11 items-center justify-center rounded-full bg-highlight" accessible={false}>
         <MaterialCommunityIcons name="history" size={20} color={colors.primary} />
       </View>

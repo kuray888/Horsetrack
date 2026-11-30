@@ -79,7 +79,7 @@ export function TrialRecapCard() {
 
   return (
     <FadeInView delay={40}>
-      <View className="gap-3 rounded-card bg-surface p-5 shadow-card">
+      <View className="gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
         <View className="flex-row items-start gap-2">
           <View className="flex-1 gap-1">
             <Text className="text-caption font-bold uppercase tracking-wide text-link">{t("Ton mois Premium")}</Text>

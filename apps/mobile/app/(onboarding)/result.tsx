@@ -177,7 +177,7 @@ export default function Result() {
         </View>
 
         <FadeInView delay={200}>
-          <View className="gap-4 rounded-card bg-surface p-5 shadow-card">
+          <View className="gap-4 rounded-card border border-border bg-surface p-5 shadow-card">
             <View className="flex-row items-center gap-4">
               <View className="h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-highlight">
                 {primary?.photoUrl ? (
@@ -224,7 +224,7 @@ export default function Result() {
         {/* Progression courte : la dernière case à cocher est le compte, juste
             après — l'envie de finir pousse à le créer. */}
         <FadeInView delay={340}>
-          <View className="gap-3 rounded-card bg-surface p-5" testID="result-progress">
+          <View className="gap-3 rounded-card border border-border bg-surface p-5" testID="result-progress">
             <View className="gap-2">
               <Text className="text-footnote font-bold uppercase tracking-wide text-link">
                 {t("Ton écurie · {done} sur 3", { done: doneCount })}

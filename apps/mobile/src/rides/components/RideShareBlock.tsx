@@ -293,7 +293,7 @@ export function RideShareBlock({
       </TouchableOpacity>
 
       {sessionId && ride.gps ? (
-        <View className="gap-3 self-stretch rounded-card bg-surface p-5 shadow-card">
+        <View className="gap-3 self-stretch rounded-card border border-border bg-surface p-5 shadow-card">
           <Text className="text-body font-semibold text-text">{t("Lien à partager")}</Text>
           <Text className="text-footnote text-muted">
             {link

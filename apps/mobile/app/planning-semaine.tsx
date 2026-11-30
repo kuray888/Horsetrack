@@ -138,7 +138,7 @@ export default function WeekPlanningScreen() {
     const canSkip = fromSlot && !item.completed && can(role, "manage_planning");
     const meta = ACTIVITY_META[item.activityType];
     return (
-      <View key={item.id} className="flex-row items-center gap-3 rounded-card bg-surface p-4">
+      <View key={item.id} className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4">
         <View className={`h-10 w-10 items-center justify-center rounded-full ${meta.chip}`}>
           <MaterialCommunityIcons name={meta.icon} size={18} color={meta.tint} />
         </View>
@@ -251,7 +251,7 @@ export default function WeekPlanningScreen() {
         onPress={() => router.push("/taches")}
         activeOpacity={0.85}
         accessibilityRole="button"
-        className="flex-row items-center gap-3 rounded-card bg-surface p-4"
+        className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
       >
         <MaterialCommunityIcons name="clipboard-check-outline" size={20} color={colors.primary} />
         <Text className="flex-1 text-sm font-semibold text-text">{t("Tâches du jour : qui fait quoi")}</Text>

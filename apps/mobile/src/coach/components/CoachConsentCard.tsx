@@ -30,7 +30,7 @@ export function CoachConsentCard({ onDecline }: { onDecline?: () => void }) {
   }
 
   return (
-    <View className="gap-3 rounded-card bg-surface p-5 shadow-card" testID="coach-consent">
+    <View className="gap-3 rounded-card border border-border bg-surface p-5 shadow-card" testID="coach-consent">
       <View className="flex-row items-center gap-2">
         <MaterialCommunityIcons name="shield-check-outline" size={20} color={colors.primary} />
         <Text className="flex-1 text-lg font-bold text-text" accessibilityRole="header">

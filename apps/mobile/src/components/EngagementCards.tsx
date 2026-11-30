@@ -98,7 +98,7 @@ export function FirstStepsCard({
 
   return (
     <FadeInView delay={57}>
-      <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
+      <View className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card">
         <View className="flex-row items-center gap-2">
           <Text className="flex-1 text-sm font-bold uppercase tracking-wide text-link">
             {t("Premiers pas · ")}{doneCount}/{steps.length}

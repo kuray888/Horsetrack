@@ -116,7 +116,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
 
   return (
     <FadeInView delay={90}>
-      <View className="gap-3 rounded-card bg-surface p-5 shadow-card">
+      <View className="gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
         <View className="flex-row items-center gap-2">
           <View className="h-8 w-8 items-center justify-center rounded-full bg-highlight">
             <MaterialCommunityIcons name="lightbulb-on-outline" size={17} color={colors.primary} />

@@ -243,7 +243,7 @@ export default function ShareHorseModal() {
             onPress={() => router.push("/equipe")}
             activeOpacity={0.85}
             accessibilityRole="button"
-            className="flex-row items-center gap-3 rounded-card bg-surface p-4"
+            className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
           >
             <MaterialCommunityIcons name="account-group-outline" size={20} color={colors.primary} />
             <Text className="flex-1 text-sm font-semibold text-text">{t("Gérer l'équipe de tous tes chevaux")}</Text>

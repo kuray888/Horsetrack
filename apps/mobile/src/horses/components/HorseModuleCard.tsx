@@ -68,7 +68,7 @@ export function HorseModuleTile({
         onPressIn={onPressIn}
         onPressOut={onPressOut}
         testID={testID}
-        className="min-h-[128px] flex-1 justify-between gap-3 rounded-card bg-surface p-4 shadow-card"
+        className="min-h-[128px] flex-1 justify-between gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
       >
         <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
           <MaterialCommunityIcons name={icon} size={20} color={iconColor} />
@@ -144,7 +144,7 @@ export function HorseModuleGroup({ title, children }: { title: string; children:
   return (
     <View className="gap-2">
       <GroupLabel className="px-1">{title}</GroupLabel>
-      <View className="rounded-card bg-surface px-4 shadow-card">
+      <View className="rounded-card border border-border bg-surface px-4 shadow-card">
         {items.map((child, i) => (
           <Fragment key={i}>
             {i > 0 ? <View className="ml-11 border-t border-border" /> : null}

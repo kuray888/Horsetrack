@@ -57,7 +57,7 @@ export function WeatherForecastStrip({ hideSetup = false }: {
         onPress={() => void enable()}
         activeOpacity={0.85}
         accessibilityRole="button"
-        className="flex-row items-center gap-3 rounded-card bg-surface p-4 shadow-card"
+        className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
       >
         <MaterialCommunityIcons name="weather-partly-cloudy" size={24} color={colors.primary} accessibilityElementsHidden />
         <View className="flex-1 gap-1">
@@ -95,7 +95,7 @@ export function WeatherForecastStrip({ hideSetup = false }: {
                   tempMinC: day.tempMinC,
                 })
           }
-          className="w-[72px] items-center gap-1 rounded-card bg-surface p-3 shadow-card"
+          className="w-[72px] items-center gap-1 rounded-card border border-border bg-surface p-3 shadow-card"
         >
           <Text className="text-xs font-semibold text-muted" numberOfLines={1}>
             {dayLabel(day.date, i)}
@@ -118,7 +118,7 @@ export function WeatherForecastStrip({ hideSetup = false }: {
           compte gratuit voit qu'il existe et peut l'ouvrir ; les alertes
           ci-dessous restent gratuites (sécurité du cheval). */}
       {rideWindow && isActiveOrTrialing ? (
-        <View className="flex-row items-center gap-3 rounded-card bg-surface px-4 py-3 shadow-card">
+        <View className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card">
           <MaterialCommunityIcons name="horse-variant" size={20} color={colors.primary} accessibilityElementsHidden />
           <Text className="flex-1 text-subhead text-text">
             {t("Pour monter aujourd'hui : {from} – {to}, jusqu'à {temp}°", {
@@ -134,7 +134,7 @@ export function WeatherForecastStrip({ hideSetup = false }: {
           activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel={t("Voir le meilleur moment pour monter aujourd'hui, avec Premium")}
-          className="flex-row items-center gap-3 rounded-card bg-surface px-4 py-3 shadow-card"
+          className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card"
         >
           <MaterialCommunityIcons name="horse-variant" size={20} color={colors.primary} accessibilityElementsHidden />
           <Text className="flex-1 text-subhead text-text">{t("Le meilleur moment pour monter aujourd'hui")}</Text>

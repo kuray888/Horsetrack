@@ -89,7 +89,7 @@ export function SyncStatusBanners({
           lib/writeConflicts.ts). */}
       {conflictSync > 0 ? (
         <FadeInView delay={60}>
-          <View className="flex-row items-center gap-3 rounded-card bg-surface p-4">
+          <View className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4">
             <MaterialCommunityIcons name="sync-alert" size={18} color={colors.primary} />
             <Text className="flex-1 text-sm text-text">
               {conflictSync === 1

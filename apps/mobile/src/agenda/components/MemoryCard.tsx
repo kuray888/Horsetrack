@@ -87,7 +87,7 @@ export function MemoryCard() {
           track("memory_opened", { years: memory.years, months: memory.months });
           router.navigate({ pathname: "/(tabs)/journal", params: horse ? { horse: horse.id } : {} });
         }}
-        className="gap-3 rounded-card bg-surface p-4 shadow-card"
+        className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
       >
         <View className="flex-row items-start gap-2">
           <View className="flex-1 gap-1">

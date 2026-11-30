@@ -35,7 +35,7 @@ export function TodoCard({ horseId, horseName }: { horseId?: string; horseName?:
   const seeAll = () => router.push({ pathname: "/a-faire", params: horseId ? { horseId } : {} });
 
   return (
-    <View className="gap-2 rounded-card bg-surface p-5 shadow-card">
+    <View className="gap-2 rounded-card border border-border bg-surface p-5 shadow-card">
       <SectionHeader
         title={t("À faire")}
         action={

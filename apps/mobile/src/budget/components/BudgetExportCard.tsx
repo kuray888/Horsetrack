@@ -59,7 +59,7 @@ export function BudgetExportCard({ horseName, expenses }: { horseName: string; e
 
   return (
     <Locked message={t("Exporte tes dépenses de l'année en PDF ou en tableur")} placement="budget" feature="budget_export">
-      <View className="gap-3 rounded-card bg-surface p-5 shadow-card">
+      <View className="gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
         <Text className="text-base font-semibold text-text">{t("Exporter les dépenses")}</Text>
         <View className="flex-row items-center justify-between">
           <TouchableOpacity

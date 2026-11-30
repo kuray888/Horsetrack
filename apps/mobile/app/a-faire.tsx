@@ -75,7 +75,7 @@ export default function TodoListScreen() {
         <ListSkeleton rows={4} />
       ) : open.length === 0 && done.length === 0 ? (
         <FadeInView delay={60}>
-          <View className="items-center gap-4 rounded-card bg-surface p-5 shadow-card">
+          <View className="items-center gap-4 rounded-card border border-border bg-surface p-5 shadow-card">
             <MaterialCommunityIcons name="checkbox-marked-circle-outline" size={28} color={colors.textMuted} />
             <Text className="text-center text-subhead text-muted">
               {t("Rien à faire pour l'instant. Une tâche peut viser un cheval, plusieurs, ou personne : elle est alors pour toi.")}

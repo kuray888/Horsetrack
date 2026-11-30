@@ -9,6 +9,8 @@ import { colors as staticColors } from "@/theme/colors";
 import { usePressScale } from "@/hooks/usePressScale";
 import { formatDate } from "@/lib/dateFormat";
 import { ACTIVITY_META } from "@/agenda/store";
+import { CategoryAccent } from "@/components/CategoryAccent";
+import { categoryOfSession } from "@/theme/categories";
 import type { IconSpec } from "@/components/FormChips";
 import type { SessionIntensity, TrainingSession } from "@/sessions/store";
 import type { SessionRide } from "@/rides/types";
@@ -22,7 +24,7 @@ import { t } from "@/i18n";
 import { CommentsButton } from "@/community/components/CommentsButton";
 import { BravoButton } from "@/community/components/BravoButton";
 
-const CARD = "rounded-card bg-surface p-5 shadow-card";
+const CARD = "rounded-card border border-border bg-surface p-4 shadow-card";
 
 export const INTENSITY_META: Record<SessionIntensity, { label: string; icon: IconSpec }> = {
   low: { label: t("Légère"), icon: { name: "circle", color: staticColors.success } },
@@ -108,13 +110,7 @@ export function SessionCard({
         <View className="flex-row items-center gap-3">
           {/* Le type d'activité reste lisible une fois la séance faite :
               la coche verte vit désormais dans la case à droite. */}
-          <View
-            className={`h-11 w-11 items-center justify-center rounded-full ${meta.chip} ${
-              session.completed ? "opacity-50" : ""
-            }`}
-          >
-            <MaterialCommunityIcons name={meta.icon} size={20} color={meta.tint} />
-          </View>
+          <CategoryAccent category={categoryOfSession(session.activityType)} icon={meta.icon} dimmed={session.completed} />
           <View className="flex-1 gap-0.5">
             <Text className={`text-base font-bold ${session.completed ? "text-muted line-through" : "text-text"}`}>
               {session.customActivityLabel || meta.label}

@@ -2798,4 +2798,5 @@ export const EN: Record<string, string> = {
   "Prochain soin : {label}, {when}": "Next care: {label}, {when}",
   "Dernière séance": "Last session",
   "Dernière séance : {label}, {when}": "Last session: {label}, {when}",
+  "{day} {n}, {count} événement(s)": "{day} {n}, {count} event(s)",
 };

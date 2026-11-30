@@ -38,7 +38,7 @@ export default function RideShareScreen() {
             sessionId={session.id}
           />
         ) : (
-          <View className="items-center gap-3 rounded-card bg-surface p-5 shadow-card">
+          <View className="items-center gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
             <MaterialCommunityIcons name="map-marker-off-outline" size={28} color={colors.textMuted} />
             <Text className="text-center text-subhead text-muted">{t("Cette séance n'a pas de parcours à partager.")}</Text>
           </View>
