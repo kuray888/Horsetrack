@@ -42,6 +42,7 @@ export default function DisciplineStep() {
       stepId="discipline"
       step={1}
       total={TOTAL_STEPS}
+      overline={t("Toi")}
       title={t("Ta discipline principale ?")}
       subtitle={t("Celle que tu pratiques le plus souvent.")}
       ctaDisabled={!rider.mainDiscipline}

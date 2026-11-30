@@ -31,7 +31,9 @@ export default function NeedsStep() {
       stepId="needs"
       step={3}
       total={TOTAL_STEPS}
+      overline={t("Ton suivi")}
       title={t("Qu'est-ce que tu veux suivre pour {name} ?", { name })}
+      titleAccent={name}
       subtitle={t("Choisis tout ce qui compte pour toi.")}
       ctaDisabled={needs.length === 0}
       onNext={() => next(false)}

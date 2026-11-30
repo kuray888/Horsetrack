@@ -135,7 +135,11 @@ describe("système de design", () => {
     // Exception : le mot en italique d'un titre (charte Indigo Lin,
     // font-display-italic) ; AA dans la palette par défaut, et le nom du
     // cheval figure aussi sur sa photo juste à côté.
-    expectWithin(count(/\btext-accent\b/g), { "src/today/components/TodayHeader.tsx": 1 });
+    expectWithin(count(/\btext-accent\b/g), {
+      "src/today/components/TodayHeader.tsx": 1,
+      // AccentTitle (mot en italique) et sur-titre des étapes, en gras.
+      "src/components/onboarding.tsx": 2,
+    });
   });
 
   it("un seul text-3xl par écran", () => {

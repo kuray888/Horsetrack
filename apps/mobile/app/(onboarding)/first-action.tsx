@@ -207,7 +207,9 @@ export default function FirstAction() {
       stepId="first_action"
       step={4}
       total={TOTAL_STEPS}
+      overline={t("Première action")}
       title={t("Que veux-tu noter pour {name} ?", { name })}
+      titleAccent={name}
       subtitle={t("Un premier rendez-vous, et Horsetrack s'occupe du reste.")}
       ctaLabel={
         saving

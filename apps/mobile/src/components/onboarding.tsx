@@ -1,4 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
+import { useThemeColors } from "@/theme/ThemeProvider";
+import { IconChip } from "@/components/IconChip";
 import { Animated, KeyboardAvoidingView, Platform, View, TouchableOpacity, ScrollView } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -36,6 +38,29 @@ export function ProgressBar({ step, total }: { step: number; total: number }) {
   );
 }
 
+/** Progression de l'onboarding (charte Indigo Lin) : un segment par étape,
+ * les étapes faites en indigo, et « 2/5 » à droite. Au-delà de 8 étapes, la
+ * barre continue (des segments trop fins ne se lisent plus). */
+function StepProgress({ step, total }: { step: number; total: number }) {
+  if (total > 8 || total < 1) return <ProgressBar step={step} total={total} />;
+  return (
+    <View
+      className="flex-row items-center gap-3"
+      accessible
+      accessibilityLabel={t("Étape {step} sur {total}", { step, total })}
+    >
+      <View className="flex-1 flex-row gap-1">
+        {Array.from({ length: total }, (_, i) => (
+          <View key={i} className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-primary" : "bg-highlight"}`} />
+        ))}
+      </View>
+      <Text className="font-display text-footnote text-muted">
+        {step}/{total}
+      </Text>
+    </View>
+  );
+}
+
 /**
  * Coque standard d'un écran d'onboarding : safe-area, bouton retour, progression,
  * titre/sous-titre, contenu défilant, et un CTA principal collé en bas.
@@ -45,6 +70,8 @@ export function OnboardingShell({
   step,
   total,
   title,
+  titleAccent,
+  overline,
   subtitle,
   children,
   ctaLabel = t("Continuer"),
@@ -62,6 +89,11 @@ export function OnboardingShell({
   step: number;
   total: number;
   title: string;
+  /** Mot du titre mis en avant (charte : italique terracotta), ex. le nom
+   * du cheval dans « Quelle est la robe de Gatsby ? ». */
+  titleAccent?: string | null;
+  /** Petit sur-titre en majuscules au-dessus du titre (« Ton cheval »). */
+  overline?: string;
   subtitle?: string;
   children: ReactNode;
   ctaLabel?: string;
@@ -74,6 +106,7 @@ export function OnboardingShell({
   onSecondary?: () => void;
   ctaTestID?: string;
 }) {
+  const tc = useThemeColors();
   // Un double toucher sur « Retour » dépilait deux écrans d'un coup.
   const lastBack = useRef(0);
   function goBack() {
@@ -93,12 +126,18 @@ export function OnboardingShell({
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <View className="flex-row items-center gap-3 px-5 pt-2">
         {canGoBack && router.canGoBack() ? (
-          <TouchableOpacity onPress={goBack} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("Retour")}>
-            <MaterialCommunityIcons name="chevron-left" size={28} color={colors.textMuted} />
+          <TouchableOpacity
+            onPress={goBack}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t("Retour")}
+            className="h-10 w-10 items-center justify-center rounded-full border border-border bg-surface"
+          >
+            <MaterialCommunityIcons name="chevron-left" size={24} color={tc.text} />
           </TouchableOpacity>
         ) : null}
         <View className="flex-1">
-          <ProgressBar step={step} total={total} />
+          <StepProgress step={step} total={total} />
         </View>
       </View>
 
@@ -112,9 +151,10 @@ export function OnboardingShell({
         >
           <FadeInView>
             <View className="gap-2">
-              <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-                {title}
-              </Text>
+              {overline ? (
+                <Text className="text-footnote font-bold uppercase tracking-widest text-accent">{overline}</Text>
+              ) : null}
+              <AccentTitle title={title} accent={titleAccent} />
               {subtitle ? <Text className="text-base text-muted">{subtitle}</Text> : null}
             </View>
           </FadeInView>
@@ -134,6 +174,25 @@ export function OnboardingShell({
       </KeyboardAvoidingView>
       <PickerOverlaySlot />
     </SafeAreaView>
+  );
+}
+
+/** Titre Fraunces avec, s'il apparaît dans le titre, un mot en italique
+ * terracotta (charte Indigo Lin, `HTAccentTitle`). */
+export function AccentTitle({ title, accent }: { title: string; accent?: string | null }) {
+  const at = accent ? title.indexOf(accent) : -1;
+  return (
+    <Text className="text-title1 font-display tracking-tight text-text" accessibilityRole="header">
+      {at < 0 || !accent ? (
+        title
+      ) : (
+        <>
+          {title.slice(0, at)}
+          <Text className="font-display-italic text-accent">{accent}</Text>
+          {title.slice(at + accent.length)}
+        </>
+      )}
+    </Text>
   );
 }
 
@@ -192,6 +251,7 @@ export function OptionCard({
   /** Choix multiple : lu par VoiceOver comme une case à cocher. */
   multiple?: boolean;
 }) {
+  const tc = useThemeColors();
   const { scale, onPressIn, onPressOut } = usePressScale();
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
@@ -203,21 +263,23 @@ export function OptionCard({
         accessibilityLabel={label}
         accessibilityRole={multiple ? "checkbox" : "button"}
         accessibilityState={multiple ? { checked: selected } : { selected }}
-        className={`flex-row items-center gap-3 rounded-card border p-4 ${
-          selected ? "border-primary bg-highlight" : "border-border bg-surface"
+        className={`flex-row items-center gap-3 rounded-card p-4 ${
+          selected ? "border-2 border-primary bg-highlight" : "border border-border bg-surface"
         }`}
       >
         {icon ? (
-          <View className="h-9 w-9 items-center justify-center rounded-full bg-background" importantForAccessibility="no">
-            <MaterialCommunityIcons name={icon.name} size={18} color={icon.color} accessibilityElementsHidden />
+          <View importantForAccessibility="no-hide-descendants">
+            <IconChip name={icon.name} color={icon.color} size={36} />
           </View>
         ) : null}
-        <Text
-          className={`flex-1 text-base font-semibold ${selected ? "text-primary" : "text-text"}`}
+        <Text className="flex-1 text-base font-semibold text-text">{label}</Text>
+        <View
+          className={`h-6 w-6 items-center justify-center rounded-full border-2 ${
+            selected ? "border-primary bg-primary" : "border-border"
+          }`}
         >
-          {label}
-        </Text>
-        {selected ? <MaterialCommunityIcons name="check-circle" size={20} color={colors.primary} /> : null}
+          {selected ? <MaterialCommunityIcons name="check" size={16} color={tc.textOnPrimary} /> : null}
+        </View>
       </TouchableOpacity>
     </Animated.View>
   );

@@ -39,6 +39,7 @@ export default function HorseBasics() {
       stepId="horse_basics"
       step={2}
       total={TOTAL_STEPS}
+      overline={t("Ton cheval")}
       title={t("Comment s'appelle ton cheval ?")}
       subtitle={t("Le reste de sa fiche se complète quand tu veux.")}
       ctaDisabled={!canContinue}

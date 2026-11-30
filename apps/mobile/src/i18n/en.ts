@@ -2799,4 +2799,7 @@ export const EN: Record<string, string> = {
   "Dernière séance": "Last session",
   "Dernière séance : {label}, {when}": "Last session: {label}, {when}",
   "{day} {n}, {count} événement(s)": "{day} {n}, {count} event(s)",
+  "Première action": "First step",
+  "Ton suivi": "Your tracking",
+  "Étape {step} sur {total}": "Step {step} of {total}",
 };
