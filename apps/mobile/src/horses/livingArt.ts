@@ -1,5 +1,7 @@
 /* Généré : dessins du cheval vivant (assets/living), humeur × robe. */
 import type { CoatArt, HorseMood, NeoCoat } from "@/horses/livingHorse";
+import { NEO_FILES } from "@/horses/neoArtIndex";
+import { neoArtKey } from "@/horses/neoArtKey";
 
 export const LIVING_ART: Record<HorseMood, Record<CoatArt, number>> = {
   rayonnant: {
@@ -40,42 +42,11 @@ export const LIVING_ART: Record<HorseMood, Record<CoatArt, number>> = {
   },
 };
 
-/** Illustrations « néo » (décision du 2026-11-30) : une pose par robe pour
- * l'instant, fond nuit incrusté (= colors.night) ; les 4 humeurs viendront
- * en poses dédiées. */
-export const NEO_ART: Record<NeoCoat, number> = {
-  bai: require("../../assets/living/neo/bai.jpg"),
-  bai_brun: require("../../assets/living/neo/bai_brun.jpg"),
-  alezan: require("../../assets/living/neo/alezan.jpg"),
-  alezan_crins_laves: require("../../assets/living/neo/alezan_crins_laves.jpg"),
-  noir: require("../../assets/living/neo/noir.jpg"),
-  gris: require("../../assets/living/neo/gris.jpg"),
-  gris_pommele: require("../../assets/living/neo/gris_pommele.jpg"),
-  isabelle: require("../../assets/living/neo/isabelle.jpg"),
-  palomino: require("../../assets/living/neo/palomino.jpg"),
-  pie: require("../../assets/living/neo/pie.jpg"),
-  appaloosa: require("../../assets/living/neo/appaloosa.jpg"),
-  rouan: require("../../assets/living/neo/rouan.jpg"),
-};
+/** Illustrations « néo » de l'index généré (cf. horses/neoArtKey.ts). */
+const NEO_KEYS: ReadonlySet<string> = new Set(Object.keys(NEO_FILES));
 
-/** Fond de la carte : une bande prise au bord de CHAQUE dessin, étirée.
- * Une image et non une couleur : iOS ne rend pas un aplat et une photo de
- * la même façon (l'aplat sortait plus clair, le dessin se voyait dans un
- * cadre), et le fond varie un peu d'une robe à l'autre. */
-export const NEO_BACKDROP: Record<NeoCoat, number> = {
-  bai: require("../../assets/living/neo/fonds/bai.jpg"),
-  bai_brun: require("../../assets/living/neo/fonds/bai_brun.jpg"),
-  alezan: require("../../assets/living/neo/fonds/alezan.jpg"),
-  alezan_crins_laves: require("../../assets/living/neo/fonds/alezan_crins_laves.jpg"),
-  noir: require("../../assets/living/neo/fonds/noir.jpg"),
-  gris: require("../../assets/living/neo/fonds/gris.jpg"),
-  gris_pommele: require("../../assets/living/neo/fonds/gris_pommele.jpg"),
-  isabelle: require("../../assets/living/neo/fonds/isabelle.jpg"),
-  palomino: require("../../assets/living/neo/fonds/palomino.jpg"),
-  pie: require("../../assets/living/neo/fonds/pie.jpg"),
-  appaloosa: require("../../assets/living/neo/fonds/appaloosa.jpg"),
-  rouan: require("../../assets/living/neo/fonds/rouan.jpg"),
-};
-
-/** Proportions des illustrations « néo » (largeur / hauteur). */
-export const NEO_ART_RATIO = 640 / 795;
+/** Dessin, fond assorti et proportions (largeur / hauteur) à afficher. */
+export function neoArt(mood: HorseMood, coat: NeoCoat): { art: number; backdrop: number; ratio: number } | null {
+  const key = neoArtKey(NEO_KEYS, mood, coat);
+  return key ? NEO_FILES[key] : null;
+}

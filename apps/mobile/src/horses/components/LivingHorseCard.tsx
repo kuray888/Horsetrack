@@ -8,7 +8,7 @@ import { useHorses, type Horse } from "@/horses/store";
 import { useSessions } from "@/sessions/store";
 import { useAgenda } from "@/agenda/store";
 import { horseMood, neoCoatArt, type HorseMood, type MoodResult, type NeoCoat } from "@/horses/livingHorse";
-import { NEO_ART, NEO_ART_RATIO, NEO_BACKDROP } from "@/horses/livingArt";
+import { neoArt } from "@/horses/livingArt";
 import { HORSE_COATS, OTHER_OPTION } from "@/onboarding/options";
 import { readJson, writeJson } from "@/lib/localStore";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -155,6 +155,8 @@ export function LivingHorseView({
       ? t("Note aussi la séance ou le soin du jour : c'est ce qui fait la série.")
       : text.line;
   const action = text.action;
+  // L'humeur dans la robe si elle est dessinée, sinon la pose de la robe.
+  const art = neoArt(result.mood, coat);
 
   // Petite respiration à chaque changement d'humeur (figée si « Réduire les animations »).
   const [scale] = useState(() => new Animated.Value(1));
@@ -169,14 +171,14 @@ export function LivingHorseView({
       {/* Carte « nuit » (décision du 2026-11-30) : le dessin porte ce fond,
           la carte le prolonge ; fixe quelle que soit la palette choisie. */}
       <View className="gap-3 overflow-hidden rounded-card bg-night p-4 shadow-card">
-      <Image source={NEO_BACKDROP[coat]} style={StyleSheet.absoluteFill} contentFit="fill" accessibilityElementsHidden />
+      {art ? <Image source={art.backdrop} style={StyleSheet.absoluteFill} contentFit="fill" accessibilityElementsHidden /> : null}
       <View className="flex-row items-center gap-3">
         <Animated.View
-          style={{ width: ART_HEIGHT * NEO_ART_RATIO, height: ART_HEIGHT, transform: [{ scale }] }}
+          style={{ width: ART_HEIGHT * (art?.ratio ?? 1), height: ART_HEIGHT, transform: [{ scale }] }}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <Image source={NEO_ART[coat]} style={{ width: "100%", height: "100%" }} contentFit="cover" />
+          {art ? <Image source={art.art} style={{ width: "100%", height: "100%" }} contentFit="cover" /> : null}
         </Animated.View>
         <View className="flex-1 gap-1">
           <View accessible accessibilityLabel={`${title}. ${line}`}>
