@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Image } from "@/components/AppImage";
 import { colors } from "@/theme/colors";

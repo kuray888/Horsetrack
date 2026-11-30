@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Alert, Text, TouchableOpacity, View } from "react-native";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MultiSelectChips } from "@/components/onboarding";
 import { InjuryHistoryField, type InjuryEntry } from "@/components/InjuryHistoryField";
 import { HEALTH_CONDITIONS } from "@/onboarding/options";

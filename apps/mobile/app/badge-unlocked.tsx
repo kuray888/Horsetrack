@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Animated, Share, Text, TouchableOpacity, View } from "react-native";
+import { Animated, Share, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

@@ -1,4 +1,5 @@
-import { View, Text, TextInput, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { Image } from "@/components/AppImage";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

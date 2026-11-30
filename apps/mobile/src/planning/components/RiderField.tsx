@@ -1,4 +1,4 @@
-import { TextInput } from "react-native";
+import { TextInput } from "@/components/AppText";
 import { Field } from "@/components/Field";
 import { ChipSelect } from "@/components/FormChips";
 import { hapticSelection } from "@/lib/haptics";

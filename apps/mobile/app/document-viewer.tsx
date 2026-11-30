@@ -1,4 +1,5 @@
-import { ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ScrollView, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

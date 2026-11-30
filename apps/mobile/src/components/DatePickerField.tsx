@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { Field } from "@/components/Field";
 import { usePickerOverlay } from "@/components/PickerOverlay";
 import { MONTHS, DAY_LABELS, formatDate } from "@/lib/dateFormat";

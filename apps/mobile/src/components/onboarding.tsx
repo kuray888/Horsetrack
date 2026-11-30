@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { Animated, KeyboardAvoidingView, Platform, View, Text, TextInput, TouchableOpacity, ScrollView } from "react-native";
+import { Animated, KeyboardAvoidingView, Platform, View, TouchableOpacity, ScrollView } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

@@ -1,6 +1,7 @@
 import { memo, useMemo, useState } from "react";
 import { useStableCallbacks } from "@/hooks/useStableCallbacks";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";

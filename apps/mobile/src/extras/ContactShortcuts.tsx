@@ -1,4 +1,5 @@
-import { ScrollView, Text, TouchableOpacity } from "react-native";
+import { ScrollView, TouchableOpacity } from "react-native";
+import { Text } from "@/components/AppText";
 import { useContacts } from "@/extras/store";
 import { suggestedContacts } from "@/extras/model";
 

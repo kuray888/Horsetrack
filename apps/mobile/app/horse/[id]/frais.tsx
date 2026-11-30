@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { DoneCheckbox } from "@/components/IconButton";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { PRO_ENABLED } from "@/lib/features";

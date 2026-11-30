@@ -11,6 +11,7 @@ import * as Sentry from "@sentry/react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useFonts, Fraunces_600SemiBold, Fraunces_600SemiBold_Italic } from "@expo-google-fonts/fraunces";
+import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, DMSans_800ExtraBold } from "@expo-google-fonts/dm-sans";
 import { TrialLifecycleSync } from "@/subscription/TrialLifecycleSync";
 import { startAnalytics } from "@/lib/analytics";
 import { markFirstSeen } from "@/lib/reviewPrompt";
@@ -72,7 +73,18 @@ markFirstSeen();
 markReferralFirstSeen();
 
 function RootLayout() {
-  const [fontsLoaded] = useFonts({ Fraunces_600SemiBold, Fraunces_600SemiBold_Italic });
+  const [fontsLoaded] = useFonts({
+    Fraunces_600SemiBold,
+    Fraunces_600SemiBold_Italic,
+    // Corps de texte (charte Indigo Lin) : une graisse par fichier, toutes
+    // de la famille « DM Sans » ; le texte la nomme par sa famille et iOS
+    // choisit le fichier selon le poids (cf. components/AppText.tsx).
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
+    DMSans_700Bold,
+    DMSans_800ExtraBold,
+  });
 
   useEffect(() => {
     if (fontsLoaded) SplashScreen.hideAsync().catch(() => {});

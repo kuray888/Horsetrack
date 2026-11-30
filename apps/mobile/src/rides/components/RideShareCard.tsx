@@ -1,5 +1,6 @@
 import { forwardRef, useMemo } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { BrandMark } from "@/components/BrandMark";
 import Svg, { Circle, Polyline } from "react-native-svg";
 import { Image } from "@/components/AppImage";

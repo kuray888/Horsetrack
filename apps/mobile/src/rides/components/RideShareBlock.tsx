@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Platform, Share, Switch, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Platform, Share, Switch, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import * as Sharing from "expo-sharing";
 import { captureRef } from "react-native-view-shot";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PRO_ENABLED } from "@/lib/features";
-import { Linking, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Linking, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";

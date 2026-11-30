@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Platform, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { Platform, Pressable, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
 import Svg, { Circle, Line, Polyline } from "react-native-svg";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

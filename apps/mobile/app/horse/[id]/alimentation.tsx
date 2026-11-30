@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Share, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Share, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";

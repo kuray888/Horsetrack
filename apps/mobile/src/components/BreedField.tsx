@@ -1,4 +1,4 @@
-import { TextInput } from "react-native";
+import { TextInput } from "@/components/AppText";
 import { DropdownField } from "@/components/DropdownField";
 import { HORSE_BREEDS, OTHER_OPTION } from "@/onboarding/options";
 import { t } from "@/i18n";

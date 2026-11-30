@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Share, Text, TouchableOpacity, View, Pressable, useWindowDimensions } from "react-native";
+import { Share, TouchableOpacity, View, Pressable, useWindowDimensions } from "react-native";
+import { Text } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Sharing from "expo-sharing";

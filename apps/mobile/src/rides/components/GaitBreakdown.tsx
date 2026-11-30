@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { formatDuration } from "@/lib/dateFormat";
 import type { Gait } from "@/rides/rideMath";
 import { t } from "@/i18n";

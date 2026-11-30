@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PRO_ENABLED } from "@/lib/features";
-import { RefreshControl, Text, TouchableOpacity, View } from "react-native";
+import { RefreshControl, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { Link, router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Image } from "@/components/AppImage";

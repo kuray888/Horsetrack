@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ScrollView, TextInput, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton, SingleSelect } from "@/components/onboarding";
 import { Field } from "@/components/Field";

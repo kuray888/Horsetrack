@@ -1,4 +1,5 @@
-import { Alert, Linking, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Linking, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { router } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

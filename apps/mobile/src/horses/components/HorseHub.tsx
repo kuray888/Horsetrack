@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PRO_ENABLED } from "@/lib/features";
-import { Alert, Share, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Share, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

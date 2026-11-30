@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Alert, Text, TouchableOpacity, View } from "react-native";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

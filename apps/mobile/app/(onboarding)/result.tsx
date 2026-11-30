@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Animated, Easing, View, Text, ScrollView } from "react-native";
+import { Animated, Easing, View, ScrollView } from "react-native";
+import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

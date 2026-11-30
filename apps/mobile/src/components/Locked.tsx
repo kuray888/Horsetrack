@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
-import { Animated, Platform, StyleSheet, View, Text, TouchableOpacity } from "react-native";
+import { Animated, Platform, StyleSheet, View, TouchableOpacity } from "react-native";
+import { Text } from "@/components/AppText";
 import { BlurView } from "expo-blur";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useSubscription } from "@/subscription/store";

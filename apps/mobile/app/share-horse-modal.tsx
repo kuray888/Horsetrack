@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { PRO_ENABLED } from "@/lib/features";
-import { Alert, ScrollView, Share, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, Share, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

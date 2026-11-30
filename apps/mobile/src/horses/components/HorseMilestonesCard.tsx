@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { ScrollView, Share, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, Share, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { computeMilestones, nextMilestone, topTierPerFamily, type BadgeArt, type Milestone, type MilestoneInput } from "@/horses/milestones";
 import { Image } from "@/components/AppImage";

@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { colors } from "@/theme/colors";
 import { Field } from "@/components/Field";
 import { ChipSelect } from "@/components/FormChips";

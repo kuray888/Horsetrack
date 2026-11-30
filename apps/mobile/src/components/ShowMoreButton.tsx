@@ -1,4 +1,5 @@
-import { Text, TouchableOpacity } from "react-native";
+import { TouchableOpacity } from "react-native";
+import { Text } from "@/components/AppText";
 import { animateNextLayout } from "@/lib/motion";
 import { hapticTap } from "@/lib/haptics";
 import { t } from "@/i18n";

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Linking, Platform, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Linking, Platform, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { supabase } from "@/lib/supabase";
 import { readJson, writeJson } from "@/lib/localStore";

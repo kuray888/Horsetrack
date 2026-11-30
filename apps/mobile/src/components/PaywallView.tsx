@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Animated, View, Text, TextInput, TouchableOpacity, ScrollView, Linking, Platform } from "react-native";
+import { Alert, Animated, View, TouchableOpacity, ScrollView, Linking, Platform } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { PrimaryButton } from "@/components/onboarding";

@@ -1,4 +1,5 @@
-import { Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Switch, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Field } from "@/components/Field";
 import { useThemeColors } from "@/theme/ThemeProvider";

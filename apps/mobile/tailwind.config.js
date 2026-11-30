@@ -56,12 +56,14 @@ module.exports = {
         "night-accent": tokens.nightAccent,
       },
       // Police d'affichage (charte Indigo Lin) : Fraunces SemiBold pour les
-      // titres et les chiffres clés, chargée dans app/_layout.tsx. Le corps
-      // de texte reste sur la police système (SF Pro) : lisibilité native et
-      // Dynamic Type. Ne jamais combiner font-display avec font-bold : sur
-      // iOS, une police chargée par fichier ignore le poids.
+      // titres et les chiffres clés, chargée dans app/_layout.tsx ; corps en
+      // DM Sans. Ne jamais combiner font-display avec font-bold : Fraunces
+      // n'est chargée qu'en SemiBold.
       // `display-italic` : le mot mis en avant d'un titre (« Bonsoir *Camille* »).
       fontFamily: {
+        // Corps de texte : DM Sans par son nom de famille (iOS choisit la
+        // graisse), appliqué par défaut par components/AppText.tsx.
+        sans: ["DM Sans"],
         display: ["Fraunces_600SemiBold"],
         "display-bold": ["Fraunces_600SemiBold"],
         "display-italic": ["Fraunces_600SemiBold_Italic"],

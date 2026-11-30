@@ -12,6 +12,7 @@
   "dependencies": {
     "@bacons/apple-targets": "5.0.0",
     "@cheval/shared": "workspace:*",
+    "@expo-google-fonts/dm-sans": "^0.4.2",
     "@expo-google-fonts/fraunces": "^0.4.1",
     "@expo/dom-webview": "~57.0.1",
     "@expo/metro-runtime": "^57.0.16",

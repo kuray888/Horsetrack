@@ -1,5 +1,6 @@
 import { type Dispatch, type SetStateAction } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Field } from "@/components/Field";
 import { DatePickerField } from "@/components/DatePickerField";

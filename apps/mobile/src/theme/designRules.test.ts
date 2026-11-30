@@ -93,6 +93,13 @@ describe("système de design", () => {
     });
   });
 
+  it("les textes passent par AppText (DM Sans), pas par le Text de react-native", () => {
+    expectWithin(count(/import\s*\{[^}]*\b(Text|TextInput)\b[^}]*\}\s*from\s*["']react-native["']/g), {
+      // Le composant lui-même.
+      "src/components/AppText.tsx": 1,
+    });
+  });
+
   it("les photos passent par AppImage (cache + fondu), pas par l'Image de react-native", () => {
     expectWithin(count(/import\s*\{[^}]*\bImage\b[^}]*\}\s*from\s*["']react-native["']/g), {
       // Logo embarqué dans l'app : aucune photo à mettre en cache.

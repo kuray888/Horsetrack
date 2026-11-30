@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Animated, Text, TouchableOpacity, View } from "react-native";
+import { Animated, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { router, type Href } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";

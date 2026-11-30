@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Animated, Text, TouchableOpacity, View } from "react-native";
+import { Animated, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { DoneCheckbox, sessionCheckboxLabel } from "@/components/IconButton";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

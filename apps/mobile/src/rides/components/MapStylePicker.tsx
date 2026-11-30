@@ -1,4 +1,5 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { hapticSelection } from "@/lib/haptics";
 import type { MapStyle } from "@/rides/mapViewLogic";
 import { t } from "@/i18n";

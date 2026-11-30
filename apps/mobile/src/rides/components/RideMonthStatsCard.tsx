@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Locked } from "@/components/Locked";
 import { useThemeColors } from "@/theme/ThemeProvider";

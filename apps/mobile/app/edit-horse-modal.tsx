@@ -1,4 +1,5 @@
-import { Alert, Text } from "react-native";
+import { Alert } from "react-native";
+import { Text } from "@/components/AppText";
 import { removeHorseExtras } from "@/extras/store";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";

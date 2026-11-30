@@ -1,5 +1,6 @@
 import { useState, type Ref } from "react";
-import { type ReturnKeyTypeOptions, TextInput, TouchableOpacity, View } from "react-native";
+import { type ReturnKeyTypeOptions, TouchableOpacity, View } from "react-native";
+import { TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { t } from "@/i18n";

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Linking, Share, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, Linking, Share, Switch, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
 import { useKeepAwake } from "expo-keep-awake";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";

@@ -1,4 +1,5 @@
-import { Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Linking, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { weatherIconName } from "@/lib/weatherForecast";
 import { useWeather } from "@/weather/store";
 import { bestRideWindow, weatherAlerts, type WeatherAlert } from "@/weather/rideWindow";

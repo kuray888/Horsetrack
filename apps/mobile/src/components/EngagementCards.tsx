@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Share, Text, TouchableOpacity, View } from "react-native";
+import { Share, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import * as SecureStore from "expo-secure-store";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { FadeInView } from "@/components/FadeInView";
