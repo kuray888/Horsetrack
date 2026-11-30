@@ -2802,4 +2802,6 @@ export const EN: Record<string, string> = {
   "Première action": "First step",
   "Ton suivi": "Your tracking",
   "Étape {step} sur {total}": "Step {step} of {total}",
+  "J-{n}": "D-{n}",
+  "Préparation : {done} sur {total}": "Preparation: {done} of {total}",
 };

@@ -18,11 +18,11 @@ import { t } from "@/i18n";
 export const SHARE_CARD_WIDTH = 300;
 const ROUTE_H = 170;
 const WHITE = "#ffffff";
-const BRAND_BLUE = "#274c77";
-const LIGHT_BLUE = "#a3cef1";
-const PALE_BLUE = "#d5e5f3";
+const BRAND_BLUE = "#231b6b"; // indigo de la charte Indigo Lin
+const LIGHT_BLUE = "#c3c8ff";
+const PALE_BLUE = "#e3e5ff";
 /** Allures sur le fond bleu de la carte : vert, ambre, corail, lisibles sur
- * #274c77 et distinctes même en petit (story vue sur un téléphone). Fixes,
+ * l'indigo et distinctes même en petit (story vue sur un téléphone). Fixes,
  * comme le reste de la carte : l'image est la même pour tout le monde. */
 const SHARE_GAIT_COLOR: Record<Gait, string> = {
   walk: "#7fe0a8",

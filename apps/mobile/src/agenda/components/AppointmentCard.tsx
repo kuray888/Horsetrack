@@ -149,6 +149,10 @@ export function AppointmentCard({
         <Text className={`text-xs font-bold ${meta.tag}`}>{meta.label}</Text>
       </View>
 
+      {/* Concours (charte Indigo Lin) : compte à rebours et préparation de
+          la check-list, visibles sans ouvrir la carte. */}
+      {isConcours ? <ConcoursGlance date={appt.date} checklist={appt.checklist} /> : null}
+
       {expanded ? (
         <View className="mt-4 gap-2 border-t border-border pt-4">
           {appt.location ? (
@@ -580,5 +584,37 @@ function AddCompetitionEntryForm({ onAdd }: { onAdd: (entry: Omit<CompetitionEnt
       }}
       onCancel={() => setOpen(false)}
     />
+  );
+}
+
+/** « J-13 » et la barre de préparation d'un concours à venir. */
+function ConcoursGlance({ date, checklist }: { date: Date; checklist: { checked: boolean }[] }) {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const days = Math.round((day.getTime() - start.getTime()) / 86_400_000);
+  if (days < 0) return null;
+  const done = checklist.filter((c) => c.checked).length;
+  const pct = checklist.length ? Math.round((done / checklist.length) * 100) : null;
+  return (
+    <View className="mt-3 flex-row items-center gap-3">
+      <View className="rounded-full bg-primary px-3 py-1">
+        <Text className="text-caption font-bold text-on-primary">{days === 0 ? t("Aujourd'hui") : t("J-{n}", { n: days })}</Text>
+      </View>
+      {pct !== null ? (
+        <View
+          className="flex-1 flex-row items-center gap-2"
+          accessible
+          accessibilityLabel={t("Préparation : {done} sur {total}", { done, total: checklist.length })}
+        >
+          <View className="h-2 flex-1 overflow-hidden rounded-full bg-highlight">
+            <View className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+          </View>
+          <Text className="text-caption font-semibold text-muted">
+            {done}/{checklist.length}
+          </Text>
+        </View>
+      ) : null}
+    </View>
   );
 }
