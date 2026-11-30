@@ -13,6 +13,7 @@ import {
 import { FadeInView } from "@/components/FadeInView";
 import { WeatherForecastStrip } from "@/components/WeatherForecastStrip";
 import { useWeather } from "@/weather/store";
+import { homeHelpCards } from "@/today/homeHelpCards";
 import { sessionWeatherWarning } from "@/weather/sessionWeather";
 import { Screen } from "@/components/Screen";
 import { useRiderProfile } from "@/rider/store";
@@ -174,11 +175,17 @@ function TodayScreen() {
   // plus bas) et les séances aussi, mais il fallait faire le rapprochement
   // soi-même. Toutes les séances du cheval affiché, pas seulement celles du
   // jour — l'intérêt est justement d'anticiper (cf. weather/sessionWeather.ts).
-  const { forecast } = useWeather();
+  const { forecast, canEnable: weatherCanEnable } = useWeather();
   const weatherWarning = useMemo(
     () => sessionWeatherWarning(horseSessions, forecast, today),
     [horseSessions, forecast, today]
   );
+  const helpCards = homeHelpCards({
+    notificationPrompt: notifPermission === false,
+    weatherSetup: (!forecast || forecast.length === 0) && weatherCanEnable,
+    weekSessions: weekSessions.length,
+    streakWeeks: streak,
+  });
 
   // Programme (ou met à jour) le bilan du dimanche soir — seulement si les
   // notifications sont déjà autorisées, d'où `notifPermission` dans les
@@ -445,10 +452,11 @@ function TodayScreen() {
           sauvegarde : celles-ci signalent une perte de données possible, et
           rien ne doit passer devant. Le bilan hebdomadaire, lui, reste en bas. */}
       <FadeInView delay={53}>
-        <WeatherForecastStrip />
+        <WeatherForecastStrip hideSetup={!helpCards.weatherSetup} />
       </FadeInView>
 
-      <DailyTipCard discipline={riderProfile.mainDiscipline} />
+      {/* Une seule carte d'aide à la fois (cf. today/homeHelpCards.ts). */}
+      {helpCards.dailyTip ? <DailyTipCard discipline={riderProfile.mainDiscipline} /> : null}
 
       {notifPermission === false ? (
         <NotificationPrompt
@@ -534,7 +542,9 @@ function TodayScreen() {
       </FadeInView>
       </View>
 
-      <WeekRecapCard done={weekDoneCount} total={weekSessions.length} streak={streak} jokers={streakJokers} horseName={horse?.name ?? null} />
+      {helpCards.weekRecap ? (
+        <WeekRecapCard done={weekDoneCount} total={weekSessions.length} streak={streak} jokers={streakJokers} horseName={horse?.name ?? null} />
+      ) : null}
 
     </Screen>
     <QuickAddSheet visible={quickAddVisible} onClose={() => setQuickAddVisible(false)} onSelect={handleQuickAdd} />

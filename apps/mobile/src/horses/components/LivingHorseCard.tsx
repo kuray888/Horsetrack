@@ -169,7 +169,8 @@ export function LivingHorseView({
 
   return (
     <FadeInView delay={50}>
-      <View className="flex-row items-center gap-4 rounded-card bg-surface p-4 shadow-card">
+      <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
+      <View className="flex-row items-center gap-4">
         <Animated.View
           style={{ width: 112, height: 112, borderRadius: 56, backgroundColor: DISC, transform: [{ scale }] }}
           className="items-center justify-center"
@@ -185,23 +186,6 @@ export function LivingHorseView({
             </Text>
             <Text className="text-footnote text-muted">{line}</Text>
           </View>
-          {onGesture && !gesture ? (
-            <View className="flex-row flex-wrap gap-2 pt-1" accessibilityRole="toolbar">
-              {GESTURE_KINDS.map((kind) => (
-                <TouchableOpacity
-                  key={kind}
-                  onPress={() => onGesture(kind)}
-                  hitSlop={4}
-                  accessibilityRole="button"
-                  accessibilityLabel={GESTURE_META[kind].a11y(name)}
-                  className="flex-row items-center gap-1 rounded-full bg-highlight px-3 py-1"
-                >
-                  <MaterialCommunityIcons name={GESTURE_META[kind].icon} size={16} color={colors.primary} accessibilityElementsHidden />
-                  <Text className="text-footnote font-semibold text-text">{GESTURE_META[kind].label()}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          ) : null}
           {bravo ? (
             <TouchableOpacity
               onPress={() => {
@@ -239,6 +223,27 @@ export function LivingHorseView({
             ) : null}
           </View>
         </View>
+      </View>
+      {/* Gestes du jour : sur une ligne, en pleine largeur sous le dessin
+          (dans la colonne du texte, « Câlin » passait à la ligne). */}
+      {onGesture && !gesture ? (
+        <View className="flex-row gap-2" accessibilityRole="toolbar">
+          {GESTURE_KINDS.map((kind) => (
+            <TouchableOpacity
+              key={kind}
+              onPress={() => onGesture(kind)}
+              accessibilityRole="button"
+              accessibilityLabel={GESTURE_META[kind].a11y(name)}
+              className="flex-1 flex-row items-center justify-center gap-1 rounded-full bg-highlight px-2 py-2"
+            >
+              <MaterialCommunityIcons name={GESTURE_META[kind].icon} size={16} color={colors.primary} accessibilityElementsHidden />
+              <Text className="text-footnote font-semibold text-text" numberOfLines={1} adjustsFontSizeToFit>
+                {GESTURE_META[kind].label()}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
       </View>
     </FadeInView>
   );

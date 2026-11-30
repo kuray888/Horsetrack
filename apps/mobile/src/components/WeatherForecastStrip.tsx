@@ -34,7 +34,11 @@ const hourLabel = (d: Date) => d.toLocaleTimeString(LOCALE, { hour: "numeric" })
  * n'est pas disponible (permission refusée, etc.) plutôt que d'afficher un
  * état d'erreur — un bonus, jamais un blocage.
  */
-export function WeatherForecastStrip() {
+export function WeatherForecastStrip({ hideSetup = false }: {
+  /** Ne pas proposer d'activer la météo (une autre carte d'aide passe avant,
+   * cf. today/homeHelpCards.ts). Une météo déjà active s'affiche toujours. */
+  hideSetup?: boolean;
+} = {}) {
   const { forecast, hours, canEnable, enable } = useWeather();
   const colors = useThemeColors();
   const { isActiveOrTrialing } = useSubscription();
@@ -46,7 +50,7 @@ export function WeatherForecastStrip() {
   if (!forecast || forecast.length === 0) {
     // Localisation jamais demandée : on propose, et la demande système ne
     // part qu'au toucher, avec son contexte sous les yeux.
-    if (!canEnable) return null;
+    if (!canEnable || hideSetup) return null;
     return (
       <TouchableOpacity
         onPress={() => void enable()}

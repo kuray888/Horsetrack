@@ -208,6 +208,9 @@ ajouter une sans la placer dans ce tableau :
   le Profil. Un même formulaire n'existe qu'une fois (réutiliser).
 - Chaque liste a un état vide qui dit quoi faire, avec le bouton pour le
   faire ; chaque chargement a un squelette (`Skeleton`), jamais un écran vide.
+- Accueil court : une seule carte d'aide à la fois (notifications, puis
+  météo à activer, puis conseil du jour) et pas de bilan de la semaine vide
+  (`today/homeHelpCards.ts`). Toute nouvelle carte d'aide s'y range.
 
 ## Design et ressenti premium (iOS d'abord)
 
