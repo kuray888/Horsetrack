@@ -77,6 +77,7 @@ export default function DevPreview() {
           onPlan={() => {}}
           onChooseCoat={() => {}}
         />
+        <LivingHorseView name="Domino" coat="pie" result={{ ...R, mood: "content", streakWeeks: 3, daysSinceActivity: 0 }} onGesture={() => {}} />
         <LivingHorseView name="Câline" coat="noir" result={{ ...R, mood: "attend", streakWeeks: 4, daysSinceActivity: 6, jokerHolding: true }} onGesture={() => {}} onPlan={() => {}} />
         <WeekRecapCard done={2} total={3} streak={9} jokers={1} horseName="Ulysse" />
         {/* États vides illustrés (cf. components/EmptyIllustration.tsx). */}

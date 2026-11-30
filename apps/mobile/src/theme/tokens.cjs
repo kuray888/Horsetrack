@@ -15,6 +15,9 @@ const palette = {
   sky: "#a3cef1",
   mist: "#e7ecef",
   stone: "#8b8c89",
+  // Fond « nuit » des illustrations du cheval vivant (le même que celui
+  // incrusté dans les dessins, cf. assets/living/neo).
+  night: "#172d4f",
 };
 
 const colors = {
@@ -38,6 +41,12 @@ const colors = {
   success: "#2b744f",
   warning: "#935c1a",
   danger: "#ab4a38",
+
+  // Carte du cheval vivant : fond nuit FIXE (les dessins le portent), donc
+  // indépendant de la palette choisie. Contrastes vérifiés (palettes.test).
+  onNight: "#ffffff",
+  onNightMuted: "#c9d6e6",
+  nightAccent: palette.sky,
 };
 
 module.exports = { palette, colors };

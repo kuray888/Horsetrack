@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coatArt, horseMood } from "./livingHorse";
+import { coatArt, horseMood, neoCoatArt } from "./livingHorse";
 
 const now = new Date(2026, 11, 10, 12); // jeudi 10 décembre 2026
 const day = (offset: number) => new Date(2026, 11, 10 + offset, 9);
@@ -87,5 +87,24 @@ describe("coatArt", () => {
     expect(coatArt("Louvet")).toBe("isabelle");
     expect(coatArt(null)).toBe("bai");
     expect(coatArt("je ne sais pas")).toBe("bai");
+  });
+});
+
+describe("neoCoatArt", () => {
+  it("donne enfin leur dessin aux robes à motifs", () => {
+    expect(neoCoatArt("Pie")).toBe("pie");
+    expect(neoCoatArt("Pie alezan")).toBe("pie");
+    expect(neoCoatArt("Appaloosa")).toBe("appaloosa");
+    expect(neoCoatArt("Rouan")).toBe("rouan");
+    expect(neoCoatArt("Aubère")).toBe("rouan");
+    expect(neoCoatArt("Gris pommelé")).toBe("gris_pommele");
+    expect(neoCoatArt("Alezan crins lavés")).toBe("alezan_crins_laves");
+  });
+  it("reprend la robe de base sinon", () => {
+    expect(neoCoatArt("Alezan brûlé")).toBe("alezan");
+    expect(neoCoatArt("Bai brun")).toBe("bai_brun");
+    expect(neoCoatArt("Louvet")).toBe("isabelle");
+    expect(neoCoatArt("Épine")).toBe("bai");
+    expect(neoCoatArt(null)).toBe("bai");
   });
 });

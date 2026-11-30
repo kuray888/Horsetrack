@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ActionSheetIOS, Animated, Platform, Text, TouchableOpacity, View } from "react-native";
+import { ActionSheetIOS, Animated, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import { Image } from "@/components/AppImage";
 import { FadeInView } from "@/components/FadeInView";
@@ -7,8 +7,8 @@ import { colors as staticColors } from "@/theme/colors";
 import { useHorses, type Horse } from "@/horses/store";
 import { useSessions } from "@/sessions/store";
 import { useAgenda } from "@/agenda/store";
-import { coatArt, horseMood, type CoatArt, type HorseMood, type MoodResult } from "@/horses/livingHorse";
-import { LIVING_ART } from "@/horses/livingArt";
+import { horseMood, neoCoatArt, type HorseMood, type MoodResult, type NeoCoat } from "@/horses/livingHorse";
+import { NEO_ART, NEO_ART_RATIO, NEO_BACKDROP } from "@/horses/livingArt";
 import { HORSE_COATS, OTHER_OPTION } from "@/onboarding/options";
 import { readJson, writeJson } from "@/lib/localStore";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -16,16 +16,14 @@ import { hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
-import { useThemeColors } from "@/theme/ThemeProvider";
 import { GESTURE_KINDS, gestureDates, gestureToday, type GestureKind } from "@/horses/gestures";
 import { recordGesture, useGestureLog } from "@/horses/gestureStore";
 import { useHorseTeam } from "@/horses/team";
 import { useReceivedBravo, type ReceivedBravoView } from "@/community/useReceivedBravo";
 
 const FIRST_SEEN_KEY = "living_horse_first_seen_v1";
-/** Disque clair derrière le dessin, le même dans toutes les palettes : les
- * crins et les jambes foncés disparaîtraient sur un fond sombre. */
-const DISC = staticColors.background;
+/** Hauteur du dessin dans la carte (la largeur suit ses proportions). */
+const ART_HEIGHT = 156;
 
 /**
  * Cheval vivant sur l'Accueil (cf. horses/livingHorse.ts) : le cheval dans
@@ -66,7 +64,7 @@ export function LivingHorseCard({ horse, hideAction = false }: { horse: Horse; h
   // Plus d'une personne autour du cheval : la série est celle de l'équipe.
   const team = useHorseTeam(horse.id).length > 1;
   const bravo = useReceivedBravo(horse);
-  const coat = coatArt(horse.coat);
+  const coat = neoCoatArt(horse.coat);
   const ready = firstSeen !== null;
 
   useEffect(() => {
@@ -84,7 +82,7 @@ export function LivingHorseCard({ horse, hideAction = false }: { horse: Horse; h
     const options = HORSE_COATS.filter((c) => c.value !== OTHER_OPTION);
     const apply = (value: string) => {
       hapticSelection();
-      track("living_horse_coat_set", { coat: coatArt(value) });
+      track("living_horse_coat_set", { coat: neoCoatArt(value) });
       const { id: _id, emoji: _emoji, photoPath: _photoPath, isPrimary: _isPrimary, sharedRole: _sharedRole, sharedFullAccess: _full, photoRemoved: _removed, ...rest } = horse;
       updateHorse(horse.id, { ...rest, coat: value });
     };
@@ -135,7 +133,7 @@ export function LivingHorseView({
   onPlan,
 }: {
   name: string;
-  coat: CoatArt;
+  coat: NeoCoat;
   result: MoodResult;
   /** Geste du jour déjà fait (cf. horses/gestures.ts). */
   gesture?: GestureKind | null;
@@ -149,7 +147,6 @@ export function LivingHorseView({
   /** Absent : pas de bouton (l'Accueil propose déjà de planifier). */
   onPlan?: () => void;
 }) {
-  const colors = useThemeColors();
   const text = moodText(result.mood, name, result.streakWeeks, result.daysSinceActivity, team);
   const title = gesture && result.gestureToday && result.mood === "content" && result.daysSinceActivity !== 0 ? gestureTitle(gesture, name) : text.title;
   const line = result.jokerHolding
@@ -169,22 +166,24 @@ export function LivingHorseView({
 
   return (
     <FadeInView delay={50}>
-      <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
-      <View className="flex-row items-center gap-4">
+      {/* Carte « nuit » (décision du 2026-11-30) : le dessin porte ce fond,
+          la carte le prolonge ; fixe quelle que soit la palette choisie. */}
+      <View className="gap-3 overflow-hidden rounded-card bg-night p-4 shadow-card">
+      <Image source={NEO_BACKDROP[coat]} style={StyleSheet.absoluteFill} contentFit="fill" accessibilityElementsHidden />
+      <View className="flex-row items-center gap-3">
         <Animated.View
-          style={{ width: 112, height: 112, borderRadius: 56, backgroundColor: DISC, transform: [{ scale }] }}
-          className="items-center justify-center"
+          style={{ width: ART_HEIGHT * NEO_ART_RATIO, height: ART_HEIGHT, transform: [{ scale }] }}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <Image source={LIVING_ART[result.mood][coat]} style={{ width: 100, height: 100 }} contentFit="contain" />
+          <Image source={NEO_ART[coat]} style={{ width: "100%", height: "100%" }} contentFit="cover" />
         </Animated.View>
         <View className="flex-1 gap-1">
           <View accessible accessibilityLabel={`${title}. ${line}`}>
-            <Text className="text-body font-display text-text" numberOfLines={2}>
+            <Text className="text-body font-display text-on-night" numberOfLines={2}>
               {title}
             </Text>
-            <Text className="text-footnote text-muted">{line}</Text>
+            <Text className="text-footnote text-on-night-muted">{line}</Text>
           </View>
           {bravo ? (
             <TouchableOpacity
@@ -197,8 +196,8 @@ export function LivingHorseView({
               accessibilityRole="button"
               className="flex-row items-center gap-2 pt-1"
             >
-              <MaterialCommunityIcons name="hand-clap" size={16} color={colors.accent} accessibilityElementsHidden />
-              <Text className="flex-1 text-footnote font-semibold text-text" numberOfLines={2}>
+              <MaterialCommunityIcons name="hand-clap" size={16} color={staticColors.nightAccent} accessibilityElementsHidden />
+              <Text className="flex-1 text-footnote font-semibold text-on-night" numberOfLines={2}>
                 {bravoText(bravo)}
               </Text>
             </TouchableOpacity>
@@ -213,12 +212,12 @@ export function LivingHorseView({
                 hitSlop={8}
                 accessibilityRole="button"
               >
-                <Text className="text-footnote font-bold text-link">{action}</Text>
+                <Text className="text-footnote font-bold text-night-accent">{action}</Text>
               </TouchableOpacity>
             ) : null}
             {onChooseCoat ? (
               <TouchableOpacity onPress={onChooseCoat} hitSlop={8} accessibilityRole="button">
-                <Text className="text-footnote font-semibold text-muted">{t("Choisir sa robe")}</Text>
+                <Text className="text-footnote font-semibold text-on-night-muted">{t("Choisir sa robe")}</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -234,10 +233,10 @@ export function LivingHorseView({
               onPress={() => onGesture(kind)}
               accessibilityRole="button"
               accessibilityLabel={GESTURE_META[kind].a11y(name)}
-              className="flex-1 flex-row items-center justify-center gap-1 rounded-full bg-highlight px-2 py-2"
+              className="flex-1 flex-row items-center justify-center gap-1 rounded-full border border-on-night/20 bg-on-night/10 px-2 py-2"
             >
-              <MaterialCommunityIcons name={GESTURE_META[kind].icon} size={16} color={colors.primary} accessibilityElementsHidden />
-              <Text className="text-footnote font-semibold text-text" numberOfLines={1} adjustsFontSizeToFit>
+              <MaterialCommunityIcons name={GESTURE_META[kind].icon} size={16} color={staticColors.nightAccent} accessibilityElementsHidden />
+              <Text className="text-footnote font-semibold text-on-night" numberOfLines={1} adjustsFontSizeToFit>
                 {GESTURE_META[kind].label()}
               </Text>
             </TouchableOpacity>

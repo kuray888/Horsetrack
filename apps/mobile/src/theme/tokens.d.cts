@@ -4,6 +4,7 @@ export const palette: {
   sky: string;
   mist: string;
   stone: string;
+  night: string;
 };
 
 export const colors: {
@@ -12,6 +13,7 @@ export const colors: {
   sky: string;
   mist: string;
   stone: string;
+  night: string;
   primary: string;
   accent: string;
   highlight: string;
@@ -24,4 +26,7 @@ export const colors: {
   success: string;
   warning: string;
   danger: string;
+  onNight: string;
+  onNightMuted: string;
+  nightAccent: string;
 };

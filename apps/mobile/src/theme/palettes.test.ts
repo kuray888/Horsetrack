@@ -71,3 +71,12 @@ describe("palettes", () => {
     expect(cssVarsForTheme("marine")["--color-background"]).toBe("231, 236, 239");
   });
 });
+
+describe("carte nuit du cheval vivant", () => {
+  it("texte, texte secondaire et liens lisibles (AA) sur le fond nuit", async () => {
+    const { colors } = await import("./tokens.cjs");
+    expect(contrast(colors.onNight, colors.night)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.onNightMuted, colors.night)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.nightAccent, colors.night)).toBeGreaterThanOrEqual(4.5);
+  });
+});

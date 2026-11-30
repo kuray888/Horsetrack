@@ -8,6 +8,8 @@
  * n'est du CSS valide qu'avec des composantes séparées par des virgules, pas
  * des espaces), cf. cssVarsForTheme.
  */
+const { colors: tokens } = require("./src/theme/tokens.cjs");
+
 function themed(varName) {
   return ({ opacityValue }) =>
     opacityValue !== undefined ? `rgba(var(${varName}), ${opacityValue})` : `rgb(var(${varName}))`;
@@ -40,6 +42,11 @@ module.exports = {
         // Liens et petit texte d'action : primary en clair, accent en sombre
         // (cf. linkColorFor). Pour du texte, jamais text-accent.
         link: themed("--color-link"),
+        // Carte du cheval vivant : fond nuit fixe, quelle que soit la palette.
+        night: tokens.night,
+        "on-night": tokens.onNight,
+        "on-night-muted": tokens.onNightMuted,
+        "night-accent": tokens.nightAccent,
       },
       // Police d'affichage (titres d'écran, en-têtes de section, titre du
       // paywall) — chargée dans app/_layout.tsx (useFonts). Volontairement

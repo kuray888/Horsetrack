@@ -115,3 +115,23 @@ export function coatArt(coat: string | null | undefined): CoatArt {
   if (c.includes("brun") || c.includes("fonce") || c.includes("dark")) return "bai_brun";
   return "bai";
 }
+
+/** Robes des illustrations « néo » (cf. assets/living/neo) : les 7 de
+ * base, plus celles qu'on ne pouvait pas dessiner avant (pie, appaloosa,
+ * rouan, gris pommelé, alezan aux crins lavés). */
+export type NeoCoat = CoatArt | "alezan_crins_laves" | "appaloosa" | "gris_pommele" | "pie" | "rouan";
+
+/** Robe saisie → illustration « néo », la plus fidèle possible. */
+export function neoCoatArt(coat: string | null | undefined): NeoCoat {
+  const c = (coat ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+  if (/\b(pie|piebald|skewbald|tobiano|overo|paint)\b/.test(c)) return "pie";
+  if (c.includes("appaloosa") || c.includes("leopard") || c.includes("tachete")) return "appaloosa";
+  if (c.includes("rouan") || c.includes("roan") || c.includes("aubere")) return "rouan";
+  if (c.includes("pommel") || c.includes("dapple")) return "gris_pommele";
+  if (c.includes("alezan") && (c.includes("crins lave") || c.includes("crins blanc") || c.includes("crins clair") || c.includes("flaxen"))) return "alezan_crins_laves";
+  return coatArt(coat);
+}
