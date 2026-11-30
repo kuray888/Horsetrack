@@ -1,0 +1,235 @@
+import { useMemo } from "react";
+import { View } from "react-native";
+import { router } from "expo-router";
+import { Text } from "@/components/AppText";
+import { IconChip } from "@/components/IconChip";
+import { PressableCard } from "@/components/PressableCard";
+import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
+import { categoryColorsFor } from "@/theme/palettes";
+import { ACTIVITY_META, type Appointment, type JournalEntry } from "@/agenda/store";
+import { APPT_META } from "@/agenda/meta";
+import type { TrainingSession } from "@/sessions/store";
+import { DAY_LABELS, formatDuration } from "@/lib/dateFormat";
+import { formatDistance } from "@/rides/rideMath";
+import { formatWhen } from "@/today/todayFormat";
+import { lastSession, nextCare, weekDays, wellbeingToday, type Category } from "@/today/homeDashboard";
+import { t } from "@/i18n";
+
+const CATEGORY_LABEL: Record<Category, string> = {
+  seance: t("Séance"),
+  soin: t("Soin"),
+  journal: t("Journal"),
+  repos: t("Repos"),
+  planning: t("Planning"),
+};
+const CATEGORY_ORDER: Category[] = ["seance", "soin", "journal", "repos", "planning"];
+
+function useCategoryColors() {
+  const { scheme } = useTheme();
+  return categoryColorsFor(scheme);
+}
+
+/**
+ * Haut de l'Accueil de la charte Indigo Lin : jauge « Bien-être du jour »,
+ * série de la semaine, tuiles « Prochain soin » et « Dernière séance ».
+ * Calculs dans today/homeDashboard.ts.
+ */
+export function HomeDashboard({
+  horseId,
+  sessions,
+  appointments,
+  journal,
+  streak,
+  jokers,
+  now,
+}: {
+  horseId: string;
+  sessions: TrainingSession[];
+  appointments: Appointment[];
+  journal: JournalEntry[];
+  streak: number;
+  jokers: number;
+  now: Date;
+}) {
+  const input = { horseId, sessions, appointments, journal, now };
+  const wellbeing = useMemo(() => wellbeingToday(input), [horseId, sessions, appointments, journal, now]); // eslint-disable-line react-hooks/exhaustive-deps
+  const week = useMemo(() => weekDays(input), [horseId, sessions, appointments, journal, now]); // eslint-disable-line react-hooks/exhaustive-deps
+  const care = useMemo(() => nextCare({ horseId, appointments, now }), [horseId, appointments, now]);
+  const last = useMemo(() => lastSession({ horseId, sessions, now }), [horseId, sessions, now]);
+
+  return (
+    <View className="gap-3">
+      <WellbeingCard total={wellbeing.total} parts={wellbeing.parts} />
+      <StreakWeekCard streak={streak} jokers={jokers} week={week} />
+      {care || last ? (
+        <View className="flex-row gap-3">
+          {care ? <CareTile appointment={care.appointment} days={care.days} now={now} /> : null}
+          {last ? <LastSessionTile session={last} now={now} /> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function WellbeingCard({ total, parts }: { total: number; parts: { category: Category; percent: number }[] }) {
+  const cat = useCategoryColors();
+  const summary = parts.length
+    ? parts.map((p) => CATEGORY_LABEL[p.category]).join(", ")
+    : t("rien encore aujourd'hui");
+  return (
+    <View
+      className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
+      accessible
+      accessibilityLabel={t("Bien-être du jour : {n} %, {detail}", { n: total, detail: summary })}
+    >
+      <View className="flex-row items-center justify-between">
+        <Text className="text-subhead font-bold text-text">{t("Bien-être du jour")}</Text>
+        <Text className="font-display text-title3 text-text">{total} %</Text>
+      </View>
+      <View className="h-3 flex-row gap-0.5 overflow-hidden rounded-full bg-highlight">
+        {parts.map((p) => (
+          <View key={p.category} style={{ width: `${p.percent}%`, backgroundColor: cat[p.category] }} />
+        ))}
+      </View>
+      <View className="flex-row flex-wrap gap-x-3 gap-y-1">
+        {CATEGORY_ORDER.map((c) => (
+          <View key={c} className="flex-row items-center gap-1">
+            <View className="h-2 w-2 rounded-full" style={{ backgroundColor: cat[c] }} />
+            <Text className="text-caption font-semibold text-muted">{CATEGORY_LABEL[c]}</Text>
+          </View>
+        ))}
+      </View>
+      {total === 0 ? (
+        <Text className="text-footnote text-muted">
+          {t("Une séance, un soin, un repos ou un mot dans le journal la remplissent.")}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+function StreakWeekCard({ streak, jokers, week }: { streak: number; jokers: number; week: ReturnType<typeof weekDays> }) {
+  const colors = useThemeColors();
+  const cat = useCategoryColors();
+  const title =
+    streak === 0
+      ? t("Ta série commence cette semaine")
+      : streak === 1
+        ? t("1 semaine de suite")
+        : t("{n} semaines de suite", { n: streak });
+  return (
+    <View
+      className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
+      accessible
+      accessibilityLabel={
+        jokers > 0 ? t("{title}, {n} fer(s) porte-bonheur", { title, n: jokers }) : title
+      }
+    >
+      <IconChip name="fire" color={colors.accent} size={44} />
+      <View className="flex-1 gap-2">
+        <Text className="text-subhead font-bold text-text">{title}</Text>
+        <View className="flex-row gap-1">
+          {week.map((state, i) => {
+            const bg = state === "active" ? colors.accent : state === "rest" ? cat.repos : undefined;
+            return (
+              <View
+                key={i}
+                className={`h-6 w-6 items-center justify-center rounded-full ${bg ? "" : "bg-highlight"}`}
+                style={bg ? { backgroundColor: bg } : undefined}
+              >
+                <Text className={`text-caption font-bold ${bg ? "text-on-primary" : "text-muted"}`}>{DAY_LABELS[i]}</Text>
+              </View>
+            );
+          })}
+        </View>
+      </View>
+      {jokers > 0 ? (
+        <View className="items-center gap-1">
+          <MaterialCommunityIcons name="horseshoe" size={20} color={colors.primary} />
+          <Text className="text-center text-caption font-bold text-muted">
+            {jokers === 1 ? t("1 fer\nporte-bonheur") : t("{n} fers\nporte-bonheur", { n: jokers })}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function Tile({
+  icon,
+  color,
+  overline,
+  title,
+  metric,
+  detail,
+  accessibilityLabel,
+}: {
+  icon: keyof typeof MaterialCommunityIcons.glyphMap;
+  color: string;
+  overline: string;
+  title: string;
+  metric: string;
+  detail: string;
+  accessibilityLabel: string;
+}) {
+  return (
+    <View className="flex-1">
+      <PressableCard
+        onPress={() => router.push("/(tabs)/planning")}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        className="gap-1 rounded-card border border-border bg-surface p-4 shadow-card"
+      >
+        <IconChip name={icon} color={color} size={36} />
+        <Text className="mt-2 text-caption font-bold uppercase tracking-wider text-muted">{overline}</Text>
+        <Text className="text-subhead font-semibold text-text" numberOfLines={1}>
+          {title}
+        </Text>
+        <Text className="font-display text-title1" style={{ color }} numberOfLines={1}>
+          {metric}
+        </Text>
+        <Text className="text-caption text-muted" numberOfLines={1}>
+          {detail}
+        </Text>
+      </PressableCard>
+    </View>
+  );
+}
+
+function CareTile({ appointment, days, now }: { appointment: Appointment; days: number; now: Date }) {
+  const cat = useCategoryColors();
+  const label = APPT_META[appointment.type].label;
+  const metric = days === 0 ? t("Auj.") : t("{n} j", { n: days });
+  const when = formatWhen(appointment.date, appointment.time || undefined, now);
+  return (
+    <Tile
+      icon="medical-bag"
+      color={cat.soin}
+      overline={t("Prochain soin")}
+      title={label}
+      metric={metric}
+      detail={appointment.title && appointment.title !== label ? `${when} · ${appointment.title}` : when}
+      accessibilityLabel={t("Prochain soin : {label}, {when}", { label, when })}
+    />
+  );
+}
+
+function LastSessionTile({ session, now }: { session: TrainingSession; now: Date }) {
+  const cat = useCategoryColors();
+  const label = session.customActivityLabel || ACTIVITY_META[session.activityType].label;
+  const metric = session.durationMinutes ? formatDuration(session.durationMinutes) : t("Faite");
+  const when = formatWhen(session.date, undefined, now);
+  const distance = session.ride?.distanceMeters ? formatDistance(session.ride.distanceMeters) : null;
+  return (
+    <Tile
+      icon="horse-variant"
+      color={cat.seance}
+      overline={t("Dernière séance")}
+      title={label}
+      metric={metric}
+      detail={distance ? `${when} · ${distance}` : when}
+      accessibilityLabel={t("Dernière séance : {label}, {when}", { label, when })}
+    />
+  );
+}

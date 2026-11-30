@@ -56,6 +56,7 @@ import { CoachCard } from "@/coach/components/CoachCard";
 import { TodoCard } from "@/todos/components/TodoCard";
 import { useTodos } from "@/todos/todosStore";
 import { TodayHeader } from "@/today/components/TodayHeader";
+import { HomeDashboard } from "@/today/components/HomeDashboard";
 import { EngagementSlotProvider } from "@/today/EngagementSlot";
 import { SyncStatusBanners } from "@/today/components/SyncStatusBanners";
 import { TodaySection } from "@/today/components/TodaySection";
@@ -65,7 +66,6 @@ import {
   NotificationPrompt,
   UpcomingCard,
   WeatherWarningBanner,
-  WeekRecapCard,
   YearReviewBanner,
 } from "@/today/components/TodayCards";
 
@@ -415,6 +415,25 @@ function TodayScreen() {
 
       {horse && reviewYear !== null ? <YearReviewBanner horse={horse} year={reviewYear} /> : null}
 
+      {/* Charte Indigo Lin : la scène du cheval vivant (1.5.0, éteinte par
+          défaut), puis le tableau de bord — bien-être du jour, série de la
+          semaine, prochain soin et dernière séance (cf. HomeDashboard). */}
+      {/* Rien de prévu : « Aujourd'hui » propose déjà de planifier, pas de doublon. */}
+      {LIVING_HORSE_ENABLED && horse ? <LivingHorseCard horse={horse} hideAction={todayEvents.length === 0 && !nextEvent} /> : null}
+      {horse ? (
+        <FadeInView delay={50}>
+          <HomeDashboard
+            horseId={horse.id}
+            sessions={sessions}
+            appointments={appointments}
+            journal={journal}
+            streak={streak}
+            jokers={streakJokers}
+            now={today}
+          />
+        </FadeInView>
+      ) : null}
+
       <TodaySection
         todayEvents={todayEvents}
         alerts={alerts}
@@ -428,10 +447,6 @@ function TodayScreen() {
       {alerts.length > 0 ? <AlertsCard alerts={alerts} /> : null}
       {weatherWarning ? <WeatherWarningBanner warning={weatherWarning} /> : null}
 
-      {/* Cheval vivant (1.5.0, éteint par défaut) : son humeur de la semaine,
-          sous ce qui demande une action (cf. horses/livingHorse.ts). */}
-      {/* Rien de prévu : « Aujourd'hui » propose déjà de planifier, pas de doublon. */}
-      {LIVING_HORSE_ENABLED && horse ? <LivingHorseCard horse={horse} hideAction={todayEvents.length === 0 && !nextEvent} /> : null}
 
       {firstSteps}
 
@@ -542,9 +557,8 @@ function TodayScreen() {
       </FadeInView>
       </View>
 
-      {helpCards.weekRecap ? (
-        <WeekRecapCard done={weekDoneCount} total={weekSessions.length} streak={streak} jokers={streakJokers} horseName={horse?.name ?? null} />
-      ) : null}
+      {/* Le bilan de la semaine vit désormais dans la carte de série du
+          tableau de bord (jours de la semaine, série), en haut de l'écran. */}
 
     </Screen>
     <QuickAddSheet visible={quickAddVisible} onClose={() => setQuickAddVisible(false)} onSelect={handleQuickAdd} />
