@@ -1,4 +1,28 @@
-# Refonte « Indigo Lin » — étape 0 : inventaire et plan
+# Refonte « Indigo Lin » — plan et état
+
+## État (30/11, branche `refonte/indigo-lin`)
+
+Fait : fondations (palette par défaut, sombre « Écurie de nuit », Fraunces
+pour les titres, DM Sans pour tout le texte via `components/AppText`,
+cartes 26 pt à bordure fine, champs 16 pt, boutons pilule, pastilles
+d'icônes en carré arrondi, couleurs de catégorie) ; Accueil comme la
+maquette (en-tête, jauge « Bien-être du jour », série de la semaine, tuiles
+prochain soin / dernière séance) ; Planning (bandeau de la semaine, barre et
+pastille de catégorie, J-n et préparation des concours) ; onboarding
+(progression en segments, sur-titre, nom en italique, options cochées) ;
+paywall (formules, frise d'essai, « Premium » en italique ; conformité
+inchangée) ; widget et image de partage en indigo.
+
+Choix de l'utilisateur (30/11) : fidèle à la maquette, DM Sans partout,
+jauge construite, onglets actuels gardés, pas de monnaie ni de niveaux
+(série et fer porte-bonheur existants).
+
+Restent à voir sur un iPhone : paywall et onboarding (le compte du
+simulateur est Premium et déjà inscrit), gestes de glisser.
+
+---
+
+# Étape 0 : inventaire et plan
 
 Référence : `Design/` (DESIGN.md, maquettes HTML, HorsetrackDesignSystem.swift).
 Rien n'est codé tant que ce plan n'est pas validé.

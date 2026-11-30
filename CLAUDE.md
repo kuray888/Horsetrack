@@ -228,11 +228,14 @@ ajouter une sans la placer dans ce tableau :
   sombre « Écurie de nuit ». Les 5 autres palettes restent au choix. Écarts
   voulus à la charte : terracotta `#b4532f` et texte secondaire `#6f675f`
   (AA), pervenche sombre `#a0a8ff` (moins violette), échelle typo d'iOS
-  gardée, corps de texte en police système. Carte du cheval vivant : reste
-  bleu nuit (« carte forte », dessins à fond incrusté).
+  gardée. Carte du cheval vivant : reste bleu nuit (« carte forte », dessins
+  à fond incrusté). Accueil : jauge « Bien-être du jour » et série de la
+  semaine calculées dans `today/homeDashboard.ts` (jamais culpabilisantes,
+  un repos vaut une séance).
 - **Typo** : titres et chiffres clés en `font-display` (Fraunces SemiBold) ;
   le mot mis en avant d'un titre en `font-display-italic` + `text-accent` ;
-  jamais `font-display` avec `font-bold`. Corps en police système. Échelle :
+  jamais `font-display` avec `font-bold`. Corps en DM Sans : toujours
+  `Text`/`TextInput` de `@/components/AppText`, jamais ceux de react-native. Échelle :
   11 / 13 / 15 / 17 / 20 / 28 / 34. Un seul `text-3xl` par écran.
 - **Formes** : cartes `rounded-card` (26 pt), boutons en pilule
   (`rounded-full`, 54 pt pour le principal), champs `rounded-field` (16 pt).
@@ -240,7 +243,8 @@ ajouter une sans la placer dans ce tableau :
   `useThemeColors()`), jamais d'hexadécimal ni de `text-red-500` ; contraste
   AA vérifié par `palettes.test.ts`. Catégories : `cat-seance`, `cat-soin`,
   `cat-journal`, `cat-repos`, `cat-planning` (même sens partout ; en icône
-  ou pastille, jamais sous du texte blanc).
+  ou pastille, jamais sous du texte blanc) : `theme/categories.ts`,
+  `CategoryAccent`, `IconChip`.
 - **Chaque interaction répond** :
   - pression : `usePressScale` sur les cartes et boutons principaux
     (`PrimaryButton` le fait déjà, avec `hapticTap`) ;
