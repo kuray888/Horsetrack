@@ -125,7 +125,10 @@ describe("système de design", () => {
 
   it("aucun texte en text-accent : les liens passent par text-link", () => {
     // accent sous le seuil AA en clair dans 5 palettes sur 6 (cf. linkColorFor).
-    expectWithin(count(/\btext-accent\b/g), {});
+    // Exception : le mot en italique d'un titre (charte Indigo Lin,
+    // font-display-italic) ; AA dans la palette par défaut, et le nom du
+    // cheval figure aussi sur sa photo juste à côté.
+    expectWithin(count(/\btext-accent\b/g), { "src/today/components/TodayHeader.tsx": 1 });
   });
 
   it("un seul text-3xl par écran", () => {

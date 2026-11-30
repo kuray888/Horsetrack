@@ -1,5 +1,5 @@
 import { MONTHS, isSameDate } from "@/lib/dateFormat";
-import { t } from "@/i18n";
+import { LOCALE, t } from "@/i18n";
 
 /**
  * Textes de l'Accueil — logique pure, testée (todayFormat.test.ts). Sortis
@@ -18,6 +18,12 @@ export function formatWhen(date: Date, time?: string, now: Date = new Date()): s
   if (isSameDate(date, todayStart)) return `${t("Aujourd'hui")}${suffix}`;
   if (isSameDate(date, tomorrowStart)) return t("Demain{suffix}", { suffix: suffix });
   return `${DAY_SHORT_BY_GETDAY[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]}${suffix}`;
+}
+
+/** Ligne de date de l'en-tête de l'Accueil : « Lundi 30 novembre ». */
+export function todayDateLine(now: Date = new Date()): string {
+  const s = now.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" });
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 export function greeting(now: Date = new Date()): string {

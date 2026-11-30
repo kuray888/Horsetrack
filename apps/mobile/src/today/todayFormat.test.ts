@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatWhen, greeting, weeklyRecapMessage } from "@/today/todayFormat";
+import { formatWhen, greeting, todayDateLine, weeklyRecapMessage } from "@/today/todayFormat";
 
 describe("textes de l'Accueil", () => {
   const now = new Date(2026, 9, 28, 10, 0); // mercredi 28 octobre
@@ -21,5 +21,11 @@ describe("textes de l'Accueil", () => {
     expect(weeklyRecapMessage(0, 3)).toBe("La semaine commence — à toi de planifier la première séance !");
     expect(weeklyRecapMessage(1, 3)).toBe("1/3 séances faites cette semaine. Encore 2 pour finir en beauté.");
     expect(weeklyRecapMessage(3, 3)).toBe("Semaine parfaite ! Les 3 séances planifiées sont faites.");
+  });
+});
+
+describe("todayDateLine", () => {
+  it("jour et mois en toutes lettres, majuscule en tête", () => {
+    expect(todayDateLine(new Date(2026, 10, 30))).toBe("Lundi 30 novembre");
   });
 });
