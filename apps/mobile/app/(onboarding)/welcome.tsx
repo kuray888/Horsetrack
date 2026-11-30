@@ -69,8 +69,11 @@ export default function Welcome() {
           <BrandMark size={96} />
         </FadeInView>
         <FadeInView delay={100}>
+          {/* Charte Indigo Lin : « ton cheval » en italique terracotta. */}
           <Text className="mt-6 text-4xl font-display leading-tight tracking-tight text-text" accessibilityRole="header">
-            {t("Toi et ton cheval, organisés.")}
+            {t("Toi et ")}
+            <Text className="font-display-italic text-accent">{t("ton cheval")}</Text>
+            {t(", organisés.")}
           </Text>
         </FadeInView>
         <FadeInView delay={200}>

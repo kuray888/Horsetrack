@@ -4,7 +4,7 @@ import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, type Href } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
-import { PrimaryButton } from "@/components/onboarding";
+import { AccentTitle, PrimaryButton } from "@/components/onboarding";
 import { FadeInView } from "@/components/FadeInView";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useSubscription } from "@/subscription/store";
@@ -94,9 +94,9 @@ export default function PremiumWelcome() {
       <ScrollView contentContainerClassName="px-5 pt-8 pb-4 gap-6" showsVerticalScrollIndicator={false}>
         <FadeInView>
           <View className="gap-2">
-            <Text className="text-3xl font-display leading-tight tracking-tight text-text" testID="premium-welcome-title">
-              {t("Bienvenue dans Premium")}
-            </Text>
+            <View testID="premium-welcome-title">
+              <AccentTitle title={t("Bienvenue dans Premium")} accent="Premium" />
+            </View>
             <Text className="text-base text-muted">
               {trialing && end
                 ? billingPeriod === null

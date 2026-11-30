@@ -156,7 +156,7 @@ function LinkRow({
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
     >
-      <View className={`h-9 w-9 items-center justify-center rounded-full ${danger ? "bg-danger/10" : "bg-highlight"}`}>
+      <View className={`h-9 w-9 items-center justify-center rounded-2xl ${danger ? "bg-danger/10" : "bg-highlight"}`}>
         <MaterialCommunityIcons name={icon} size={18} color={danger ? colors.danger : colors.primary} />
       </View>
       <View className="flex-1 gap-0.5">
@@ -484,7 +484,7 @@ function ProfileScreen() {
             isActiveOrTrialing ? "bg-primary" : "bg-surface"
           }`}
         >
-          <View className={`h-10 w-10 items-center justify-center rounded-full ${isActiveOrTrialing ? "bg-on-primary/15" : "bg-highlight"}`}>
+          <View className={`h-10 w-10 items-center justify-center rounded-2xl ${isActiveOrTrialing ? "bg-on-primary/15" : "bg-highlight"}`}>
             <MaterialCommunityIcons
               name={isActiveOrTrialing ? "star-outline" : "star-off-outline"}
               size={20}

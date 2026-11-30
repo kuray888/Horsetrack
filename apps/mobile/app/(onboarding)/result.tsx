@@ -6,7 +6,7 @@ import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Image } from "@/components/AppImage";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { PrimaryButton, ProgressBar } from "@/components/onboarding";
+import { AccentTitle, PrimaryButton, ProgressBar } from "@/components/onboarding";
 import { FadeInView } from "@/components/FadeInView";
 import { useOnboarding } from "@/onboarding/store";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
@@ -168,9 +168,9 @@ export default function Result() {
           {firstAction ? <SuccessBadge /> : null}
           <FadeInView delay={firstAction ? 120 : 0}>
             <View className="gap-2">
-              <Text className="text-3xl font-display leading-tight tracking-tight text-text" testID="result-title">
-                {title}
-              </Text>
+              <View testID="result-title">
+                <AccentTitle title={title} accent={primary?.name?.trim() || null} />
+              </View>
               <Text className="text-base text-muted">{subtitle}</Text>
             </View>
           </FadeInView>

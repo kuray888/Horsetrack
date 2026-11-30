@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { categoryColorsFor } from "@/theme/palettes";
 import { PRO_ENABLED } from "@/lib/features";
 import { Alert, Share, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
@@ -9,7 +10,7 @@ import { Screen } from "@/components/Screen";
 import { useScrollToOnOpen } from "@/components/useScrollToOnOpen";
 import { FadeInView } from "@/components/FadeInView";
 import { BackButton } from "@/components/BackButton";
-import { useThemeColors } from "@/theme/ThemeProvider";
+import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { useWeight } from "@/horses/weightStore";
 import { useGoals } from "@/goals/store";
@@ -81,6 +82,7 @@ const CARD = "rounded-card bg-surface p-5 shadow-card";
  */
 export function HorseHub({ horseId, inTab = false }: { horseId: string | undefined; inTab?: boolean }) {
   const colors = useThemeColors();
+  const cat = categoryColorsFor(useTheme().scheme);
   const id = horseId;
   // Identité et alimentation (cf. extras/store.ts), avant tout retour anticipé.
   const details = useHorseDetails(horseId);
@@ -524,7 +526,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             testID="hub-sante"
             icon="heart-pulse"
             // Orange seulement si une échéance approche (cf. healthTileTone).
-            iconColor={healthTileTone(nextDue?.nextDueDate ?? null, today) === "due_soon" ? colors.warning : colors.primary}
+            iconColor={healthTileTone(nextDue?.nextDueDate ?? null, today) === "due_soon" ? colors.warning : cat.soin}
             title={t("Santé")}
             value={santeValue}
             onPress={() => router.push(`/horse/${horse.id}/sante`)}
@@ -532,7 +534,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           <HorseModuleTile
             testID="hub-entrainement"
             icon="chart-line"
-            iconColor={colors.primary}
+            iconColor={cat.seance}
             title={t("Entraînement")}
             value={entrainementValue}
             // `goToTab` et pas push/navigate : seul router.dismissTo retrouve
@@ -548,7 +550,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           <HorseModuleTile
             testID="hub-journal"
             icon="notebook-outline"
-            iconColor={colors.primary}
+            iconColor={cat.journal}
             title={t("Journal")}
             value={journalValue}
             onPress={() => {
