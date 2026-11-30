@@ -122,6 +122,7 @@ export default function WrappedScreen() {
   // Une fois, dès que les données sont là (ouverture à froid depuis une
   // notification ou l'événement in-app : les chevaux peuvent arriver après).
   const openedRef = useRef(false);
+  const completedRef = useRef(false);
   useEffect(() => {
     if (!data || openedRef.current) return;
     openedRef.current = true;
@@ -130,7 +131,11 @@ export default function WrappedScreen() {
     if (!devWrappedInput(year)) void markWrappedOpened(year);
   }, [data, year]);
   useEffect(() => {
-    if (slide?.id === "end") track("wrapped_completed", { year, slides: slides.length });
+    if (slide?.id !== "end" || completedRef.current) return;
+    completedRef.current = true;
+    track("wrapped_completed", { year, slides: slides.length });
+    // Fin de la story : un moment positif (une seule fois par ouverture).
+    recordPositiveMoment("wrapped_completed");
   }, [slide?.id, year, slides.length]);
 
   // Story 9:16 la plus grande possible dans l'espace réellement disponible

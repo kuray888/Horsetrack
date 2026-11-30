@@ -175,7 +175,8 @@ ajouter une sans la placer dans ce tableau :
   (ce n'est pas une relance commerciale) ; un e-mail transactionnel par
   incident.
 - Avis App Store (`reviewPromptLogic.ts`) : ≥ 7 jours, après 3 moments
-  positifs, 120 j entre deux.
+  positifs, 120 j entre deux. Moments : séance faite, export, partage,
+  invitation, document, badge ouvert en grand, Wrapped vu jusqu'au bout.
 - Parrainage (`referralNudgeLogic.ts`, carte de l'Accueil) : ≥ 10 jours,
   ≥ 5 moments positifs, 30 j de silence après fermeture ou ouverture, 4 par
   an, plus jamais après 2 fermetures.

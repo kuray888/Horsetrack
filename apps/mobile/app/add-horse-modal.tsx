@@ -70,7 +70,9 @@ export default function AddHorseModal() {
       initial={EMPTY_HORSE_DRAFT}
       onSubmit={(horse) => {
         addHorse(horse);
-        track("horse_added", { owned_count: ownedCount + 1 });
+        // shared_count > 0 : cette personne suivait déjà le cheval de
+        // quelqu'un d'autre (invitée) et crée le sien — la boucle d'invitation.
+        track("horse_added", { owned_count: ownedCount + 1, shared_count: horses.length - ownedCount });
         // Un 2ᵉ cheval n'est possible qu'en Premium : c'est une activation.
         if (ownedCount >= 1) markPremiumActivated();
       }}

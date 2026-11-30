@@ -7,7 +7,16 @@ import { initialReviewState, registerPositiveMoment, type ReviewPromptState } fr
 
 const KEY = "review_prompt_v1";
 
-export type PositiveMoment = "session_done" | "pdf_exported" | "recap_shared" | "invite_sent" | "document_added";
+export type PositiveMoment =
+  | "session_done"
+  | "pdf_exported"
+  | "recap_shared"
+  | "invite_sent"
+  | "document_added"
+  // Le pic d'une expérience (décision du 2026-11-30) : badge ouvert en grand,
+  // bilan de l'année vu jusqu'au bout. Mêmes plafonds que les autres.
+  | "badge_unlocked"
+  | "wrapped_completed";
 
 type StoreReviewModule = { isAvailableAsync: () => Promise<boolean>; requestReview: () => Promise<void> };
 

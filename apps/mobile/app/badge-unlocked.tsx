@@ -44,6 +44,7 @@ export default function BadgeUnlocked() {
     if (!milestone) return;
     hapticSuccess();
     track("milestone_screen_viewed", { milestone: milestone.id });
+    recordPositiveMoment("badge_unlocked");
     if (reduced) return;
     Animated.parallel([
       Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 10, bounciness: 14 }),

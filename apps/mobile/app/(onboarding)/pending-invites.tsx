@@ -10,6 +10,7 @@ import { useWeight } from "@/horses/weightStore";
 import { pullAndMergeHorseData } from "@/lib/cloudRefresh";
 import { markOnboardingCompleted } from "@/onboarding/completion";
 import { acceptInvite, pullPendingInvites, pullSharedHorses, ROLE_LABEL_SHORT, type PendingInvite } from "@/lib/sharing";
+import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
 import { hapticTap } from "@/lib/haptics";
 
@@ -76,6 +77,7 @@ export default function PendingInvitesOnboarding() {
       const ok = await acceptInvite(invite.id);
       if (ok) {
         acceptedAny.current = true;
+        track("invite_accepted", { source: "onboarding", role: invite.role, owned_count: 0 });
         const shared = (await pullSharedHorses().catch(() => null)) ?? [];
         const ownedOnly = horses.filter((h) => !h.sharedRole);
         hydrateFromCloud([...ownedOnly, ...shared]);

@@ -101,6 +101,10 @@ export type AnalyticsEvent =
   | "share_invite_sent"
   | "invite_partner_card_tapped"
   | "share_invite_message_opened"
+  // Boucle d'invitation : un invité accepte (source : onboarding ou fenêtre
+  // des invitations), puis crée peut-être son propre cheval (horse_added
+  // avec shared_count > 0).
+  | "invite_accepted"
   | "horse_shared"
   | "monthly_recap_shared"
   | "milestone_shared"

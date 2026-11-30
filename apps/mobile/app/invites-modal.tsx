@@ -8,6 +8,7 @@ import { useAgenda } from "@/agenda/store";
 import { useWeight } from "@/horses/weightStore";
 import { pullAndMergeHorseData } from "@/lib/cloudRefresh";
 import { acceptInvite, pullPendingInvites, pullSharedHorses, ROLE_LABEL_SHORT, type PendingInvite } from "@/lib/sharing";
+import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
 import { hapticTap } from "@/lib/haptics";
 
@@ -45,6 +46,7 @@ export default function InvitesModal() {
         Alert.alert(t("Erreur"), t("Impossible d'accepter l'invitation pour l'instant. Réessaie plus tard."));
         return;
       }
+      track("invite_accepted", { source: "modal", role: invite.role, owned_count: horses.filter((h) => !h.sharedRole).length });
       // Fusionne le cheval nouvellement accepté (et tout autre déjà
       // partagé) avec l'écurie possédée actuelle, sans attendre la
       // prochaine connexion pour le voir apparaître.
