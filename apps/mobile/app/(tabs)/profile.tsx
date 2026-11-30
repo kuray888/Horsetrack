@@ -108,7 +108,7 @@ function SettingRow({
   const colors = useThemeColors();
   return (
     <View className="flex-row items-center gap-3 py-3">
-      <View className="h-9 w-9 items-center justify-center rounded-full bg-highlight">
+      <View className="h-9 w-9 items-center justify-center rounded-2xl bg-highlight">
         <MaterialCommunityIcons name={icon} size={18} color={colors.primary} />
       </View>
       <View className="flex-1 gap-0.5">
@@ -605,7 +605,7 @@ function ProfileScreen() {
                     accessibilityRole="button"
                     className={`${CARD} flex-row items-center gap-3`}
                   >
-                    <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
+                    <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
                       <MaterialCommunityIcons name={icon?.name ?? "flag-outline"} size={18} color={icon?.color ?? colors.primary} />
                     </View>
                     <View className="flex-1 gap-0.5">

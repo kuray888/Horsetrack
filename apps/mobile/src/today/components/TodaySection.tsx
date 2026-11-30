@@ -105,7 +105,7 @@ export function TodaySection({
                     activeOpacity={0.7}
                     className="flex-1 flex-row items-center gap-3"
                   >
-                    <View className={`h-9 w-9 items-center justify-center rounded-full ${meta.chip}`}>
+                    <View className={`h-9 w-9 items-center justify-center rounded-2xl ${meta.chip}`}>
                       <MaterialCommunityIcons name={meta.icon} size={18} color={meta.tint} />
                     </View>
                     <View className="flex-1 gap-1 py-1">
@@ -149,7 +149,7 @@ export function TodaySection({
               onPress={planSession}
               className="flex-row items-center gap-3 border-t border-border pt-3"
             >
-              <View className="h-9 w-9 items-center justify-center rounded-full bg-highlight">
+              <View className="h-9 w-9 items-center justify-center rounded-2xl bg-highlight">
                 <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
               </View>
               <Text className="text-subhead font-semibold text-primary">{t("Planifier une séance")}</Text>
@@ -165,7 +165,7 @@ export function TodaySection({
                 onPress={() => router.push("/ride")}
                 className="mt-3 flex-row items-center gap-3 border-t border-border pt-3"
               >
-                <View className="h-9 w-9 items-center justify-center rounded-full bg-highlight">
+                <View className="h-9 w-9 items-center justify-center rounded-2xl bg-highlight">
                   <MaterialCommunityIcons name="play-circle-outline" size={18} color={colors.primary} />
                 </View>
                 <Text className="text-subhead font-semibold text-primary">{t("Démarrer une séance en direct")}</Text>

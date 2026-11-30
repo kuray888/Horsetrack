@@ -28,7 +28,7 @@ export function HorseModuleCard({
   const colors = useThemeColors();
   return (
     <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onPress} className={`${CARD} flex-row items-center gap-3`}>
-      <View className="h-11 w-11 items-center justify-center rounded-full bg-highlight">
+      <View className="h-11 w-11 items-center justify-center rounded-2xl bg-highlight">
         <MaterialCommunityIcons name={icon} size={20} color={iconColor} />
       </View>
       <View className="flex-1 gap-0.5">
@@ -70,7 +70,7 @@ export function HorseModuleTile({
         testID={testID}
         className="min-h-[128px] flex-1 justify-between gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
       >
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
+        <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
           <MaterialCommunityIcons name={icon} size={20} color={iconColor} />
         </View>
         <View className="gap-1">

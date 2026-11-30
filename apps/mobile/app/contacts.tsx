@@ -178,7 +178,7 @@ export default function ContactsScreen() {
             accessibilityRole="button"
             onPress={() => setDraft(EMPTY)}
           >
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
+            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
               <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
             </View>
             <Text className="text-base font-semibold text-primary">{t("Ajouter un contact")}</Text>
@@ -206,7 +206,7 @@ export default function ContactsScreen() {
                 accessibilityLabel={t("{name}, {role}. Modifier", { name: c.name, role: meta.label })}
                 onPress={() => setDraft({ id: c.id, name: c.name, role: c.role, phone: c.phone, email: c.email, notes: c.notes, address: c.address ?? "" })}
               >
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
+                <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
                   <MaterialCommunityIcons name={meta.icon} size={20} color={colors.primary} />
                 </View>
                 <View className="flex-1 gap-0.5">

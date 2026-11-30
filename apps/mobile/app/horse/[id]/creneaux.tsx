@@ -230,7 +230,7 @@ export default function HorseSlotsScreen() {
                 const label = `${day} · ${timeLabel(slot.startTime, slot.endTime)}`;
                 return (
                   <View key={slot.id} className={`${CARD} flex-row items-center gap-3`}>
-                    <View className="h-11 w-11 items-center justify-center rounded-full bg-highlight">
+                    <View className="h-11 w-11 items-center justify-center rounded-2xl bg-highlight">
                       <MaterialCommunityIcons name="calendar-sync-outline" size={20} color={colors.primary} />
                     </View>
                     <View className="flex-1 gap-1">

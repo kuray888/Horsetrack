@@ -120,7 +120,7 @@ export default function SessionNoteModal() {
             un formulaire sans contexte laisserait douter de ce qu'on raconte. */}
         <FadeInView delay={40}>
           <View className={`${CARD} flex-row items-center gap-3`}>
-            <View className={`h-10 w-10 items-center justify-center rounded-full ${meta.chip}`}>
+            <View className={`h-10 w-10 items-center justify-center rounded-2xl ${meta.chip}`}>
               <MaterialCommunityIcons name={meta.icon} size={18} color={meta.tint} />
             </View>
             <View className="flex-1 gap-0.5">

@@ -139,7 +139,7 @@ export default function WeekPlanningScreen() {
     const meta = ACTIVITY_META[item.activityType];
     return (
       <View key={item.id} className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4">
-        <View className={`h-10 w-10 items-center justify-center rounded-full ${meta.chip}`}>
+        <View className={`h-10 w-10 items-center justify-center rounded-2xl ${meta.chip}`}>
           <MaterialCommunityIcons name={meta.icon} size={18} color={meta.tint} />
         </View>
         <View className="flex-1 gap-1">

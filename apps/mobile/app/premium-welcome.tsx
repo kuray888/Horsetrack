@@ -136,7 +136,7 @@ export default function PremiumWelcome() {
                 activeOpacity={0.85}
                 className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
               >
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
+                <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
                   <MaterialCommunityIcons name={a.icon} size={20} color={colors.primary} />
                 </View>
                 <Text className="flex-1 text-base font-semibold text-text">{a.title}</Text>

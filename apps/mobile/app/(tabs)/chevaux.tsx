@@ -268,7 +268,7 @@ function ChevauxScreen() {
             testID="open-stable-view"
             className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
           >
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
+            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
               <MaterialCommunityIcons name="view-dashboard-outline" size={20} color={colors.primary} />
             </View>
             <View className="flex-1">

@@ -34,7 +34,7 @@ export function SafetySetupCard({
         accessibilityHint={t("Ouvre l'offre Premium")}
         onPress={() => openPaywall("ride_safety", { feature: "ride_safety" })}
       >
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
+        <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
           <MaterialCommunityIcons name="shield-account-outline" size={20} color={colors.primary} />
         </View>
         <View className="flex-1 gap-0.5">
@@ -57,7 +57,7 @@ export function SafetySetupCard({
   return (
     <View className={`${CARD} gap-4`}>
       <View className="flex-row items-center gap-3">
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
+        <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
           <MaterialCommunityIcons name="shield-account-outline" size={20} color={colors.primary} />
         </View>
         <View className="flex-1 gap-0.5">

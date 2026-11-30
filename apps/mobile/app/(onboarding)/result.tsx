@@ -100,7 +100,7 @@ function FeatureCard({ need, access }: { need: OnboardingNeed; access: FeatureAc
   const tag = accessTag(need, access);
   return (
     <View className="flex-row items-start gap-3" accessible accessibilityLabel={`${copy.title}. ${copy.detail} ${tag}`}>
-      <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
+      <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
         <MaterialCommunityIcons name={copy.icon} size={20} color={colors.primary} />
       </View>
       <View className="flex-1 gap-1">

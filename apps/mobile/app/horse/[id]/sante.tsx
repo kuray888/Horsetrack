@@ -208,7 +208,7 @@ export default function HorseSanteScreen() {
         }}
         className={`${CARD} flex-row items-center gap-3`}
       >
-        <View className={`h-11 w-11 items-center justify-center rounded-full ${meta.chip}`}>
+        <View className={`h-11 w-11 items-center justify-center rounded-2xl ${meta.chip}`}>
           <MaterialCommunityIcons name={meta.icon.name} size={20} color={meta.icon.color} />
         </View>
         <View className="flex-1 gap-1">

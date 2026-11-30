@@ -32,7 +32,7 @@ export function YearReviewBanner({ horse, year }: { horse: Horse; year: number }
         onPress={() => router.push({ pathname: "/wrapped", params: { id: horse.id, year: String(year) } })}
         className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
       >
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
+        <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
           <MaterialCommunityIcons name="party-popper" size={20} color={colors.primary} />
         </View>
         <Text className="flex-1 text-subhead font-semibold text-text">
@@ -216,7 +216,7 @@ export function UpcomingCard({ events }: { events: UnifiedEvent[] }) {
                 activeOpacity={0.7}
                 className={`flex-row items-center gap-3 py-4 ${i > 0 ? "border-t border-border" : ""}`}
               >
-                <View className={`h-9 w-9 items-center justify-center rounded-full ${meta.chip}`}>
+                <View className={`h-9 w-9 items-center justify-center rounded-2xl ${meta.chip}`}>
                   <MaterialCommunityIcons name={meta.icon} size={18} color={meta.tint} />
                 </View>
                 <View className="flex-1 gap-0.5">
