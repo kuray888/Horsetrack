@@ -63,14 +63,14 @@ export default function DevPreview() {
         <LivingHorseView name="Ulysse" coat="bai" team result={{ ...R, mood: "rayonnant", streakWeeks: 5, daysSinceActivity: 0 }} onPlan={() => {}} />
         <LivingHorseView
           name="Tornado"
-          coat="gris"
+          coat="bai"
           result={{ ...R, mood: "content", streakWeeks: 1, daysSinceActivity: 1 }}
           bravo={{ id: "b", userId: "u", horseId: "demo", targetType: "session", targetId: "s", others: 1, name: "Marie", dismiss: () => {} }}
           onPlan={() => {}}
         />
         <LivingHorseView
           name="Ulysse"
-          coat="alezan"
+          coat="bai"
           gesture={demoGesture}
           result={demoGesture ? { ...R, mood: "content", streakWeeks: 2, daysSinceActivity: 3, gestureToday: true } : { ...R, mood: "calme", streakWeeks: 2, daysSinceActivity: 3 }}
           onGesture={setDemoGesture}
