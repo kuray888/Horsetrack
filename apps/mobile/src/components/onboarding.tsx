@@ -1,6 +1,9 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { IconChip } from "@/components/IconChip";
+import { AccentTitle } from "@/components/AccentTitle";
+
+export { AccentTitle };
 import { Animated, KeyboardAvoidingView, Platform, View, TouchableOpacity, ScrollView } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -174,25 +177,6 @@ export function OnboardingShell({
       </KeyboardAvoidingView>
       <PickerOverlaySlot />
     </SafeAreaView>
-  );
-}
-
-/** Titre Fraunces avec, s'il apparaît dans le titre, un mot en italique
- * terracotta (charte Indigo Lin, `HTAccentTitle`). */
-export function AccentTitle({ title, accent }: { title: string; accent?: string | null }) {
-  const at = accent ? title.indexOf(accent) : -1;
-  return (
-    <Text className="text-title1 font-display tracking-tight text-text" accessibilityRole="header">
-      {at < 0 || !accent ? (
-        title
-      ) : (
-        <>
-          {title.slice(0, at)}
-          <Text className="font-display-italic text-accent">{accent}</Text>
-          {title.slice(at + accent.length)}
-        </>
-      )}
-    </Text>
   );
 }
 

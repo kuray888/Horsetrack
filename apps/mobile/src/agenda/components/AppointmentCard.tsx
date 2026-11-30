@@ -232,11 +232,11 @@ export function AppointmentCard({
                         className="flex-1 flex-row items-center gap-3"
                       >
                         <View
-                          className={`h-5 w-5 items-center justify-center rounded-full border ${
-                            item.checked ? "border-success bg-success" : "border-border"
+                          className={`h-6 w-6 items-center justify-center rounded-full border-2 ${
+                            item.checked ? "border-primary bg-primary" : "border-border"
                           }`}
                         >
-                          {item.checked ? <Text className="text-xs text-on-primary">✓</Text> : null}
+                          {item.checked ? <MaterialCommunityIcons name="check" size={16} color={colors.textOnPrimary} /> : null}
                         </View>
                         <Text
                           className={`flex-1 text-sm ${item.checked ? "text-muted line-through" : "text-text"}`}

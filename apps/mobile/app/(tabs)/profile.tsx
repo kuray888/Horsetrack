@@ -1,4 +1,5 @@
 import { removeJson } from "@/lib/localStore";
+import { AccentTitle } from "@/components/AccentTitle";
 import { SAFETY_LEGACY_KEY, safetyKeyForUser } from "@/rides/safetyStorage";
 import { translateAuthError } from "@/lib/authErrors";
 import { useCallback, useEffect, useState } from "react";
@@ -468,9 +469,7 @@ function ProfileScreen() {
             </Text>
           </View>
           <View className="flex-1 gap-0.5">
-            <Text className="text-3xl font-display tracking-tight text-text" accessibilityRole="header">
-              {tr("Mon profil")}
-            </Text>
+            <AccentTitle title={tr("Mon profil")} accent={tr("profil")} size="title1" />
             <Text className="text-sm text-muted">{user?.email ?? tr("Non connecté")}</Text>
           </View>
         </View>

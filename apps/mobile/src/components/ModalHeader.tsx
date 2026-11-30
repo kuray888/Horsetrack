@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AccentTitle } from "@/components/AccentTitle";
 import { View } from "react-native";
 import { Text } from "@/components/AppText";
 import { router } from "expo-router";
@@ -14,11 +15,14 @@ import { t } from "@/i18n";
  */
 export function ModalHeader({
   title,
+  titleAccent,
   subtitle,
   onClose,
   right,
 }: {
   title: string;
+  /** Mot du titre en italique terracotta (charte), ex. « IA » dans « Coach IA ». */
+  titleAccent?: string | null;
   subtitle?: string | null;
   /** Par défaut `router.back()` (la garde de saisie s'applique, cf. useDiscardGuard). */
   onClose?: () => void;
@@ -29,9 +33,7 @@ export function ModalHeader({
   return (
     <View className="flex-row items-center gap-2">
       <View className="flex-1 gap-1">
-        <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-          {title}
-        </Text>
+        <AccentTitle title={title} accent={titleAccent} size="2xl" />
         {subtitle ? <Text className="text-subhead text-muted">{subtitle}</Text> : null}
       </View>
       {right ?? null}

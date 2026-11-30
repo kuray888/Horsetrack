@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CategoryAccent } from "@/components/CategoryAccent";
 import { TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { useLocalSearchParams } from "expo-router";
@@ -208,9 +209,7 @@ export default function HorseSanteScreen() {
         }}
         className={`${CARD} flex-row items-center gap-3`}
       >
-        <View className={`h-11 w-11 items-center justify-center rounded-2xl ${meta.chip}`}>
-          <MaterialCommunityIcons name={meta.icon.name} size={20} color={meta.icon.color} />
-        </View>
+        <CategoryAccent category="soin" icon={meta.icon.name} dimmed={appt.date <= today} />
         <View className="flex-1 gap-1">
           <Text className="text-body font-bold text-text">{meta.label}</Text>
           <Text className="text-subhead text-muted">
@@ -225,8 +224,11 @@ export default function HorseSanteScreen() {
           ) : null}
         </View>
         <View className="flex-row items-center gap-1">
-          <MaterialCommunityIcons name={status.icon} size={16} color={status.color} />
-          <Text className="text-footnote font-semibold" style={{ color: status.color }}>
+          {appt.date <= today ? <MaterialCommunityIcons name={status.icon} size={16} color={status.color} /> : null}
+          <Text
+            className={appt.date <= today ? "text-footnote font-semibold" : "font-display text-subhead"}
+            style={{ color: status.color }}
+          >
             {status.label}
           </Text>
         </View>

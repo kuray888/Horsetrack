@@ -24,11 +24,10 @@ export function BackButton({ onPress }: { onPress?: () => void }) {
       onPress={onPress ?? (() => router.back())}
       accessibilityLabel={t("Retour")}
       accessibilityRole="button"
-      // 44 pt de cible (minimum iOS), décalée vers le bord pour que le
-      // chevron reste aligné sur la marge du contenu.
-      className="-ml-3 h-11 w-11 items-center justify-center"
+      // Bouton rond à fine bordure (charte Indigo Lin), cible de 44 pt.
+      className="mr-1 h-11 w-11 items-center justify-center rounded-full border border-border bg-surface"
     >
-      <MaterialCommunityIcons name="chevron-left" size={28} color={colors.text} accessibilityElementsHidden />
+      <MaterialCommunityIcons name="chevron-left" size={24} color={colors.text} accessibilityElementsHidden />
     </TouchableOpacity>
   );
 }

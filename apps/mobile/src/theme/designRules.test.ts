@@ -138,7 +138,8 @@ describe("système de design", () => {
     expectWithin(count(/\btext-accent\b/g), {
       "src/today/components/TodayHeader.tsx": 1,
       // AccentTitle (mot en italique) et sur-titre des étapes, en gras.
-      "src/components/onboarding.tsx": 2,
+      "src/components/onboarding.tsx": 1,
+      "src/components/AccentTitle.tsx": 1,
       // « Premium » en italique dans le titre du paywall.
       "src/components/PaywallView.tsx": 1,
       "app/(onboarding)/welcome.tsx": 1,

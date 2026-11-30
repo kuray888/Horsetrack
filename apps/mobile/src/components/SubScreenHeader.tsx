@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AccentTitle } from "@/components/AccentTitle";
 import { View } from "react-native";
 import { Text } from "@/components/AppText";
 import { BackButton } from "@/components/BackButton";
@@ -14,11 +15,14 @@ import { BackButton } from "@/components/BackButton";
  */
 export function SubScreenHeader({
   title,
+  titleAccent,
   subtitle,
   onBack,
   right,
 }: {
   title: string;
+  /** Mot du titre en italique terracotta (charte), ex. « faire » dans « À faire ». */
+  titleAccent?: string | null;
   subtitle?: string | null;
   onBack?: () => void;
   right?: ReactNode;
@@ -27,9 +31,7 @@ export function SubScreenHeader({
     <View className="flex-row items-center gap-1">
       <BackButton onPress={onBack} />
       <View className="flex-1 gap-1">
-        <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-          {title}
-        </Text>
+        <AccentTitle title={title} accent={titleAccent} size="2xl" />
         {subtitle ? <Text className="text-subhead text-muted">{subtitle}</Text> : null}
       </View>
       {right ?? null}

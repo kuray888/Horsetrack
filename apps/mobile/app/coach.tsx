@@ -158,6 +158,7 @@ export default function CoachScreen() {
       <FadeInView>
         <ModalHeader
           title={t("Ton coach IA")}
+          titleAccent="IA"
           subtitle={
             selectedHorse
             ? t("Coach IA : il répond d'après le carnet de {name} (séances, soins, dépenses, poids).", { name: selectedHorse.name })

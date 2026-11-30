@@ -68,11 +68,14 @@ export function TodoRow({
         accessibilityLabel={todo.title}
         className="h-11 w-11 items-center justify-center"
       >
-        <MaterialCommunityIcons
-          name={done ? "check-circle" : "circle-outline"}
-          size={24}
-          color={done ? colors.success : colors.textMuted}
-        />
+        {/* Charte Indigo Lin : cercle vide, puis plein indigo une fois fait. */}
+        <View
+          className={`h-6 w-6 items-center justify-center rounded-full border-2 ${
+            done ? "border-primary bg-primary" : "border-border"
+          }`}
+        >
+          {done ? <MaterialCommunityIcons name="check" size={16} color={colors.textOnPrimary} /> : null}
+        </View>
       </TouchableOpacity>
       <TouchableOpacity
         onPress={() => router.push({ pathname: "/todo-modal", params: { id: todo.id } })}

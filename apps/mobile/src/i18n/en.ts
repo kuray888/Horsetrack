@@ -2806,4 +2806,7 @@ export const EN: Record<string, string> = {
   "Préparation : {done} sur {total}": "Preparation: {done} of {total}",
   "Toi et ": "You and ",
   ", organisés.": ", organised.",
+  "faire": "do",
+  "direct": "live",
+  "profil": "profile",
 };

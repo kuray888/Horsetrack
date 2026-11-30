@@ -54,6 +54,7 @@ export default function TodoListScreen() {
       <FadeInView>
         <SubScreenHeader
           title={t("À faire")}
+          titleAccent={t("faire")}
           subtitle={horse ? horse.name : null}
           right={
             <TouchableOpacity

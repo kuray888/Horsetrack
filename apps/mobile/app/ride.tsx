@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { AccentTitle } from "@/components/AccentTitle";
 import { Alert, Linking, Share, Switch, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
@@ -206,9 +207,7 @@ function RideSetupView({ sessionId, horseIdParam }: { sessionId: string | null; 
       <FadeInView>
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1 gap-1">
-            <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-              {t("Séance en direct")}
-            </Text>
+            <AccentTitle title={t("Séance en direct")} accent={t("direct")} size="2xl" />
             <Text className="text-sm text-muted">
               {t("Chrono, distance et allures, même écran verrouillé. La séance s'ajoute à ton planning.")}
             </Text>
@@ -512,9 +511,7 @@ function RideSummaryView({ draft, endedAt }: { draft: RideDraft; endedAt: number
     <Screen>
       <FadeInView>
         <View className="gap-1">
-          <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-            {t("Bravo !")}
-          </Text>
+          <AccentTitle title={t("Bravo !")} accent={t("Bravo")} size="2xl" />
           <Text className="text-sm text-muted">
             {ACTIVITY_META[draft.activityType].label}
             {horse ? t(" avec {name}", { name: horse.name }) : ""}
