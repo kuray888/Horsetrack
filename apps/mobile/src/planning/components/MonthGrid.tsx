@@ -69,7 +69,7 @@ export function MonthGrid({
                 }`}
               >
                 <Text
-                  className={`text-sm ${!inMonth ? "text-border" : isSelected ? "font-bold text-on-primary" : "text-text"}`}
+                  className={`text-sm ${!inMonth ? "text-muted/50" : isSelected ? "font-bold text-on-primary" : "text-text"}`}
                 >
                   {d.getDate()}
                 </Text>

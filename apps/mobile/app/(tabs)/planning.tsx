@@ -433,7 +433,7 @@ function PlanningScreen() {
   }, [filteredEvents, viewMode]);
   const selectedDayEvents = useMemo(
     () =>
-      (eventsByDay.get(selectedDay.toDateString()) ?? []).sort((a, b) => eventTime(a).localeCompare(eventTime(b))),
+      [...(eventsByDay.get(selectedDay.toDateString()) ?? [])].sort((a, b) => eventTime(a).localeCompare(eventTime(b))),
     [eventsByDay, selectedDay]
   );
 
@@ -1091,7 +1091,15 @@ function PlanningScreen() {
               activeOpacity={0.85}
               accessibilityRole="tab"
               accessibilityState={{ selected: viewMode === mode }}
-              className={`min-h-9 flex-1 items-center justify-center rounded-full ${viewMode === mode ? "bg-surface shadow-card" : ""}`}
+              // Ombre en style en ligne, jamais en classe `shadow-card`
+              // alternée : NativeWind plante (« navigation context ») quand
+              // cette classe apparaît puis disparaît au toucher.
+              style={
+                viewMode === mode
+                  ? { shadowColor: colors.text, shadowOpacity: 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } }
+                  : undefined
+              }
+              className={`min-h-9 flex-1 items-center justify-center rounded-full ${viewMode === mode ? "bg-surface" : ""}`}
             >
               <Text className={`text-subhead font-semibold ${viewMode === mode ? "text-text" : "text-muted"}`}>
                 {mode === "list" ? t("Liste") : t("Mois")}
@@ -1108,6 +1116,10 @@ function PlanningScreen() {
           <WeekStrip
             days={weekStrip}
             onSelectDay={(d) => {
+              // Le mois affiché suit le jour touché : la semaine de fin de
+              // mois chevauche deux mois, et la grille montrait l'ancien
+              // mois sans le jour choisi.
+              setMonthCursor(startOfMonth(d));
               setSelectedDay(d);
               setViewMode("month");
             }}
@@ -1279,7 +1291,14 @@ function PlanningScreen() {
             <MonthGrid
               monthCursor={monthCursor}
               selectedDay={selectedDay}
-              onSelectDay={setSelectedDay}
+              onSelectDay={(d) => {
+                // Un jour grisé d'un autre mois ouvre ce mois, au lieu de
+                // sélectionner un jour absent de la grille.
+                if (d.getMonth() !== monthCursor.getMonth() || d.getFullYear() !== monthCursor.getFullYear()) {
+                  setMonthCursor(startOfMonth(d));
+                }
+                setSelectedDay(d);
+              }}
               onChangeMonth={(delta) => {
                 const next = addMonths(monthCursor, delta);
                 setMonthCursor(next);

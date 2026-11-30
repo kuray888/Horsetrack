@@ -245,6 +245,9 @@ ajouter une sans la placer dans ce tableau :
   `cat-journal`, `cat-repos`, `cat-planning` (même sens partout ; en icône
   ou pastille, jamais sous du texte blanc) : `theme/categories.ts`,
   `CategoryAccent`, `IconChip`.
+- **NativeWind : jamais de classe d'ombre (`shadow-card`) qui apparaît ou
+  disparaît selon un état** (onglet sélectionné…) : l'app plante avec
+  « Couldn't find a navigation context ». Ombre statique, ou style en ligne.
 - **Chaque interaction répond** :
   - pression : `usePressScale` sur les cartes et boutons principaux
     (`PrimaryButton` le fait déjà, avec `hapticTap`) ;
