@@ -2813,4 +2813,9 @@ export const EN: Record<string, string> = {
   "Partage tes chevaux": "Share your horses",
   "Invite ta DP ou ton coach.": "Invite your part-boarder or coach.",
   "{n} chevaux": "{n} horses",
+  "{n} sem.": "{n} wk",
+  "d'affilée": "in a row",
+  "poids": "weight",
+  "{month} · 1 souvenir": "{month} · 1 memory",
+  "{month} · {n} souvenirs": "{month} · {n} memories",
 };

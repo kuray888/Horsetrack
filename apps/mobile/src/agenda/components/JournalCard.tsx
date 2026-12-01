@@ -8,13 +8,16 @@ import { MOOD_META } from "@/agenda/meta";
 import { animateNextLayout } from "@/lib/motion";
 import { STATUS_COLORS } from "@/theme/palettes";
 import { t } from "@/i18n";
-import { useThemeColors } from "@/theme/ThemeProvider";
+import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
+import { categoryColorsFor } from "@/theme/palettes";
+import { categoryOfSession } from "@/theme/categories";
+import { IconChip } from "@/components/IconChip";
 import { weatherIconName } from "@/lib/weatherForecast";
 import { JournalVideo } from "@/agenda/components/JournalVideo";
 import { CommentsButton } from "@/community/components/CommentsButton";
 import { BravoButton } from "@/community/components/BravoButton";
 
-const CARD = "rounded-card bg-surface p-5 shadow-card";
+const CARD = "rounded-card border border-border bg-surface p-4 shadow-card";
 
 export function JournalCard({
   entry,
@@ -35,6 +38,7 @@ export function JournalCard({
 }) {
   const colors = useThemeColors();
   const meta = ACTIVITY_META[entry.activityType];
+  const catColor = categoryColorsFor(useTheme().scheme)[categoryOfSession(entry.activityType)];
   const mood = MOOD_META[entry.mood];
   // Un souvenir se reconnaît d'abord à sa photo : elle est visible carte
   // fermée, comme dans un carnet. La météo et le ressenti ne s'affichent
@@ -70,9 +74,7 @@ export function JournalCard({
       className={`${CARD} gap-3`}
     >
       <View className="flex-row items-center gap-3">
-        <View className={`h-11 w-11 items-center justify-center rounded-2xl ${meta.chip}`}>
-          <MaterialCommunityIcons name={meta.icon} size={20} color={meta.tint} />
-        </View>
+        <IconChip name={meta.icon} color={catColor} size={44} />
         <View className="flex-1 gap-0.5">
           <Text className="text-base font-bold text-text">{meta.label}</Text>
           <Text className="text-sm text-muted">
@@ -99,7 +101,7 @@ export function JournalCard({
       {entry.photoUri ? (
         <Image
           source={{ uri: entry.photoUri }}
-          style={{ width: "100%", height: 200, borderRadius: 16 }}
+          style={{ width: "100%", height: 200, borderRadius: 22 }}
           contentFit="cover"
           accessibilityIgnoresInvertColors
         />
@@ -117,9 +119,13 @@ export function JournalCard({
       ) : null}
 
       {entry.notes ? (
-        <Text className="text-subhead leading-5 text-text" numberOfLines={expanded ? undefined : 2}>
-          {entry.notes}
-        </Text>
+        // Légende en italique Fraunces avec un filet terracotta : un souvenir
+        // se lit comme une page de carnet (charte Indigo Lin).
+        <View className="border-l-4 border-accent pl-3">
+          <Text className="font-display-italic text-body leading-6 text-text" numberOfLines={expanded ? undefined : 3}>
+            {entry.notes}
+          </Text>
+        </View>
       ) : null}
 
       {expanded ? (

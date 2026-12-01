@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { HorseStatsStrip } from "@/horses/components/HorseStatsStrip";
+import { horseStats } from "@/horses/horseStats";
+import { streakSummary } from "@/lib/progress";
 import { categoryColorsFor } from "@/theme/palettes";
 import { PRO_ENABLED } from "@/lib/features";
 import { Alert, Share, TouchableOpacity, View } from "react-native";
@@ -316,6 +319,12 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
   const horseMeasurements = measurements.filter((m) => m.horseId === horse.id).sort((a, b) => b.date.getTime() - a.date.getTime());
   const previousMeasurement = horseMeasurements[1] ?? null;
   const weightTrend = previousMeasurement ? horseMeasurements[0].weightKg - previousMeasurement.weightKg : null;
+  const keyStats = horseStats({
+    horseId: horse.id,
+    sessions,
+    streakWeeks: streakSummary({ horseId: horse.id, sessions, appointments, journal }).current,
+    weightKg: horse.weightKg,
+  });
   const weightValue = horse.weightKg
     ? t("{weightKg} kg{v}", { weightKg: horse.weightKg, v: weightTrend ? ` · ${weightTrend > 0 ? "+" : ""}${weightTrend} kg` : "" })
     : t("Aucune mesure");
@@ -443,6 +452,11 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           isOwner={isOwner}
           onEdit={() => router.push(`/edit-horse-modal?id=${horse.id}`)}
         />
+      </FadeInView>
+
+      {/* Les chiffres d'abord, le détail ensuite (charte Indigo Lin). */}
+      <FadeInView delay={20}>
+        <HorseStatsStrip stats={keyStats} />
       </FadeInView>
 
       {/* Actions de la fiche. « Modifier » faisait doublon avec le crayon de
@@ -575,13 +589,21 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           début janvier), rangé dans la liste le reste du temps. */}
       {reviewInSeason ? (
         <FadeInView delay={100}>
-          <HorseModuleCard
-            icon="party-popper"
-            iconColor={colors.accent}
-            title={t("Bilan {year}", { year: reviewYear })}
-            value={t("Ton année avec {name}, à partager", { name: horse.name })}
+          <TouchableOpacity
+            accessibilityRole="button"
+            activeOpacity={0.85}
             onPress={() => router.push({ pathname: "/wrapped", params: { id: horse.id, year: String(reviewYear) } })}
-          />
+            className="flex-row items-center gap-3 rounded-card bg-primary p-4 shadow-card"
+          >
+            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-on-primary/20">
+              <MaterialCommunityIcons name="party-popper" size={22} color={colors.textOnPrimary} />
+            </View>
+            <View className="flex-1">
+              <Text className="text-title3 font-display text-on-primary">{t("Bilan {year}", { year: reviewYear })}</Text>
+              <Text className="text-footnote text-on-primary/85">{t("Ton année avec {name}, à partager", { name: horse.name })}</Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textOnPrimary} />
+          </TouchableOpacity>
         </FadeInView>
       ) : null}
 

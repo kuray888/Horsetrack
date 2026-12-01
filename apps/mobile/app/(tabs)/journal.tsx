@@ -1,6 +1,6 @@
 import { memo, useMemo, useState } from "react";
 import { useStableCallbacks } from "@/hooks/useStableCallbacks";
-import { View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/Screen";
@@ -22,7 +22,9 @@ import { lazyTab } from "@/components/LazyTab";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { SwipeableRow } from "@/components/SwipeableRow";
 import { QuickAddSheet, openQuickAddFromTab, type QuickAddOption } from "@/components/QuickAddSheet";
-import { t } from "@/i18n";
+import { LOCALE, t } from "@/i18n";
+import { GroupLabel } from "@/components/SectionHeader";
+import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useToast } from "@/components/Toast";
 import { ShowMoreButton } from "@/components/ShowMoreButton";
 import { useFreeTier } from "@/subscription/useFreeTier";
@@ -30,6 +32,18 @@ import { OlderHistoryCard } from "@/subscription/OlderHistoryCard";
 import { EmptyStateButton } from "@/components/EmptyStateButton";
 import { BackToHorseChip } from "@/horses/components/BackToHorseChip";
 import { EmptyIllustration } from "@/components/EmptyIllustration";
+
+function monthKey(d: Date): string {
+  return `${d.getFullYear()}-${d.getMonth()}`;
+}
+
+/** « Novembre 2026 · 2 souvenirs ». */
+function monthTitle(d: Date, all: { date: Date }[]): string {
+  const label = d.toLocaleDateString(LOCALE, { month: "long", year: "numeric" });
+  const n = all.filter((e) => monthKey(e.date) === monthKey(d)).length;
+  const month = label.charAt(0).toUpperCase() + label.slice(1);
+  return n === 1 ? t("{month} · 1 souvenir", { month }) : t("{month} · {n} souvenirs", { month, n });
+}
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -47,6 +61,7 @@ const JOURNAL_PAGE_SIZE = 25;
  * override explicite si le filtre est posé, sinon même fallback qu'avant sur
  * le cheval globalement sélectionné). */
 function JournalScreen() {
+  const colors = useThemeColors();
   const { horses, selectedHorse } = useHorses();
   const { journal, addJournalEntry, updateJournalEntry, removeJournalEntryUndoable } = useAgenda();
   const toast = useToast();
@@ -234,6 +249,12 @@ function JournalScreen() {
       ) : (
         visibleJournal.map((entry, i) => (
           <FadeInView key={entry.id} delay={120 + i * 60}>
+            {/* Titre de mois et nombre de souvenirs (charte Indigo Lin). */}
+            {i === 0 || monthKey(visibleJournal[i - 1].date) !== monthKey(entry.date) ? (
+              <View className={i === 0 ? "pb-2" : "pb-2 pt-4"}>
+                <GroupLabel>{monthTitle(entry.date, sortedJournal)}</GroupLabel>
+              </View>
+            ) : null}
             <JournalRow
               entry={entry}
               badgeName={filterHorseId === null && horses.length > 1 ? horseName(entry.horseId) : null}
@@ -244,6 +265,17 @@ function JournalScreen() {
           </FadeInView>
         ))
       )}
+      {sortedJournal.length > 0 && !showJournalForm ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => setShowJournalForm(true)}
+          activeOpacity={0.85}
+          className="flex-row items-center justify-center gap-2 rounded-card border-2 border-dashed border-primary/40 p-4"
+        >
+          <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
+          <Text className="text-subhead font-bold text-primary">{t("Ajouter un souvenir")}</Text>
+        </TouchableOpacity>
+      ) : null}
       {hiddenCount > 0 ? (
         <ShowMoreButton
           hidden={hiddenCount}

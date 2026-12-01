@@ -1,4 +1,5 @@
 import { TouchableOpacity, View } from "react-native";
+import { colors as staticColors } from "@/theme/colors";
 import { Text } from "@/components/AppText";
 import { Link } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -64,12 +65,15 @@ export function HorseBanner({
       )}
 
       {hasPhoto ? (
-        <View className="absolute inset-x-0 bottom-0 h-32" pointerEvents="none">
+        <View className="absolute inset-x-0 bottom-0 h-56" pointerEvents="none">
           <Svg width="100%" height="100%">
             <Defs>
+              {/* Dégradé indigo de la charte : le nom et les infos restent
+                  lisibles sur n'importe quelle photo. */}
               <LinearGradient id="horseBannerFade" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#000000" stopOpacity={0} />
-                <Stop offset="1" stopColor="#000000" stopOpacity={0.68} />
+                <Stop offset="0" stopColor={staticColors.primary} stopOpacity={0} />
+                <Stop offset="0.5" stopColor={staticColors.primary} stopOpacity={0.6} />
+                <Stop offset="1" stopColor={staticColors.primary} stopOpacity={0.94} />
               </LinearGradient>
             </Defs>
             <Rect x="0" y="0" width="100%" height="100%" fill="url(#horseBannerFade)" />
