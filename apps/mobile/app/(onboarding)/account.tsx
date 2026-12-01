@@ -70,6 +70,7 @@ export default function OnboardingAccount() {
   const { flow, horses: draftHorses } = useOnboarding();
   const ownerDraft = flow === "owner" && hasResumableDraft({ horses: draftHorses });
   const draftName = draftHorses.find((h) => h.isPrimary)?.name.trim() || draftHorses.find((h) => h.name.trim())?.name.trim() || null;
+  const passwordRef = useRef<TextInput>(null);
   const ownerDraftRef = useRef(ownerDraft);
   useEffect(() => {
     ownerDraftRef.current = ownerDraft;
@@ -457,30 +458,6 @@ export default function OnboardingAccount() {
             </Text>
           </View>
 
-          {hasSocial ? (
-            <View className="gap-3">
-              {appleAvailable ? (
-                <AppleAuthentication.AppleAuthenticationButton
-                  buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-                  buttonStyle={
-                    scheme === "dark"
-                      ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
-                      : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
-                  }
-                  cornerRadius={12}
-                  style={{ height: 52, width: "100%" }}
-                  onPress={handleAppleSignIn}
-                />
-              ) : null}
-              {GOOGLE_AUTH_ENABLED ? <GoogleSignInButton onPress={() => void handleGoogleSignIn()} disabled={loading} /> : null}
-              <View className="flex-row items-center gap-3 pt-2">
-                <View className="h-px flex-1 bg-border" />
-                <Text className="text-footnote text-muted">{t("ou avec ton e-mail")}</Text>
-                <View className="h-px flex-1 bg-border" />
-              </View>
-            </View>
-          ) : null}
-
           <View className="gap-4">
             <Field label={t("Email")}>
               <TextInput
@@ -494,12 +471,17 @@ export default function OnboardingAccount() {
                 textContentType="emailAddress"
                 keyboardType="email-address"
                 returnKeyType="next"
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                submitBehavior="submit"
                 testID="account-email"
               />
             </Field>
 
             <Field label={t("Mot de passe")}>
               <PasswordInput
+                inputRef={passwordRef}
+                returnKeyType="go"
+                onSubmitEditing={() => canCreate && void createAccount()}
                 placeholder={t("{MIN_PASSWORD_LENGTH} caractères minimum", { MIN_PASSWORD_LENGTH: MIN_PASSWORD_LENGTH })}
                 value={password}
                 onChangeText={setPassword}
@@ -516,6 +498,31 @@ export default function OnboardingAccount() {
             disabled={!canCreate}
             onPress={createAccount}
           />
+          {hasSocial ? (
+            <>
+              <View className="flex-row items-center gap-3">
+                <View className="h-px flex-1 bg-border" />
+                <Text className="text-footnote text-muted">{t("ou")}</Text>
+                <View className="h-px flex-1 bg-border" />
+              </View>
+              {appleAvailable ? (
+                <View pointerEvents={loading ? "none" : "auto"} style={{ opacity: loading ? 0.6 : 1 }}>
+                  <AppleAuthentication.AppleAuthenticationButton
+                    buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                    buttonStyle={
+                      scheme === "dark"
+                        ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+                        : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+                    }
+                    cornerRadius={26}
+                    style={{ height: 52, width: "100%" }}
+                    onPress={handleAppleSignIn}
+                  />
+                </View>
+              ) : null}
+              {GOOGLE_AUTH_ENABLED ? <GoogleSignInButton onPress={() => void handleGoogleSignIn()} disabled={loading} /> : null}
+            </>
+          ) : null}
           <TouchableOpacity testID="account-go-login" accessibilityRole="button" onPress={() => router.replace("/(auth)/login")} hitSlop={8} className="py-1">
             <Text className="text-center text-subhead font-semibold text-link">
               {t("Déjà un compte ? Se connecter")}
