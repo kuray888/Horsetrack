@@ -163,6 +163,11 @@ export type AnalyticsEvent =
   | "session_reminder_action"
   // Usage (rétention : J1/J7/J30 se calculent sur app_opened dans PostHog)
   | "app_opened"
+  // Formulaires en feuille (FormSheet) et recherche, 1.4.0
+  | "create_started"
+  | "create_completed"
+  | "create_abandoned"
+  | "search_used"
   | "session_created"
   // Suppression annulable (toast « Annuler ») : part des annulations = suppressions par erreur.
   | "item_deleted"

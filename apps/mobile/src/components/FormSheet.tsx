@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { AccentTitle } from "@/components/AccentTitle";
 import { prefersReducedMotion } from "@/lib/motion";
+import { track } from "@/lib/analytics";
+import { endFormSession, startFormSession } from "@/lib/formSession";
 
 /**
  * Feuille de formulaire (maquette de création Indigo Lin) : le formulaire
@@ -18,10 +20,14 @@ export function FormSheet({
   visible,
   title,
   titleAccent,
+  kind,
   children,
 }: {
   visible: boolean;
   title: string;
+  /** Type mesuré (`create_started` / `create_completed` / `create_abandoned`) :
+   * seance, rendez_vous, concours, soin, depense, journal… */
+  kind?: string;
   titleAccent?: string | null;
   children: ReactNode;
 }) {
@@ -36,6 +42,16 @@ export function FormSheet({
     progress.setValue(0);
     Animated.timing(progress, { toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [visible, progress]);
+  // Mesure : ouverture, puis enregistrement ou abandon à la fermeture.
+  useEffect(() => {
+    if (!visible || !kind) return;
+    startFormSession(kind);
+    track("create_started", { type: kind });
+    return () => {
+      const end = endFormSession();
+      if (end) track(end.outcome === "completed" ? "create_completed" : "create_abandoned", { type: end.kind, seconds: end.seconds });
+    };
+  }, [visible, kind]);
   const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [600, 0] });
 
   return (

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { sheetKind } from "@/lib/formSession";
 import { withAppointmentType } from "@/agenda/formDefaults";
 import { HorseStatsStrip } from "@/horses/components/HorseStatsStrip";
 import { horseStats } from "@/horses/horseStats";
@@ -380,7 +381,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
         // Planning était resté monté avec la même valeur "session" depuis la
         // visite précédente.
         focusThisHorse();
-        goToTab({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } });
+        goToTab({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: freshToken() } });
         return;
       case "soin":
         setApptForm((f) => withAppointmentType(f, "veto"));
@@ -750,6 +751,12 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           vue une fois l'écran défilé jusqu'à l'activité récente. */}
       <FormSheet
         visible={showApptForm || showExpenseForm || showJournalForm}
+        kind={sheetKind({
+          appointment: showApptForm,
+          expense: showExpenseForm,
+          journal: showJournalForm,
+          editing: !!(editingApptId || editingExpenseId || editingJournalId),
+        })}
         title={
           showApptForm
             ? editingApptId
@@ -877,4 +884,10 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
     <PickerOverlaySlot />
     </SafeAreaView>
   );
+}
+
+/** Jeton unique d'une ouverture de formulaire (cf. le paramètre `ts` de Planning) :
+ * hors du composant, l'heure n'est lue qu'au moment du toucher. */
+function freshToken(): string {
+  return String(Date.now());
 }

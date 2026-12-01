@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { router } from "expo-router";
@@ -13,6 +13,7 @@ import { APPT_META, DOC_META, EXPENSE_META, formatAmount } from "@/agenda/meta";
 import { formatDate } from "@/lib/dateFormat";
 import { MIN_QUERY_LENGTH, searchEntries, type SearchKind, type SearchResult } from "@/search/search";
 import { t } from "@/i18n";
+import { track } from "@/lib/analytics";
 import { ModalHeader } from "@/components/ModalHeader";
 import { PressableCard } from "@/components/PressableCard";
 
@@ -111,6 +112,26 @@ export default function SearchScreen() {
   const results = useMemo(() => searchEntries(entries, query).slice(0, 40), [entries, query]);
   const searching = query.trim().length >= MIN_QUERY_LENGTH;
 
+  // Mesure (search_used) : une seule fois par visite, à l'ouverture d'un
+  // résultat ou en quittant l'écran après une vraie recherche. Jamais le texte
+  // cherché (donnée personnelle), seulement sa longueur.
+  const lastSearch = useRef<{ length: number; results: number } | null>(null);
+  const reported = useRef(false);
+  useEffect(() => {
+    lastSearch.current = searching ? { length: query.trim().length, results: results.length } : lastSearch.current;
+  }, [searching, query, results.length]);
+  useEffect(
+    () => () => {
+      if (!reported.current && lastSearch.current) track("search_used", { ...lastSearch.current, opened: false });
+    },
+    []
+  );
+  function reportOpened(kind: SearchKind) {
+    if (reported.current) return;
+    reported.current = true;
+    track("search_used", { length: query.trim().length, results: results.length, opened: true, kind });
+  }
+
   /** Ramène à l'endroit où l'entrée vit. Les dépenses et documents vivent
    * dans la fiche de leur cheval ; sans cheval rattaché (entrée ancienne),
    * on ne peut pas y aller — on laisse alors le résultat non cliquable
@@ -183,7 +204,11 @@ export default function SearchScreen() {
           return (
             <FadeInView key={`${result.kind}-${result.id}`} delay={80 + Math.min(i, 8) * 30}>
               <PressableCard
-                onPress={() => go?.()}
+                onPress={() => {
+                  if (!go) return;
+                  reportOpened(result.kind);
+                  go();
+                }}
                 disabled={!go}
                 accessibilityRole={go ? "button" : "text"}
                 activeOpacity={0.7}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { sheetKind } from "@/lib/formSession";
 import { withAppointmentType } from "@/agenda/formDefaults";
 import { CategoryAccent } from "@/components/CategoryAccent";
 import { TouchableOpacity, View } from "react-native";
@@ -278,7 +279,7 @@ export default function HorseSanteScreen() {
             onUpdateEntry={updateApptFormEntry}
             onRemoveEntry={removeApptFormEntry}
           />
-          <FormSheet visible={showApptForm} title={editingApptId ? t("Modifier le rendez-vous") : t("Rendez-vous")}>
+          <FormSheet visible={showApptForm} title={editingApptId ? t("Modifier le rendez-vous") : t("Rendez-vous")} kind={sheetKind({ appointment: true, editing: !!editingApptId })}>
             <AppointmentForm
               show={showApptForm}
               form={apptForm}

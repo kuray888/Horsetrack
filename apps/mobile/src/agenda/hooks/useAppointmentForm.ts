@@ -1,4 +1,5 @@
 import { parseAmount } from "@/lib/parseAmount";
+import { markFormSaved } from "@/lib/formSession";
 import { useState } from "react";
 import { Alert } from "react-native";
 import { hapticError } from "@/lib/haptics";
@@ -479,6 +480,7 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
         track("competition_detailed", { entries: apptForm.competitionEntries.length });
         markPremiumActivated();
       }
+      markFormSaved();
       cancelApptForm();
     } finally {
       setSubmittingAppt(false);

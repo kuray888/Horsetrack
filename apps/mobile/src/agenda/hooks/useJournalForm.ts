@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { markFormSaved } from "@/lib/formSession";
 import { fetchWeatherSnapshot } from "@/lib/weather";
 import { chooseAndPersistImage } from "@/lib/imagePicker";
 import { daysFromNow, useAgenda, type ActivityType, type JournalEntry, type Mood } from "@/agenda/store";
@@ -101,6 +102,7 @@ export function useJournalForm({
           videoUri: journalForm.videoUri,
         });
       }
+      markFormSaved();
       cancelJournalForm();
     } finally {
       setSavingJournal(false);

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { markFormSaved, sheetKind } from "@/lib/formSession";
 import { withAppointmentType } from "@/agenda/formDefaults";
 import { WeekStrip } from "@/planning/components/WeekStrip";
 import { weekStripDays } from "@/planning/weekStrip";
@@ -856,6 +857,7 @@ function PlanningScreen() {
       if (assignsSomeoneElse && created[0]) notifyPlanning("session", created[0], "assigned");
     }
     const createdCount = editingId ? 0 : sessionCreateCount;
+    markFormSaved();
     setShowForm(false);
     setEditingId(null);
     setForm(emptyForm());
@@ -1190,7 +1192,17 @@ function PlanningScreen() {
 
       {/* « Modifier » depuis la liste plus bas ouvre le formulaire ici : on
           y ramène l'écran (cf. useScrollToOnOpen). */}
-      <FormSheet visible={anyFormOpen} title={formSheetTitle}>
+      <FormSheet
+        visible={anyFormOpen}
+        title={formSheetTitle}
+        kind={sheetKind({
+          session: showForm,
+          appointment: showApptForm,
+          expense: showExpenseForm,
+          journal: showJournalForm,
+          editing: !!(editingId || editingApptId || editingExpenseId || editingJournalId),
+        })}
+      >
         {showForm ? (
           <SessionFormCard
             form={form}

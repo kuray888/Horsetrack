@@ -1,4 +1,5 @@
 import { memo, useMemo, useState, type ComponentProps } from "react";
+import { sheetKind } from "@/lib/formSession";
 import { useStableCallbacks } from "@/hooks/useStableCallbacks";
 import { TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
@@ -354,7 +355,7 @@ export default function HorseBudgetScreen() {
             onSubmit={handleSubmitExpense}
             onPickPhoto={handlePickExpensePhoto}
           />
-          <FormSheet visible={showExpenseForm} title={editingExpenseId ? t("Modifier la dépense") : t("Dépense")}>
+          <FormSheet visible={showExpenseForm} title={editingExpenseId ? t("Modifier la dépense") : t("Dépense")} kind={sheetKind({ expense: true, editing: !!editingExpenseId })}>
             <ExpenseForm
               show={showExpenseForm}
               form={expenseForm}

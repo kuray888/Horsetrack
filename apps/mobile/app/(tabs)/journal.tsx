@@ -1,4 +1,5 @@
 import { memo, useMemo, useState } from "react";
+import { sheetKind } from "@/lib/formSession";
 import { useStableCallbacks } from "@/hooks/useStableCallbacks";
 import { TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
@@ -216,7 +217,7 @@ function JournalScreen() {
           cheval qui recevra l'entrée s'affiche dans le formulaire (« Pour
           X »), là où la question se pose, plutôt qu'en permanence sous la
           liste. */}
-      <FormSheet visible={showJournalForm} title={editingJournalId ? t("Modifier le souvenir") : t("Souvenir")}>
+      <FormSheet visible={showJournalForm} title={editingJournalId ? t("Modifier le souvenir") : t("Souvenir")} kind={sheetKind({ journal: true, editing: !!editingJournalId })}>
         {showJournalForm ? (
           <JournalForm
             show={showJournalForm}

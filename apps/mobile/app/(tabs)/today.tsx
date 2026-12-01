@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { sheetKind } from "@/lib/formSession";
 import { withAppointmentType } from "@/agenda/formDefaults";
 import { AppState, RefreshControl } from "react-native";
 import { router } from "expo-router";
@@ -512,6 +513,12 @@ function TodayScreen() {
           (jamais les deux affichés en même temps). */}
       <FormSheet
         visible={showApptForm || showExpenseForm || showJournalForm}
+        kind={sheetKind({
+          appointment: showApptForm,
+          expense: showExpenseForm,
+          journal: showJournalForm,
+          editing: !!(editingApptId || editingExpenseId || editingJournalId),
+        })}
         title={
           showApptForm
             ? editingApptId
