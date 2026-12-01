@@ -7,6 +7,7 @@ import { useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { useScrollToOnOpen } from "@/components/useScrollToOnOpen";
+import { FormSheet } from "@/components/FormSheet";
 import { FadeInView } from "@/components/FadeInView";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -89,7 +90,7 @@ export default function HorseSanteScreen() {
     setNotifPermission,
     onEditStart: () => {},
   });
-  const { scrollRef, onAnchorLayout: onFormLayout } = useScrollToOnOpen(showApptForm);
+  const { scrollRef } = useScrollToOnOpen(false);
   const [visibleCount, setVisibleCount] = useState(LIST_PAGE_SIZE);
 
   if (!horse) {
@@ -259,11 +260,11 @@ export default function HorseSanteScreen() {
 
         {/* Modifier un soin plus bas dans la liste ouvre le formulaire ici,
             en haut : on y ramène l'écran (cf. useScrollToOnOpen). */}
-        <View onLayout={onFormLayout}>
+        <View>
         {rights.can(horse.id, "add_care") || rights.can(horse.id, "manage_competitions") ? (
         <FadeInView delay={40}>
           <AppointmentForm
-            show={showApptForm}
+            show={false}
             form={apptForm}
             setForm={setApptForm}
             editingApptId={editingApptId}
@@ -277,6 +278,23 @@ export default function HorseSanteScreen() {
             onUpdateEntry={updateApptFormEntry}
             onRemoveEntry={removeApptFormEntry}
           />
+          <FormSheet visible={showApptForm} title={editingApptId ? t("Modifier le rendez-vous") : t("Rendez-vous")}>
+            <AppointmentForm
+              show={showApptForm}
+              form={apptForm}
+              setForm={setApptForm}
+              editingApptId={editingApptId}
+              reminderUnlocked={reminderUnlocked}
+              submitting={submittingAppt}
+              targetHorseName={horse.name}
+              onOpen={startAddAppt}
+              onCancel={cancelApptForm}
+              onSubmit={handleSubmitAppointment}
+              onAddEntry={addApptFormEntry}
+              onUpdateEntry={updateApptFormEntry}
+              onRemoveEntry={removeApptFormEntry}
+            />
+          </FormSheet>
         </FadeInView>
         ) : null}
         </View>

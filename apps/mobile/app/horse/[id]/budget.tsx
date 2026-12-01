@@ -24,6 +24,7 @@ import { ExpenseForm } from "@/agenda/components/ExpenseForm";
 import { ExpenseCard } from "@/agenda/components/ExpenseCard";
 import { useExpenseForm } from "@/agenda/hooks/useExpenseForm";
 import { t, LOCALE } from "@/i18n";
+import { FormSheet } from "@/components/FormSheet";
 import { useHorseDetails } from "@/extras/store";
 import { netMonthlyCost } from "@/extras/model";
 import { can, roleOf } from "@/lib/permissions";
@@ -342,7 +343,7 @@ export default function HorseBudgetScreen() {
 
         <FadeInView delay={80}>
           <ExpenseForm
-            show={showExpenseForm}
+            show={false}
             form={expenseForm}
             setForm={setExpenseForm}
             editingExpenseId={editingExpenseId}
@@ -353,6 +354,20 @@ export default function HorseBudgetScreen() {
             onSubmit={handleSubmitExpense}
             onPickPhoto={handlePickExpensePhoto}
           />
+          <FormSheet visible={showExpenseForm} title={editingExpenseId ? t("Modifier la dépense") : t("Dépense")}>
+            <ExpenseForm
+              show={showExpenseForm}
+              form={expenseForm}
+              setForm={setExpenseForm}
+              editingExpenseId={editingExpenseId}
+              suggestedAppointmentFor={suggestedAppointmentFor}
+              targetHorseName={horse.name}
+              onOpen={() => setShowExpenseForm(true)}
+              onCancel={cancelExpenseForm}
+              onSubmit={handleSubmitExpense}
+              onPickPhoto={handlePickExpensePhoto}
+            />
+          </FormSheet>
         </FadeInView>
 
         {sortedExpenses.length === 0 ? (

@@ -147,9 +147,9 @@ export default function HorseProgressionScreen() {
                 <View
                   key={i}
                   className={`h-8 w-8 items-center justify-center rounded-xl ${d === "active" || d === "rest" ? "" : "bg-highlight"}`}
-                  style={d === "active" ? { backgroundColor: cat.seance } : d === "rest" ? { backgroundColor: cat.repos } : undefined}
+                  style={d === "active" ? { backgroundColor: `${cat.seance}66` } : d === "rest" ? { backgroundColor: `${cat.repos}66` } : undefined}
                 >
-                  <Text className={`text-caption font-bold ${d === "active" || d === "rest" ? "text-on-primary" : "text-muted"}`}>{i + 1}</Text>
+                  <Text className={`text-caption font-bold ${d === "active" || d === "rest" ? "text-text" : "text-muted"}`}>{i + 1}</Text>
                 </View>
               ))}
             </View>

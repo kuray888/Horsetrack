@@ -36,7 +36,7 @@ import { buildActivityEntries } from "@/agenda/activity";
 import { ActivityFeed } from "@/agenda/components/ActivityFeed";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { InvitePartnerCard } from "@/horses/components/InvitePartnerCard";
-import { HorseModuleCard, HorseModuleGrid, HorseModuleGroup, HorseModuleRow, HorseModuleTile } from "@/horses/components/HorseModuleCard";
+import { HorseModuleGrid, HorseModuleGroup, HorseModuleRow, HorseModuleTile } from "@/horses/components/HorseModuleCard";
 import { HorseBanner } from "@/horses/components/HorseBanner";
 import { HorseMilestonesCard } from "@/horses/components/HorseMilestonesCard";
 import { FormSheet } from "@/components/FormSheet";
@@ -841,7 +841,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             activeOpacity={0.8}
             disabled={leaving}
             onPress={confirmLeave}
-            className="mt-1 items-center rounded-card border border-border p-4"
+            className="mt-1 items-center rounded-full border border-border p-4"
           >
             <Text className="text-subhead font-semibold text-danger">
               {leaving ? t("Un instant…") : t("Quitter ce cheval")}

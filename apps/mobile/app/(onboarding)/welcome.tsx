@@ -99,7 +99,7 @@ export default function Welcome() {
             testID="welcome-invited"
             accessibilityRole="button"
             onPress={chooseInvited}
-            className="items-center rounded-card border border-border p-4"
+            className="items-center rounded-full border border-border p-4"
           >
             <Text className="text-base font-semibold text-text">{t("On m'a invité·e sur un cheval")}</Text>
             <Text className="text-xs text-muted">{t("Demi-pension, coach, groom")}</Text>

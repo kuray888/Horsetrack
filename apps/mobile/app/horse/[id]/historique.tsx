@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
@@ -12,6 +12,7 @@ import { useFreeTier } from "@/subscription/useFreeTier";
 import { splitHistory } from "@/subscription/freeTier";
 import { OlderHistoryCard } from "@/subscription/OlderHistoryCard";
 import { t } from "@/i18n";
+import { track } from "@/lib/analytics";
 
 /**
  * Historique complet du cheval — version non modale de horse-history-modal.tsx,
@@ -20,6 +21,9 @@ import { t } from "@/i18n";
  */
 export default function HorseHistoriqueScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  useEffect(() => {
+    track("life_book_viewed");
+  }, []);
   const { horses } = useHorses();
   const { appointments, journal, expenses } = useAgenda();
   const { sessions } = useSessions();

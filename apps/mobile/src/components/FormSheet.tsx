@@ -44,7 +44,7 @@ export function FormSheet({
         <Animated.View style={{ opacity: progress }} className="absolute inset-0 bg-black/40" pointerEvents="none" />
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ maxHeight: "94%" }}>
           <Animated.View
-            style={{ transform: [{ translateY }], paddingTop: 8 }}
+            style={{ transform: [{ translateY }], paddingTop: 8, flexShrink: 1 }}
             className="overflow-hidden rounded-t-[30px] bg-background"
             accessibilityViewIsModal
           >
@@ -53,6 +53,7 @@ export function FormSheet({
               <AccentTitle title={title} accent={titleAccent} size="2xl" />
             </View>
             <ScrollView
+              style={{ flexShrink: 1 }}
               contentContainerClassName="gap-4 px-5 pt-2"
               contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 16 }}
               keyboardShouldPersistTaps="handled"

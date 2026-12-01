@@ -1897,6 +1897,7 @@ export const EN: Record<string, string> = {
   "Pension, foin…": "Board, hay…",
   "Un souvenir": "A memory",
   "Tâche": "To-do",
+  "Ex : CSO de Fontainebleau": "E.g. Fontainebleau show jumping",
   "Visite du vétérinaire": "Vet visit",
   "Séance d'ostéo": "Osteo session",
   "Séance de massage": "Massage session",

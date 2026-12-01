@@ -191,6 +191,8 @@ export type AnalyticsEvent =
   | "ride_map_expanded"
   // Écran Progression de la fiche d'un cheval.
   | "horse_progress_viewed"
+  // Carnet de vie : l'historique d'un cheval en frise (1.4.0).
+  | "life_book_viewed"
   | "referral_nudge_viewed"
   | "referral_nudge_opened"
   | "referral_nudge_dismissed"

@@ -180,7 +180,7 @@ export function AppointmentForm({
       <Field label={t("Titre")}>
         <TextInput
           className={INPUT}
-          placeholder={t("Ex : Vaccin annuel")}
+          placeholder={form.type === "concours" ? t("Ex : CSO de Fontainebleau") : t("Ex : Vaccin annuel")}
           value={form.title}
           onChangeText={(title) => setForm((f) => ({ ...f, title }))}
         />

@@ -131,14 +131,14 @@ function StreakWeekCard({ streak, jokers, week }: { streak: number; jokers: numb
         <Text className="text-subhead font-bold text-text">{title}</Text>
         <View className="flex-row gap-1">
           {week.map((state, i) => {
-            const bg = state === "active" ? colors.accent : state === "rest" ? cat.repos : undefined;
+            const bg = state === "active" ? colors.accent : state === "rest" ? `${cat.repos}66` : undefined;
             return (
               <View
                 key={i}
                 className={`h-6 w-6 items-center justify-center rounded-full ${bg ? "" : "bg-highlight"}`}
                 style={bg ? { backgroundColor: bg } : undefined}
               >
-                <Text className={`text-caption font-bold ${bg ? "text-on-primary" : "text-muted"}`}>{DAY_LABELS[i]}</Text>
+                <Text className={`text-caption font-bold ${state === "active" ? "text-on-primary" : state === "rest" ? "text-text" : "text-muted"}`}>{DAY_LABELS[i]}</Text>
               </View>
             );
           })}
