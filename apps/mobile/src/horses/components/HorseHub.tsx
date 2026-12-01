@@ -38,6 +38,7 @@ import { InvitePartnerCard } from "@/horses/components/InvitePartnerCard";
 import { HorseModuleCard, HorseModuleGrid, HorseModuleGroup, HorseModuleRow, HorseModuleTile } from "@/horses/components/HorseModuleCard";
 import { HorseBanner } from "@/horses/components/HorseBanner";
 import { HorseMilestonesCard } from "@/horses/components/HorseMilestonesCard";
+import { FormSheet } from "@/components/FormSheet";
 import { QuickAddSheet, type QuickAddOption } from "@/components/QuickAddSheet";
 import { TodoCard } from "@/todos/components/TodoCard";
 import { useAppointmentForm } from "@/agenda/hooks/useAppointmentForm";
@@ -226,9 +227,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
     handlePickJournalPhoto,
   } = useJournalForm({ addJournalEntry, updateJournalEntry, horse: horse ?? null, onEditStart: () => {} });
 
-  const { scrollRef, onAnchorLayout: onFormLayout } = useScrollToOnOpen(
-    showApptForm || showExpenseForm || showJournalForm
-  );
+  const { scrollRef } = useScrollToOnOpen(false);
 
   if (!horse) {
     return (
@@ -748,8 +747,22 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
 
       {/* Ouverts depuis le « + » flottant, les formulaires restaient hors de
           vue une fois l'écran défilé jusqu'à l'activité récente. */}
-      {showApptForm || showExpenseForm || showJournalForm ? (
-        <View onLayout={onFormLayout}>
+      <FormSheet
+        visible={showApptForm || showExpenseForm || showJournalForm}
+        title={
+          showApptForm
+            ? editingApptId
+              ? t("Modifier le rendez-vous")
+              : t("Rendez-vous")
+            : showExpenseForm
+              ? editingExpenseId
+                ? t("Modifier la dépense")
+                : t("Dépense")
+              : editingJournalId
+                ? t("Modifier le souvenir")
+                : t("Souvenir")
+        }
+      >
         {showApptForm ? (
           <FadeInView delay={200}>
             <AppointmentForm
@@ -802,8 +815,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           </FadeInView>
         ) : null}
 
-        </View>
-      ) : null}
+      </FormSheet>
 
       <FadeInView delay={220}>
         <View className="mt-1">

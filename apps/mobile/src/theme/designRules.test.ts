@@ -87,6 +87,7 @@ describe("système de design", () => {
       "app/document-viewer.tsx": 4,
       "src/agenda/components/JournalVideo.tsx": 1,
       "src/components/PickerOverlay.tsx": 1,
+      "src/components/FormSheet.tsx": 1,
       "src/components/QuickAddSheet.tsx": 1,
       "src/glossary/GlossaryProvider.tsx": 1,
       "src/horses/components/HorseBanner.tsx": 6,

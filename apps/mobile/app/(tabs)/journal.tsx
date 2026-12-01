@@ -6,6 +6,7 @@ import { useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
+import { FormSheet } from "@/components/FormSheet";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { HorseNameBadge } from "@/horses/components/HorseFilterChips";
@@ -215,8 +216,8 @@ function JournalScreen() {
           cheval qui recevra l'entrée s'affiche dans le formulaire (« Pour
           X »), là où la question se pose, plutôt qu'en permanence sous la
           liste. */}
-      {showJournalForm ? (
-        <FadeInView>
+      <FormSheet visible={showJournalForm} title={editingJournalId ? t("Modifier le souvenir") : t("Souvenir")}>
+        {showJournalForm ? (
           <JournalForm
             show={showJournalForm}
             form={journalForm}
@@ -229,8 +230,8 @@ function JournalScreen() {
             onSubmit={handleSubmitJournalEntry}
             onPickPhoto={handlePickJournalPhoto}
           />
-        </FadeInView>
-      ) : null}
+        ) : null}
+      </FormSheet>
 
       {sortedJournal.length === 0 ? (
         <FadeInView delay={120}>

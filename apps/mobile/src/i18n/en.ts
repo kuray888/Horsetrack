@@ -1897,6 +1897,7 @@ export const EN: Record<string, string> = {
   "Pension, foin…": "Board, hay…",
   "Un souvenir": "A memory",
   "Tâche": "To-do",
+  "Modifier le souvenir": "Edit memory",
   "Carnet de vie": "Life book",
   "vie": "book",
   "Défi du mois : {n} jours actifs sur {m}": "Monthly challenge: {n} active days out of {m}",

@@ -12,6 +12,7 @@ import { useStableCallbacks } from "@/hooks/useStableCallbacks";
 import { LIST_PAGE_SIZE, ShowMoreButton } from "@/components/ShowMoreButton";
 import { useScrollToOnOpen } from "@/components/useScrollToOnOpen";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
+import { FormSheet } from "@/components/FormSheet";
 import { NEVER_RECURRENCE, computeRecurrenceDates } from "@/lib/recurrence";
 import { animateNextLayout } from "@/lib/motion";
 import { hapticSelection, hapticTap } from "@/lib/haptics";
@@ -580,9 +581,7 @@ function PlanningScreen() {
     onEditStart: () => setExpandedId(null),
   });
 
-  const { scrollRef, onAnchorLayout: onFormLayout } = useScrollToOnOpen(
-    showForm || showApptForm || showExpenseForm || showJournalForm
-  );
+  const { scrollRef } = useScrollToOnOpen(false);
 
   // Arrivée avec ?focus= : vue liste, tous les types, cheval de l'événement,
   // puis (effet ci-dessous) assez de pages pour l'afficher, déplié, et
@@ -978,6 +977,21 @@ function PlanningScreen() {
   const sessionOverLimit = !editingId && sessionCreateCount > MAX_ENTRIES_PER_SUBMIT;
 
   const anyFormOpen = showForm || showApptForm || showExpenseForm || showJournalForm;
+  const formSheetTitle = showForm
+    ? editingId
+      ? t("Modifier la séance")
+      : t("Séance")
+    : showApptForm
+      ? editingApptId
+        ? t("Modifier le rendez-vous")
+        : t("Rendez-vous")
+      : showExpenseForm
+        ? editingExpenseId
+          ? t("Modifier la dépense")
+          : t("Dépense")
+        : editingJournalId
+          ? t("Modifier le souvenir")
+          : t("Souvenir");
 
   useEffect(() => {
     if (!pendingOpenForm) return;
@@ -1175,8 +1189,7 @@ function PlanningScreen() {
 
       {/* « Modifier » depuis la liste plus bas ouvre le formulaire ici : on
           y ramène l'écran (cf. useScrollToOnOpen). */}
-      <View onLayout={onFormLayout}>
-      <FadeInView delay={60}>
+      <FormSheet visible={anyFormOpen} title={formSheetTitle}>
         {showForm ? (
           <SessionFormCard
             form={form}
@@ -1268,8 +1281,7 @@ function PlanningScreen() {
             onPickPhoto={handlePickJournalPhoto}
           />
         ) : null}
-      </FadeInView>
-      </View>
+      </FormSheet>
 
       {!anyFormOpen && unifiedEvents.length > 0 ? (
         <FadeInView delay={90}>

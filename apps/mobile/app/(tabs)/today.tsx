@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AppState, RefreshControl, View } from "react-native";
+import { AppState, RefreshControl } from "react-native";
 import { router } from "expo-router";
 import { RideInProgressBanner } from "@/rides/components/RideInProgressBanner";
 import {
@@ -18,6 +18,8 @@ import { sessionWeatherWarning } from "@/weather/sessionWeather";
 import { Screen } from "@/components/Screen";
 import { useRiderProfile } from "@/rider/store";
 import { useScrollToOnOpen } from "@/components/useScrollToOnOpen";
+import { FormSheet } from "@/components/FormSheet";
+import { t } from "@/i18n";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
@@ -307,9 +309,7 @@ function TodayScreen() {
 
   // Formulaires d'ajout en bas de l'écran : ouverts depuis plus haut (carte
   // Premiers pas), ils restaient hors de vue — cf. useScrollToOnOpen.
-  const { scrollRef, onAnchorLayout: onAddFormLayout } = useScrollToOnOpen(
-    showApptForm || showExpenseForm || showJournalForm
-  );
+  const { scrollRef } = useScrollToOnOpen(false);
 
   const todos = useTodos();
 
@@ -509,8 +509,22 @@ function TodayScreen() {
       {/* Ajout rapide (cf. plan Phase 3 Étape 4 §9) — le déclencheur cède la
           place au formulaire ouvert, même principe que Planning/Horse Hub
           (jamais les deux affichés en même temps). */}
-      <View onLayout={onAddFormLayout}>
-      <FadeInView delay={260}>
+      <FormSheet
+        visible={showApptForm || showExpenseForm || showJournalForm}
+        title={
+          showApptForm
+            ? editingApptId
+              ? t("Modifier le rendez-vous")
+              : t("Rendez-vous")
+            : showExpenseForm
+              ? editingExpenseId
+                ? t("Modifier la dépense")
+                : t("Dépense")
+              : editingJournalId
+                ? t("Modifier le souvenir")
+                : t("Souvenir")
+        }
+      >
         {showApptForm ? (
           <AppointmentForm
             show={showApptForm}
@@ -554,8 +568,7 @@ function TodayScreen() {
             onPickPhoto={handlePickJournalPhoto}
           />
         ) : null}
-      </FadeInView>
-      </View>
+      </FormSheet>
 
       {/* Le bilan de la semaine vit désormais dans la carte de série du
           tableau de bord (jours de la semaine, série), en haut de l'écran. */}
