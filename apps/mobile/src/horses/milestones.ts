@@ -112,19 +112,25 @@ export function computeMilestones({ horseId, sessions, appointments = [], journa
   return [
     m("sessions-1", tr("Première séance"), "🐴", "horse-variant", done.length, 1, "sessions"),
     m("sessions-10", tr("10 séances"), "⭐", "star-outline", done.length, 10, "sessions"),
+    m("sessions-25", tr("25 séances"), "⭐", "star-outline", done.length, 25, "sessions"),
     m("sessions-50", tr("50 séances"), "🌟", "star-shooting-outline", done.length, 50, "sessions"),
     m("sessions-100", tr("100 séances"), "🏆", "trophy-outline", done.length, 100, "sessions"),
     m("hours-10", tr("10 heures de travail"), "⏱️", "timer-outline", hours, 10, "hours"),
+    m("hours-25", tr("25 heures de travail"), "⏱️", "timer-outline", hours, 25, "hours"),
     m("hours-50", tr("50 heures de travail"), "💪", "arm-flex-outline", hours, 50, "hours"),
     m("hours-100", tr("100 heures de travail"), "🥇", "medal-outline", hours, 100, "hours"),
     m("km-100", tr("100 km parcourus"), "🗺️", "map-marker-distance", km, 100),
     m("streak-4", tr("4 semaines d'affilée"), "🔥", "fire", streak, 4, "streak_4"),
+    m("streak-8", tr("8 semaines d'affilée"), "🔥", "fire", streak, 8, "streak_4"),
     m("streak-12", tr("12 semaines d'affilée"), "🔥", "fire", streak, 12, "streak_12"),
     m("streak-52", tr("Un an sans interruption"), "🔥", "fire", streak, 52, "streak_52"),
+    m("rest-3", tr("3 jours de repos"), "🌙", "weather-night", restDays, 3, "rest"),
     m("rest-10", tr("10 jours de repos"), "🌙", "weather-night", restDays, 10, "rest"),
     m("competition-1", tr("Premier concours"), "🎖️", "medal", competitions, 1, "competition"),
     m("competition-10", tr("10 concours"), "🏅", "trophy-award", competitions, 10, "competition"),
+    m("care-1", tr("Premier soin suivi"), "🩺", "stethoscope", careVisits, 1, "care"),
     m("care-5", tr("5 soins suivis"), "🩺", "stethoscope", careVisits, 5, "care"),
+    m("journal-1", tr("Premier souvenir"), "📖", "book-open-variant", memories, 1),
     m("journal-10", tr("10 souvenirs"), "📖", "book-open-variant", memories, 10),
     m("photos-30", tr("30 photos"), "📸", "camera-outline", photos, 30, "photos"),
     m("together-365", tr("1 an de suivi ensemble"), "🎂", "cake-variant-outline", daysTogether, 365, "together"),
@@ -146,10 +152,31 @@ export function newlyUnlocked(before: Milestone[], after: Milestone[]): Mileston
 export function topTierPerFamily(unlocked: Milestone[]): Milestone[] {
   const byFamily = new Map<string, Milestone>();
   for (const m of unlocked) {
-    const family = m.secret ? m.id : m.id.replace(/-\d+$/, "");
-    byFamily.set(family, m);
+    byFamily.set(familyOf(m), m);
   }
   return [...byFamily.values()];
+}
+
+/** Famille d'un badge (« sessions-25 » → « sessions ») ; un secret est seul. */
+export function familyOf(m: Pick<Milestone, "id" | "secret">): string {
+  return m.secret ? m.id : m.id.replace(/-\d+$/, "");
+}
+
+/** Objectif qui s'enchaîne juste après un badge (effet « goal gradient ») : le
+ * palier suivant de la même famille, déjà commencé (« 25 séances : 10/25 »),
+ * sinon le prochain badge le plus proche. */
+export function nextAfter(milestones: Milestone[], unlocked: Pick<Milestone, "id" | "secret">): Milestone | null {
+  if (!unlocked.secret) {
+    const family = familyOf(unlocked);
+    const sameFamily = milestones.find((x) => !x.unlocked && !x.secret && familyOf(x) === family);
+    if (sameFamily) return sameFamily;
+  }
+  return nextMilestone(milestones);
+}
+
+/** Jours, séances… qu'il reste pour un badge. */
+export function remainingFor(m: Pick<Milestone, "current" | "target">): number {
+  return Math.max(0, m.target - m.current);
 }
 
 /** Prochain badge à portée : le moins éloigné en proportion. */

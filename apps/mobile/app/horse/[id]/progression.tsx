@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { challengeLine, challengeNext, challengeTierName } from "@/progress/challengeText";
 import { streakSummary } from "@/lib/progress";
 import { View } from "react-native";
 import { Text } from "@/components/AppText";
@@ -112,7 +113,7 @@ export default function HorseProgressionScreen() {
           <View
             className={`${CARD} gap-4`}
             accessible
-            accessibilityLabel={t("Défi du mois : {n} jours actifs sur {m}", { n: challenge.count, m: challenge.target })}
+            accessibilityLabel={`${t("Défi du mois : {n} jours actifs sur {m}", { n: challenge.count, m: challenge.target })}. ${challengeLine(challenge)}`}
           >
             <View className="flex-row items-center gap-4">
               <View style={{ width: 84, height: 84 }} className="items-center justify-center">
@@ -142,11 +143,15 @@ export default function HorseProgressionScreen() {
                 </Text>
                 <Text className="text-subhead text-muted">
                   {challenge.done
-                    ? t("Défi réussi, bravo à vous deux.")
-                    : t("{n} jours actifs avec {name}. Une séance, un soin, un souvenir ou un jour de repos comptent.", {
-                        n: challenge.target,
-                        name: horse.name,
-                      })}
+                    ? t("Palier or atteint, bravo à vous deux.")
+                    : challenge.tier > 0
+                      ? t("Palier {tier} atteint ! {line}", {
+                          tier: challengeTierName(challenge.tier - 1),
+                          line: challengeNext(challenge),
+                        })
+                      : t("Bronze à 4 jours, argent à 8, or à 12 avec {name}. Une séance, un soin, un souvenir ou un jour de repos comptent.", {
+                          name: horse.name,
+                        })}
                 </Text>
               </View>
             </View>

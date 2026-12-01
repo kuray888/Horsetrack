@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import { useHorses } from "@/horses/store";
 import { useSessions } from "@/sessions/store";
 import { useAgenda } from "@/agenda/store";
-import { computeMilestones } from "@/horses/milestones";
+import { computeMilestones, nextAfter } from "@/horses/milestones";
+import { nextGoalText } from "@/horses/nextGoalText";
 import { pendingCelebrations } from "@/horses/milestoneCelebration";
 import { readJson, writeJson } from "@/lib/localStore";
 import { useToast } from "@/components/Toast";
@@ -47,14 +48,16 @@ export function MilestoneWatcher() {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       void load().then(() => {
-        const titles = new Map<string, { title: string; horse: string; id: string }>();
+        const titles = new Map<string, { title: string; horse: string; id: string; next: string | null }>();
         const unlocked: string[] = [];
         for (const h of horses) {
-          for (const m of computeMilestones({ horseId: h.id, sessions, appointments, journal })) {
+          const all = computeMilestones({ horseId: h.id, sessions, appointments, journal });
+          for (const m of all) {
             if (!m.unlocked) continue;
             const key = `${h.id}:${m.id}`;
             unlocked.push(key);
-            titles.set(key, { title: m.title, horse: h.name, id: m.id });
+            const next = nextAfter(all, m);
+            titles.set(key, { title: m.title, horse: h.name, id: m.id, next: next ? nextGoalText(next) : null });
           }
         }
         const { toCelebrate, next } = pendingCelebrations(unlocked, celebrated);
@@ -65,7 +68,9 @@ export function MilestoneWatcher() {
         if (!first) return;
         hapticSuccess();
         track("milestone_unlocked", { milestone: first.id, source: "watcher" });
-        toast.show(t("Nouveau badge avec {name} : {title}", { name: first.horse, title: first.title.toLowerCase() }));
+        toast.show(
+          t("Nouveau badge avec {name} : {title}", { name: first.horse, title: first.title.toLowerCase() }) + (first.next ? ` · ${first.next}` : "")
+        );
       });
     }, SETTLE_MS);
     return () => {

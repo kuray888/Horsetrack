@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { challengeLine } from "@/progress/challengeText";
+import { computeMilestones, nextMilestone, remainingFor, type Milestone } from "@/horses/milestones";
 import { monthChallenge, type MonthChallenge } from "@/progress/monthChallenge";
 import { TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
@@ -55,18 +57,23 @@ export function HomeDashboard({
   jokers: number;
   now: Date;
 }) {
-  const input = { horseId, sessions, appointments, journal, now };
-  const wellbeing = useMemo(() => wellbeingToday(input), [horseId, sessions, appointments, journal, now]); // eslint-disable-line react-hooks/exhaustive-deps
-  const week = useMemo(() => weekDays(input), [horseId, sessions, appointments, journal, now]); // eslint-disable-line react-hooks/exhaustive-deps
+  const wellbeing = useMemo(() => wellbeingToday({ horseId, sessions, appointments, journal, now }), [horseId, sessions, appointments, journal, now]);
+  const week = useMemo(() => weekDays({ horseId, sessions, appointments, journal, now }), [horseId, sessions, appointments, journal, now]);
   const care = useMemo(() => nextCare({ horseId, appointments, now }), [horseId, appointments, now]);
   const last = useMemo(() => lastSession({ horseId, sessions, now }), [horseId, sessions, now]);
+  // Prochain badge, montré avec ce qu'il reste à faire : la fin en vue.
+  const nextBadge = useMemo(
+    () => nextMilestone(computeMilestones({ horseId, sessions, appointments, journal, now })),
+    [horseId, sessions, appointments, journal, now]
+  );
   // Défi du mois montré ici : il n'était visible que dans Progression, à trois touchers.
-  const challenge = useMemo(() => monthChallenge(input), [horseId, sessions, appointments, journal, now]); // eslint-disable-line react-hooks/exhaustive-deps
+  const challenge = useMemo(() => monthChallenge({ horseId, sessions, appointments, journal, now }), [horseId, sessions, appointments, journal, now]);
 
   return (
     <View className="gap-3">
       <WellbeingCard name={horseName} total={wellbeing.total} parts={wellbeing.parts} />
       <StreakWeekCard horseId={horseId} streak={streak} jokers={jokers} week={week} challenge={challenge} />
+      {nextBadge ? <NextBadgeCard horseId={horseId} badge={nextBadge} /> : null}
       {care || last ? (
         <View className="flex-row gap-3">
           {care ? <CareTile appointment={care.appointment} days={care.days} now={now} /> : null}
@@ -137,9 +144,7 @@ function StreakWeekCard({
       : streak === 1
         ? t("1 semaine de suite")
         : t("{n} semaines de suite", { n: streak });
-  const challengeText = challenge.done
-    ? t("Défi du mois réussi : {n} jours actifs", { n: challenge.count })
-    : t("Défi du mois : {n} jours sur {target}", { n: challenge.count, target: challenge.target });
+  const challengeText = challengeLine(challenge);
   const label = jokers > 0 ? t("{title}, {n} fer(s) porte-bonheur", { title, n: jokers }) : title;
   return (
     <TouchableOpacity
@@ -167,7 +172,7 @@ function StreakWeekCard({
             );
           })}
         </View>
-        <Text className={`text-footnote font-semibold ${challenge.done ? "text-success" : "text-muted"}`}>{challengeText}</Text>
+        <Text className={`text-footnote font-semibold ${challenge.tier > 0 ? "text-success" : "text-muted"}`}>{challengeText}</Text>
       </View>
       {jokers > 0 ? (
         <View className="items-center gap-1">
@@ -177,6 +182,40 @@ function StreakWeekCard({
           </Text>
         </View>
       ) : null}
+    </TouchableOpacity>
+  );
+}
+
+/** Prochain badge à portée, déjà commencé (« 7/10 ») : la fin est en vue. */
+function NextBadgeCard({ horseId, badge }: { horseId: string; badge: Milestone }) {
+  const colors = useThemeColors();
+  const left = remainingFor(badge);
+  const hint = left === 1 ? t("Plus qu'un pas !") : t("Plus que {n}", { n: left });
+  const pct = Math.round((badge.current / badge.target) * 100);
+  return (
+    <TouchableOpacity
+      activeOpacity={0.85}
+      onPress={() => router.push(`/horse/${horseId}`)}
+      className="gap-2 rounded-card border border-border bg-surface p-4"
+      accessibilityRole="button"
+      accessibilityLabel={t("Prochain badge : {title}, {current} sur {target}. {hint}", {
+        title: badge.title,
+        current: badge.current,
+        target: badge.target,
+        hint,
+      })}
+    >
+      <View className="flex-row items-center gap-3">
+        <IconChip name={badge.icon as keyof typeof MaterialCommunityIcons.glyphMap} color={colors.primary} size={36} />
+        <View className="flex-1">
+          <Text className="text-caption font-bold uppercase tracking-wide text-muted">{t("Prochain badge")}</Text>
+          <Text className="text-subhead font-bold text-text">{badge.title}</Text>
+        </View>
+        <Text className="text-footnote font-semibold text-link">{hint}</Text>
+      </View>
+      <View className="h-2 overflow-hidden rounded-full bg-highlight">
+        <View className="h-2 rounded-full bg-primary" style={{ width: `${Math.max(4, pct)}%` }} />
+      </View>
     </TouchableOpacity>
   );
 }

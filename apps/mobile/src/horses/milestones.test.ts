@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import glyphMap from "@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json";
-import { bestWeeklyStreak, computeMilestones, newlyUnlocked, nextMilestone, topTierPerFamily } from "./milestones";
+import { bestWeeklyStreak, computeMilestones, newlyUnlocked, nextMilestone, topTierPerFamily, nextAfter, remainingFor } from "./milestones";
 
 const now = new Date(2026, 9, 27, 12);
 const done = (date: Date, minutes = 60, horseId = "h1") => ({ horseId, date, completed: true, durationMinutes: minutes });
@@ -106,3 +106,29 @@ describe("topTierPerFamily", () => {
     expect(shown).not.toContain("streak-4");
   });
 });
+
+describe("objectif suivant (goal gradient)", () => {
+  const day = (d: number) => new Date(2026, 10, d, 10);
+  const done = (n: number) => Array.from({ length: n }, (_, i) => ({ horseId: "h", date: day(1 + (i % 28)), completed: true, activityType: "dressage" as const, durationMinutes: 30 }));
+
+  it("après « 10 séances », enchaîne sur « 25 séances », déjà commencé à 10/25", () => {
+    const ms = computeMilestones({ horseId: "h", sessions: done(10), now: new Date(2026, 10, 30) });
+    const next = nextAfter(ms, { id: "sessions-10", secret: false });
+    expect(next?.id).toBe("sessions-25");
+    expect(next?.current).toBe(10);
+    expect(remainingFor(next!)).toBe(15);
+  });
+
+  it("premiers paliers faciles : un premier soin et un premier souvenir sont des badges", () => {
+    const ms = computeMilestones({
+      horseId: "h",
+      sessions: [],
+      appointments: [{ horseId: "h", date: day(3), type: "marechal" }],
+      journal: [{ horseId: "h", date: day(4) }],
+      now: new Date(2026, 10, 30),
+    });
+    expect(ms.find((m) => m.id === "care-1")?.unlocked).toBe(true);
+    expect(ms.find((m) => m.id === "journal-1")?.unlocked).toBe(true);
+  });
+});
+

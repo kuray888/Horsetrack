@@ -235,7 +235,12 @@ ajouter une sans la placer dans ce tableau :
   calculés dans `today/homeDashboard.ts` et `progress/` (jamais
   culpabilisants, un repos vaut une séance). Une seule série partout
   (`streakSummary`, lib/progress.ts). Tout badge obtenu est fêté
-  (`MilestoneWatcher`), pas seulement après une séance.
+  (`MilestoneWatcher`), pas seulement après une séance. Effet « goal
+  gradient » (1.4.0) : défi du mois en paliers (bronze 4, argent 8, or 12
+  jours), badges à paliers rapprochés et premiers paliers faciles, prochain
+  badge sur l'Accueil avec ce qu'il reste, et l'objectif suivant annoncé
+  juste après chaque badge. La progression de départ est toujours réelle
+  (jamais de faux tampons) ; un palier atteint reste acquis.
 - **Typo** : titres et chiffres clés en `font-display` (Fraunces SemiBold) ;
   le mot mis en avant d'un titre en `font-display-italic` + `text-accent` ;
   jamais `font-display` avec `font-bold`. Corps en DM Sans : toujours

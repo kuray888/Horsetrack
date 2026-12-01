@@ -9,7 +9,8 @@ import { useSessions, type TrainingSession } from "@/sessions/store";
 import { hapticSuccess, hapticTap } from "@/lib/haptics";
 import { animateNextLayout, prefersReducedMotion } from "@/lib/motion";
 import { sessionDoneMessage, weekProgress } from "@/lib/progress";
-import { computeMilestones, newlyUnlocked } from "@/horses/milestones";
+import { computeMilestones, newlyUnlocked, nextAfter } from "@/horses/milestones";
+import { nextGoalText } from "@/horses/nextGoalText";
 import { BadgeMedal } from "@/horses/components/HorseMilestonesCard";
 import { useAgenda } from "@/agenda/store";
 import { useHorses } from "@/horses/store";
@@ -96,16 +97,15 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
   const progress = sessionDoneMessage(weekProgress(sessions, session.horseId, session.date));
   // Badge obtenu grâce à CETTE séance (10 séances, 10 heures…) : il passe avant
   // le message de la semaine. Calculé une fois, au montage du bandeau.
-  const [milestone] = useState(() => {
-    if (!session.horseId) return null;
+  const [{ milestone, next }] = useState(() => {
+    if (!session.horseId) return { milestone: null, next: null };
     const before = sessions.map((s) => (s.id === session.id ? { ...s, completed: false } : s));
-    const unlocked = newlyUnlocked(
-      computeMilestones({ horseId: session.horseId, sessions: before, appointments, journal }),
-      computeMilestones({ horseId: session.horseId, sessions, appointments, journal })
-    )[0];
+    const after = computeMilestones({ horseId: session.horseId, sessions, appointments, journal });
+    const unlocked = newlyUnlocked(computeMilestones({ horseId: session.horseId, sessions: before, appointments, journal }), after)[0];
     // Annoncé ici : MilestoneWatcher ne le fêtera pas une seconde fois.
     if (unlocked) markMilestoneCelebrated(session.horseId, unlocked.id);
-    return unlocked ?? null;
+    // Le suivant s'enchaîne aussitôt, déjà commencé (« 25 séances : 10/25 »).
+    return { milestone: unlocked ?? null, next: unlocked ? nextAfter(after, unlocked) : null };
   });
   const horseName = horses.find((h) => h.id === session.horseId)?.name;
   // Calculée une fois, au montage : la séance qu'on planifierait ensuite ne
@@ -120,7 +120,8 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
     track("milestone_unlocked", { milestone: milestone.id });
   }, [milestone]);
   const text = milestone
-    ? t("Nouveau badge{v} : {v2}", { v: horseName ? ` avec ${horseName}` : "", v2: milestone.title.toLowerCase() })
+    ? t("Nouveau badge{v} : {v2}", { v: horseName ? ` avec ${horseName}` : "", v2: milestone.title.toLowerCase() }) +
+      (next ? ` · ${nextGoalText(next)}` : "")
     : progress.text;
   const weekComplete = !!milestone || progress.weekComplete;
   const [scale] = useState(() => new Animated.Value(prefersReducedMotion() ? 1 : 0.4));
