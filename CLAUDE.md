@@ -251,6 +251,11 @@ ajouter une sans la placer dans ce tableau :
   un onglet sélectionné qui alterne l'ombre (la mettre en `style` en ligne),
   et une page qui en remplace une autre à la même place (donner une `key`
   différente à la racine de chaque page, cf. sous-pages du Profil).
+- **Formulaires en feuille** : séance, rendez-vous, dépense et souvenir
+  s'ouvrent dans `FormSheet` (`components/FormSheet.tsx`, Modal par-dessus la
+  page, fond non fermable au toucher). Le calque des sélecteurs
+  (`PickerOverlaySlot`) y est remonté : tout nouveau formulaire à champs de
+  date passe par `FormSheet`, jamais inséré dans la page.
 - **Chaque interaction répond** :
   - pression : `usePressScale` sur les cartes et boutons principaux
     (`PrimaryButton` le fait déjà, avec `hapticTap`) ;
