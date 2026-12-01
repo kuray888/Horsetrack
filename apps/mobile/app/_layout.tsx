@@ -238,7 +238,7 @@ function AppStack() {
       <Stack.Screen name="index" />
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(onboarding)" />
-      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
       <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
       <Stack.Screen name="premium-welcome" options={{ presentation: "modal" }} />
       <Stack.Screen name="badge-unlocked" options={{ presentation: "modal" }} />

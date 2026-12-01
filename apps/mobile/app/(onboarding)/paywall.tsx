@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { enterApp } from "@/lib/enterApp";
 import { readJson } from "@/lib/localStore";
 import { usePromoBanner } from "@/subscription/usePromoBanner";
 import { shouldShowExitOffer } from "@/subscription/offeringPromo";
@@ -233,7 +234,7 @@ export default function OnboardingPaywall() {
     // prochaine connexion (cf. (auth)/login.tsx, qui fusionne pullSharedHorses
     // avec l'écurie possédée), limite acceptée pour ce cas rare.
     const invites = await pullPendingInvites().catch(() => []);
-    router.replace("/(tabs)/today");
+    enterApp();
     // Une invitation en attente (cheval partagé) passe avant la bienvenue
     // Premium : c'est une action attendue par quelqu'un d'autre.
     if (invites.length > 0) router.push("/invites-modal");

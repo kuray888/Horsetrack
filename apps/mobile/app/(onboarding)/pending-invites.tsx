@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { enterApp } from "@/lib/enterApp";
 import { TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -66,7 +67,7 @@ export default function PendingInvitesOnboarding() {
       // dans ce parcours, ajustable plus tard depuis Profil (cf. audit du
       // 2026-09-09).
       setRiderProfile(riderProfile);
-      markOnboardingCompleted().finally(() => router.replace("/(tabs)/today"));
+      markOnboardingCompleted().finally(() => enterApp());
     } else {
       continueToOwnProfile();
     }

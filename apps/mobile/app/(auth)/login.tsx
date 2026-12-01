@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { enterApp } from "@/lib/enterApp";
 import { clearExtras, refreshExtras } from "@/extras/store";
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
@@ -85,7 +86,7 @@ export default function LoginScreen() {
   // connexion sur un nouvel appareil.
   async function goToTodayOrInvites() {
     const invites = await pullPendingInvites().catch(() => []);
-    router.replace("/(tabs)/today");
+    enterApp();
     if (invites.length > 0) router.push("/invites-modal");
   }
 
