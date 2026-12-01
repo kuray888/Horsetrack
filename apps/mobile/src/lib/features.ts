@@ -11,11 +11,12 @@
 export const PRO_ENABLED = false;
 
 /**
- * Cheval vivant (1.5.0, cf. horses/livingHorse.ts) : livré éteint dans la
- * 1.4.x. En développement, `EXPO_PUBLIC_DEV_LIVING_HORSE=1` l'affiche pour le
- * vérifier sur simulateur.
+ * Cheval vivant (cf. horses/livingHorse.ts) : allumé avec la refonte de la
+ * 1.4.0 (décision du 2026-12-01, « tout dans la 1.4.0 »), initialement prévu
+ * pour la 1.5.0. Repasser à `false` l'éteint partout (carte, widget, bravos,
+ * souvenirs), sans rien effacer.
  */
-export const LIVING_HORSE_ENABLED = false || (__DEV__ && process.env.EXPO_PUBLIC_DEV_LIVING_HORSE === "1");
+export const LIVING_HORSE_ENABLED: boolean = true;
 
 /** « Bravo » sur les séances et souvenirs d'un cheval partagé, et bravos
  * reçus sur la carte du cheval (cf. community/bravo.ts) : allumés avec le

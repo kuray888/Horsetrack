@@ -155,7 +155,7 @@ ajouter une sans la placer dans ce tableau :
   retour (14 à 60 jours sans rien noter, une fois par période) ; un e-mail
   par jour au plus, lien de désinscription obligatoire, éteint tant que
   `LIFECYCLE_EMAILS_ENABLED` ≠ "true".
-- Cheval vivant (1.5.0, éteint, `LIVING_HORSE_ENABLED`) : carte de l'Accueil
+- Cheval vivant (1.4.0, allumé le 2026-12-01, `LIVING_HORSE_ENABLED`) : carte de l'Accueil
   et widget « Mon cheval », humeur sans jamais de tristesse. Geste du jour
   (`horses/gestures.ts`) : un toucher, compte pour l'humeur seulement (ni
   série, ni badges, ni stats), aucune notification. Fer porte-bonheur : dit
