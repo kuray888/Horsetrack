@@ -29,7 +29,7 @@ export default function NeedsStep() {
   return (
     <OnboardingShell
       stepId="needs"
-      step={3}
+      step={4}
       total={TOTAL_STEPS}
       overline={t("Ton suivi")}
       title={t("Qu'est-ce que tu veux suivre pour {name} ?", { name })}

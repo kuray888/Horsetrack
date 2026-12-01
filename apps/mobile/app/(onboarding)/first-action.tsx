@@ -13,7 +13,7 @@ import { TOTAL_STEPS } from "@/onboarding/options";
 import { firstActionKindFor } from "@/onboarding/needs";
 import {
   CARE_DATE_PRESETS,
-  FIRST_CARE_TYPES,
+  firstAppointmentTypesFor,
   FIRST_SESSION_ACTIVITIES,
   SESSION_DATE_PRESETS,
   dayKey,
@@ -166,6 +166,9 @@ export default function FirstAction() {
   const guard = useAdvanceGuard();
 
   const ready = kind === "care" ? !!careType && !!careDate : kind === "session";
+  // « Préparer les concours » coché : le concours est proposé en tête.
+  const competes = needs.includes("competition");
+  const appointmentTypes = firstAppointmentTypesFor(needs);
 
   function chooseKind(k: Kind) {
     if (k !== kind) {
@@ -205,7 +208,7 @@ export default function FirstAction() {
   return (
     <OnboardingShell
       stepId="first_action"
-      step={4}
+      step={5}
       total={TOTAL_STEPS}
       overline={t("Première action")}
       title={t("Que veux-tu noter pour {name} ?", { name })}
@@ -228,9 +231,9 @@ export default function FirstAction() {
     >
       <View className="gap-3" accessibilityRole="radiogroup">
         <KindCard
-          icon="needle"
-          title={t("Son prochain soin")}
-          hint={t("Maréchal, vaccin, véto… on te prévient la veille.")}
+          icon={competes ? "calendar-star" : "needle"}
+          title={competes ? t("Son prochain rendez-vous") : t("Son prochain soin")}
+          hint={competes ? t("Concours, maréchal, vaccin… on te prévient la veille.") : t("Maréchal, vaccin, véto… on te prévient la veille.")}
           selected={kind === "care"}
           onPress={() => chooseKind("care")}
           testID="first-action-care"
@@ -239,8 +242,8 @@ export default function FirstAction() {
           <FadeInView>
             <View className="gap-4 px-1 pb-2">
               <Chips
-                label={t("Quel soin ?")}
-                options={FIRST_CARE_TYPES}
+                label={competes ? t("Quel rendez-vous ?") : t("Quel soin ?")}
+                options={appointmentTypes}
                 value={careType}
                 onChange={setCareType}
                 labelOf={(v) => APPT_META[v].label}

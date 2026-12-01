@@ -5,6 +5,7 @@ import {
   firstActionDate,
   parseDayKey,
   presetDate,
+  firstAppointmentTypesFor,
   reviveFirstAction,
   type FirstActionDraft,
 } from "./firstAction";
@@ -44,7 +45,7 @@ describe("première action de l'onboarding", () => {
 
   it("écarte un brouillon incohérent plutôt que d'inventer un rendez-vous", () => {
     expect(reviveFirstAction(null)).toBeNull();
-    expect(reviveFirstAction({ kind: "care", careType: "concours", day: "2026-11-28" })).toBeNull();
+    expect(reviveFirstAction({ kind: "care", careType: "masseur", day: "2026-11-28" })).toBeNull();
     expect(reviveFirstAction({ kind: "session", activity: "balade", day: "demain" })).toBeNull();
     expect(reviveFirstAction({ kind: "autre", day: "2026-11-28" })).toBeNull();
     // Rappel absent : jamais supposé accordé.
@@ -60,5 +61,16 @@ describe("première action de l'onboarding", () => {
     const later = new Date(2026, 10, 20, 8);
     expect(firstActionDate({ kind: "session", activity: "cso", day: "2026-11-15" }, later)).toBeNull();
     expect(dayKey(firstActionDate({ kind: "session", activity: "cso", day: "2026-11-20" }, later)!)).toBe("2026-11-20");
+  });
+
+  it("concours proposé en tête pour qui prépare des concours, et relu depuis le brouillon", () => {
+    expect(firstAppointmentTypesFor(["competition"])[0]).toBe("concours");
+    expect(firstAppointmentTypesFor(["care"])).not.toContain("concours");
+    expect(reviveFirstAction({ kind: "care", careType: "concours", day: "2026-12-20", reminder: true })).toEqual({
+      kind: "care",
+      careType: "concours",
+      day: "2026-12-20",
+      reminder: true,
+    });
   });
 });

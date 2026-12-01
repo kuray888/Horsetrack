@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { neoArt } from "@/horses/livingArt";
+import { onboardingCoatArt } from "@/onboarding/coats";
 import { IconChip } from "@/components/IconChip";
 import { Animated, Easing, View, ScrollView } from "react-native";
 import { Text } from "@/components/AppText";
@@ -87,6 +89,12 @@ const FEATURE_COPY: Record<OnboardingNeed, { icon: IconName; title: string; deta
     detail: t("Ses dépenses notées au fil de l'eau ; avec Premium, ce qui est payé, ce qui reste à régler et la répartition."),
     partialTag: t("Dépenses de base offertes"),
   },
+  team: {
+    icon: "account-group-outline",
+    title: t("Son équipe"),
+    detail: t("Coach, groom, demi-pension ou co-propriétaire : chacun voit le planning et les soins, selon son rôle."),
+    partialTag: t("1 invité par cheval offert · rôles avec Premium"),
+  },
 };
 
 function accessTag(need: OnboardingNeed, access: FeatureAccess): string {
@@ -122,6 +130,7 @@ export default function Result() {
   const colors = useThemeColors();
   const { rider, horses, firstAction, needs } = useOnboarding();
   const primary = horses.find((h) => h.isPrimary) ?? horses[0];
+  const coatDrawing = primary?.coat ? neoArt("content", onboardingCoatArt(primary.coat)) : null;
   const horseName = primary?.name?.trim() || t("ton cheval");
   const disciplineLabel = DISCIPLINES.find((d) => d.value === (primary?.discipline ?? rider.mainDiscipline))?.label ?? null;
   const action = firstAction ? actionLine(firstAction) : null;
@@ -178,9 +187,14 @@ export default function Result() {
         <FadeInView delay={200}>
           <View className="gap-4 rounded-card border border-border bg-surface p-5 shadow-card">
             <View className="flex-row items-center gap-4">
-              <View className="h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-highlight">
+              <View
+                className={`h-16 w-16 items-center justify-center overflow-hidden rounded-full ${primary?.photoUrl || !coatDrawing ? "bg-highlight" : "bg-night"}`}
+              >
                 {primary?.photoUrl ? (
                   <Image source={{ uri: primary.photoUrl }} style={{ width: 64, height: 64 }} contentFit="cover" />
+                ) : coatDrawing ? (
+                  // Le dessin de la robe choisie juste avant (écran « la robe »).
+                  <Image source={coatDrawing.art} style={{ width: 64 * coatDrawing.ratio, height: 64 }} contentFit="cover" />
                 ) : (
                   <MaterialCommunityIcons name="horse-variant" size={28} color={colors.primary} />
                 )}

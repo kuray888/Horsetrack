@@ -14,7 +14,15 @@ import type { Discipline } from "./store";
 
 /** Soins proposés, du plus fréquent au moins fréquent. */
 export const FIRST_CARE_TYPES = ["marechal", "vaccination", "veto", "dentiste", "osteo", "vermifuge"] as const satisfies readonly AppointmentType[];
-export type FirstCareType = (typeof FIRST_CARE_TYPES)[number];
+/** Tous les rendez-vous possibles en première action : les soins, et le
+ * concours pour qui a coché « Préparer les concours » (1.4.0). */
+const FIRST_APPOINTMENT_TYPES = [...FIRST_CARE_TYPES, "concours"] as const satisfies readonly AppointmentType[];
+export type FirstCareType = (typeof FIRST_APPOINTMENT_TYPES)[number];
+
+/** Rendez-vous proposés : le concours en tête pour qui prépare des concours. */
+export function firstAppointmentTypesFor(needs: readonly string[]): readonly FirstCareType[] {
+  return needs.includes("competition") ? ["concours", ...FIRST_CARE_TYPES] : FIRST_CARE_TYPES;
+}
 
 /** Dates rapides d'un soin : jamais « demain », dont le rappel de la veille
  * serait déjà passé. */
@@ -102,7 +110,7 @@ export function reviveFirstAction(raw: unknown): FirstActionDraft | null {
   if (typeof raw !== "object" || raw === null) return null;
   const r = raw as Record<string, unknown>;
   if (typeof r.day !== "string" || !parseDayKey(r.day)) return null;
-  if (r.kind === "care" && (FIRST_CARE_TYPES as readonly string[]).includes(String(r.careType))) {
+  if (r.kind === "care" && (FIRST_APPOINTMENT_TYPES as readonly string[]).includes(String(r.careType))) {
     return { kind: "care", careType: r.careType as FirstCareType, day: r.day, reminder: r.reminder === true };
   }
   if (r.kind === "session" && (FIRST_SESSION_ACTIVITIES as readonly string[]).includes(String(r.activity))) {

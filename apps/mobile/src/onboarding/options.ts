@@ -22,7 +22,7 @@ import { t } from "@/i18n";
  * chevaux suivants s'ajoutent depuis l'app) ; la fiche du cheval se limite au
  * nom et à la photo ; une première action (soin ou séance) fait vivre la
  * valeur avant le compte. */
-export const TOTAL_STEPS = 4;
+export const TOTAL_STEPS = 5;
 
 /** Identifiants stables des étapes d'onboarding, envoyés dans
  * `onboarding_step_viewed.step` (cf. lib/analytics.ts). Ne jamais en
@@ -35,11 +35,13 @@ export type OnboardingStepId =
   | "horses"
   | "discipline"
   | "horse_basics"
+  /** Robe du cheval, qui dessine le cheval vivant, 1.4.0. */
+  | "horse_coat"
   /** Premier soin ou première séance (depuis le 2026-11-14). */
   | "first_action"
   /** Récompense de la 1.3.0, remplacée par `result` en 1.4.0. */
   | "summary"
-  /** Besoins cochés (soins, entraînement, concours, budget), 1.4.0. */
+  /** Besoins cochés (soins, entraînement, concours, budget, équipe), 1.4.0. */
   | "needs"
   /** « Voici le suivi de … », résultat personnalisé avant le compte, 1.4.0. */
   | "result";
@@ -100,6 +102,7 @@ export const NEED_OPTIONS: Option<OnboardingNeed>[] = [
   { value: "training", label: t("Suivre son travail et ses séances"), icon: { name: "horse-variant", color: colors.accent } },
   { value: "competition", label: t("Préparer les concours"), icon: { name: "trophy-outline", color: colors.accent } },
   { value: "budget", label: t("Maîtriser le budget"), icon: { name: "cash-multiple", color: colors.success } },
+  { value: "team", label: t("Partager avec mon équipe"), icon: { name: "account-group-outline", color: colors.primary } },
 ];
 
 export const HORSE_SEXES: Option<HorseSex>[] = [

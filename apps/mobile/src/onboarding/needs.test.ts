@@ -17,7 +17,8 @@ describe("besoins de l'onboarding", () => {
   it("ouvre la première action la plus utile, sans rien choisir à la place du cavalier", () => {
     expect(firstActionKindFor(["care", "training"])).toBe("care");
     expect(firstActionKindFor(["training"])).toBe("session");
-    expect(firstActionKindFor(["competition"])).toBe("session");
+    expect(firstActionKindFor(["competition"])).toBe("care");
+    expect(firstActionKindFor(["training", "competition"])).toBe("session");
     expect(firstActionKindFor(["budget"])).toBeNull();
     expect(firstActionKindFor([])).toBeNull();
   });
@@ -27,6 +28,7 @@ describe("besoins de l'onboarding", () => {
     expect(leadBenefitFor(["training", "competition"])).toBe("competitions");
     expect(leadBenefitFor(["budget"])).toBe("budget");
     expect(leadBenefitFor(["training"])).toBe("coach");
+    expect(leadBenefitFor(["training", "team"])).toBe("sharing");
     expect(leadBenefitFor([])).toBeNull();
   });
 
@@ -36,7 +38,7 @@ describe("besoins de l'onboarding", () => {
   });
 
   it("chaque carte dit honnêtement ce qui est gratuit et ce qui est Premium", () => {
-    const byNeed = Object.fromEntries(resultFeatures(["care", "training", "competition", "budget"]).map((f) => [f.need, f.access]));
-    expect(byNeed).toEqual({ care: "partial", training: "free", competition: "partial", budget: "partial" });
+    const byNeed = Object.fromEntries(resultFeatures(["care", "training", "competition", "budget", "team"]).map((f) => [f.need, f.access]));
+    expect(byNeed).toEqual({ care: "partial", training: "free", competition: "partial", budget: "partial", team: "partial" });
   });
 });

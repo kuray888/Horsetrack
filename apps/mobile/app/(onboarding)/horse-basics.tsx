@@ -17,7 +17,8 @@ const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-
 
 /** Le cheval, réduit à l'essentiel : son nom (seul champ obligatoire) et,
  * si on veut, sa photo — celle qu'on retrouve ensuite sur l'Accueil et le
- * paywall. Race, robe, âge, taille et poids se complètent depuis sa fiche. */
+ * paywall. La robe vient juste après (cf. horse-coat.tsx) ; race, âge, taille
+ * et poids se complètent depuis sa fiche. */
 export default function HorseBasics() {
   const colors = useThemeColors();
   const { editingHorse, updateEditingHorse } = useOnboarding();
@@ -31,7 +32,7 @@ export default function HorseBasics() {
 
   function next() {
     // Touche « Suivant » du clavier ET bouton : une seule ouverture.
-    if (canContinue && guard.tryAdvance()) router.push("/(onboarding)/needs");
+    if (canContinue && guard.tryAdvance()) router.push("/(onboarding)/horse-coat");
   }
 
   return (

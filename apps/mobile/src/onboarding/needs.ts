@@ -9,10 +9,10 @@
  */
 import type { BenefitId } from "@/subscription/paywallLogic";
 
-export type OnboardingNeed = "care" | "training" | "competition" | "budget";
+export type OnboardingNeed = "care" | "training" | "competition" | "budget" | "team";
 
 /** Ordre d'affichage (et de priorité). */
-export const NEEDS: readonly OnboardingNeed[] = ["care", "training", "competition", "budget"];
+export const NEEDS: readonly OnboardingNeed[] = ["care", "training", "competition", "budget", "team"];
 
 export function toggleNeed(current: OnboardingNeed[], need: OnboardingNeed): OnboardingNeed[] {
   const next = current.includes(need) ? current.filter((n) => n !== need) : [...current, need];
@@ -27,7 +27,9 @@ export function reviveNeeds(raw: unknown): OnboardingNeed[] {
 /** Carte ouverte d'office sur l'écran de première action. */
 export function firstActionKindFor(needs: OnboardingNeed[]): "care" | "session" | null {
   if (needs.includes("care")) return "care";
-  if (needs.includes("training") || needs.includes("competition")) return "session";
+  if (needs.includes("training")) return "session";
+  // Concours seul : le rendez-vous, où le concours est proposé en tête.
+  if (needs.includes("competition")) return "care";
   return null;
 }
 
@@ -37,6 +39,7 @@ export function leadBenefitFor(needs: OnboardingNeed[]): BenefitId | null {
   if (needs.includes("care")) return "reminders";
   if (needs.includes("competition")) return "competitions";
   if (needs.includes("budget")) return "budget";
+  if (needs.includes("team")) return "sharing";
   if (needs.includes("training")) return "coach";
   return null;
 }
@@ -58,6 +61,9 @@ const ACCESS: Record<OnboardingNeed, FeatureAccess> = {
   competition: "partial",
   // Dépenses de base gratuites, budget complet Premium.
   budget: "partial",
+  // Une personne invitée par cheval en lecture seule, gratuitement ; les rôles
+  // qui écrivent (coach, groom, co-propriétaire) sont Premium.
+  team: "partial",
 };
 
 /** Cartes de l'écran de résultat : une par besoin choisi ; soins et séances
