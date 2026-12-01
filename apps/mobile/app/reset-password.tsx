@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { enterApp } from "@/lib/enterApp";
 import { Alert, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -45,7 +46,8 @@ export default function ResetPasswordScreen() {
       }
 
       Alert.alert(t("Mot de passe mis à jour"), t("Tu peux continuer."));
-      router.replace("/(tabs)/today");
+      // Pile vidée : un retour ne ramène pas à cet écran ni à la connexion.
+      enterApp();
     } catch (e) {
       // Exception réseau/inattendue (pas une réponse `{ error }` de Supabase,
       // cf. login.tsx) : ne pas laisser le bouton bloqué ni planter l'app
