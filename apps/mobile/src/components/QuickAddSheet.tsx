@@ -4,7 +4,9 @@ import { Text } from "@/components/AppText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
-import { useThemeColors } from "@/theme/ThemeProvider";
+import { IconChip } from "@/components/IconChip";
+import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
+import { categoryColorsFor } from "@/theme/palettes";
 import { openFormForQuickAdd } from "@/planning/planningDestination";
 import { useHorses } from "@/horses/store";
 import { quickAddAllowed, roleOf } from "@/lib/permissions";
@@ -15,17 +17,25 @@ import { prefersReducedMotion } from "@/lib/motion";
 export type QuickAddOption = "cheval" | "direct" | "seance" | "soin" | "rendezvous" | "concours" | "depense" | "journal" | "tache";
 
 /** Proposé en tête seulement depuis l'onglet Chevaux (`withHorse`). */
-const HORSE_OPTION = { value: "cheval" as const, label: t("Un cheval"), icon: "horse-variant-fast" as const };
+const HORSE_OPTION: Option = { value: "cheval", label: t("Un cheval"), hint: "", icon: "horse-variant-fast" };
 
-const OPTIONS: { value: QuickAddOption; label: string; icon: keyof typeof MaterialCommunityIcons.glyphMap }[] = [
-  { value: "direct", label: t("Séance en direct (chrono, GPS)"), icon: "play-circle-outline" },
-  { value: "seance", label: t("Séance"), icon: "horse-variant" },
-  { value: "soin", label: t("Soin"), icon: "needle" },
-  { value: "rendezvous", label: t("Rendez-vous"), icon: "calendar-blank-outline" },
-  { value: "concours", label: t("Concours"), icon: "trophy-outline" },
-  { value: "depense", label: t("Dépense"), icon: "wallet-outline" },
-  { value: "journal", label: t("Journal"), icon: "notebook-outline" },
-  { value: "tache", label: t("Tâche à faire"), icon: "checkbox-marked-circle-outline" },
+type Option = { value: QuickAddOption; label: string; hint: string; icon: keyof typeof MaterialCommunityIcons.glyphMap };
+
+const LIVE: Option = { value: "direct", label: t("Séance en direct"), hint: t("Chrono et GPS"), icon: "play" };
+
+/** « Enregistrer » : ce qui est déjà fait (grille 2 × 2). */
+const RECORD: Option[] = [
+  { value: "seance", label: t("Séance"), hint: t("Déjà montée"), icon: "horse-variant" },
+  { value: "soin", label: t("Soin"), hint: t("Vaccin, vermifuge…"), icon: "needle" },
+  { value: "depense", label: t("Dépense"), hint: t("Pension, foin…"), icon: "wallet-outline" },
+  { value: "journal", label: t("Journal"), hint: t("Un souvenir"), icon: "notebook-outline" },
+];
+
+/** « Planifier » : ce qui est à venir (3 colonnes). */
+const PLAN: Option[] = [
+  { value: "rendezvous", label: t("Rendez-vous"), hint: "", icon: "calendar-plus" },
+  { value: "concours", label: t("Concours"), hint: "", icon: "trophy-outline" },
+  { value: "tache", label: t("Tâche"), hint: "", icon: "checkbox-marked-circle-outline" },
 ];
 
 /** Feuille d'ajout rapide du Horse Hub (cf. plan Phase 3 §5) — pure
@@ -48,7 +58,27 @@ export function QuickAddSheet({
   // lib/permissions.ts) — une demi-pension n'ajoute pas de dépense.
   const { selectedHorse } = useHorses();
   const role = roleOf(selectedHorse?.sharedRole, selectedHorse?.sharedFullAccess);
-  const options = (withHorse ? [HORSE_OPTION, ...OPTIONS] : OPTIONS).filter((opt) => quickAddAllowed(role, opt.value));
+  const allowed = (list: Option[]) => list.filter((opt) => quickAddAllowed(role, opt.value));
+  const live = allowed([LIVE])[0];
+  const record = allowed(RECORD);
+  const plan = allowed(PLAN);
+  const horse = withHorse ? allowed([HORSE_OPTION])[0] : undefined;
+  const { scheme } = useTheme();
+  const cat = categoryColorsFor(scheme);
+  const tint: Partial<Record<QuickAddOption, string>> = {
+    cheval: colors.primary,
+    seance: cat.seance,
+    soin: cat.soin,
+    depense: colors.primary,
+    journal: cat.journal,
+    rendezvous: cat.planning,
+    concours: colors.accent,
+    tache: colors.primary,
+  };
+  const pick = (value: QuickAddOption) => {
+    hapticSelection();
+    onSelect(value);
+  };
   // Fond en fondu, feuille qui glisse : avec animationType="slide", le voile
   // sombre montait avec la feuille, comme un bloc.
   const insets = useSafeAreaInsets();
@@ -80,7 +110,7 @@ export function QuickAddSheet({
         </Animated.View>
         <Animated.View
           style={{ transform: [{ translateY }], paddingBottom: Math.max(insets.bottom, 16) + 8 }}
-          className="gap-1 rounded-t-2xl bg-surface px-5 pt-3"
+          className="rounded-t-[30px] bg-surface px-4 pt-3"
           accessibilityViewIsModal
         >
           {/* Poignée : la feuille se lit comme une feuille iOS. */}
@@ -88,28 +118,87 @@ export function QuickAddSheet({
           <Text className="mb-2 text-center text-xs font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
             {t("Ajouter")}
           </Text>
-          {options.map((opt) => (
+          {live ? (
             <TouchableOpacity
-              key={opt.value}
-              onPress={() => {
-                hapticSelection();
-                onSelect(opt.value);
-              }}
+              onPress={() => pick(live.value)}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={`${live.label}, ${live.hint}`}
+              className="flex-row items-center gap-3 rounded-card bg-primary p-4"
+            >
+              <View className="h-11 w-11 items-center justify-center rounded-full"
+                style={{ backgroundColor: `${colors.textOnPrimary}33` }}>
+                <MaterialCommunityIcons name="play" size={24} color={colors.textOnPrimary} />
+              </View>
+              <View className="flex-1">
+                <Text className="font-display text-title3 text-on-primary">{live.label}</Text>
+                <Text className="text-footnote text-on-primary" style={{ opacity: 0.8 }}>{live.hint}</Text>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textOnPrimary} />
+            </TouchableOpacity>
+          ) : null}
+          {horse ? (
+            <TouchableOpacity
+              onPress={() => pick(horse.value)}
               activeOpacity={0.8}
               accessibilityRole="button"
-              className="flex-row items-center gap-3 rounded-card p-3"
+              className="mt-2 flex-row items-center gap-3 rounded-card border border-border bg-background p-3"
             >
-              <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
-                <MaterialCommunityIcons name={opt.icon} size={20} color={colors.primary} />
-              </View>
-              <Text className="text-base font-semibold text-text">{opt.label}</Text>
+              <IconChip name={horse.icon} color={tint[horse.value] ?? colors.primary} size={36} />
+              <Text className="text-subhead font-bold text-text">{horse.label}</Text>
             </TouchableOpacity>
-          ))}
+          ) : null}
+          {record.length ? (
+            <>
+              <Text className="mb-1 mt-3 text-caption font-bold uppercase tracking-wider text-muted">{t("Enregistrer")}</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {record.map((opt) => (
+                  <TouchableOpacity
+                    key={opt.value}
+                    onPress={() => pick(opt.value)}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${opt.label}, ${opt.hint}`}
+                    className="w-[48.5%] flex-row items-center gap-2 rounded-2xl border border-border bg-background p-3"
+                  >
+                    <IconChip name={opt.icon} color={tint[opt.value] ?? colors.primary} size={36} />
+                    <View className="flex-1">
+                      <Text className="text-subhead font-bold text-text">{opt.label}</Text>
+                      <Text className="text-caption text-muted" numberOfLines={1}>
+                        {opt.hint}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </>
+          ) : null}
+          {plan.length ? (
+            <>
+              <Text className="mb-1 mt-3 text-caption font-bold uppercase tracking-wider text-muted">{t("Planifier")}</Text>
+              <View className="flex-row gap-2">
+                {plan.map((opt) => (
+                  <TouchableOpacity
+                    key={opt.value}
+                    onPress={() => pick(opt.value)}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    className="flex-1 items-center gap-1 rounded-2xl border border-border bg-background px-1 py-3"
+                  >
+                    <IconChip name={opt.icon} color={tint[opt.value] ?? colors.primary} size={36} />
+                    <Text className="text-footnote font-bold text-text" numberOfLines={1}>
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </>
+          ) : null}
           <TouchableOpacity
             onPress={onClose}
             activeOpacity={0.8}
             accessibilityRole="button"
-            className="mt-2 min-h-[44px] items-center justify-center rounded-card bg-background"
+            className="mt-4 min-h-[44px] items-center justify-center rounded-full border border-border bg-surface"
           >
             <Text className="text-base font-semibold text-text">{t("Annuler")}</Text>
           </TouchableOpacity>

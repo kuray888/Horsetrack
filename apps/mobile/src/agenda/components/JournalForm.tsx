@@ -174,7 +174,7 @@ export function JournalForm({
         <TouchableOpacity onPress={() => {
           animateNextLayout();
           onCancel();
-        }} className="flex-1 items-center rounded-card border border-border p-4">
+        }} className="flex-1 items-center rounded-full border border-border p-4">
           <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
         <View className="flex-1">

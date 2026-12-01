@@ -17,6 +17,8 @@ Choix de l'utilisateur (30/11) : fidèle à la maquette, DM Sans partout,
 jauge construite, onglets actuels gardés, pas de monnaie ni de niveaux
 (série et fer porte-bonheur existants).
 
+Menu « + » refait d'après la maquette de création (grande carte « Séance en direct », « Enregistrer » en grille, « Planifier » en trois colonnes) ; libellés de champs en capitales, boutons Annuler en pilule dans tous les formulaires.
+
 Restent à voir sur un iPhone : paywall et onboarding (le compte du
 simulateur est Premium et déjà inscrit), gestes de glisser.
 
