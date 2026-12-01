@@ -31,7 +31,7 @@ export function MonthGrid({
   return (
     <View className={`${CARD} gap-3`}>
       <View className="flex-row items-center justify-between">
-        <Text className="text-base font-bold capitalize text-text">
+        <Text className="text-body font-bold capitalize text-text">
           {MONTHS[monthCursor.getMonth()]} {monthCursor.getFullYear()}
         </Text>
         <View className="flex-row gap-1">
@@ -45,7 +45,7 @@ export function MonthGrid({
       </View>
       <View className="flex-row">
         {WEEKDAY_HEADER.map((w, i) => (
-          <Text key={i} className="flex-1 text-center text-xs font-semibold uppercase text-muted">
+          <Text key={i} className="flex-1 text-center text-footnote font-semibold uppercase text-muted">
             {w}
           </Text>
         ))}
@@ -69,7 +69,7 @@ export function MonthGrid({
                 }`}
               >
                 <Text
-                  className={`text-sm ${!inMonth ? "text-muted/50" : isSelected ? "font-bold text-on-primary" : "text-text"}`}
+                  className={`text-subhead ${!inMonth ? "text-muted/50" : isSelected ? "font-bold text-on-primary" : "text-text"}`}
                 >
                   {d.getDate()}
                 </Text>

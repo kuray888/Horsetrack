@@ -17,7 +17,7 @@ import { ModalHeader } from "@/components/ModalHeader";
 import { PressableCard } from "@/components/PressableCard";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Où mène un résultat, et sous quelle apparence. Chaque type garde l'icône
  * et la couleur qu'il a déjà dans le reste de l'app — un résultat de
@@ -162,7 +162,7 @@ export default function SearchScreen() {
             <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
               <MaterialCommunityIcons name="magnify" size={22} color={colors.textMuted} />
             </View>
-            <Text className="text-center text-sm text-muted">
+            <Text className="text-center text-subhead text-muted">
               {t("Cherche dans les séances, rendez-vous, entrées de journal, dépenses et documents — de tous tes chevaux.")}
             </Text>
           </View>
@@ -170,7 +170,7 @@ export default function SearchScreen() {
       ) : results.length === 0 ? (
         <FadeInView delay={80}>
           <View className={`${CARD} items-center gap-2`}>
-            <Text className="text-center text-sm text-muted">
+            <Text className="text-center text-subhead text-muted">
               {t("Rien ne correspond à « {query} ». Essaie un mot plus court, ou le nom du professionnel.", { query: query.trim() })}
             </Text>
           </View>
@@ -196,11 +196,11 @@ export default function SearchScreen() {
                   <Text className="text-subhead font-semibold text-text" numberOfLines={1}>
                     {result.title}
                   </Text>
-                  <Text className="text-sm text-muted" numberOfLines={1}>
+                  <Text className="text-subhead text-muted" numberOfLines={1}>
                     {[meta.label, horseName, formatDate(result.date)].filter(Boolean).join(" · ")}
                   </Text>
                   {result.subtitle.trim() ? (
-                    <Text className="text-sm text-muted" numberOfLines={1}>
+                    <Text className="text-subhead text-muted" numberOfLines={1}>
                       {result.subtitle.trim()}
                     </Text>
                   ) : null}

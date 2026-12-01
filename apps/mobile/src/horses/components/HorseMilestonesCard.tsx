@@ -72,10 +72,10 @@ export function HorseMilestonesCard({ horseName, ...input }: MilestoneInput & { 
   return (
     <View className={`${CARD} gap-4`}>
       <View className="flex-row items-center justify-between">
-        <Text className="text-base font-bold text-text" accessibilityRole="header">
+        <Text className="text-body font-bold text-text" accessibilityRole="header">
           {t("Badges avec ")}{horseName}
         </Text>
-        <Text className="text-sm font-semibold text-muted">
+        <Text className="text-subhead font-semibold text-muted">
           {unlocked.length}/{milestones.length}
         </Text>
       </View>
@@ -84,8 +84,8 @@ export function HorseMilestonesCard({ horseName, ...input }: MilestoneInput & { 
         <View className="gap-2" accessible accessibilityLabel={t("Prochain badge : {title}, {current} sur {target}", { title: next.title, current: next.current, target: next.target })}>
           <View className="flex-row items-center gap-2">
             <MaterialCommunityIcons name={next.icon as IconName} size={20} color={colors.primary} accessibilityElementsHidden />
-            <Text className="flex-1 text-sm font-semibold text-text">{t("Prochain : ")}{next.title}</Text>
-            <Text className="text-sm text-muted">
+            <Text className="flex-1 text-subhead font-semibold text-text">{t("Prochain : ")}{next.title}</Text>
+            <Text className="text-subhead text-muted">
               {next.current}/{next.target}
             </Text>
           </View>
@@ -97,7 +97,7 @@ export function HorseMilestonesCard({ horseName, ...input }: MilestoneInput & { 
           </View>
         </View>
       ) : (
-        <Text className="text-sm text-muted">{t("Tous les badges sont obtenus. Chapeau !")}</Text>
+        <Text className="text-subhead text-muted">{t("Tous les badges sont obtenus. Chapeau !")}</Text>
       )}
 
       {unlocked.length > 0 ? (
@@ -119,7 +119,7 @@ export function HorseMilestonesCard({ horseName, ...input }: MilestoneInput & { 
           ))}
         </ScrollView>
       ) : (
-        <Text className="text-sm text-muted">{t("Coche ta première séance pour obtenir ton premier badge.")}</Text>
+        <Text className="text-subhead text-muted">{t("Coche ta première séance pour obtenir ton premier badge.")}</Text>
       )}
 
       {secretsLeft > 0 ? (

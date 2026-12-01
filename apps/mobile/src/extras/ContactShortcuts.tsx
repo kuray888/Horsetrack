@@ -28,7 +28,7 @@ export function ContactShortcuts({
             onPress={() => onPick(c.name)}
             className={`rounded-full border px-3 py-2 ${active ? "border-primary bg-highlight" : "border-border bg-surface"}`}
           >
-            <Text className={`text-sm font-semibold ${active ? "text-primary" : "text-text"}`}>{c.name}</Text>
+            <Text className={`text-subhead font-semibold ${active ? "text-primary" : "text-text"}`}>{c.name}</Text>
           </TouchableOpacity>
         );
       })}

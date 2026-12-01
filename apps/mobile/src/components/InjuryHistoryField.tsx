@@ -11,7 +11,7 @@ import { colors } from "@/theme/colors";
 import type { HorseRecoveryStatus } from "@/onboarding/store";
 import { t } from "@/i18n";
 
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 export type InjuryEntry = {
   key: string;
@@ -77,14 +77,14 @@ export function InjuryHistoryField({
 
   return (
     <View className="gap-3">
-      <Text className="text-sm font-semibold text-muted">{t("Historique de blessures")}</Text>
+      <Text className="text-subhead font-semibold text-muted">{t("Historique de blessures")}</Text>
 
-      {injuries.length === 0 && readOnly ? <Text className="text-sm text-muted">{t("Aucune blessure enregistrée.")}</Text> : null}
+      {injuries.length === 0 && readOnly ? <Text className="text-subhead text-muted">{t("Aucune blessure enregistrée.")}</Text> : null}
 
       {injuries.map((injury) => (
         <View key={injury.key} className="gap-1 rounded-card border border-border bg-surface p-4">
           <View className="flex-row items-start justify-between">
-            <Text className="flex-1 text-base font-bold text-text">{t(injury.type)}</Text>
+            <Text className="flex-1 text-body font-bold text-text">{t(injury.type)}</Text>
             {readOnly ? null : (
               <TouchableOpacity
                 onPress={() => onRemove(injury.key)}
@@ -96,11 +96,11 @@ export function InjuryHistoryField({
               </TouchableOpacity>
             )}
           </View>
-          <Text className="text-sm text-muted">
+          <Text className="text-subhead text-muted">
             {injury.occurredAt ? formatDate(injury.occurredAt) : t("Date non précisée")} ·{" "}
             {recoveryLabel(injury.recoveryStatus)}
           </Text>
-          {injury.note ? <Text className="text-sm text-text">{injury.note}</Text> : null}
+          {injury.note ? <Text className="text-subhead text-text">{injury.note}</Text> : null}
           {!readOnly && onMarkRecovered && injury.recoveryStatus !== "RECOVERED" ? (
             <TouchableOpacity
               onPress={() => onMarkRecovered(injury.key)}
@@ -111,7 +111,7 @@ export function InjuryHistoryField({
               className="mt-1 flex-row items-center gap-2 self-start"
             >
               <MaterialCommunityIcons name="check-circle-outline" size={15} color={colors.success} />
-              <Text className="text-sm font-semibold text-success">{t("Marquer comme rétablie")}</Text>
+              <Text className="text-subhead font-semibold text-success">{t("Marquer comme rétablie")}</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -163,7 +163,7 @@ export function InjuryHistoryField({
               activeOpacity={0.8}
               className="flex-1 items-center rounded-full border border-border p-4"
             >
-              <Text className="text-sm font-semibold text-muted">{t("Annuler")}</Text>
+              <Text className="text-subhead font-semibold text-muted">{t("Annuler")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={saveInjury}
@@ -171,7 +171,7 @@ export function InjuryHistoryField({
               activeOpacity={0.85}
               className={`flex-1 items-center rounded-card p-4 ${canSave ? "bg-primary" : "bg-border"}`}
             >
-              <Text className={`text-sm font-bold ${canSave ? "text-on-primary" : "text-muted"}`}>
+              <Text className={`text-subhead font-bold ${canSave ? "text-on-primary" : "text-muted"}`}>
                 {t("Ajouter à l'historique")}
               </Text>
             </TouchableOpacity>
@@ -184,7 +184,7 @@ export function InjuryHistoryField({
           className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
         >
           <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
-          <Text className="text-base font-semibold text-primary">{t("Ajouter une blessure passée")}</Text>
+          <Text className="text-body font-semibold text-primary">{t("Ajouter une blessure passée")}</Text>
         </TouchableOpacity>
       )}
     </View>

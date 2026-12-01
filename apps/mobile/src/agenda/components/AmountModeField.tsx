@@ -54,7 +54,7 @@ export function AmountModeField({
           onChange={onChange}
         />
         {preview ? (
-          <Text className="text-xs text-muted">
+          <Text className="text-footnote text-muted">
             {mode === "split"
               ? t("{horseCount} {noun} de {v} €, soit {formatEuros} € au total.", { horseCount: horseCount, noun: noun, v: preview.map(formatEuros).join(" / "), formatEuros: formatEuros(amount) })
               : t("{horseCount} {noun} de {formatEuros} €, soit {formatEuros2} € au total.", { horseCount: horseCount, noun: noun, formatEuros: formatEuros(amount), formatEuros2: formatEuros(amount * horseCount) })}

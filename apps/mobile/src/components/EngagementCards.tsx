@@ -100,7 +100,7 @@ export function FirstStepsCard({
     <FadeInView delay={57}>
       <View className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card">
         <View className="flex-row items-center gap-2">
-          <Text className="flex-1 text-sm font-bold uppercase tracking-wide text-link">
+          <Text className="flex-1 text-subhead font-bold uppercase tracking-wide text-link">
             {t("Premiers pas · ")}{doneCount}/{steps.length}
           </Text>
           <TouchableOpacity
@@ -192,7 +192,7 @@ export function MonthlyRecapCard({
       <View className="gap-3 rounded-card bg-primary p-5">
         <View className="flex-row items-start gap-2">
           <View className="flex-1 gap-0.5">
-            <Text className="text-xs font-bold uppercase tracking-wide text-on-primary/80">{t("Ton bilan du mois")}</Text>
+            <Text className="text-footnote font-bold uppercase tracking-wide text-on-primary/80">{t("Ton bilan du mois")}</Text>
             <Text className="text-xl font-display text-on-primary">
               {monthName(recap.month)} {t(" avec ")}{horseName}
             </Text>
@@ -214,7 +214,7 @@ export function MonthlyRecapCard({
           className="flex-row items-center gap-2 self-start rounded-full bg-on-primary/15 px-4 py-2"
         >
           <MaterialCommunityIcons name="share-variant-outline" size={16} color={colors.textOnPrimary} />
-          <Text className="text-sm font-bold text-on-primary">{t("Partager")}</Text>
+          <Text className="text-subhead font-bold text-on-primary">{t("Partager")}</Text>
         </TouchableOpacity>
       </View>
     </FadeInView>

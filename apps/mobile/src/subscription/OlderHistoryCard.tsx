@@ -36,10 +36,10 @@ export function OlderHistoryCard({
       <View className="h-11 w-11 items-center justify-center rounded-2xl bg-highlight" accessible={false}>
         <MaterialCommunityIcons name="history" size={20} color={colors.primary} />
       </View>
-      <Text className="text-center text-base font-semibold text-text">
+      <Text className="text-center text-body font-semibold text-text">
         {t("{count} entrée(s) plus ancienne(s), gardée(s) pour toi", { count: hiddenCount })}
       </Text>
-      <Text className="text-center text-sm text-muted">
+      <Text className="text-center text-subhead text-muted">
         {t("La version gratuite affiche les {days} derniers jours. Premium te rend tout l'historique.", { days: FREE_HISTORY_DAYS })}
       </Text>
       <PrimaryButton

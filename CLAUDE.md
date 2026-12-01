@@ -236,7 +236,7 @@ ajouter une sans la placer dans ce tableau :
   le mot mis en avant d'un titre en `font-display-italic` + `text-accent` ;
   jamais `font-display` avec `font-bold`. Corps en DM Sans : toujours
   `Text`/`TextInput` de `@/components/AppText`, jamais ceux de react-native. Échelle :
-  11 / 13 / 15 / 17 / 20 / 28 / 34. Un seul `text-3xl` par écran.
+  11 / 13 / 15 / 17 / 20 / 24 (`text-title2`, titres de sous-écrans) / 28 / 34 ; jamais `text-xs`, `text-sm`, `text-base`, `text-lg` ni `text-2xl` (testé). Un seul `text-3xl` par écran.
 - **Formes** : cartes `rounded-card` (26 pt), boutons en pilule
   (`rounded-full`, 54 pt pour le principal), champs `rounded-field` (16 pt).
 - **Couleurs** : jetons du thème uniquement (`bg-surface`, `text-danger`,

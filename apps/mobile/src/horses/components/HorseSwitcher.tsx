@@ -83,7 +83,7 @@ export function HorseSwitcher({
               color={allSelected ? colors.primary : colors.textMuted}
             />
           </View>
-          <Text className={`w-[68px] text-center text-xs font-semibold ${allSelected ? "text-primary" : "text-muted"}`}>
+          <Text className={`w-[68px] text-center text-footnote font-semibold ${allSelected ? "text-primary" : "text-muted"}`}>
             {t("Tous")}
           </Text>
         </TouchableOpacity>

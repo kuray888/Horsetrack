@@ -51,7 +51,7 @@ export function PlanningFilter({
             }`}
           >
             <MaterialCommunityIcons name={opt.icon} size={15} color={selected ? colors.primary : colors.textMuted} accessibilityElementsHidden />
-            <Text className={`text-sm font-semibold ${selected ? "text-primary" : "text-text"}`}>{opt.label}</Text>
+            <Text className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}>{opt.label}</Text>
           </TouchableOpacity>
         );
       })}

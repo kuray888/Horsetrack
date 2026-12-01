@@ -116,7 +116,7 @@ export default function HorseSlotsScreen() {
     return (
       <Screen>
         <View className={`${CARD} items-center gap-2`}>
-          <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+          <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
         </View>
       </Screen>
     );
@@ -192,15 +192,15 @@ export default function HorseSlotsScreen() {
         {notice ? (
           <View className="flex-row items-center gap-2 rounded-card bg-success/15 p-4" accessibilityLiveRegion="polite">
             <MaterialCommunityIcons name="check-circle" size={18} color={colors.success} />
-            <Text className="flex-1 text-sm text-text">{notice}</Text>
+            <Text className="flex-1 text-subhead text-text">{notice}</Text>
           </View>
         ) : null}
 
         {isOwner && !isActiveOrTrialing ? (
           <FadeInView delay={40}>
             <View className={`${CARD} gap-3`}>
-              <Text className="text-base font-semibold text-text">{t("Qui monte, et quand")}</Text>
-              <Text className="text-sm text-muted">
+              <Text className="text-body font-semibold text-text">{t("Qui monte, et quand")}</Text>
+              <Text className="text-subhead text-muted">
                 {t("Fixe les jours de ta demi-pension, de tes cours et de ton cavalier : ils apparaissent chaque semaine dans le planning de chacun. Avec Premium.")}
               </Text>
               <PrimaryButton
@@ -218,7 +218,7 @@ export default function HorseSlotsScreen() {
                 <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
                   <MaterialCommunityIcons name="calendar-sync-outline" size={22} color={colors.textMuted} />
                 </View>
-                <Text className="text-center text-sm text-muted">
+                <Text className="text-center text-subhead text-muted">
                   {canEdit
                     ? t("Aucun créneau. Ajoute les jours où chacun monte {name} : ils reviendront chaque semaine.", { name: horse.name })
                     : t("Aucun créneau régulier pour {name}.", { name: horse.name })}
@@ -234,8 +234,8 @@ export default function HorseSlotsScreen() {
                       <MaterialCommunityIcons name="calendar-sync-outline" size={20} color={colors.primary} />
                     </View>
                     <View className="flex-1 gap-1">
-                      <Text className="text-base font-bold text-text">{label}</Text>
-                      <Text className="text-sm text-muted">
+                      <Text className="text-body font-bold text-text">{label}</Text>
+                      <Text className="text-subhead text-muted">
                         {riderName(slot)} · {KIND_LABEL[slot.kind]}
                       </Text>
                     </View>
@@ -260,7 +260,7 @@ export default function HorseSlotsScreen() {
           <FadeInView delay={80}>
             {showForm ? (
               <View className={`${CARD} gap-4`}>
-                <Text className="text-sm font-bold uppercase tracking-wide text-link">{t("Nouveau créneau")}</Text>
+                <Text className="text-subhead font-bold uppercase tracking-wide text-link">{t("Nouveau créneau")}</Text>
                 <Field label={t("Jours")}>
                   <View className="flex-row flex-wrap gap-2">
                     {WEEKDAYS.map((w) => {
@@ -277,7 +277,7 @@ export default function HorseSlotsScreen() {
                             selected ? "border-primary bg-highlight" : "border-border bg-surface"
                           }`}
                         >
-                          <Text className={`text-sm font-semibold ${selected ? "text-primary" : "text-text"}`}>{w.short}</Text>
+                          <Text className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}>{w.short}</Text>
                         </TouchableOpacity>
                       );
                     })}
@@ -322,7 +322,7 @@ export default function HorseSlotsScreen() {
                     accessibilityRole="button"
                     className="flex-1 items-center rounded-full border border-border p-4"
                   >
-                    <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+                    <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
                   </TouchableOpacity>
                   <View className="flex-1">
                     <PrimaryButton label={t("Ajouter")} disabled={draft.weekdays.length === 0} onPress={handleSave} />
@@ -343,10 +343,10 @@ export default function HorseSlotsScreen() {
               <GroupLabel>{t("Les 7 prochains jours")}</GroupLabel>
               {week.map((o) => (
                 <View key={o.id} className="flex-row items-center justify-between rounded-card bg-surface px-4 py-3">
-                  <Text className="text-sm text-text">
+                  <Text className="text-subhead text-text">
                     {formatDate(o.date)} · {timeLabel(o.slot.startTime, o.slot.endTime)}
                   </Text>
-                  <Text className={`text-sm ${o.session?.completed ? "font-semibold text-success" : "text-muted"}`}>
+                  <Text className={`text-subhead ${o.session?.completed ? "font-semibold text-success" : "text-muted"}`}>
                     {o.session?.completed ? t("Fait") : riderName(o.slot)}
                   </Text>
                 </View>

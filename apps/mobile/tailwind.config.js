@@ -69,15 +69,16 @@ module.exports = {
         "display-italic": ["Fraunces_600SemiBold_Italic"],
       },
       // Échelle typographique de l'app (CLAUDE.md § Design : 11 / 13 / 15 /
-      // 17 / 20 / 28 / 34, celle d'iOS). Les tailles par défaut de Tailwind
-      // (12, 14, 16, 18, 24, 30) restent disponibles le temps de migrer écran
-      // par écran ; leur nombre ne peut que baisser (cf. designRules.test.ts).
+      // 17 / 20 / 24 / 28 / 34, celle d'iOS). Les tailles par défaut de
+      // Tailwind text-xs/sm/base/lg/2xl sont interdites (designRules.test.ts).
       fontSize: {
         caption: "11px",
         footnote: "13px",
         subhead: "15px",
         body: "17px",
         title3: "20px",
+        // Titres de sous-écrans (ModalHeader, SubScreenHeader, AccentTitle « 2xl »).
+        title2: "24px",
         title1: "28px",
         large: "34px",
       },

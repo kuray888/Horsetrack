@@ -237,7 +237,7 @@ function JournalScreen() {
         <FadeInView delay={120}>
           <View className={`${CARD} items-center gap-3`}>
             <EmptyIllustration art="journal" />
-            <Text className="text-center text-sm text-muted">
+            <Text className="text-center text-subhead text-muted">
               {filterHorse
                 ? t("Aucun souvenir pour {name} pour l'instant.", { name: filterHorse.name })
                 : t("Aucune entrée de journal pour l'instant.")}

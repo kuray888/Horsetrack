@@ -23,7 +23,7 @@ export default function EditHorseModal() {
   if (!horse || horse.sharedRole) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-background">
-        <Text className="text-base text-muted">
+        <Text className="text-body text-muted">
           {horse?.sharedRole ? t("Les chevaux partagés ne sont pas modifiables.") : t("Cheval introuvable.")}
         </Text>
       </SafeAreaView>

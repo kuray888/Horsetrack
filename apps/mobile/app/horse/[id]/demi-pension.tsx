@@ -21,7 +21,7 @@ import { can, roleOf } from "@/lib/permissions";
 import { SubScreenHeader } from "@/components/SubScreenHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /**
  * Demi-pension (Premium) : qui monte le cheval, quels jours, et combien elle
@@ -45,7 +45,7 @@ export default function PartnershipScreen() {
   if (!horse || !details) {
     return (
       <Screen>
-        <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+        <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
       </Screen>
     );
   }
@@ -80,8 +80,8 @@ export default function PartnershipScreen() {
       <Screen>
         {header}
         <View className={`${CARD} gap-3`}>
-          <Text className="text-base font-semibold text-text">{t("Organise la demi-pension")}</Text>
-          <Text className="text-sm text-muted">
+          <Text className="text-body font-semibold text-text">{t("Organise la demi-pension")}</Text>
+          <Text className="text-subhead text-muted">
             {t("Ses jours de monte, sa participation aux frais, ce qui reste à ta charge : tout est clair pour vous deux.")}
           </Text>
           <PrimaryButton label={t("Découvrir Premium")} onPress={() => openPaywall("sharing", { feature: "partnership" })} />
@@ -167,8 +167,8 @@ export default function PartnershipScreen() {
         >
           <MaterialCommunityIcons name="account-plus-outline" size={22} color={colors.primary} />
           <View className="flex-1">
-            <Text className="text-base font-semibold text-text">{t("Donner accès à la demi-pension")}</Text>
-            <Text className="text-xs text-muted">{t("Elle voit le planning, la santé et la ration, et note ses séances.")}</Text>
+            <Text className="text-body font-semibold text-text">{t("Donner accès à la demi-pension")}</Text>
+            <Text className="text-footnote text-muted">{t("Elle voit le planning, la santé et la ration, et note ses séances.")}</Text>
           </View>
           <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
         </TouchableOpacity>

@@ -13,7 +13,7 @@ import { ReorderableList } from "@/components/ReorderableList";
 import { t } from "@/i18n";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface px-3 py-3 text-sm text-text";
+const INPUT = "rounded-field border border-border bg-surface px-3 py-3 text-subhead text-text";
 
 /** Ligne de la liste en cours de modification : une clé stable, pour que
  * la ligne qu'on fait glisser reste la même pendant le geste. */
@@ -77,8 +77,8 @@ export function ChecklistTemplateCard({
       <View className={`${CARD} gap-2`}>
         <View className="flex-row items-center justify-between gap-3">
           <View className="flex-1 gap-0.5">
-            <Text className="text-sm font-bold uppercase tracking-wide text-link">{t("Checklist des concours")}</Text>
-            <Text className="text-sm text-muted">
+            <Text className="text-subhead font-bold uppercase tracking-wide text-link">{t("Checklist des concours")}</Text>
+            <Text className="text-subhead text-muted">
               {template.length > 1
                 ? t("{n} éléments · modèle appliqué à tous tes concours à venir", { n: template.length })
                 : t("1 élément · modèle appliqué à tous tes concours à venir")}
@@ -92,7 +92,7 @@ export function ChecklistTemplateCard({
             className="flex-row items-center gap-2 rounded-full border border-border px-4 py-2"
           >
             <MaterialCommunityIcons name="pencil-outline" size={15} color={colors.textMuted} accessibilityElementsHidden />
-            <Text className="text-sm font-semibold text-text">{t("Modifier")}</Text>
+            <Text className="text-subhead font-semibold text-text">{t("Modifier")}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -101,8 +101,8 @@ export function ChecklistTemplateCard({
 
   return (
     <View className={`${CARD} gap-3`}>
-      <Text className="text-sm font-bold uppercase tracking-wide text-link">{t("Checklist des concours")}</Text>
-      <Text className="text-sm text-muted">
+      <Text className="text-subhead font-bold uppercase tracking-wide text-link">{t("Checklist des concours")}</Text>
+      <Text className="text-subhead text-muted">
         {t("Modifie la liste et range-la en maintenant la poignée, puis enregistre : elle s'applique à tous tes concours à venir, dans cet ordre. Ce que tu as déjà coché est conservé.")}
       </Text>
 
@@ -140,12 +140,12 @@ export function ChecklistTemplateCard({
                 accessibilityRole="button"
                 accessibilityLabel={t("Retirer {v}", { v: d.label || "cet élément" })}
               >
-                <Text className="text-sm text-muted">✕</Text>
+                <Text className="text-subhead text-muted">✕</Text>
               </TouchableOpacity>
             </View>
           )}
         />
-        {draft.length === 0 ? <Text className="text-sm text-muted">{t("Aucun élément pour l'instant.")}</Text> : null}
+        {draft.length === 0 ? <Text className="text-subhead text-muted">{t("Aucun élément pour l'instant.")}</Text> : null}
       </View>
 
       {draft.length < MAX_CHECKLIST_ITEMS ? (
@@ -166,15 +166,15 @@ export function ChecklistTemplateCard({
             accessibilityLabel={t("Ajouter l'élément")}
             className={`h-9 w-9 items-center justify-center rounded-full ${newLabel.trim() ? "bg-primary" : "bg-border"}`}
           >
-            <Text className={`text-base font-bold ${newLabel.trim() ? "text-on-primary" : "text-muted"}`}>+</Text>
+            <Text className={`text-body font-bold ${newLabel.trim() ? "text-on-primary" : "text-muted"}`}>+</Text>
           </TouchableOpacity>
         </View>
       ) : (
-        <Text className="text-xs text-muted">{t("Maximum {n} éléments.", { n: MAX_CHECKLIST_ITEMS })}</Text>
+        <Text className="text-footnote text-muted">{t("Maximum {n} éléments.", { n: MAX_CHECKLIST_ITEMS })}</Text>
       )}
 
       <TouchableOpacity onPress={() => setDraft(toDraft(DEFAULT_CHECKLIST_LABELS))} activeOpacity={0.7} className="self-start">
-        <Text className="text-sm font-semibold text-link">{t("Revenir à la liste d'origine")}</Text>
+        <Text className="text-subhead font-semibold text-link">{t("Revenir à la liste d'origine")}</Text>
       </TouchableOpacity>
 
       <View className="flex-row gap-2">
@@ -182,10 +182,10 @@ export function ChecklistTemplateCard({
           onPress={() => setEditing(false)}
           className="flex-1 items-center rounded-full border border-border p-4"
         >
-          <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+          <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={handleSave} activeOpacity={0.85} className="flex-1 items-center rounded-card bg-primary p-4">
-          <Text className="text-center text-base font-bold text-on-primary">{t("Enregistrer pour tous les concours à venir")}</Text>
+          <Text className="text-center text-body font-bold text-on-primary">{t("Enregistrer pour tous les concours à venir")}</Text>
         </TouchableOpacity>
       </View>
     </View>

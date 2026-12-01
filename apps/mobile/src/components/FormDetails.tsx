@@ -57,7 +57,7 @@ export function FormDetails({
           color={colors.textMuted}
           accessibilityElementsHidden
         />
-        <Text className="flex-1 text-sm font-semibold text-muted" numberOfLines={1}>
+        <Text className="flex-1 text-subhead font-semibold text-muted" numberOfLines={1}>
           {open ? t("Masquer les détails") : summary}
         </Text>
       </TouchableOpacity>

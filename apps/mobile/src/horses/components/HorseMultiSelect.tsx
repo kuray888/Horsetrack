@@ -67,18 +67,18 @@ export function HorseMultiSelect({
                 color={selected ? colors.primary : colors.textMuted}
                 accessibilityElementsHidden
               />
-              <Text className={`text-sm font-semibold ${selected ? "text-primary" : "text-text"}`}>{h.name}</Text>
+              <Text className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}>{h.name}</Text>
             </TouchableOpacity>
           );
         })}
       </View>
       {selectedIds.length === 0 ? (
-        <Text className="text-xs text-muted">
+        <Text className="text-footnote text-muted">
           {t("Cette vue affiche toute l'écurie : choisis le ou les chevaux concernés.")}
         </Text>
       ) : null}
       {selectedIds.length > 1 ? (
-        <Text className="text-xs text-muted">
+        <Text className="text-footnote text-muted">
           {selectedIds.length} {t(" entrées distinctes seront créées, une par cheval — les modifier ou les supprimer ensuite se fait cheval par cheval.")}
         </Text>
       ) : null}

@@ -25,7 +25,7 @@ import { sessionDateChoices } from "@/agenda/formDefaults";
 
 const FULL_DAY = "full_day";
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /**
  * Formulaire de séance du Planning (création et modification) — sorti de
@@ -75,7 +75,7 @@ export function SessionFormCard({
   const colors = useThemeColors();
   return (
     <View className={`${CARD} gap-3`}>
-      <Text className="text-sm font-bold uppercase tracking-wide text-link">
+      <Text className="text-subhead font-bold uppercase tracking-wide text-link">
         {editing ? t("Modifier la séance") : form.completed ? t("Enregistrer une séance faite") : t("Planifier une séance")}
       </Text>
       {/* Planifier ou noter après coup : deux intentions distinctes pour
@@ -135,7 +135,7 @@ export function SessionFormCard({
         <Field label={t("Durée")}>
           <View className="flex-row items-center gap-2 rounded-card border border-border bg-surface p-4">
             <MaterialCommunityIcons name="weather-sunny" size={20} color={colors.textMuted} />
-            <Text className="text-base text-text">{t("Journée complète")}</Text>
+            <Text className="text-body text-text">{t("Journée complète")}</Text>
           </View>
         </Field>
       ) : (
@@ -187,7 +187,7 @@ export function SessionFormCard({
           className="flex-row items-center gap-2 rounded-card border border-dashed border-primary p-3"
         >
           <MaterialCommunityIcons name="check-circle-outline" size={18} color={colors.primary} />
-          <Text className="flex-1 text-sm text-text">
+          <Text className="flex-1 text-subhead text-text">
             {t("Une séance est déjà prévue ce jour-là —")}{" "}
             <Text className="font-semibold text-primary">{t("la marquer comme faite")}</Text> {t(" plutôt que d'en ajouter une deuxième.")}
           </Text>
@@ -246,7 +246,7 @@ export function SessionFormCard({
         </>
       </FormDetails>
       {overLimit ? (
-        <Text className="text-xs text-danger">
+        <Text className="text-footnote text-danger">
           {t("{createCount} séances d'un coup, c'est trop (maximum {MAX_ENTRIES_PER_SUBMIT}). Réduis la répétition ou le nombre de chevaux.", { createCount: createCount, MAX_ENTRIES_PER_SUBMIT: MAX_ENTRIES_PER_SUBMIT })}
         </Text>
       ) : null}
@@ -255,7 +255,7 @@ export function SessionFormCard({
           onPress={onCancel}
           className="flex-1 items-center rounded-full border border-border p-4"
         >
-          <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+          <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
         <View className="flex-1">
           <PrimaryButton

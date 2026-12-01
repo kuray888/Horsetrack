@@ -99,7 +99,7 @@ export default function HorseSanteScreen() {
         <FadeInView>
           <View className={`${CARD} items-center gap-2`}>
             <MaterialCommunityIcons name="horse-variant" size={28} color={colors.textMuted} />
-            <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+            <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
           </View>
         </FadeInView>
       </Screen>

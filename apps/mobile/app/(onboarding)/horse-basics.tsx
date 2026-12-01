@@ -13,7 +13,7 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import { t } from "@/i18n";
 import { hapticTap } from "@/lib/haptics";
 
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Le cheval, réduit à l'essentiel : son nom (seul champ obligatoire) et,
  * si on veut, sa photo — celle qu'on retrouve ensuite sur l'Accueil et le

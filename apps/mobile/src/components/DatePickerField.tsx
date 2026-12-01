@@ -77,7 +77,7 @@ export function DatePickerField({
           <TouchableOpacity onPress={() => changeMonth(-1)} hitSlop={8}>
             <Text className="text-xl font-bold text-primary">‹</Text>
           </TouchableOpacity>
-          <Text className="text-base font-bold text-text">
+          <Text className="text-body font-bold text-text">
             {MONTHS[viewMonth]} {viewYear}
           </Text>
           <TouchableOpacity onPress={() => changeMonth(1)} hitSlop={8}>
@@ -87,7 +87,7 @@ export function DatePickerField({
 
         <View className="mb-1 flex-row justify-between">
           {DAY_LABELS.map((d, i) => (
-            <Text key={i} className="w-9 text-center text-xs font-semibold text-muted">
+            <Text key={i} className="w-9 text-center text-footnote font-semibold text-muted">
               {d}
             </Text>
           ))}
@@ -110,7 +110,7 @@ export function DatePickerField({
                       selected ? "bg-primary" : isToday ? "border border-primary" : ""
                     }`}
                   >
-                    <Text className={`text-sm ${selected ? "font-bold text-on-primary" : "text-text"}`}>{day}</Text>
+                    <Text className={`text-subhead ${selected ? "font-bold text-on-primary" : "text-text"}`}>{day}</Text>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -134,7 +134,7 @@ export function DatePickerField({
         activeOpacity={0.8}
         className="rounded-field border border-border bg-surface p-4"
       >
-        <Text className={value ? "text-base text-text" : "text-base text-muted"}>
+        <Text className={value ? "text-body text-text" : "text-body text-muted"}>
           {value ? formatDate(value) : t("Sélectionner une date")}
         </Text>
       </TouchableOpacity>

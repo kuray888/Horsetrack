@@ -62,7 +62,7 @@ export function DropdownField<T extends string>({
                 {opt.icon ? (
                   <MaterialCommunityIcons name={opt.icon.name} size={17} color={opt.icon.color} accessibilityElementsHidden />
                 ) : null}
-                <Text className={`flex-1 text-base ${isSelected ? "font-bold text-primary" : "text-text"}`}>{opt.label}</Text>
+                <Text className={`flex-1 text-body ${isSelected ? "font-bold text-primary" : "text-text"}`}>{opt.label}</Text>
                 {isSelected ? (
                   <MaterialCommunityIcons name="check" size={18} color={colors.primary} accessibilityElementsHidden />
                 ) : null}
@@ -89,7 +89,7 @@ export function DropdownField<T extends string>({
         {selected?.icon ? (
           <MaterialCommunityIcons name={selected.icon.name} size={17} color={selected.icon.color} accessibilityElementsHidden />
         ) : null}
-        <Text className={`flex-1 ${selected ? "text-base text-text" : "text-base text-muted"}`}>
+        <Text className={`flex-1 ${selected ? "text-body text-text" : "text-body text-muted"}`}>
           {selected ? selected.label : placeholder}
         </Text>
         <MaterialCommunityIcons name="chevron-down" size={18} color={colors.textMuted} accessibilityElementsHidden />

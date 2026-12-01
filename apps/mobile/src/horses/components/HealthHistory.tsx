@@ -58,7 +58,7 @@ export function HealthHistory({ horse }: { horse: Horse }) {
 
       <View className="gap-3">
         <View className="flex-row items-center justify-between">
-          <Text className="text-sm font-semibold text-muted">{tr("Problèmes de santé connus")}</Text>
+          <Text className="text-subhead font-semibold text-muted">{tr("Problèmes de santé connus")}</Text>
           {readOnly ? null : (
             <TouchableOpacity
               onPress={() => setEditingConditions((v) => !v)}
@@ -66,7 +66,7 @@ export function HealthHistory({ horse }: { horse: Horse }) {
               activeOpacity={0.7}
               accessibilityRole="button"
             >
-              <Text className="text-sm font-semibold text-link">{editingConditions ? tr("Terminer") : tr("Modifier")}</Text>
+              <Text className="text-subhead font-semibold text-link">{editingConditions ? tr("Terminer") : tr("Modifier")}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -82,12 +82,12 @@ export function HealthHistory({ horse }: { horse: Horse }) {
           <View className="flex-row flex-wrap gap-2">
             {conditions.map((c) => (
               <View key={c} className="rounded-full bg-highlight px-3 py-2">
-                <Text className="text-sm font-semibold text-primary">{tr(c)}</Text>
+                <Text className="text-subhead font-semibold text-primary">{tr(c)}</Text>
               </View>
             ))}
           </View>
         ) : (
-          <Text className="text-sm text-muted">
+          <Text className="text-subhead text-muted">
             {state === "none" ? tr("Aucun problème connu.") : tr("Non renseigné pour l'instant.")}
           </Text>
         )}

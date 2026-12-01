@@ -76,8 +76,8 @@ export function JournalCard({
       <View className="flex-row items-center gap-3">
         <IconChip name={meta.icon} color={catColor} size={44} />
         <View className="flex-1 gap-0.5">
-          <Text className="text-base font-bold text-text">{meta.label}</Text>
-          <Text className="text-sm text-muted">
+          <Text className="text-body font-bold text-text">{meta.label}</Text>
+          <Text className="text-subhead text-muted">
             {formatDate(entry.date)} · {entry.time}
             {entry.weather ? (
               <>
@@ -93,7 +93,7 @@ export function JournalCard({
             ) : null}
           </Text>
         </View>
-        <Text className="text-2xl" accessibilityLabel={t("Ressenti : {label}", { label: mood.label })}>
+        <Text className="text-title2" accessibilityLabel={t("Ressenti : {label}", { label: mood.label })}>
           {mood.emoji}
         </Text>
       </View>
@@ -113,7 +113,7 @@ export function JournalCard({
         ) : (
           <View className="flex-row items-center gap-2">
             <MaterialCommunityIcons name="play-circle" size={16} color={meta.tint} />
-            <Text className="text-sm font-semibold text-muted">{t("Vidéo")}</Text>
+            <Text className="text-subhead font-semibold text-muted">{t("Vidéo")}</Text>
           </View>
         )
       ) : null}
@@ -130,7 +130,7 @@ export function JournalCard({
 
       {expanded ? (
         <View className="gap-3 border-t border-border pt-3">
-          <Text className="text-sm text-muted">
+          <Text className="text-subhead text-muted">
             {t("Ressenti : ")}{mood.label}
             {entry.weather ? ` · ${entry.weather.label}` : ""}
           </Text>
@@ -144,7 +144,7 @@ export function JournalCard({
                 className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
               >
                 <MaterialCommunityIcons name="pencil-outline" size={15} color={meta.tint} />
-                <Text className="text-sm font-semibold text-text">{t("Modifier")}</Text>
+                <Text className="text-subhead font-semibold text-text">{t("Modifier")}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button"
                 onPress={onDelete}
@@ -153,7 +153,7 @@ export function JournalCard({
                 className="flex-row items-center justify-center gap-2 rounded-card border border-border px-4"
               >
                 <MaterialCommunityIcons name="trash-can-outline" size={15} color={STATUS_COLORS.danger} />
-                <Text className="text-sm font-semibold text-danger">{t("Supprimer")}</Text>
+                <Text className="text-subhead font-semibold text-danger">{t("Supprimer")}</Text>
               </TouchableOpacity>
             </View>
           )}

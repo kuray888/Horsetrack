@@ -22,7 +22,7 @@ import { useContacts } from "@/extras/store";
 import { contactForAppointment, telUrl } from "@/extras/model";
 
 const CARD = "rounded-card border border-border bg-surface p-4 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 export function AppointmentCard({
   appt,
@@ -133,9 +133,9 @@ export function AppointmentCard({
       <View className="flex-row items-center gap-3">
         <CategoryAccent category={categoryOfAppointment(appt.type)} icon={meta.icon.name} />
         <View className="flex-1 gap-0.5">
-          <Text className="text-base font-bold text-text">{appt.title}</Text>
+          <Text className="text-body font-bold text-text">{appt.title}</Text>
           <View className="flex-row items-center gap-1">
-            <Text className="text-sm text-muted">
+            <Text className="text-subhead text-muted">
               {appt.endDate && appt.endDate > appt.date
                 ? `${formatDate(appt.date)} → ${formatDate(appt.endDate)}`
                 : formatDate(appt.date)}{" "}
@@ -146,7 +146,7 @@ export function AppointmentCard({
             ) : null}
           </View>
         </View>
-        <Text className={`text-xs font-bold ${meta.tag}`}>{meta.label}</Text>
+        <Text className={`text-footnote font-bold ${meta.tag}`}>{meta.label}</Text>
       </View>
 
       {/* Concours (charte Indigo Lin) : compte à rebours et préparation de
@@ -158,7 +158,7 @@ export function AppointmentCard({
           {appt.location ? (
             <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="map-marker-outline" size={15} color={colors.textMuted} />
-              <Text className="text-sm text-text">{appt.location}</Text>
+              <Text className="text-subhead text-text">{appt.location}</Text>
             </View>
           ) : null}
           {isConcours && appt.competitionLevel ? (
@@ -168,7 +168,7 @@ export function AppointmentCard({
                 size={15}
                 color={colors.textMuted}
               />
-              <Text className="text-sm text-text">
+              <Text className="text-subhead text-text">
                 {t("Concours ")}{appt.competitionLevel === "international" ? "international" : "national"}
               </Text>
             </View>
@@ -176,32 +176,32 @@ export function AppointmentCard({
           {appt.professional ? (
             <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="account-outline" size={15} color={colors.textMuted} />
-              <Text className="text-sm text-text">{appt.professional}</Text>
+              <Text className="text-subhead text-text">{appt.professional}</Text>
             </View>
           ) : null}
           {appt.cost !== null ? (
             <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="cash" size={15} color={colors.textMuted} />
-              <Text className="text-sm text-text">{formatAmount(appt.cost, "EUR")}</Text>
+              <Text className="text-subhead text-text">{formatAmount(appt.cost, "EUR")}</Text>
             </View>
           ) : null}
-          {appt.notes ? <Text className="text-sm text-muted">{appt.notes}</Text> : null}
+          {appt.notes ? <Text className="text-subhead text-muted">{appt.notes}</Text> : null}
           {appt.nextDueDate ? (
             <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="calendar-clock-outline" size={15} color={colors.accent} />
-              <Text className="text-sm font-semibold text-link">
+              <Text className="text-subhead font-semibold text-link">
                 {t("Prochaine échéance : ")}{formatDate(appt.nextDueDate)} ({daysUntilLabel(appt.nextDueDate)})
               </Text>
             </View>
           ) : null}
           <View className="flex-row items-center gap-2">
             <MaterialCommunityIcons name="bell-outline" size={14} color={colors.textMuted} />
-            <Text className="text-sm text-muted">{t("Rappel : ")}{REMINDER_META[appt.reminder].label}</Text>
+            <Text className="text-subhead text-muted">{t("Rappel : ")}{REMINDER_META[appt.reminder].label}</Text>
           </View>
 
           {isConcours ? (
             <View className="mt-2 gap-2 border-t border-border pt-3">
-              <Text className="text-xs font-bold uppercase tracking-wide text-link">
+              <Text className="text-footnote font-bold uppercase tracking-wide text-link">
                 {t("Checklist")}
                 {appt.checklist.length > 0
                   ? t(" ({length}/{length2} prêt)", { length: appt.checklist.filter((c) => c.checked).length, length2: appt.checklist.length })
@@ -239,7 +239,7 @@ export function AppointmentCard({
                           {item.checked ? <MaterialCommunityIcons name="check" size={16} color={colors.textOnPrimary} /> : null}
                         </View>
                         <Text
-                          className={`flex-1 text-sm ${item.checked ? "text-muted line-through" : "text-text"}`}
+                          className={`flex-1 text-subhead ${item.checked ? "text-muted line-through" : "text-text"}`}
                         >
                           {item.label}
                         </Text>
@@ -251,7 +251,7 @@ export function AppointmentCard({
                           activeOpacity={0.7}
                           hitSlop={8}
                         >
-                          <Text className="text-sm text-muted">✕</Text>
+                          <Text className="text-subhead text-muted">✕</Text>
                         </TouchableOpacity>
                       )}
                     </View>
@@ -266,7 +266,7 @@ export function AppointmentCard({
               {readOnly ? null : (
                 <View className="mt-1 flex-row items-center gap-2">
                   <TextInput
-                    className="flex-1 rounded-field border border-border bg-surface px-3 py-3 text-sm text-text"
+                    className="flex-1 rounded-field border border-border bg-surface px-3 py-3 text-subhead text-text"
                     placeholder={t("Ajouter un élément…")}
                     value={newItemLabel}
                     onChangeText={setNewItemLabel}
@@ -281,7 +281,7 @@ export function AppointmentCard({
                       newItemLabel.trim() ? "bg-primary" : "bg-border"
                     }`}
                   >
-                    <Text className={`text-base font-bold ${newItemLabel.trim() ? "text-on-primary" : "text-muted"}`}>
+                    <Text className={`text-body font-bold ${newItemLabel.trim() ? "text-on-primary" : "text-muted"}`}>
                       +
                     </Text>
                   </TouchableOpacity>
@@ -292,13 +292,13 @@ export function AppointmentCard({
 
           {isConcours ? (
             <View className="mt-2 gap-2 border-t border-border pt-3">
-              {appt.dossard ? <Text className="text-sm text-text">{t("N° dossard ")}{appt.dossard}</Text> : null}
-              <Text className="text-xs font-bold uppercase tracking-wide text-link">{t("Épreuves")}</Text>
+              {appt.dossard ? <Text className="text-subhead text-text">{t("N° dossard ")}{appt.dossard}</Text> : null}
+              <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Épreuves")}</Text>
               {appt.competitionEntries.length > 0 ? (
                 <View className="gap-2">
                   {appt.competitionEntries.map((entry) =>
                     readOnly ? (
-                      <Text key={entry.id} className="text-sm text-text">
+                      <Text key={entry.id} className="text-subhead text-text">
                         {[entry.time, entry.name, entry.result].filter(Boolean).join(" · ")}
                       </Text>
                     ) : (
@@ -312,7 +312,7 @@ export function AppointmentCard({
                   )}
                 </View>
               ) : (
-                <Text className="text-sm text-muted">{t("Aucune épreuve renseignée.")}</Text>
+                <Text className="text-subhead text-muted">{t("Aucune épreuve renseignée.")}</Text>
               )}
               {readOnly ? null : (
                 <Locked message={t("Détaille chaque épreuve : horaires, résultats")} placement="competitions" feature="competition_detail">
@@ -324,8 +324,8 @@ export function AppointmentCard({
 
           {isConcours && readOnly && appt.result ? (
             <View className="mt-2 gap-1 border-t border-border pt-3">
-              <Text className="text-xs font-bold uppercase tracking-wide text-link">{t("Résultat")}</Text>
-              <Text className="text-sm text-text">{appt.result}</Text>
+              <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Résultat")}</Text>
+              <Text className="text-subhead text-text">{appt.result}</Text>
             </View>
           ) : null}
 
@@ -333,7 +333,7 @@ export function AppointmentCard({
             <View className="mt-2 gap-2 border-t border-border pt-3">
               {editingResult ? (
                 <>
-                  <Text className="text-xs font-bold uppercase tracking-wide text-link">
+                  <Text className="text-footnote font-bold uppercase tracking-wide text-link">
                     {t("Résultat de l'épreuve")}
                   </Text>
                   <TextInput
@@ -349,21 +349,21 @@ export function AppointmentCard({
                     activeOpacity={0.85}
                     className={`items-center rounded-full p-3 ${draftResult.trim() ? "bg-primary" : "border border-border"}`}
                   >
-                    <Text className={`text-sm font-bold ${draftResult.trim() ? "text-on-primary" : "text-muted"}`}>
+                    <Text className={`text-subhead font-bold ${draftResult.trim() ? "text-on-primary" : "text-muted"}`}>
                       {t("Enregistrer")}
                     </Text>
                   </TouchableOpacity>
                 </>
               ) : appt.result ? (
                 <TouchableOpacity accessibilityRole="button" onPress={() => setEditingResult(true)} activeOpacity={0.7} className="gap-1">
-                  <Text className="text-xs font-bold uppercase tracking-wide text-link">{t("Résultat")}</Text>
-                  <Text className="text-sm text-text">{appt.result}</Text>
-                  <Text className="text-xs font-semibold text-link">{t("Modifier")}</Text>
+                  <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Résultat")}</Text>
+                  <Text className="text-subhead text-text">{appt.result}</Text>
+                  <Text className="text-footnote font-semibold text-link">{t("Modifier")}</Text>
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity accessibilityRole="button" onPress={() => setEditingResult(true)} activeOpacity={0.7} className="gap-1">
-                  <Text className="text-xs font-bold uppercase tracking-wide text-link">{t("Résultat")}</Text>
-                  <Text className="text-sm font-semibold text-link">{t("+ Noter le résultat du concours")}</Text>
+                  <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Résultat")}</Text>
+                  <Text className="text-subhead font-semibold text-link">{t("+ Noter le résultat du concours")}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -372,7 +372,7 @@ export function AppointmentCard({
           <View className="mt-1 flex-row items-center gap-4">
             {readOnly ? null : (
               <TouchableOpacity accessibilityRole="button" onPress={onEdit} activeOpacity={0.7}>
-                <Text className="text-sm font-semibold text-link">{t("Modifier")}</Text>
+                <Text className="text-subhead font-semibold text-link">{t("Modifier")}</Text>
               </TouchableOpacity>
             )}
             {contact && contactTel ? (
@@ -382,15 +382,15 @@ export function AppointmentCard({
                 onPress={() => void Linking.openURL(contactTel)}
                 activeOpacity={0.7}
               >
-                <Text className="text-sm font-semibold text-link">{t("Appeler")}</Text>
+                <Text className="text-subhead font-semibold text-link">{t("Appeler")}</Text>
               </TouchableOpacity>
             ) : null}
             <TouchableOpacity accessibilityRole="button" onPress={handleAddToCalendar} activeOpacity={0.7}>
-              <Text className="text-sm font-semibold text-link">{t("Calendrier")}</Text>
+              <Text className="text-subhead font-semibold text-link">{t("Calendrier")}</Text>
             </TouchableOpacity>
             {readOnly ? null : (
               <TouchableOpacity accessibilityRole="button" onPress={onDelete} activeOpacity={0.7}>
-                <Text className="text-sm font-semibold text-danger">{t("Supprimer")}</Text>
+                <Text className="text-subhead font-semibold text-danger">{t("Supprimer")}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -446,17 +446,17 @@ function CompetitionEntryRow({
           accessibilityRole="button"
           accessibilityLabel={t("Modifier l'épreuve {name}", { name: entry.name })}
         >
-          <Text className="text-sm font-semibold text-text">{entry.name}</Text>
+          <Text className="text-subhead font-semibold text-text">{entry.name}</Text>
           <View className="flex-row items-center gap-1">
             <MaterialCommunityIcons name={meta.icon.name} size={12} color={meta.icon.color} />
-            <Text className="text-xs text-muted">
+            <Text className="text-footnote text-muted">
               {meta.label} · {competitionEntryTimeLabel(entry.time)}
             </Text>
           </View>
-          <Text className="text-xs font-semibold text-link">{entry.time ? t("Modifier") : t("+ Ajouter l'heure")}</Text>
+          <Text className="text-footnote font-semibold text-link">{entry.time ? t("Modifier") : t("+ Ajouter l'heure")}</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" onPress={onDelete} hitSlop={8} activeOpacity={0.7}>
-          <Text className="text-sm text-muted">✕</Text>
+          <Text className="text-subhead text-muted">✕</Text>
         </TouchableOpacity>
       </View>
 
@@ -475,20 +475,20 @@ function CompetitionEntryRow({
             activeOpacity={0.85}
             className={`items-center rounded-full p-3 ${draftResult.trim() ? "bg-primary" : "border border-border"}`}
           >
-            <Text className={`text-sm font-bold ${draftResult.trim() ? "text-on-primary" : "text-muted"}`}>
+            <Text className={`text-subhead font-bold ${draftResult.trim() ? "text-on-primary" : "text-muted"}`}>
               {t("Enregistrer")}
             </Text>
           </TouchableOpacity>
         </View>
       ) : entry.result ? (
         <TouchableOpacity accessibilityRole="button" onPress={() => setEditingResult(true)} activeOpacity={0.7} className="gap-0.5">
-          <Text className="text-xs font-bold uppercase tracking-wide text-link">{t("Résultat")}</Text>
-          <Text className="text-sm text-text">{entry.result}</Text>
-          <Text className="text-xs font-semibold text-link">{t("Modifier")}</Text>
+          <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Résultat")}</Text>
+          <Text className="text-subhead text-text">{entry.result}</Text>
+          <Text className="text-footnote font-semibold text-link">{t("Modifier")}</Text>
         </TouchableOpacity>
       ) : (
         <TouchableOpacity accessibilityRole="button" onPress={() => setEditingResult(true)} activeOpacity={0.7}>
-          <Text className="text-sm font-semibold text-link">{t("+ Ajouter le résultat")}</Text>
+          <Text className="text-subhead font-semibold text-link">{t("+ Ajouter le résultat")}</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -545,7 +545,7 @@ function CompetitionEntryEditor({
           activeOpacity={0.8}
           className="flex-1 items-center rounded-card border border-border p-3"
         >
-          <Text className="text-sm font-semibold text-muted">{t("Annuler")}</Text>
+          <Text className="text-subhead font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button"
           onPress={() => cleaned && onSubmit(cleaned)}
@@ -553,7 +553,7 @@ function CompetitionEntryEditor({
           activeOpacity={0.85}
           className={`flex-1 items-center rounded-card p-3 ${cleaned ? "bg-primary" : "border border-border"}`}
         >
-          <Text className={`text-sm font-bold ${cleaned ? "text-on-primary" : "text-muted"}`}>{submitLabel}</Text>
+          <Text className={`text-subhead font-bold ${cleaned ? "text-on-primary" : "text-muted"}`}>{submitLabel}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -570,7 +570,7 @@ function AddCompetitionEntryForm({ onAdd }: { onAdd: (entry: Omit<CompetitionEnt
         activeOpacity={0.8}
         className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-3"
       >
-        <Text className="text-sm font-semibold text-link">{t("＋ Ajouter une épreuve")}</Text>
+        <Text className="text-subhead font-semibold text-link">{t("＋ Ajouter une épreuve")}</Text>
       </TouchableOpacity>
     );
   }

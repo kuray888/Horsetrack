@@ -20,7 +20,7 @@ import { t } from "@/i18n";
 import { ModalHeader } from "@/components/ModalHeader";
 
 const CARD = "rounded-card bg-surface p-4 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 const PHASE_LABEL: Record<SessionStepPhase, string> = {
   ECHAUFFEMENT: t("Échauffement"),
@@ -32,7 +32,7 @@ const PHASE_LABEL: Record<SessionStepPhase, string> = {
 function RichText({ text }: { text: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return (
-    <Text className="text-sm leading-5 text-text">
+    <Text className="text-subhead leading-5 text-text">
       {parts.map((p, i) =>
         p.startsWith("**") ? (
           <Text key={i} className="font-semibold">
@@ -147,7 +147,7 @@ export default function LibraryScreen() {
       }}
       className={`rounded-full px-3 py-2 ${active ? "bg-primary" : "border border-border bg-surface"}`}
     >
-      <Text className={`text-xs font-semibold ${active ? "text-on-primary" : "text-text"}`}>{label}</Text>
+      <Text className={`text-footnote font-semibold ${active ? "text-on-primary" : "text-text"}`}>{label}</Text>
     </TouchableOpacity>
   );
 
@@ -166,7 +166,7 @@ export default function LibraryScreen() {
                 setOpenId(open ? null : e.id);
               }}
             >
-              <Text className="text-xs font-semibold uppercase tracking-wide text-muted">
+              <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">
                 {e.sessionTitle} · {PHASE_LABEL[e.phase]}
               </Text>
               <Text className="text-subhead font-semibold text-text">{e.title.replace(/\*\*/g, "")}</Text>
@@ -186,12 +186,12 @@ export default function LibraryScreen() {
           {open ? (
             <View className="gap-2">
               <RichText text={e.description} />
-              <Text className="text-xs text-muted">
+              <Text className="text-footnote text-muted">
                 {t("Matériel : {list}", { list: e.equipment.map((x) => x.replace(/\*\*/g, "")).join(", ") })}
               </Text>
               {e.videoUrl ? (
                 <TouchableOpacity accessibilityRole="link" onPress={() => void Linking.openURL(e.videoUrl!)}>
-                  <Text className="text-sm font-semibold text-link">{t("Voir la vidéo")}</Text>
+                  <Text className="text-subhead font-semibold text-link">{t("Voir la vidéo")}</Text>
                 </TouchableOpacity>
               ) : null}
               {selectedHorse ? (
@@ -201,7 +201,7 @@ export default function LibraryScreen() {
                   className="flex-row items-center gap-2 self-start rounded-full bg-primary px-4 py-2"
                 >
                   <MaterialCommunityIcons name="plus" size={16} color={colors.textOnPrimary} />
-                  <Text className="text-sm font-bold text-on-primary">{t("Ajouter à une séance")}</Text>
+                  <Text className="text-subhead font-bold text-on-primary">{t("Ajouter à une séance")}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -243,11 +243,11 @@ export default function LibraryScreen() {
       </ScrollView>
 
       {results.length === 0 ? (
-        <Text className="text-sm text-muted">{t("Aucun exercice ne correspond.")}</Text>
+        <Text className="text-subhead text-muted">{t("Aucun exercice ne correspond.")}</Text>
       ) : (
         <>
           {discipline && specific.length === 0 ? (
-            <Text className="text-sm text-muted">
+            <Text className="text-subhead text-muted">
               {t("Aucun exercice propre à cette discipline ne correspond. Les bases communes sont juste en dessous.")}
             </Text>
           ) : null}
@@ -264,7 +264,7 @@ export default function LibraryScreen() {
             >
               <View className="flex-1">
                 <Text className="text-subhead font-semibold text-text">{t("Bases communes à toutes les disciplines")}</Text>
-                <Text className="text-xs text-muted">
+                <Text className="text-footnote text-muted">
                   {t("{n} exercices de plat, longe, détente…", { n: common.length })}
                 </Text>
               </View>

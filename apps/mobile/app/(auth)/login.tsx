@@ -49,7 +49,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { GOOGLE_AUTH_ENABLED, signInWithGoogle } from "@/lib/googleAuth";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 export default function LoginScreen() {
   // Pré-rempli quand on arrive depuis l'inscription avec un email déjà pris
@@ -392,7 +392,7 @@ export default function LoginScreen() {
           <BrandMark size={72} style={{ alignSelf: "center" }} />
           <View className="gap-2">
             <AccentTitle title={tr("Connecte-toi à ton compte")} accent={tr("compte")} size="2xl" />
-            <Text className="text-base text-muted">{tr("Retrouve ton planning et ton suivi.")}</Text>
+            <Text className="text-body text-muted">{tr("Retrouve ton planning et ton suivi.")}</Text>
           </View>
 
           <View className="gap-4">
@@ -434,7 +434,7 @@ export default function LoginScreen() {
             </Field>
 
             {formError ? (
-              <Text className="text-sm text-danger" accessibilityLiveRegion="polite" accessibilityRole="alert">
+              <Text className="text-subhead text-danger" accessibilityLiveRegion="polite" accessibilityRole="alert">
                 {formError}
               </Text>
             ) : null}
@@ -445,7 +445,7 @@ export default function LoginScreen() {
               hitSlop={8}
               accessibilityRole="link"
             >
-              <Text className="text-sm font-semibold text-link">{tr("Mot de passe oublié ?")}</Text>
+              <Text className="text-subhead font-semibold text-link">{tr("Mot de passe oublié ?")}</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -490,7 +490,7 @@ export default function LoginScreen() {
             hitSlop={8}
             className="py-1"
           >
-            <Text className="text-center text-sm font-semibold text-link">
+            <Text className="text-center text-subhead font-semibold text-link">
               {tr("Pas encore de compte ? S'inscrire")}
             </Text>
           </TouchableOpacity>

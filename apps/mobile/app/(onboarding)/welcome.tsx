@@ -77,7 +77,7 @@ export default function Welcome() {
           </Text>
         </FadeInView>
         <FadeInView delay={200}>
-          <Text className="mt-4 text-lg text-muted">
+          <Text className="mt-4 text-body text-muted">
             {t("Planning, rendez-vous santé, concours et suivi financier au même endroit, pour progresser ensemble — quelle que soit ta discipline.")}
           </Text>
         </FadeInView>
@@ -92,7 +92,7 @@ export default function Welcome() {
           )}
           {resumable ? (
             <TouchableOpacity testID="welcome-restart" accessibilityRole="button" onPress={restart} hitSlop={8} className="py-2">
-              <Text className="text-center text-sm font-semibold text-link">{t("Recommencer avec un autre cheval")}</Text>
+              <Text className="text-center text-subhead font-semibold text-link">{t("Recommencer avec un autre cheval")}</Text>
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity
@@ -101,13 +101,13 @@ export default function Welcome() {
             onPress={chooseInvited}
             className="items-center rounded-full border border-border p-4"
           >
-            <Text className="text-base font-semibold text-text">{t("On m'a invité·e sur un cheval")}</Text>
-            <Text className="text-xs text-muted">{t("Demi-pension, coach, groom")}</Text>
+            <Text className="text-body font-semibold text-text">{t("On m'a invité·e sur un cheval")}</Text>
+            <Text className="text-footnote text-muted">{t("Demi-pension, coach, groom")}</Text>
           </TouchableOpacity>
           {/* Note réelle de l'App Store (cf. lib/storeRating.ts) : rien tant
               qu'elle n'est pas connue, ou si elle passe sous 4,5. */}
           <StoreRatingLine center />
-          <Text className="text-center text-xs text-muted">
+          <Text className="text-center text-footnote text-muted">
             {t("Gratuit · prêt en 1 minute · Premium en option")}
           </Text>
           {/* Cavalier qui revient (nouveau téléphone, réinstallation) : droit
@@ -121,7 +121,7 @@ export default function Welcome() {
             hitSlop={8}
             className="py-2"
           >
-            <Text className="text-center text-sm font-semibold text-link">{t("Déjà un compte ? Se connecter")}</Text>
+            <Text className="text-center text-subhead font-semibold text-link">{t("Déjà un compte ? Se connecter")}</Text>
           </TouchableOpacity>
         </View>
       </FadeInView>

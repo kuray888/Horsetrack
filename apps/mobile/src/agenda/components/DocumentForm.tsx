@@ -15,7 +15,7 @@ import { animateNextLayout } from "@/lib/motion";
 import { t } from "@/i18n";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Formulaire de document (création/édition) d'AgendaScreen — JSX extrait tel
  * quel (cf. plan Phase 3 Étape 1), aucun changement de comportement. Le
@@ -50,7 +50,7 @@ export function DocumentForm({
 
   return (
     <View className={`${CARD} gap-3`}>
-      <Text className="text-sm font-bold uppercase tracking-wide text-link">
+      <Text className="text-subhead font-bold uppercase tracking-wide text-link">
         {editingDocId ? t("Modifier le document") : t("Nouveau document")}
       </Text>
       <Field label={t("Catégorie")}>
@@ -76,7 +76,7 @@ export function DocumentForm({
       {form.fileUri ? (
         <TouchableOpacity onPress={onPickDocument} activeOpacity={0.8} className="gap-2">
           <AttachmentPreview uri={form.fileUri} />
-          <Text className="text-center text-sm font-semibold text-link">{t("Changer le document")}</Text>
+          <Text className="text-center text-subhead font-semibold text-link">{t("Changer le document")}</Text>
         </TouchableOpacity>
       ) : (
         <TouchableOpacity
@@ -85,7 +85,7 @@ export function DocumentForm({
           className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-4"
         >
           <MaterialCommunityIcons name="paperclip" size={17} color={colors.textMuted} />
-          <Text className="text-sm font-semibold text-muted">{t("Joindre des photos ou un PDF")}</Text>
+          <Text className="text-subhead font-semibold text-muted">{t("Joindre des photos ou un PDF")}</Text>
         </TouchableOpacity>
       )}
       <View className="flex-row gap-2">
@@ -93,7 +93,7 @@ export function DocumentForm({
           animateNextLayout();
           onCancel();
         }} className="flex-1 items-center rounded-full border border-border p-4">
-          <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+          <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
         <View className="flex-1">
           <PrimaryButton

@@ -121,15 +121,15 @@ export function CoachCard({ horse }: { horse: Horse }) {
           <View className="h-8 w-8 items-center justify-center rounded-full bg-highlight">
             <MaterialCommunityIcons name="lightbulb-on-outline" size={17} color={colors.primary} />
           </View>
-          <Text className="flex-1 text-sm font-bold uppercase tracking-wide text-primary" accessibilityRole="header">
+          <Text className="flex-1 text-subhead font-bold uppercase tracking-wide text-primary" accessibilityRole="header">
             {t("Ton coach IA")}
           </Text>
           {loading ? <ActivityIndicator size="small" color={colors.textMuted} /> : null}
         </View>
 
         <View className="gap-1">
-          <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{dayLabel(s.targetDate)}</Text>
-          <Text className="text-lg font-bold text-text">
+          <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">{dayLabel(s.targetDate)}</Text>
+          <Text className="text-body font-bold text-text">
             {s.rest || !s.sessionType
               ? t("Repos")
               : t("{title} · {duration} min · {intensity}", {
@@ -139,16 +139,16 @@ export function CoachCard({ horse }: { horse: Horse }) {
                 })}
           </Text>
           {isActiveOrTrialing && granted === false ? (
-            <Text className="text-sm leading-5 text-muted">{t("Suggestion calculée d'après ses séances, sa santé et tes concours. Autorise le coach IA pour qu'il l'explique.")}</Text>
+            <Text className="text-subhead leading-5 text-muted">{t("Suggestion calculée d'après ses séances, sa santé et tes concours. Autorise le coach IA pour qu'il l'explique.")}</Text>
           ) : isActiveOrTrialing ? (
             <Text className="text-subhead leading-5 text-text">{s.reason}</Text>
           ) : (
-            <Text className="text-sm leading-5 text-muted">{t("Suggestion calculée d'après ses séances, sa santé et tes concours.")}</Text>
+            <Text className="text-subhead leading-5 text-muted">{t("Suggestion calculée d'après ses séances, sa santé et tes concours.")}</Text>
           )}
           {paused ? (
-            <Text className="text-xs text-muted">{t("Le coach fait une pause : voici la suggestion calculée par l'app.")}</Text>
+            <Text className="text-footnote text-muted">{t("Le coach fait une pause : voici la suggestion calculée par l'app.")}</Text>
           ) : quota ? (
-            <Text className="text-xs text-muted">{t("Suggestion du coach déjà donnée aujourd'hui pour tes chevaux : voici celle de l'app.")}</Text>
+            <Text className="text-footnote text-muted">{t("Suggestion du coach déjà donnée aujourd'hui pour tes chevaux : voici celle de l'app.")}</Text>
           ) : null}
         </View>
 
@@ -164,14 +164,14 @@ export function CoachCard({ horse }: { horse: Horse }) {
               className="flex-row items-center gap-1"
               hitSlop={6}
             >
-              <Text className="text-sm font-semibold text-link">
+              <Text className="text-subhead font-semibold text-link">
                 {showExercises ? t("Masquer les exercices") : t("Voir les {n} exercices", { n: exercises.length })}
               </Text>
               <MaterialCommunityIcons name={showExercises ? "chevron-up" : "chevron-down"} size={16} color={colors.accent} />
             </TouchableOpacity>
             {showExercises
               ? exercises.map((e) => (
-                  <Text key={e.id} className="text-sm leading-5 text-text">
+                  <Text key={e.id} className="text-subhead leading-5 text-text">
                     • {e.title.replace(/\*\*/g, "")}
                   </Text>
                 ))
@@ -194,14 +194,14 @@ export function CoachCard({ horse }: { horse: Horse }) {
                 size={16}
                 color={planned ? colors.success : colors.textOnPrimary}
               />
-              <Text className={`text-sm font-bold ${planned ? "text-success" : "text-on-primary"}`}>
+              <Text className={`text-subhead font-bold ${planned ? "text-success" : "text-on-primary"}`}>
                 {planned ? t("Planifiée") : t("Planifier")}
               </Text>
             </TouchableOpacity>
           ) : null}
           {isActiveOrTrialing ? (
             <TouchableOpacity accessibilityRole="button" onPress={() => router.push("/coach")} hitSlop={6} testID="coach-open">
-              <Text className="text-sm font-semibold text-link">
+              <Text className="text-subhead font-semibold text-link">
                 {granted === false ? t("Activer le coach IA") : t("Pose une question sur ton cheval")}
               </Text>
             </TouchableOpacity>
@@ -214,7 +214,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
               }}
               hitSlop={6}
             >
-              <Text className="text-sm font-semibold text-link">
+              <Text className="text-subhead font-semibold text-link">
                 {freeLeft === 1
                   ? t("Pose une question au coach : 1 offerte")
                   : t("Pose une question au coach : {n} offertes", { n: freeLeft })}
@@ -226,7 +226,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
               onPress={() => openPaywall("coach", { feature: "coach_card", horseId: horse.id })}
               hitSlop={6}
             >
-              <Text className="text-sm font-semibold text-link">{t("Pourquoi cette séance ? Ton coach l'explique avec Premium")}</Text>
+              <Text className="text-subhead font-semibold text-link">{t("Pourquoi cette séance ? Ton coach l'explique avec Premium")}</Text>
             </TouchableOpacity>
           )}
         </View>

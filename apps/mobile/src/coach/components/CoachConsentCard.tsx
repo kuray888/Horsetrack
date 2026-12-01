@@ -33,14 +33,14 @@ export function CoachConsentCard({ onDecline }: { onDecline?: () => void }) {
     <View className="gap-3 rounded-card border border-border bg-surface p-5 shadow-card" testID="coach-consent">
       <View className="flex-row items-center gap-2">
         <MaterialCommunityIcons name="shield-check-outline" size={20} color={colors.primary} />
-        <Text className="flex-1 text-lg font-bold text-text" accessibilityRole="header">
+        <Text className="flex-1 text-body font-bold text-text" accessibilityRole="header">
           {t("Autoriser le coach IA ?")}
         </Text>
       </View>
       <Text className="text-subhead leading-5 text-text">
         {t("Pour répondre, le coach envoie le carnet de ton cheval (séances, soins, dépenses, poids) et le texte de tes questions à Anthropic, notre prestataire d'intelligence artificielle, aux États-Unis.")}
       </Text>
-      <Text className="text-sm leading-5 text-muted">
+      <Text className="text-subhead leading-5 text-muted">
         {t("Ni ton nom, ni ton e-mail, ni le nom de ton cheval ne sont envoyés. Anthropic n'utilise pas ces données pour entraîner ses modèles. Tu peux retirer ton accord à tout moment, depuis l'écran du coach.")}
       </Text>
       <PrimaryButton label={t("J'autorise")} onPress={() => void accept()} testID="coach-consent-accept" />
@@ -55,13 +55,13 @@ export function CoachConsentCard({ onDecline }: { onDecline?: () => void }) {
               onDecline();
             }}
           >
-            <Text className="text-sm font-semibold text-muted">{t("Pas maintenant")}</Text>
+            <Text className="text-subhead font-semibold text-muted">{t("Pas maintenant")}</Text>
           </TouchableOpacity>
         ) : (
           <View />
         )}
         <TouchableOpacity accessibilityRole="link" hitSlop={8} onPress={() => void openLegalPage("privacy")}>
-          <Text className="text-sm font-semibold text-link">{t("Politique de confidentialité")}</Text>
+          <Text className="text-subhead font-semibold text-link">{t("Politique de confidentialité")}</Text>
         </TouchableOpacity>
       </View>
     </View>

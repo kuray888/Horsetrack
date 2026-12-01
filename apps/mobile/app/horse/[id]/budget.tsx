@@ -185,14 +185,14 @@ export default function HorseBudgetScreen() {
         <FadeInView>
           <View className={`${CARD} items-center gap-2`}>
             <MaterialCommunityIcons name={horse ? "lock-outline" : "horse-variant"} size={28} color={colors.textMuted} />
-            <Text className="text-center text-sm text-muted">
+            <Text className="text-center text-subhead text-muted">
               {horse
                 ? budgetLockedText
                 : t("Ce cheval est introuvable.")}
             </Text>
             {horse ? (
               <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityRole="button">
-                <Text className="text-sm font-semibold text-link">{t("Retour")}</Text>
+                <Text className="text-subhead font-semibold text-link">{t("Retour")}</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -256,21 +256,21 @@ export default function HorseBudgetScreen() {
                   {partnership && partnership.monthlyFee !== null ? (
                     <View className="gap-1 border-t border-border pt-3">
                       <View className="flex-row justify-between">
-                        <Text className="text-sm text-muted">
+                        <Text className="text-subhead text-muted">
                           {t("Participation de {name}", { name: partnership.riderName.trim() || t("la demi-pension") })}
                         </Text>
-                        <Text className="text-sm font-semibold text-success">−{formatAmount(partnership.monthlyFee, "EUR")}</Text>
+                        <Text className="text-subhead font-semibold text-success">−{formatAmount(partnership.monthlyFee, "EUR")}</Text>
                       </View>
                       <View className="flex-row justify-between">
-                        <Text className="text-sm font-semibold text-text">{t("Reste à ta charge ce mois-ci")}</Text>
-                        <Text className="text-sm font-bold text-text">{formatAmount(netMonthlyCost(monthTotal, partnership), "EUR")}</Text>
+                        <Text className="text-subhead font-semibold text-text">{t("Reste à ta charge ce mois-ci")}</Text>
+                        <Text className="text-subhead font-bold text-text">{formatAmount(netMonthlyCost(monthTotal, partnership), "EUR")}</Text>
                       </View>
                     </View>
                   ) : null}
 
                   {categoryBreakdown.length > 0 ? (
                     <View className="gap-2 border-t border-border pt-3">
-                      <Text className="text-xs font-bold uppercase tracking-wide text-link">{t("Par catégorie")}</Text>
+                      <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Par catégorie")}</Text>
                       {categoryBreakdown.map(({ category, total }) => {
                         const meta = EXPENSE_META[category];
                         const pct = totalExpenses > 0 ? Math.round((total / totalExpenses) * 100) : 0;
@@ -279,9 +279,9 @@ export default function HorseBudgetScreen() {
                             <View className={`h-8 w-8 items-center justify-center rounded-full ${meta.chip}`}>
                               <MaterialCommunityIcons name={meta.icon.name} size={15} color={meta.icon.color} />
                             </View>
-                            <Text className="flex-1 text-sm text-text">{meta.label}</Text>
-                            <Text className="text-xs text-muted">{pct}%</Text>
-                            <Text className="w-20 text-right text-sm font-bold text-text" style={{ fontVariant: ["tabular-nums"] }}>
+                            <Text className="flex-1 text-subhead text-text">{meta.label}</Text>
+                            <Text className="text-footnote text-muted">{pct}%</Text>
+                            <Text className="w-20 text-right text-subhead font-bold text-text" style={{ fontVariant: ["tabular-nums"] }}>
                               {formatAmount(total, "EUR")}
                             </Text>
                           </View>
@@ -291,7 +291,7 @@ export default function HorseBudgetScreen() {
                   ) : null}
 
                   <View className="gap-2 border-t border-border pt-3">
-                    <Text className="text-xs font-bold uppercase tracking-wide text-link">{t("Historique mensuel")}</Text>
+                    <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Historique mensuel")}</Text>
                     {/* Barres à l'échelle du mois le plus cher : la tendance se lit
                         d'un coup d'œil, le montant reste écrit à côté. */}
                     {monthlyHistory.map(({ key, label, total }) => {
@@ -302,11 +302,11 @@ export default function HorseBudgetScreen() {
                           accessible
                           accessibilityLabel={`${label} ${formatAmount(total, "EUR")}`}
                         >
-                          <Text className="w-20 text-sm text-muted">{label}</Text>
+                          <Text className="w-20 text-subhead text-muted">{label}</Text>
                           <View className="h-2 flex-1 overflow-hidden rounded-full bg-border">
                             <View className="h-2 rounded-full bg-primary" style={{ width: `${Math.round((total / historyMax) * 100)}%` }} />
                           </View>
-                          <Text className="w-20 text-right text-sm font-semibold text-text" style={{ fontVariant: ["tabular-nums"] }}>
+                          <Text className="w-20 text-right text-subhead font-semibold text-text" style={{ fontVariant: ["tabular-nums"] }}>
                             {formatAmount(total, "EUR")}
                           </Text>
                         </View>
@@ -376,12 +376,12 @@ export default function HorseBudgetScreen() {
               <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
                 <MaterialCommunityIcons name="wallet-outline" size={22} color={colors.textMuted} />
               </View>
-              <Text className="text-center text-sm text-muted">
+              <Text className="text-center text-subhead text-muted">
                 {t("Aucune dépense pour l'instant. Pension, maréchal, véto : les noter ici permet de voir ce que coûte vraiment un mois.")}
               </Text>
               {!showExpenseForm ? (
                 <TouchableOpacity onPress={() => setShowExpenseForm(true)} activeOpacity={0.7}>
-                  <Text className="text-sm font-semibold text-link">{t("Ajouter une dépense")}</Text>
+                  <Text className="text-subhead font-semibold text-link">{t("Ajouter une dépense")}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>

@@ -11,7 +11,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { t } from "@/i18n";
 import { KeyboardAvoider } from "@/components/KeyboardAvoider";
 
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState("");
@@ -50,8 +50,8 @@ export default function ForgotPasswordScreen() {
         <View className="flex-1 gap-5 px-5 pt-8">
           <BrandMark size={72} style={{ alignSelf: "center" }} />
           <View className="gap-2">
-            <Text className="text-2xl font-display tracking-tight text-text">{t("Mot de passe oublié")}</Text>
-            <Text className="text-base text-muted">
+            <Text className="text-title2 font-display tracking-tight text-text">{t("Mot de passe oublié")}</Text>
+            <Text className="text-body text-muted">
               {t("Indique ton email, on t'envoie un lien pour le réinitialiser.")}
             </Text>
           </View>

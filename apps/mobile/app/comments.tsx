@@ -172,7 +172,7 @@ export default function CommentsScreen() {
         placeholderTextColor={colors.textMuted}
         multiline
         maxLength={COMMENT_MAX}
-        className="min-h-[44px] text-base text-text"
+        className="min-h-[44px] text-body text-text"
         accessibilityLabel={t("Ton commentaire")}
       />
       <View className="flex-row items-center justify-between">
@@ -183,7 +183,7 @@ export default function CommentsScreen() {
           onPress={() => void send()}
           className={`rounded-full px-4 py-2 ${cleanCommentBody(text) ? "bg-primary" : "bg-border"}`}
         >
-          <Text className={`text-sm font-bold ${cleanCommentBody(text) ? "text-on-primary" : "text-muted"}`}>
+          <Text className={`text-subhead font-bold ${cleanCommentBody(text) ? "text-on-primary" : "text-muted"}`}>
             {sending ? t("Envoi…") : t("Envoyer")}
           </Text>
         </TouchableOpacity>
@@ -207,8 +207,8 @@ export default function CommentsScreen() {
             onPress={() => void react(r.emoji)}
             className={`flex-row items-center gap-1 rounded-full px-3 py-2 ${r.mine ? "bg-primary/15 border border-primary" : "bg-surface border border-border"}`}
           >
-            <Text className="text-base">{r.emoji}</Text>
-            {r.count > 0 ? <Text className="text-xs font-semibold text-text">{r.count}</Text> : null}
+            <Text className="text-body">{r.emoji}</Text>
+            {r.count > 0 ? <Text className="text-footnote font-semibold text-text">{r.count}</Text> : null}
           </TouchableOpacity>
         ))}
       </View>
@@ -217,7 +217,7 @@ export default function CommentsScreen() {
         <ListSkeleton />
       ) : failed ? (
         <View className="gap-2">
-          <Text className="text-sm text-muted">{t("Le fil n'a pas pu être chargé. Vérifie ta connexion.")}</Text>
+          <Text className="text-subhead text-muted">{t("Le fil n'a pas pu être chargé. Vérifie ta connexion.")}</Text>
           <TouchableOpacity
             onPress={() => {
               setFailed(false);
@@ -226,11 +226,11 @@ export default function CommentsScreen() {
             accessibilityRole="button"
             className="min-h-[44px] self-start justify-center"
           >
-            <Text className="text-sm font-semibold text-link">{t("Réessayer")}</Text>
+            <Text className="text-subhead font-semibold text-link">{t("Réessayer")}</Text>
           </TouchableOpacity>
         </View>
       ) : comments!.length === 0 ? (
-        <Text className="text-sm text-muted">{t("Pas encore de commentaire. Lance la conversation !")}</Text>
+        <Text className="text-subhead text-muted">{t("Pas encore de commentaire. Lance la conversation !")}</Text>
       ) : (
         comments!.map((c) => (
           <TouchableOpacity
@@ -245,8 +245,8 @@ export default function CommentsScreen() {
             className={`${CARD} gap-1 ${c.authorUserId === me ? "ml-8" : "mr-8"}`}
           >
             <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-bold text-primary">{authorLabel(c, me)}</Text>
-              <Text className="text-xs text-muted">{relativeTime(c.createdAt)}</Text>
+              <Text className="text-footnote font-bold text-primary">{authorLabel(c, me)}</Text>
+              <Text className="text-footnote text-muted">{relativeTime(c.createdAt)}</Text>
             </View>
             <Text className="text-subhead leading-5 text-text">{c.body}</Text>
           </TouchableOpacity>

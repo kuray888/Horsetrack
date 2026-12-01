@@ -72,10 +72,10 @@ export function InvitePartnerCard({ horseId, horseName, partnerName }: { horseId
         <View className="flex-row items-start gap-3">
           <MaterialCommunityIcons name="account-multiple-plus-outline" size={22} color={colors.primary} />
           <View className="flex-1 gap-1">
-            <Text className="text-base font-bold text-text">
+            <Text className="text-body font-bold text-text">
               {t("Invite {partner} à suivre {horse}", { partner: partnerName, horse: horseName })}
             </Text>
-            <Text className="text-sm text-muted">
+            <Text className="text-subhead text-muted">
               {t("Planning, soins et rendez-vous à jour pour vous deux, et un fil privé pour échanger.")}
             </Text>
           </View>
@@ -90,7 +90,7 @@ export function InvitePartnerCard({ horseId, horseName, partnerName }: { horseId
           testID="invite-partner"
           className="items-center rounded-card bg-primary p-3"
         >
-          <Text className="text-sm font-bold text-on-primary">{t("Inviter {partner}", { partner: partnerName })}</Text>
+          <Text className="text-subhead font-bold text-on-primary">{t("Inviter {partner}", { partner: partnerName })}</Text>
         </TouchableOpacity>
       </View>
     </FadeInView>

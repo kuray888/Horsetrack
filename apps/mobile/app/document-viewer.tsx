@@ -48,7 +48,7 @@ export default function DocumentViewerScreen() {
         </ScrollView>
       ) : (
         <View className="flex-1 items-center justify-center">
-          <Text className="text-base text-white">{t("Document introuvable.")}</Text>
+          <Text className="text-body text-white">{t("Document introuvable.")}</Text>
         </View>
       )}
 
@@ -57,7 +57,7 @@ export default function DocumentViewerScreen() {
         style={{ position: "absolute", top: insets.top + 8, left: 16, right: 16 }}
         className="flex-row items-center justify-between gap-3"
       >
-        <Text numberOfLines={1} className="flex-1 text-base font-semibold text-white">
+        <Text numberOfLines={1} className="flex-1 text-body font-semibold text-white">
           {title ?? ""}
         </Text>
         <TouchableOpacity

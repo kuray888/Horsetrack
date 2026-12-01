@@ -171,7 +171,7 @@ export default function Result() {
               <View testID="result-title">
                 <AccentTitle title={title} accent={primary?.name?.trim() || null} />
               </View>
-              <Text className="text-base text-muted">{subtitle}</Text>
+              <Text className="text-body text-muted">{subtitle}</Text>
             </View>
           </FadeInView>
         </View>

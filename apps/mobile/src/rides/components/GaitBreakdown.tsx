@@ -47,7 +47,7 @@ export function GaitBreakdown({ seconds }: { seconds: Record<Gait, number> }) {
           seconds[g] > 0 ? (
             <View key={g} className="flex-row items-center gap-2">
               <View className={`h-2.5 w-2.5 rounded-full ${GAIT_BAR[g]}`} />
-              <Text className="text-sm text-text">
+              <Text className="text-subhead text-text">
                 {GAIT_LABEL[g]} <Text className="font-semibold">{minutes(seconds[g])}</Text>
               </Text>
             </View>

@@ -14,7 +14,7 @@ import { t } from "@/i18n";
 import { ModalHeader } from "@/components/ModalHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 const CLAIM_MESSAGE: Record<Exclude<ClaimResult, "ok">, string> = {
   invalid: t("Ce code n'existe pas. Vérifie-le avec ton ami."),
@@ -89,9 +89,9 @@ export default function ReferralScreen() {
 
       {failed ? (
         <View className={`${CARD} gap-3`}>
-          <Text className="text-sm text-muted">{t("Impossible de charger ton parrainage. Vérifie ta connexion.")}</Text>
+          <Text className="text-subhead text-muted">{t("Impossible de charger ton parrainage. Vérifie ta connexion.")}</Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => void load()}>
-            <Text className="text-sm font-semibold text-link">{t("Réessayer")}</Text>
+            <Text className="text-subhead font-semibold text-link">{t("Réessayer")}</Text>
           </TouchableOpacity>
         </View>
       ) : null}
@@ -101,7 +101,7 @@ export default function ReferralScreen() {
           <FadeInView>
             <View className={`${CARD} items-center gap-3`}>
               <MaterialCommunityIcons name="gift-outline" size={32} color={colors.primary} />
-              <Text className="text-center text-base text-text">
+              <Text className="text-center text-body text-text">
                 {t("Un mois de Premium offert pour toi chaque fois qu'un ami parrainé s'abonne.")}
               </Text>
               <Text
@@ -112,7 +112,7 @@ export default function ReferralScreen() {
                 {info.code}
               </Text>
               <PrimaryButton label={t("Partager mon code")} onPress={() => void handleShare()} />
-              <Text className="text-center text-xs text-muted">
+              <Text className="text-center text-footnote text-muted">
                 {t("{invited} ami(s) inscrit(s) avec ton code · {rewarded} mois offert(s)", {
                   invited: info.invited,
                   rewarded: info.rewarded,
@@ -122,13 +122,13 @@ export default function ReferralScreen() {
           </FadeInView>
 
           {info.referredBy ? (
-            <Text className="text-center text-sm text-muted">
+            <Text className="text-center text-subhead text-muted">
               {t("Tu as été parrainé·e avec le code {code}.", { code: info.referredBy })}
             </Text>
           ) : info.canClaim ? (
             <FadeInView delay={60}>
               <View className={`${CARD} gap-3`}>
-                <Text className="text-base font-semibold text-text">{t("Un ami t'a fait découvrir Horsetrack ?")}</Text>
+                <Text className="text-body font-semibold text-text">{t("Un ami t'a fait découvrir Horsetrack ?")}</Text>
                 <TextInput
                   className={INPUT}
                   value={code}
@@ -143,7 +143,7 @@ export default function ReferralScreen() {
                   maxLength={10}
                 />
                 {claimResult && claimResult !== "ok" ? (
-                  <Text className="text-sm text-danger" accessibilityLiveRegion="polite">
+                  <Text className="text-subhead text-danger" accessibilityLiveRegion="polite">
                     {CLAIM_MESSAGE[claimResult]}
                   </Text>
                 ) : null}
@@ -152,7 +152,7 @@ export default function ReferralScreen() {
             </FadeInView>
           ) : null}
           {claimResult === "ok" ? (
-            <Text className="text-center text-sm font-semibold text-success">{t("Merci ! Ton ami sera récompensé quand tu t'abonneras.")}</Text>
+            <Text className="text-center text-subhead font-semibold text-success">{t("Merci ! Ton ami sera récompensé quand tu t'abonneras.")}</Text>
           ) : null}
         </>
       ) : null}

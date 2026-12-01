@@ -8,7 +8,7 @@ import { t } from "@/i18n";
 
 const NONE = "__none";
 const OTHER = "__other";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 export type RiderValue = { riderUserId: string | null; riderName: string; riderOther: boolean };
 

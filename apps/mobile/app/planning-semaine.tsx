@@ -143,11 +143,11 @@ export default function WeekPlanningScreen() {
           <MaterialCommunityIcons name={meta.icon} size={18} color={meta.tint} />
         </View>
         <View className="flex-1 gap-1">
-          <Text className={`text-base font-semibold ${item.completed ? "text-muted line-through" : "text-text"}`}>
+          <Text className={`text-body font-semibold ${item.completed ? "text-muted line-through" : "text-text"}`}>
             {showHorse ? `${horseName(item.horseId)} · ` : ""}
             {item.time ?? t("Heure libre")}
           </Text>
-          <Text className="text-sm text-muted">
+          <Text className="text-subhead text-muted">
             {meta.label}
             {name ? ` · ${name}` : ""}
             {fromSlot ? ` · ${t("créneau")}` : ""}
@@ -162,7 +162,7 @@ export default function WeekPlanningScreen() {
             accessibilityLabel={t("Marquer faite")}
             className="rounded-full bg-primary px-4 py-2"
           >
-            <Text className="text-sm font-bold text-on-primary">{t("C'est fait")}</Text>
+            <Text className="text-subhead font-bold text-on-primary">{t("C'est fait")}</Text>
           </TouchableOpacity>
         ) : null}
         {canSkip ? (
@@ -181,10 +181,10 @@ export default function WeekPlanningScreen() {
       <FadeInView>
         <View className="flex-row items-center justify-between">
           <View className="flex-1 gap-1">
-            <Text className="font-display text-2xl tracking-tight text-text" accessibilityRole="header">
+            <Text className="font-display text-title2 tracking-tight text-text" accessibilityRole="header">
               {t("Planning de la semaine")}
             </Text>
-            <Text className="text-sm text-muted">{weekLabel}</Text>
+            <Text className="text-subhead text-muted">{weekLabel}</Text>
           </View>
           <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
             <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
@@ -215,7 +215,7 @@ export default function WeekPlanningScreen() {
             }}
             accessibilityRole="button"
           >
-            <Text className="text-sm font-semibold text-link">{t("Cette semaine")}</Text>
+            <Text className="text-subhead font-semibold text-link">{t("Cette semaine")}</Text>
           </TouchableOpacity>
         ) : (
           <ChipSelect
@@ -254,7 +254,7 @@ export default function WeekPlanningScreen() {
         className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
       >
         <MaterialCommunityIcons name="clipboard-check-outline" size={20} color={colors.primary} />
-        <Text className="flex-1 text-sm font-semibold text-text">{t("Tâches du jour : qui fait quoi")}</Text>
+        <Text className="flex-1 text-subhead font-semibold text-text">{t("Tâches du jour : qui fait quoi")}</Text>
         <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
       </TouchableOpacity>
       ) : null}
@@ -265,7 +265,7 @@ export default function WeekPlanningScreen() {
             {warnings.slice(0, 6).map((w, i) => (
               <View key={`${w.code}-${i}`} className="flex-row items-start gap-2">
                 <MaterialCommunityIcons name="alert-outline" size={16} color={colors.warning} />
-                <Text className="flex-1 text-sm text-text">{warningText(w, horseName)}</Text>
+                <Text className="flex-1 text-subhead text-text">{warningText(w, horseName)}</Text>
               </View>
             ))}
           </View>
@@ -277,7 +277,7 @@ export default function WeekPlanningScreen() {
           {mine.length === 0 ? (
             <View className={`${CARD} items-center gap-2`}>
               <MaterialCommunityIcons name="calendar-blank-outline" size={24} color={colors.textMuted} />
-              <Text className="text-center text-sm text-muted">
+              <Text className="text-center text-subhead text-muted">
                 {t("Rien de prévu pour toi cette semaine. Les séances qu'on t'attribue apparaîtront ici.")}
               </Text>
             </View>
@@ -288,7 +288,7 @@ export default function WeekPlanningScreen() {
                 if (list.length === 0) return null;
                 return (
                   <View key={d.getTime()} className="gap-2">
-                    <Text className="text-xs font-bold uppercase tracking-wide text-muted">
+                    <Text className="text-footnote font-bold uppercase tracking-wide text-muted">
                       {d.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" })}
                     </Text>
                     {list.map((i) => renderItem(i, true))}
@@ -318,13 +318,13 @@ export default function WeekPlanningScreen() {
 
             {horses.length === 0 ? (
               <View className={`${CARD} items-center gap-2`}>
-                <Text className="text-center text-sm text-muted">{t("Ajoute un cheval pour organiser sa semaine.")}</Text>
+                <Text className="text-center text-subhead text-muted">{t("Ajoute un cheval pour organiser sa semaine.")}</Text>
               </View>
             ) : (
               <View className={`${CARD} gap-3`}>
                 <View className="flex-row">
                   {days.map((d) => (
-                    <Text key={d.getTime()} className="flex-1 text-center text-xs font-bold uppercase text-muted">
+                    <Text key={d.getTime()} className="flex-1 text-center text-footnote font-bold uppercase text-muted">
                       {d.toLocaleDateString(LOCALE, { weekday: "narrow" })}
                       {"\n"}
                       {d.getDate()}
@@ -333,7 +333,7 @@ export default function WeekPlanningScreen() {
                 </View>
                 {horses.map((h) => (
                   <View key={h.id} className="gap-1">
-                    <Text className="text-sm font-semibold text-text" numberOfLines={1}>
+                    <Text className="text-subhead font-semibold text-text" numberOfLines={1}>
                       {h.name}
                     </Text>
                     <View className="flex-row gap-1">
@@ -361,7 +361,7 @@ export default function WeekPlanningScreen() {
                             } ${cell.length === 0 ? "bg-background" : done === cell.length ? "bg-success/25" : "bg-highlight"}`}
                           >
                             {cell.length > 0 ? (
-                              <Text className="text-xs font-bold text-text">{initials(cell, teams, rights.me)}</Text>
+                              <Text className="text-footnote font-bold text-text">{initials(cell, teams, rights.me)}</Text>
                             ) : null}
                           </TouchableOpacity>
                         );
@@ -374,18 +374,18 @@ export default function WeekPlanningScreen() {
 
             {selected ? (
               <View className="gap-2">
-                <Text className="text-xs font-bold uppercase tracking-wide text-muted">
+                <Text className="text-footnote font-bold uppercase tracking-wide text-muted">
                   {horseName(selected.horseId)} ·{" "}
                   {addDays(start, selected.day).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" })}
                 </Text>
                 {selectedItems.length === 0 ? (
-                  <Text className="text-sm text-muted">{t("Repos ce jour-là.")}</Text>
+                  <Text className="text-subhead text-muted">{t("Repos ce jour-là.")}</Text>
                 ) : (
                   selectedItems.map((i) => renderItem(i, false))
                 )}
               </View>
             ) : (
-              <Text className="text-center text-sm text-muted">{t("Touche une case pour voir qui monte.")}</Text>
+              <Text className="text-center text-subhead text-muted">{t("Touche une case pour voir qui monte.")}</Text>
             )}
           </View>
         </FadeInView>

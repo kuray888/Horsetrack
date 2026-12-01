@@ -97,7 +97,7 @@ export function HorseBanner({
       <View className="absolute inset-x-0 bottom-0 gap-1 p-4">
         <View className="flex-row items-center gap-2">
           <Text
-            className={`flex-1 text-2xl font-display-bold ${hasPhoto ? "text-white" : "text-text"}`}
+            className={`flex-1 text-title2 font-display-bold ${hasPhoto ? "text-white" : "text-text"}`}
             numberOfLines={1}
           >
             {horse.name}
@@ -113,19 +113,19 @@ export function HorseBanner({
               size={13}
               color={hasPhoto ? "#ffffff" : colors.accent}
             />
-            <Text className={`text-xs font-semibold ${hasPhoto ? "text-white/90" : "text-link"}`}>
+            <Text className={`text-footnote font-semibold ${hasPhoto ? "text-white/90" : "text-link"}`}>
               {ROLE_LABEL[horse.sharedRole]}
             </Text>
           </View>
         ) : null}
-        <Text className={`text-sm ${hasPhoto ? "text-white/90" : "text-muted"}`} numberOfLines={1}>
+        <Text className={`text-subhead ${hasPhoto ? "text-white/90" : "text-muted"}`} numberOfLines={1}>
           {subtitle}
         </Text>
-        <Text className={`text-xs ${hasPhoto ? "text-white/75" : "text-muted"}`} numberOfLines={1}>
+        <Text className={`text-footnote ${hasPhoto ? "text-white/75" : "text-muted"}`} numberOfLines={1}>
           {details}
         </Text>
         {temperament ? (
-          <Text className={`text-xs ${hasPhoto ? "text-white/75" : "text-muted"}`} numberOfLines={1}>
+          <Text className={`text-footnote ${hasPhoto ? "text-white/75" : "text-muted"}`} numberOfLines={1}>
             {t("Tempérament : ")}{temperament}
           </Text>
         ) : null}

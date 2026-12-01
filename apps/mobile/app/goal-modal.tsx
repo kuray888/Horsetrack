@@ -19,7 +19,7 @@ import { KeyboardAvoider } from "@/components/KeyboardAvoider";
 import { ModalHeader } from "@/components/ModalHeader";
 import { sameDay, useDiscardGuard } from "@/components/useDiscardGuard";
 
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Valeur locale au sélecteur de type, en plus des `RiderGoal` existants (cf.
  * garder les types existants) — même sentinelle `OTHER_OPTION` que
@@ -161,7 +161,7 @@ export default function GoalModal() {
 
           {editing ? (
             <TouchableOpacity onPress={confirmDelete} activeOpacity={0.7} className="items-center py-2">
-              <Text className="text-sm font-semibold text-danger">{t("Supprimer cet objectif")}</Text>
+              <Text className="text-subhead font-semibold text-danger">{t("Supprimer cet objectif")}</Text>
             </TouchableOpacity>
           ) : null}
         </ScrollView>

@@ -158,7 +158,7 @@ export function OnboardingShell({
                 <Text className="text-footnote font-bold uppercase tracking-widest text-accent">{overline}</Text>
               ) : null}
               <AccentTitle title={title} accent={titleAccent} />
-              {subtitle ? <Text className="text-base text-muted">{subtitle}</Text> : null}
+              {subtitle ? <Text className="text-body text-muted">{subtitle}</Text> : null}
             </View>
           </FadeInView>
           <FadeInView delay={80}>
@@ -170,7 +170,7 @@ export function OnboardingShell({
           <PrimaryButton testID={ctaTestID} label={ctaLabel} disabled={ctaDisabled} onPress={onNext} />
           {secondaryLabel && onSecondary ? (
             <TouchableOpacity onPress={onSecondary} hitSlop={8} className="py-1" accessibilityRole="button" testID="onboarding-secondary">
-              <Text className="text-center text-sm font-semibold text-link">{secondaryLabel}</Text>
+              <Text className="text-center text-subhead font-semibold text-link">{secondaryLabel}</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -211,7 +211,7 @@ export function PrimaryButton({
         className={`min-h-[54px] items-center justify-center rounded-full px-6 py-4 ${disabled ? "bg-border" : "bg-primary"}`}
       >
         <Text
-          className={`text-base font-bold ${disabled ? "text-muted" : "text-on-primary"}`}
+          className={`text-body font-bold ${disabled ? "text-muted" : "text-on-primary"}`}
         >
           {label}
         </Text>
@@ -256,7 +256,7 @@ export function OptionCard({
             <IconChip name={icon.name} color={icon.color} size={36} />
           </View>
         ) : null}
-        <Text className="flex-1 text-base font-semibold text-text">{label}</Text>
+        <Text className="flex-1 text-body font-semibold text-text">{label}</Text>
         <View
           className={`h-6 w-6 items-center justify-center rounded-full border-2 ${
             selected ? "border-primary bg-primary" : "border-border"
@@ -341,7 +341,7 @@ export function MultiSelectChips({
               }`}
             >
               <Text
-                className={`text-sm font-semibold ${selected ? "text-primary" : "text-text"}`}
+                className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}
               >
                 {/* Valeur enregistrée telle quelle, traduite à l'affichage. */}
                 {t(opt)}
@@ -354,7 +354,7 @@ export function MultiSelectChips({
       {allowCustom ? (
         <View className="flex-row items-center gap-2">
           <TextInput
-            className="flex-1 rounded-full border border-border bg-surface px-4 py-3 text-sm text-text"
+            className="flex-1 rounded-full border border-border bg-surface px-4 py-3 text-subhead text-text"
             placeholder={t("Autre (préciser)…")}
             accessibilityLabel={t("Autre (préciser)…")}
             value={customInput}
@@ -374,7 +374,7 @@ export function MultiSelectChips({
               customInput.trim() ? "bg-primary" : "bg-border"
             }`}
           >
-            <Text className={`text-base font-bold ${customInput.trim() ? "text-on-primary" : "text-muted"}`}>
+            <Text className={`text-body font-bold ${customInput.trim() ? "text-on-primary" : "text-muted"}`}>
               +
             </Text>
           </TouchableOpacity>

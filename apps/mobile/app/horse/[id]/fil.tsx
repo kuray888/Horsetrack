@@ -57,7 +57,7 @@ export default function HorseFeedScreen() {
     return (
       <Screen>
         <SubScreenHeader title={t("Fil")} />
-        <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+        <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
       </Screen>
     );
   }
@@ -82,12 +82,12 @@ export default function HorseFeedScreen() {
 
       {shared === false ? (
         <View className={`${CARD} gap-2`}>
-          <Text className="text-sm text-text">
+          <Text className="text-subhead text-text">
             {t("Personne d'autre ne suit ce cheval pour l'instant. Partage-le avec ta demi-pension ou ton coach pour échanger ici.")}
           </Text>
           {!horse.sharedRole ? (
             <TouchableOpacity accessibilityRole="button" onPress={() => router.push(`/share-horse-modal?horseId=${horse.id}`)}>
-              <Text className="text-sm font-semibold text-link">{t("Partager l'accès")}</Text>
+              <Text className="text-subhead font-semibold text-link">{t("Partager l'accès")}</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -97,7 +97,7 @@ export default function HorseFeedScreen() {
         <ListSkeleton />
       ) : failed ? (
         <View className="gap-2">
-          <Text className="text-sm text-muted">{t("Le fil n'a pas pu être chargé. Vérifie ta connexion.")}</Text>
+          <Text className="text-subhead text-muted">{t("Le fil n'a pas pu être chargé. Vérifie ta connexion.")}</Text>
           <TouchableOpacity
             onPress={() => {
               hapticTap();
@@ -107,11 +107,11 @@ export default function HorseFeedScreen() {
             accessibilityRole="button"
             className="min-h-[44px] self-start justify-center"
           >
-            <Text className="text-sm font-semibold text-link">{t("Réessayer")}</Text>
+            <Text className="text-subhead font-semibold text-link">{t("Réessayer")}</Text>
           </TouchableOpacity>
         </View>
       ) : feed!.length === 0 ? (
-        <Text className="text-sm text-muted">{t("Pas encore d'échange. Ouvre une séance ou un souvenir et touche « Commentaires ».")}</Text>
+        <Text className="text-subhead text-muted">{t("Pas encore d'échange. Ouvre une séance ou un souvenir et touche « Commentaires ».")}</Text>
       ) : (
         feed!.map((c) => (
           <TouchableOpacity
@@ -125,10 +125,10 @@ export default function HorseFeedScreen() {
           >
             <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name={c.targetType === "session" ? "horse-variant" : "notebook-outline"} size={14} color={colors.textMuted} />
-              <Text className="flex-1 text-xs text-muted" numberOfLines={1}>
+              <Text className="flex-1 text-footnote text-muted" numberOfLines={1}>
                 {targetLabel(c)}
               </Text>
-              <Text className="text-xs text-muted">{relativeTime(c.createdAt)}</Text>
+              <Text className="text-footnote text-muted">{relativeTime(c.createdAt)}</Text>
             </View>
             <Text className="text-subhead leading-5 text-text" numberOfLines={3}>
               <Text className="font-semibold text-primary">{authorLabel(c, me)} · </Text>

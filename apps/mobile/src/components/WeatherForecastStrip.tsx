@@ -97,7 +97,7 @@ export function WeatherForecastStrip({ hideSetup = false }: {
           }
           className="w-[72px] items-center gap-1 rounded-card border border-border bg-surface p-3 shadow-card"
         >
-          <Text className="text-xs font-semibold text-muted" numberOfLines={1}>
+          <Text className="text-footnote font-semibold text-muted" numberOfLines={1}>
             {dayLabel(day.date, i)}
           </Text>
           <MaterialCommunityIcons
@@ -108,8 +108,8 @@ export function WeatherForecastStrip({ hideSetup = false }: {
           />
           {/* Journée entamée (le soir) : il ne reste que quelques heures, le
               minimum ne décrirait pas la journée (« 9° 9° »). */}
-          <Text className="text-sm font-bold text-text">
-            {day.tempMaxC}°{day.partial ? null : <Text className="text-xs font-semibold text-muted"> {day.tempMinC}°</Text>}
+          <Text className="text-subhead font-bold text-text">
+            {day.tempMaxC}°{day.partial ? null : <Text className="text-footnote font-semibold text-muted"> {day.tempMinC}°</Text>}
           </Text>
         </View>
       ))}

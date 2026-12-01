@@ -33,7 +33,7 @@ import { KeyboardAvoider } from "@/components/KeyboardAvoider";
 import { ModalHeader } from "@/components/ModalHeader";
 import { useDiscardGuard } from "@/components/useDiscardGuard";
 
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Comme NewHorse, mais discipline/niveau pas encore choisis tant que le
  * formulaire d'ajout est vide (l'édition reçoit toujours un Horse complet). */
@@ -173,13 +173,13 @@ export function HorseForm({
             </TouchableOpacity>
             {photoUrl ? (
               <View className="mt-2 flex-row items-center gap-4">
-                <Text className="text-xs text-muted">{tr("Changer la photo")}</Text>
+                <Text className="text-footnote text-muted">{tr("Changer la photo")}</Text>
                 <TouchableOpacity onPress={() => setPhotoUrl(null)} hitSlop={10}>
-                  <Text className="text-xs font-semibold text-danger">{tr("Supprimer")}</Text>
+                  <Text className="text-footnote font-semibold text-danger">{tr("Supprimer")}</Text>
                 </TouchableOpacity>
               </View>
             ) : (
-              <Text className="mt-2 text-xs text-muted">{tr("Ajouter une photo")}</Text>
+              <Text className="mt-2 text-footnote text-muted">{tr("Ajouter une photo")}</Text>
             )}
           </View>
 
@@ -319,7 +319,7 @@ export function HorseForm({
           />
 
           <Field label={tr("Les jours sans séance, il est plutôt…")}>
-            <Text className="text-xs text-muted">
+            <Text className="text-footnote text-muted">
               {tr("Plusieurs choix possibles : ils tournent d'un jour de repos à l'autre (ex. paddock un jour, box le suivant).")}
             </Text>
             <MultiSelectChips
@@ -339,7 +339,7 @@ export function HorseForm({
           />
           {onDelete ? (
             <TouchableOpacity onPress={() => onDelete(leave)} activeOpacity={0.7} className="items-center py-2">
-              <Text className="text-sm font-semibold text-danger">{tr("Supprimer ce cheval")}</Text>
+              <Text className="text-subhead font-semibold text-danger">{tr("Supprimer ce cheval")}</Text>
             </TouchableOpacity>
           ) : null}
         </View>

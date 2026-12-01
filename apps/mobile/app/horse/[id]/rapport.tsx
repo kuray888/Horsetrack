@@ -64,7 +64,7 @@ export default function MonthlyReportScreen() {
     return (
       <Screen>
         <View className={`${CARD} items-center`}>
-          <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+          <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
         </View>
       </Screen>
     );
@@ -151,7 +151,7 @@ export default function MonthlyReportScreen() {
             >
               <MaterialCommunityIcons name="chevron-left" size={22} color={colors.text} />
             </TouchableOpacity>
-            <Text className="text-base font-semibold capitalize text-text">{monthLabel}</Text>
+            <Text className="text-body font-semibold capitalize text-text">{monthLabel}</Text>
             <TouchableOpacity
               onPress={() => {
                 hapticSelection();
@@ -168,21 +168,21 @@ export default function MonthlyReportScreen() {
           </View>
         </>
       ) : (
-        <Text className="text-center text-base font-semibold capitalize text-text">{monthLabel}</Text>
+        <Text className="text-center text-body font-semibold capitalize text-text">{monthLabel}</Text>
       )}
 
       <FadeInView delay={40}>
         <View className={`${CARD} gap-2`}>
-          <Text className="text-sm text-muted">{t("Séances faites")}</Text>
+          <Text className="text-subhead text-muted">{t("Séances faites")}</Text>
           <Text className="font-display text-3xl tracking-tight text-text">{monthSessions.length}</Text>
-          {minutes > 0 ? <Text className="text-sm text-muted">{hoursLabel(minutes)}</Text> : null}
+          {minutes > 0 ? <Text className="text-subhead text-muted">{hoursLabel(minutes)}</Text> : null}
           {riders.map((r) => (
-            <Text key={r.name ?? "?"} className="text-sm text-text">
+            <Text key={r.name ?? "?"} className="text-subhead text-text">
               {r.name ?? t("Cavalier non précisé")} · {t("{count} séance(s)", { count: r.sessions })}
               {r.minutes > 0 ? ` · ${hoursLabel(r.minutes)}` : ""}
             </Text>
           ))}
-          {monthSessions.length === 0 ? <Text className="text-sm text-muted">{t("Aucune séance ce mois-ci.")}</Text> : null}
+          {monthSessions.length === 0 ? <Text className="text-subhead text-muted">{t("Aucune séance ce mois-ci.")}</Text> : null}
         </View>
       </FadeInView>
 
@@ -194,15 +194,15 @@ export default function MonthlyReportScreen() {
           horseId={horse.id}
         >
           <View className={`${CARD} gap-3`}>
-            <Text className="text-base font-semibold text-text">{t("Un bilan à envoyer, chaque mois")}</Text>
-            <Text className="text-sm text-muted">
+            <Text className="text-body font-semibold text-text">{t("Un bilan à envoyer, chaque mois")}</Text>
+            <Text className="text-subhead text-muted">
               {t("Séances et cavaliers, soins, pesées et tâches du mois en un PDF, à remettre au propriétaire, à la demi-pension ou au coach. Avec Premium.")}
             </Text>
           </View>
         </Locked>
       ) : (
         <>
-          <Text className="text-center text-sm text-muted">
+          <Text className="text-center text-subhead text-muted">
             {canMoney
               ? t("Le rapport comprend les dépenses : ne l'envoie qu'à quelqu'un de confiance.")
               : t("Les dépenses ne figurent pas dans ce rapport.")}

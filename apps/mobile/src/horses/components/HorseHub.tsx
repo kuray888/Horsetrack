@@ -237,7 +237,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
         <FadeInView>
           <View className={`${CARD} items-center gap-2`}>
             <MaterialCommunityIcons name="horse-variant" size={28} color={colors.textMuted} />
-            <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+            <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
           </View>
         </FadeInView>
       </Screen>
@@ -437,11 +437,11 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
         <FadeInView>
           <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
             <MaterialCommunityIcons name="cloud-off-outline" size={18} color={colors.warning} />
-            <Text className="flex-1 text-sm text-text">
+            <Text className="flex-1 text-subhead text-text">
               {t("Certaines modifications ne sont pas encore synchronisées.")}
             </Text>
             <TouchableOpacity accessibilityRole="button" onPress={() => retrySync()} hitSlop={8}>
-              <Text className="text-sm font-bold text-warning">{t("Réessayer")}</Text>
+              <Text className="text-subhead font-bold text-warning">{t("Réessayer")}</Text>
             </TouchableOpacity>
           </View>
         </FadeInView>
@@ -472,7 +472,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             className="flex-1 flex-row items-center justify-center gap-2 rounded-card bg-primary p-3"
           >
             <MaterialCommunityIcons name="calendar-plus" size={16} color={colors.textOnPrimary} />
-            <Text className="text-sm font-bold text-on-primary">{t("Planifier")}</Text>
+            <Text className="text-subhead font-bold text-on-primary">{t("Planifier")}</Text>
           </TouchableOpacity>
           {isOwner ? (
             <TouchableOpacity accessibilityRole="button"
@@ -482,7 +482,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
               className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
             >
               <MaterialCommunityIcons name="account-multiple-plus-outline" size={16} color={colors.text} />
-              <Text className="text-sm font-semibold text-text">{t("Partager")}</Text>
+              <Text className="text-subhead font-semibold text-text">{t("Partager")}</Text>
             </TouchableOpacity>
           ) : null}
           {isOwner ? (
@@ -493,7 +493,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
               className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
             >
               <MaterialCommunityIcons name="export-variant" size={16} color={colors.text} />
-              <Text className="text-sm font-semibold text-text">{t("Envoyer")}</Text>
+              <Text className="text-subhead font-semibold text-text">{t("Envoyer")}</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -519,14 +519,14 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           >
             <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="target" size={16} color={colors.accent} />
-              <Text className="text-xs font-bold uppercase tracking-wide text-link">{t("Objectif")}</Text>
+              <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Objectif")}</Text>
             </View>
-            <Text className="text-base font-bold text-text">{horseGoal.title}</Text>
+            <Text className="text-body font-bold text-text">{horseGoal.title}</Text>
             <View className="mt-1 flex-row items-center justify-between">
-              <Text className="text-sm text-muted">
+              <Text className="text-subhead text-muted">
                 {horseGoal.targetDate ? formatDate(horseGoal.targetDate) : t("Sans échéance")}
               </Text>
-              <Text className="text-sm font-semibold text-link">{t("Voir l'objectif")}</Text>
+              <Text className="text-subhead font-semibold text-link">{t("Voir l'objectif")}</Text>
             </View>
           </TouchableOpacity>
         </FadeInView>
@@ -861,7 +861,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             className="mt-1 flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
           >
             <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
-            <Text className="text-base font-semibold text-primary">{t("Ajouter un cheval")}</Text>
+            <Text className="text-body font-semibold text-primary">{t("Ajouter un cheval")}</Text>
           </TouchableOpacity>
         </FadeInView>
       ) : null}

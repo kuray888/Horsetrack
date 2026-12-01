@@ -111,8 +111,8 @@ function SettingRow({
         <MaterialCommunityIcons name={icon} size={18} color={colors.primary} />
       </View>
       <View className="flex-1 gap-0.5">
-        <Text className="text-base font-semibold text-text">{label}</Text>
-        {description ? <Text className="text-xs text-muted">{description}</Text> : null}
+        <Text className="text-body font-semibold text-text">{label}</Text>
+        {description ? <Text className="text-footnote text-muted">{description}</Text> : null}
       </View>
       <Switch
         value={value}
@@ -159,8 +159,8 @@ function LinkRow({
         <MaterialCommunityIcons name={icon} size={18} color={danger ? colors.danger : colors.primary} />
       </View>
       <View className="flex-1 gap-0.5">
-        <Text className={`text-base font-semibold ${danger ? "text-danger" : "text-text"}`}>{label}</Text>
-        {description ? <Text className="text-xs text-muted">{description}</Text> : null}
+        <Text className={`text-body font-semibold ${danger ? "text-danger" : "text-text"}`}>{label}</Text>
+        {description ? <Text className="text-footnote text-muted">{description}</Text> : null}
       </View>
       {chevron ? <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} /> : null}
     </TouchableOpacity>
@@ -527,7 +527,7 @@ function ProfileScreen() {
               );
             })}
           </View>
-          <Text className="text-sm text-muted">{tr("Choisis la palette de couleur de l'app.")}</Text>
+          <Text className="text-subhead text-muted">{tr("Choisis la palette de couleur de l'app.")}</Text>
           <View className="flex-row flex-wrap gap-3">
             {THEME_ORDER.map((id) => {
               const selected = id === themeId;
@@ -656,8 +656,8 @@ function ProfileScreen() {
           >
             <MaterialCommunityIcons name="timer-outline" size={22} color={colors.textMuted} />
             <View className="flex-1">
-              <Text className="text-base font-semibold text-text">{tr("Mesures de démarrage")}</Text>
-              <Text className="text-xs text-muted">{tr("Visible en développement seulement")}</Text>
+              <Text className="text-body font-semibold text-text">{tr("Mesures de démarrage")}</Text>
+              <Text className="text-footnote text-muted">{tr("Visible en développement seulement")}</Text>
             </View>
           </TouchableOpacity>
         </FadeInView>
@@ -778,7 +778,7 @@ function ProfileScreen() {
       </FadeInView>
 
       <FadeInView delay={580}>
-        <Text className="pt-2 text-center text-xs text-muted">{tr("Horsetrack · v")}{Constants.expoConfig?.version ?? "—"}</Text>
+        <Text className="pt-2 text-center text-footnote text-muted">{tr("Horsetrack · v")}{Constants.expoConfig?.version ?? "—"}</Text>
       </FadeInView>
       </Screen>
     );
@@ -860,11 +860,11 @@ function ProfileScreen() {
                 <Skeleton width="55%" height={16} />
               </View>
             ) : (
-              <Text className={`text-base font-display-bold ${isActiveOrTrialing ? "text-on-primary" : "text-text"}`}>
+              <Text className={`text-body font-display-bold ${isActiveOrTrialing ? "text-on-primary" : "text-text"}`}>
                 {subscriptionLabel()}
               </Text>
             )}
-            <Text className={`text-xs ${isActiveOrTrialing ? "text-on-primary/80" : "text-muted"}`}>
+            <Text className={`text-footnote ${isActiveOrTrialing ? "text-on-primary/80" : "text-muted"}`}>
               {isActiveOrTrialing && status === "trialing" && trialEndsAt
                 ? tr("Fin de l'essai le {formatFullDate}", { formatFullDate: formatFullDate(new Date(trialEndsAt)) })
                 : isActiveOrTrialing && promotional
@@ -895,7 +895,7 @@ function ProfileScreen() {
             accessibilityRole="button"
             testID="profile-premium"
           >
-            <Text className={`text-sm font-bold ${isActiveOrTrialing ? "text-on-primary" : "text-link"}`}>
+            <Text className={`text-subhead font-bold ${isActiveOrTrialing ? "text-on-primary" : "text-link"}`}>
               {monthlySubscriber ? tr("Passer à l'annuel") : storeManaged ? tr("Gérer") : isActiveOrTrialing ? tr("Garder Premium") : tr("Voir Premium")}
             </Text>
           </TouchableOpacity>
@@ -963,7 +963,7 @@ function ProfileScreen() {
               <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
                 <MaterialCommunityIcons name="flag-outline" size={22} color={colors.textMuted} />
               </View>
-              <Text className="text-sm text-muted">{tr("Aucun objectif pour l'instant.")}</Text>
+              <Text className="text-subhead text-muted">{tr("Aucun objectif pour l'instant.")}</Text>
             </View>
           ) : (
             goals
@@ -987,8 +987,8 @@ function ProfileScreen() {
                       <MaterialCommunityIcons name={icon?.name ?? "flag-outline"} size={18} color={icon?.color ?? colors.primary} />
                     </View>
                     <View className="flex-1 gap-0.5">
-                      <Text className="text-base font-bold text-text">{goal.title}</Text>
-                      {subtitle ? <Text className="text-sm text-muted">{subtitle}</Text> : null}
+                      <Text className="text-body font-bold text-text">{goal.title}</Text>
+                      {subtitle ? <Text className="text-subhead text-muted">{subtitle}</Text> : null}
                     </View>
                     <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
                   </TouchableOpacity>
@@ -1012,7 +1012,7 @@ function ProfileScreen() {
             className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
           >
             <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
-            <Text className="text-base font-semibold text-primary">{tr("Ajouter un objectif")}</Text>
+            <Text className="text-body font-semibold text-primary">{tr("Ajouter un objectif")}</Text>
           </TouchableOpacity>
         </View>
       </FadeInView>
@@ -1115,7 +1115,7 @@ function ProfileScreen() {
       </FadeInView>
 
       <FadeInView delay={580}>
-        <Text className="pt-2 text-center text-xs text-muted">{tr("Horsetrack · v")}{Constants.expoConfig?.version ?? "—"}</Text>
+        <Text className="pt-2 text-center text-footnote text-muted">{tr("Horsetrack · v")}{Constants.expoConfig?.version ?? "—"}</Text>
       </FadeInView>
     </Screen>
   );

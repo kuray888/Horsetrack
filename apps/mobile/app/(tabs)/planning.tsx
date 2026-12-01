@@ -1066,7 +1066,7 @@ function PlanningScreen() {
           className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
         >
           <MaterialCommunityIcons name="calendar-week" size={20} color={colors.primary} />
-          <Text className="flex-1 text-sm font-semibold text-text">
+          <Text className="flex-1 text-subhead font-semibold text-text">
             {horses.some((h) => h.sharedRole) ? t("Mon planning et celui de l'écurie") : t("Planning de la semaine : qui monte quoi, quand")}
           </Text>
           <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
@@ -1357,7 +1357,7 @@ function PlanningScreen() {
                   le filtre qui masque le reste) et ce qu'on peut faire d'ici. */}
               <View className={`${CARD} items-center gap-3`}>
                 <EmptyIllustration art="planning" />
-                <Text className="text-center text-sm text-muted">
+                <Text className="text-center text-subhead text-muted">
                   {filter === "all"
                     ? done.length > 0
                       ? t("Rien de planifié à venir — {length} événement{v} déjà passé{v2} plus bas.", { length: done.length, v: done.length > 1 ? "s" : "", v2: done.length > 1 ? "s" : "" })

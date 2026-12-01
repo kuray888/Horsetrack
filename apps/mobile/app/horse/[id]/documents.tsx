@@ -67,7 +67,7 @@ export default function HorseDocumentsScreen() {
         <FadeInView>
           <View className={`${CARD} items-center gap-2`}>
             <MaterialCommunityIcons name="horse-variant" size={28} color={colors.textMuted} />
-            <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+            <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
           </View>
         </FadeInView>
       </Screen>
@@ -117,12 +117,12 @@ export default function HorseDocumentsScreen() {
               <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
                 <MaterialCommunityIcons name="folder-outline" size={22} color={colors.textMuted} />
               </View>
-              <Text className="text-center text-sm text-muted">
+              <Text className="text-center text-subhead text-muted">
                 {t("Aucun document pour l'instant. Carnet de vaccination, licence, factures : rangés ici, ils restent consultables même sans réseau.")}
               </Text>
               {!showDocForm ? (
                 <TouchableOpacity onPress={() => { hapticTap(); setShowDocForm(true); }} activeOpacity={0.7}>
-                  <Text className="text-sm font-semibold text-link">{t("Ajouter un document")}</Text>
+                  <Text className="text-subhead font-semibold text-link">{t("Ajouter un document")}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>

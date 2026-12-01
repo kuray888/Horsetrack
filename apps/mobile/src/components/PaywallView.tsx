@@ -194,7 +194,7 @@ function PromoCodeField({
         accessibilityRole="button"
         testID="paywall-promo-open"
       >
-        <Text className="text-sm font-semibold text-link">{t("Tu as un code promo ?")}</Text>
+        <Text className="text-subhead font-semibold text-link">{t("Tu as un code promo ?")}</Text>
       </TouchableOpacity>
     );
   }
@@ -204,7 +204,7 @@ function PromoCodeField({
       <View className="gap-2">
         <View className="flex-row gap-2">
           <TextInput
-            className="flex-1 rounded-field border border-border bg-surface p-3 text-base text-text"
+            className="flex-1 rounded-field border border-border bg-surface p-3 text-body text-text"
             placeholder={t("Code promo")}
             placeholderTextColor={colors.textMuted}
             value={code}
@@ -231,7 +231,7 @@ function PromoCodeField({
               canSubmit ? "bg-primary" : "border border-border"
             }`}
           >
-            <Text className={`text-sm font-bold ${canSubmit ? "text-on-primary" : "text-muted"}`}>
+            <Text className={`text-subhead font-bold ${canSubmit ? "text-on-primary" : "text-muted"}`}>
               {submitting ? t("Vérification…") : t("Appliquer")}
             </Text>
           </TouchableOpacity>
@@ -245,7 +245,7 @@ function PromoCodeField({
               style={{ marginTop: 1 }}
             />
             <Text
-              className={`flex-1 text-xs leading-4 ${feedback.ok ? "text-success" : "text-danger"}`}
+              className={`flex-1 text-footnote leading-4 ${feedback.ok ? "text-success" : "text-danger"}`}
               testID={feedback.ok ? "paywall-promo-ok" : "paywall-promo-error"}
             >
               {feedback.message}
@@ -254,7 +254,7 @@ function PromoCodeField({
         ) : null}
         {feedback?.ok && feedback.redeemUrl ? (
           <TouchableOpacity onPress={() => openStore(feedback.redeemUrl!, "server_offer")} hitSlop={8} className="self-start">
-            <Text className="text-sm font-semibold text-link">{t("Rouvrir l'offre sur l'App Store")}</Text>
+            <Text className="text-subhead font-semibold text-link">{t("Rouvrir l'offre sur l'App Store")}</Text>
           </TouchableOpacity>
         ) : null}
         {!feedback?.ok && feedback?.storeFallbackUrl ? (
@@ -263,7 +263,7 @@ function PromoCodeField({
             hitSlop={8}
             className="self-start"
           >
-            <Text className="text-sm font-semibold text-link">{t("C'est un code App Store ? L'utiliser sur l'App Store")}</Text>
+            <Text className="text-subhead font-semibold text-link">{t("C'est un code App Store ? L'utiliser sur l'App Store")}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -323,15 +323,15 @@ export function PlanCard({
         </View>
         <View className="flex-1 gap-1">
           <View className="flex-row flex-wrap items-center gap-2">
-            <Text className="text-base font-bold text-text">{label}</Text>
+            <Text className="text-body font-bold text-text">{label}</Text>
             {badge ? (
               <View className="rounded-full px-2 py-1" style={{ backgroundColor: colors.accent }}>
                 <Text className="text-caption font-bold uppercase text-on-primary">{badge}</Text>
               </View>
             ) : null}
           </View>
-          {sub ? <Text className="text-xs text-muted">{sub}</Text> : null}
-          {note ? <Text className="text-xs font-semibold text-primary">{note}</Text> : null}
+          {sub ? <Text className="text-footnote text-muted">{sub}</Text> : null}
+          {note ? <Text className="text-footnote font-semibold text-primary">{note}</Text> : null}
         </View>
         {price === null ? (
           <Skeleton width={84} height={20} />
@@ -376,8 +376,8 @@ function TrialTimeline({ reminderAt, endAt, priceLine }: { reminderAt: Date | nu
             {i < steps.length - 1 ? <View className="w-1 flex-1 rounded-full bg-primary/25" style={{ minHeight: 14 }} /> : null}
           </View>
           <View className={`flex-1 gap-1 ${i < steps.length - 1 ? "pb-3" : ""}`}>
-            <Text className="text-sm font-bold text-text">{s.when}</Text>
-            <Text className="text-sm text-muted">{s.what}</Text>
+            <Text className="text-subhead font-bold text-text">{s.when}</Text>
+            <Text className="text-subhead text-muted">{s.what}</Text>
           </View>
         </View>
       ))}
@@ -718,7 +718,7 @@ export function PaywallView({
           accessibilityRole="button"
           accessibilityState={{ expanded: compareOpen }}
         >
-          <Text className="text-sm font-semibold text-link">{t("Comparer gratuit et Premium")}</Text>
+          <Text className="text-subhead font-semibold text-link">{t("Comparer gratuit et Premium")}</Text>
           <MaterialCommunityIcons name={compareOpen ? "chevron-up" : "chevron-down"} size={18} color={colors.link} />
         </TouchableOpacity>
         {compareOpen ? <ComparisonCard /> : null}
@@ -756,7 +756,7 @@ export function PaywallView({
             hitSlop={8}
             className="items-center py-1"
           >
-            <Text className="text-sm font-semibold text-link">{t("Voir toutes les formules")}</Text>
+            <Text className="text-subhead font-semibold text-link">{t("Voir toutes les formules")}</Text>
           </TouchableOpacity>
         ) : (
         <PlanCard
@@ -820,7 +820,7 @@ export function PaywallView({
                 copy.title
               )}
             </Text>
-            <Text className="text-base text-muted">{copy.subtitle}</Text>
+            <Text className="text-body text-muted">{copy.subtitle}</Text>
           </View>
         </FadeInView>
 
@@ -860,7 +860,7 @@ export function PaywallView({
           // l'essai est confirmé par le store (rien n'est facturé à l'achat).
           <View className="flex-row items-center justify-center gap-2" testID="paywall-no-charge">
             <MaterialCommunityIcons name="check-circle" size={16} color={colors.success} />
-            <Text className="text-sm font-semibold text-text">{t("Aucun paiement aujourd'hui")}</Text>
+            <Text className="text-subhead font-semibold text-text">{t("Aucun paiement aujourd'hui")}</Text>
           </View>
         ) : null}
         <PrimaryButton
@@ -874,14 +874,14 @@ export function PaywallView({
         />
         {storeUnavailable ? (
           <TouchableOpacity onPress={retryOffer} hitSlop={8} className="py-1">
-            <Text className="text-center text-sm font-semibold text-link">
+            <Text className="text-center text-subhead font-semibold text-link">
               {Platform.OS === "ios"
                 ? t("Les prix n'ont pas pu être chargés depuis l'App Store. Réessayer")
                 : t("Les prix n'ont pas pu être chargés depuis Google Play. Réessayer")}
             </Text>
           </TouchableOpacity>
         ) : (
-        <Text className="text-center text-xs leading-4 text-muted">
+        <Text className="text-center text-footnote leading-4 text-muted">
           {currentPeriod
             ? t("Le changement de formule passe par ton compte {v}, sans double paiement.", { v: Platform.OS === "ios" ? "Apple" : "Google Play" })
             : trialConfirmed
@@ -895,7 +895,7 @@ export function PaywallView({
           // rester visible à côté du CTA, sans rivaliser avec lui (cf. retour
           // produit du 2026-09-12).
           <TouchableOpacity onPress={skip} disabled={submitting} hitSlop={8} className="py-1" accessibilityRole="button" testID="paywall-free">
-            <Text className="text-center text-sm font-semibold text-text underline">{skipLabel}</Text>
+            <Text className="text-center text-subhead font-semibold text-text underline">{skipLabel}</Text>
           </TouchableOpacity>
         ) : null}
         {/* Liens exigés par Apple (règle 3.1.2) : restauration, conditions
@@ -904,15 +904,15 @@ export function PaywallView({
             44 pt malgré le texte en petit corps. */}
         <View className="flex-row flex-wrap justify-center gap-x-4 gap-y-1">
           <TouchableOpacity onPress={onRestore} disabled={restoring} hitSlop={12} accessibilityRole="button" testID="paywall-restore">
-            <Text className="text-xs font-semibold text-link">
+            <Text className="text-footnote font-semibold text-link">
               {restoring ? t("Restauration…") : t("Restaurer mes achats")}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => void openLegal("terms")} hitSlop={12} accessibilityRole="link" testID="paywall-terms">
-            <Text className="text-xs font-semibold text-link">{t("Conditions d'utilisation")}</Text>
+            <Text className="text-footnote font-semibold text-link">{t("Conditions d'utilisation")}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => void openLegal("privacy")} hitSlop={12} accessibilityRole="link" testID="paywall-privacy">
-            <Text className="text-xs font-semibold text-link">{t("Politique de confidentialité")}</Text>
+            <Text className="text-footnote font-semibold text-link">{t("Politique de confidentialité")}</Text>
           </TouchableOpacity>
         </View>
       </View>

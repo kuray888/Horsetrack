@@ -49,30 +49,30 @@ export function RideMonthStatsCard({ current, source }: { current: RideLike; sou
       <View className={`${CARD} gap-3`}>
         <View className="flex-row items-center gap-2">
           <MaterialCommunityIcons name="calendar-month-outline" size={20} color={colors.primary} />
-          <Text className="text-base font-semibold text-text">{t("Ce mois-ci")}</Text>
+          <Text className="text-body font-semibold text-text">{t("Ce mois-ci")}</Text>
         </View>
         <View className="flex-row justify-between">
           <View className="gap-1">
             <Text className="text-xl font-bold text-text">{show(String(stats.month.rides))}</Text>
-            <Text className="text-xs text-muted">{stats.month.rides > 1 ? t("sorties") : t("sortie")}</Text>
+            <Text className="text-footnote text-muted">{stats.month.rides > 1 ? t("sorties") : t("sortie")}</Text>
           </View>
           <View className="gap-1">
             <Text className="text-xl font-bold text-text">{show(formatDistance(stats.month.distanceMeters))}</Text>
-            <Text className="text-xs text-muted">{t("parcourus")}</Text>
+            <Text className="text-footnote text-muted">{t("parcourus")}</Text>
           </View>
           <View className="gap-1">
             <Text className="text-xl font-bold text-text">{show(hours(stats.month.seconds))}</Text>
-            <Text className="text-xs text-muted">{t("en selle")}</Text>
+            <Text className="text-footnote text-muted">{t("en selle")}</Text>
           </View>
         </View>
-        {premium && canter ? <Text className="text-sm text-text">{canter}</Text> : null}
+        {premium && canter ? <Text className="text-subhead text-text">{canter}</Text> : null}
         {premium && stats.distanceRecord ? (
           <View className="flex-row items-center gap-2">
             <MaterialCommunityIcons name="trophy-outline" size={16} color={colors.accent} />
-            <Text className="text-sm font-semibold text-text">{t("Record : ta plus longue sortie avec ce cheval")}</Text>
+            <Text className="text-subhead font-semibold text-text">{t("Record : ta plus longue sortie avec ce cheval")}</Text>
           </View>
         ) : null}
-        {!premium ? <Text className="text-sm text-muted">{t("Allures comparées au mois dernier et records")}</Text> : null}
+        {!premium ? <Text className="text-subhead text-muted">{t("Allures comparées au mois dernier et records")}</Text> : null}
       </View>
     </Locked>
   );

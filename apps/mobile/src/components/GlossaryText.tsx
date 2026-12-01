@@ -51,7 +51,7 @@ export function GlossaryText({ text, className }: Props) {
               hitSlop={6}
               className="rounded-full bg-highlight px-3 py-1"
             >
-              <Text className="text-xs font-semibold text-link">ℹ️ {term}</Text>
+              <Text className="text-footnote font-semibold text-link">ℹ️ {term}</Text>
             </Pressable>
           ))}
         </View>

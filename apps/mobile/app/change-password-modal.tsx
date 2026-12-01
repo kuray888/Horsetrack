@@ -191,7 +191,7 @@ export default function ChangePasswordModal() {
                   autoComplete="current-password"
                 />
               ) : (
-                <Text className="text-sm text-muted">
+                <Text className="text-subhead text-muted">
                   {t("Ton compte est connecté avec Apple — définis ci-dessous un mot de passe pour pouvoir aussi te connecter avec ton email.")}
                 </Text>
               )}
@@ -206,7 +206,7 @@ export default function ChangePasswordModal() {
                 autoComplete="new-password"
               />
               {passwordTooShort ? (
-                <Text className="-mt-3 text-xs text-danger">{t("Au moins {n} caractères.", { n: MIN_PASSWORD_LENGTH })}</Text>
+                <Text className="-mt-3 text-footnote text-danger">{t("Au moins {n} caractères.", { n: MIN_PASSWORD_LENGTH })}</Text>
               ) : null}
 
               <PasswordField
@@ -219,7 +219,7 @@ export default function ChangePasswordModal() {
                 autoComplete="new-password"
               />
               {mismatch ? (
-                <Text className="-mt-3 text-xs text-danger">{t("Les mots de passe ne correspondent pas.")}</Text>
+                <Text className="-mt-3 text-footnote text-danger">{t("Les mots de passe ne correspondent pas.")}</Text>
               ) : null}
 
               {hasPassword ? (
@@ -229,7 +229,7 @@ export default function ChangePasswordModal() {
                   hitSlop={8}
                   className="self-start"
                 >
-                  <Text className="text-sm font-semibold text-link">{t("Mot de passe oublié ?")}</Text>
+                  <Text className="text-subhead font-semibold text-link">{t("Mot de passe oublié ?")}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>

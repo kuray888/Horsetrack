@@ -61,8 +61,8 @@ export default function AppPaywall() {
     return (
       <SafeAreaView className="flex-1 justify-center gap-5 bg-background px-6" edges={["top", "bottom"]}>
         <View className="gap-2">
-          <Text className="text-2xl font-display tracking-tight text-text">{t("Tu as déjà Premium")}</Text>
-          <Text className="text-base text-muted">
+          <Text className="text-title2 font-display tracking-tight text-text">{t("Tu as déjà Premium")}</Text>
+          <Text className="text-body text-muted">
             {t("Ton accès Premium t'est offert par Horsetrack : toutes les fonctionnalités sont débloquées, sans aucun paiement.")}
           </Text>
         </View>

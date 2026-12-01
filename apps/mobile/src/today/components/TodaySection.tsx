@@ -50,7 +50,7 @@ export function TodaySection({
         {partnerToday ? (
           <View className="mt-1 flex-row items-center gap-2">
             <MaterialCommunityIcons name="account-heart-outline" size={15} color={colors.accent} />
-            <Text className="text-sm font-semibold text-link">{t("C'est le jour de {name}", { name: partnerToday })}</Text>
+            <Text className="text-subhead font-semibold text-link">{t("C'est le jour de {name}", { name: partnerToday })}</Text>
           </View>
         ) : null}
       </FadeInView>
@@ -63,7 +63,7 @@ export function TodaySection({
               {/* « Rien de prévu » n'est pas « tout est à jour » : on dit ce
                   qui attend quand même, plutôt que de laisser une carte vide
                   qui se lit comme un feu vert. */}
-              <Text className="text-sm leading-5 text-muted">
+              <Text className="text-subhead leading-5 text-muted">
                 {alerts.length > 0
                   ? t("{length} point{v} à surveiller plus bas{v2}.", { length: alerts.length, v: alerts.length > 1 ? "s" : "", v2: nextEvent ? t(", et {when} : {title}", { when: formatWhen(nextEvent.date).toLowerCase(), title: upcomingEventMeta(nextEvent).title }) : "" })
                   : nextEvent
@@ -77,7 +77,7 @@ export function TodaySection({
               className="flex-row items-center justify-center gap-2 rounded-card bg-primary p-4"
             >
               <MaterialCommunityIcons name="plus" size={18} color={colors.textOnPrimary} />
-              <Text className="text-base font-bold text-on-primary">{t("Planifier une séance")}</Text>
+              <Text className="text-body font-bold text-on-primary">{t("Planifier une séance")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               accessibilityRole="button"
@@ -86,7 +86,7 @@ export function TodaySection({
               className="flex-row items-center justify-center gap-2 rounded-card border border-primary/30 p-4"
             >
               <MaterialCommunityIcons name="play-circle-outline" size={18} color={colors.primary} />
-              <Text className="text-base font-bold text-primary">{t("Démarrer une séance en direct")}</Text>
+              <Text className="text-body font-bold text-primary">{t("Démarrer une séance en direct")}</Text>
             </TouchableOpacity>
           </View>
         ) : (

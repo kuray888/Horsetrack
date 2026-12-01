@@ -180,14 +180,12 @@ describe("système de design", () => {
     expect(total).toBeLessThanOrEqual(PLAFOND);
   });
 
-  it("typographie : les tailles hors échelle (12, 14, 16, 18, 24 px) ne peuvent que diminuer", () => {
-    // Échelle de l'app : text-caption 11, text-footnote 13, text-subhead 15,
-    // text-body 17, text-xl / text-title3 20, text-title1 28, text-large 34
-    // (cf. tailwind.config.js). Les tailles par défaut de Tailwind se
-    // migrent quand on retouche l'écran. Baisser ce plafond, ne jamais le monter.
-    const PLAFOND = 715;
-    const total = [...count(/\btext-(?:xs|sm|base|lg|2xl)\b/g).values()].reduce((a, b) => a + b, 0);
-    expect(total).toBeLessThanOrEqual(PLAFOND);
+  it("typographie : seulement les tailles de l'échelle (11, 13, 15, 17, 20, 24, 28, 34)", () => {
+    // text-caption 11, text-footnote 13, text-subhead 15, text-body 17,
+    // text-xl / text-title3 20, text-title2 24, text-title1 28, text-large 34
+    // (cf. tailwind.config.js). Les tailles par défaut de Tailwind (12, 14,
+    // 16, 18, 24) sont interdites.
+    expectWithin(count(/\btext-(?:xs|sm|base|lg|2xl)\b(?!-)/g), {});
   });
 
   it("typographie : plus de tailles en pixels arbitraires (text-[15px]…), les jetons de l'échelle", () => {

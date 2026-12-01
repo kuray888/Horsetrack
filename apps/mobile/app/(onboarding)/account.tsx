@@ -32,7 +32,7 @@ import { t } from "@/i18n";
 import { GOOGLE_AUTH_ENABLED, signInWithGoogle } from "@/lib/googleAuth";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 const RESEND_COOLDOWN_SECONDS = 30;
 
 export default function OnboardingAccount() {
@@ -381,27 +381,27 @@ export default function OnboardingAccount() {
       <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
         <View className="flex-1 gap-5 px-5 pt-8">
           <View className="gap-2">
-            <Text className="text-2xl font-display tracking-tight text-text">{t("Vérifie ton adresse e-mail")}</Text>
-            <Text className="text-base text-muted">
+            <Text className="text-title2 font-display tracking-tight text-text">{t("Vérifie ton adresse e-mail")}</Text>
+            <Text className="text-body text-muted">
               {t("Un e-mail de confirmation vient de t'être envoyé à")}{" "}
               <Text className="font-semibold text-text">{email.trim()}</Text>.
             </Text>
-            <Text className="text-base text-muted">
+            <Text className="text-body text-muted">
               {t("Vérifie ta boîte de réception (et tes spams) et clique sur le lien pour activer ton compte.")}
             </Text>
           </View>
 
           {notConfirmedYet ? (
             <View className="rounded-card border border-warning bg-highlight/40 p-4">
-              <Text className="text-sm font-semibold text-text">{t("Ton adresse e-mail n'est pas encore vérifiée.")}</Text>
-              <Text className="mt-1 text-sm text-muted">
+              <Text className="text-subhead font-semibold text-text">{t("Ton adresse e-mail n'est pas encore vérifiée.")}</Text>
+              <Text className="mt-1 text-subhead text-muted">
                 {t("Clique sur le lien reçu par e-mail, puis réessaie.")}
               </Text>
             </View>
           ) : null}
 
           {resendResult ? (
-            <Text className={`text-sm font-semibold ${resendResult.ok ? "text-success" : "text-danger"}`}>
+            <Text className={`text-subhead font-semibold ${resendResult.ok ? "text-success" : "text-danger"}`}>
               {resendResult.message}
             </Text>
           ) : null}
@@ -414,7 +414,7 @@ export default function OnboardingAccount() {
             onPress={checkEmailConfirmed}
           />
           <TouchableOpacity onPress={resendConfirmationEmail} disabled={resending || resendCooldown > 0} hitSlop={8}>
-            <Text className={`text-center text-sm font-semibold ${resending || resendCooldown > 0 ? "text-muted" : "text-link"}`}>
+            <Text className={`text-center text-subhead font-semibold ${resending || resendCooldown > 0 ? "text-muted" : "text-link"}`}>
               {resending
                 ? "Envoi..."
                 : resendCooldown > 0
@@ -423,10 +423,10 @@ export default function OnboardingAccount() {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={editEmail} hitSlop={8}>
-            <Text className="text-center text-sm font-semibold text-link">{t("Modifier mon adresse e-mail")}</Text>
+            <Text className="text-center text-subhead font-semibold text-link">{t("Modifier mon adresse e-mail")}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => router.replace("/(auth)/login")} hitSlop={8}>
-            <Text className="text-center text-sm font-semibold text-muted">{t("Retour à la connexion")}</Text>
+            <Text className="text-center text-subhead font-semibold text-muted">{t("Retour à la connexion")}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -445,10 +445,10 @@ export default function OnboardingAccount() {
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerClassName="gap-6 px-5 pt-8 pb-4" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View className="gap-2">
-            <Text className="text-2xl font-display tracking-tight text-text">
+            <Text className="text-title2 font-display tracking-tight text-text">
               {ownerDraft && draftName ? t("Sauvegarde l'écurie de {name}", { name: draftName }) : t("Crée ton compte Horsetrack")}
             </Text>
-            <Text className="text-base text-muted">
+            <Text className="text-body text-muted">
               {ownerDraft
                 ? t("Dernière étape : ton compte garde tout ce que tu viens de saisir, sur tous tes appareils.")
                 : flow === "invited"
@@ -517,7 +517,7 @@ export default function OnboardingAccount() {
             onPress={createAccount}
           />
           <TouchableOpacity testID="account-go-login" accessibilityRole="button" onPress={() => router.replace("/(auth)/login")} hitSlop={8} className="py-1">
-            <Text className="text-center text-sm font-semibold text-link">
+            <Text className="text-center text-subhead font-semibold text-link">
               {t("Déjà un compte ? Se connecter")}
             </Text>
           </TouchableOpacity>

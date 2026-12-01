@@ -58,7 +58,7 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
         selected ? "border-primary bg-highlight" : "border-border bg-surface"
       }`}
     >
-      <Text className={`text-sm font-semibold ${selected ? "text-primary" : "text-text"}`}>{label}</Text>
+      <Text className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -73,7 +73,7 @@ export function HorseNameBadge({ name }: { name: string }) {
   return (
     <View className="flex-row items-center gap-1 self-start rounded-full bg-highlight px-3 py-1">
       <MaterialCommunityIcons name="horse-variant" size={11} color={colors.primary} accessibilityElementsHidden />
-      <Text className="text-xs font-semibold text-primary">{name}</Text>
+      <Text className="text-footnote font-semibold text-primary">{name}</Text>
     </View>
   );
 }

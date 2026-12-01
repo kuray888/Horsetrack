@@ -31,8 +31,8 @@ export function HorseModuleCard({
     <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onPress} className={`${CARD} flex-row items-center gap-3`}>
       <IconChip name={icon} color={iconColor} size={44} />
       <View className="flex-1 gap-0.5">
-        <Text className="text-base font-bold text-text">{title}</Text>
-        <Text className="text-sm text-muted">{value}</Text>
+        <Text className="text-body font-bold text-text">{title}</Text>
+        <Text className="text-subhead text-muted">{value}</Text>
       </View>
       <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
     </TouchableOpacity>
@@ -71,7 +71,7 @@ export function HorseModuleTile({
       >
         <IconChip name={icon} color={iconColor} size={40} />
         <View className="gap-1">
-          <Text className="text-base font-bold text-text">{title}</Text>
+          <Text className="text-body font-bold text-text">{title}</Text>
           <Text className="text-footnote leading-4 text-muted" numberOfLines={2}>
             {value}
           </Text>

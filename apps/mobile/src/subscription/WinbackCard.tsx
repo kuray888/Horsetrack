@@ -103,13 +103,13 @@ export function WinbackCard() {
     <View className="gap-3 rounded-card bg-primary p-5">
       <View className="flex-row items-start gap-3">
         <View className="flex-1 gap-1">
-          <Text className="text-xs font-bold uppercase tracking-wide text-on-primary/80">{t("Offre de retour")}</Text>
+          <Text className="text-footnote font-bold uppercase tracking-wide text-on-primary/80">{t("Offre de retour")}</Text>
           <Text className="text-xl font-display text-on-primary">
             {offer.headline ? t("{headline} pour revenir sur Premium", { headline: offer.headline }) : t("Une offre pour revenir sur Premium")}
           </Text>
-          {offer.description ? <Text className="text-sm text-on-primary/85">{offer.description}</Text> : null}
+          {offer.description ? <Text className="text-subhead text-on-primary/85">{offer.description}</Text> : null}
           {expires ? (
-            <Text className="text-xs text-on-primary/70">{t("Jusqu'au ")}{formatFullDate(expires)}</Text>
+            <Text className="text-footnote text-on-primary/70">{t("Jusqu'au ")}{formatFullDate(expires)}</Text>
           ) : null}
         </View>
         <TouchableOpacity onPress={dismiss} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("Masquer l'offre")}>
@@ -123,9 +123,9 @@ export function WinbackCard() {
         accessibilityRole="button"
         className="items-center rounded-full bg-surface p-4"
       >
-        <Text className="text-base font-bold text-primary">{busy ? t("Vérification…") : t("En profiter")}</Text>
+        <Text className="text-body font-bold text-primary">{busy ? t("Vérification…") : t("En profiter")}</Text>
       </TouchableOpacity>
-      <Text className="text-center text-xs text-on-primary/70">
+      <Text className="text-center text-footnote text-on-primary/70">
         {Platform.OS === "android"
           ? t("Le prix et la durée s'affichent sur Google Play avant toute confirmation.")
           : t("Le prix et la durée s'affichent sur l'App Store avant toute confirmation.")}

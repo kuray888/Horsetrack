@@ -19,7 +19,7 @@ import { SubScreenHeader } from "@/components/SubScreenHeader";
 import { GroupLabel } from "@/components/SectionHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /**
  * Ration du cheval : repas par repas, foin, compléments, consignes. Partagée
@@ -43,7 +43,7 @@ export default function HorseFeedingScreen() {
       <Screen>
         <View className={`${CARD} items-center gap-2`}>
           <MaterialCommunityIcons name="horse-variant" size={28} color={colors.textMuted} />
-          <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+          <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
         </View>
       </Screen>
     );
@@ -89,7 +89,7 @@ export default function HorseFeedingScreen() {
             <View key={meal.id} className="gap-2">
               <View className="flex-row items-center gap-2">
                 <TextInput
-                  className="flex-1 text-base font-semibold text-text"
+                  className="flex-1 text-body font-semibold text-text"
                   value={meal.label}
                   onChangeText={(label) =>
                     update({ ...plan, meals: plan.meals.map((m, j) => (j === i ? { ...m, label } : m)) })
@@ -129,7 +129,7 @@ export default function HorseFeedingScreen() {
                 update({ ...plan, meals: [...plan.meals, { id: `m${Date.now().toString(36)}`, label: "", ration: "" }] })
               }
             >
-              <Text className="text-sm font-semibold text-link">{t("+ Ajouter un repas")}</Text>
+              <Text className="text-subhead font-semibold text-link">{t("+ Ajouter un repas")}</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -181,10 +181,10 @@ export default function HorseFeedingScreen() {
           )}
           {hasFeeding(plan) ? (
             <TouchableOpacity className="items-center p-2" accessibilityRole="button" onPress={handleShare}>
-              <Text className="text-sm font-semibold text-link">{t("Envoyer la ration par message")}</Text>
+              <Text className="text-subhead font-semibold text-link">{t("Envoyer la ration par message")}</Text>
             </TouchableOpacity>
           ) : null}
-          <Text className="text-center text-xs text-muted">
+          <Text className="text-center text-footnote text-muted">
             {t("Visible aussi par les personnes avec qui tu partages ce cheval.")}
           </Text>
         </View>

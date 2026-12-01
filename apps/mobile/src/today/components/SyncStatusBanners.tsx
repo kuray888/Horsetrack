@@ -38,7 +38,7 @@ export function SyncStatusBanners({
         <FadeInView delay={50}>
           <View className="flex-row items-center gap-3 rounded-card bg-danger/15 p-4">
             <MaterialCommunityIcons name="content-save-off-outline" size={18} color={colors.danger} />
-            <Text className="flex-1 text-sm text-text">
+            <Text className="flex-1 text-subhead text-text">
               {t("Tes dernières modifications n'ont pas pu être enregistrées sur cet appareil. Vérifie l'espace de stockage disponible.")}
             </Text>
           </View>
@@ -55,7 +55,7 @@ export function SyncStatusBanners({
         <FadeInView delay={55}>
           <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
             <MaterialCommunityIcons name="cloud-sync-outline" size={18} color={colors.warning} />
-            <Text className="flex-1 text-sm text-text">
+            <Text className="flex-1 text-subhead text-text">
               {pendingSync === 1
                 ? t("1 modification enregistrée sur cet appareil attend la sauvegarde en ligne.")
                 : t("{pendingSync} modifications enregistrées sur cet appareil attendent la sauvegarde en ligne.", { pendingSync: pendingSync })}
@@ -73,7 +73,7 @@ export function SyncStatusBanners({
         <FadeInView delay={56}>
           <View className="flex-row items-center gap-3 rounded-card bg-danger/15 p-4">
             <MaterialCommunityIcons name="cloud-alert-outline" size={18} color={colors.danger} />
-            <Text className="flex-1 text-sm text-text">
+            <Text className="flex-1 text-subhead text-text">
               {rejectedSync === 1
                 ? t("1 modification a été refusée par le serveur : elle n'est pas sauvegardée en ligne. Si ça persiste, contacte le support.")
                 : t("{rejectedSync} modifications ont été refusées par le serveur : elles ne sont pas sauvegardées en ligne. Si ça persiste, contacte le support.", { rejectedSync: rejectedSync })}
@@ -91,13 +91,13 @@ export function SyncStatusBanners({
         <FadeInView delay={60}>
           <View className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4">
             <MaterialCommunityIcons name="sync-alert" size={18} color={colors.primary} />
-            <Text className="flex-1 text-sm text-text">
+            <Text className="flex-1 text-subhead text-text">
               {conflictSync === 1
                 ? t("1 modification faite hors ligne a été remplacée par une version plus récente, faite sur un autre appareil.")
                 : t("{conflictSync} modifications faites hors ligne ont été remplacées par des versions plus récentes, faites sur un autre appareil.", { conflictSync: conflictSync })}
             </Text>
             <TouchableOpacity accessibilityRole="button" onPress={clearWriteConflicts} hitSlop={8}>
-              <Text className="text-sm font-bold text-primary">{t("OK")}</Text>
+              <Text className="text-subhead font-bold text-primary">{t("OK")}</Text>
             </TouchableOpacity>
           </View>
         </FadeInView>
@@ -133,7 +133,7 @@ function RetryButton({ tone, onRetry }: { tone: "warning" | "danger"; onRetry: (
       hitSlop={12}
       className="min-h-[44px] justify-center"
     >
-      <Text className={`text-sm font-bold ${tone === "warning" ? "text-warning" : "text-danger"}`}>
+      <Text className={`text-subhead font-bold ${tone === "warning" ? "text-warning" : "text-danger"}`}>
         {busy ? t("Un instant…") : t("Réessayer")}
       </Text>
     </TouchableOpacity>

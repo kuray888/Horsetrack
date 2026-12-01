@@ -15,7 +15,7 @@ export function AccentTitle({
   const at = accent ? title.indexOf(accent) : -1;
   return (
     <Text
-      className={`${size === "2xl" ? "text-2xl" : "text-title1"} font-display tracking-tight text-text`}
+      className={`${size === "2xl" ? "text-title2" : "text-title1"} font-display tracking-tight text-text`}
       accessibilityRole="header"
     >
       {at < 0 || !accent ? (

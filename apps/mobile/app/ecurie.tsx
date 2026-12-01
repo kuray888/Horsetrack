@@ -42,7 +42,7 @@ function StableScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <View className="flex-row items-center justify-between px-5 pt-2">
-        <Text className="text-2xl font-display tracking-tight text-text">{t("Vue écurie")}</Text>
+        <Text className="text-title2 font-display tracking-tight text-text">{t("Vue écurie")}</Text>
         <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
           <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} accessibilityElementsHidden />
         </TouchableOpacity>
@@ -52,7 +52,7 @@ function StableScreen() {
         <View className="flex-1 justify-center gap-4 px-6">
           <MaterialCommunityIcons name="view-dashboard-outline" size={40} color={colors.primary} />
           <Text className="text-xl font-display-bold text-text">{t("Toute ton écurie sur un écran")}</Text>
-          <Text className="text-base text-muted">
+          <Text className="text-body text-muted">
             {t("Soins en retard, prochaines échéances, séances de la semaine et dépenses du mois, pour chaque cheval. Inclus dans Écurie Pro.")}
           </Text>
           <PrimaryButton
@@ -72,7 +72,7 @@ function StableScreen() {
                 size={20}
                 color={overdueTotal > 0 ? colors.warning : colors.success}
               />
-              <Text className="flex-1 text-sm font-semibold text-text">
+              <Text className="flex-1 text-subhead font-semibold text-text">
                 {overdueTotal === 0
                   ? t("Aucun soin en retard dans l'écurie.")
                   : overdueTotal === 1
@@ -89,7 +89,7 @@ function StableScreen() {
               className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
             >
               <MaterialCommunityIcons name="calendar-week" size={20} color={colors.primary} />
-              <Text className="flex-1 text-sm font-semibold text-text">{t("Planning de la semaine : qui monte quoi, quand")}</Text>
+              <Text className="flex-1 text-subhead font-semibold text-text">{t("Planning de la semaine : qui monte quoi, quand")}</Text>
               <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
             </TouchableOpacity>
           </FadeInView>
@@ -101,7 +101,7 @@ function StableScreen() {
               className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
             >
               <MaterialCommunityIcons name="account-group-outline" size={20} color={colors.primary} />
-              <Text className="flex-1 text-sm font-semibold text-text">{t("Équipe : rôles, invitations, accès")}</Text>
+              <Text className="flex-1 text-subhead font-semibold text-text">{t("Équipe : rôles, invitations, accès")}</Text>
               <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
             </TouchableOpacity>
           </FadeInView>
@@ -113,7 +113,7 @@ function StableScreen() {
               className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
             >
               <MaterialCommunityIcons name="clipboard-check-outline" size={20} color={colors.primary} />
-              <Text className="flex-1 text-sm font-semibold text-text">{t("Tâches du jour : qui fait quoi")}</Text>
+              <Text className="flex-1 text-subhead font-semibold text-text">{t("Tâches du jour : qui fait quoi")}</Text>
               <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
             </TouchableOpacity>
           </FadeInView>
@@ -146,7 +146,7 @@ function StableRow({ row }: { row: StableHorseRow }) {
             <MaterialCommunityIcons name="horse-variant" size={20} color={colors.primary} />
           )}
         </View>
-        <Text className="flex-1 text-base font-bold text-text" numberOfLines={1}>
+        <Text className="flex-1 text-body font-bold text-text" numberOfLines={1}>
           {row.name}
         </Text>
         <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
@@ -155,7 +155,7 @@ function StableRow({ row }: { row: StableHorseRow }) {
       {row.overdue.map((a) => (
         <View key={a.id} className="flex-row items-center gap-2">
           <MaterialCommunityIcons name="alert-circle" size={16} color={colors.warning} />
-          <Text className="flex-1 text-sm font-semibold text-text">
+          <Text className="flex-1 text-subhead font-semibold text-text">
             {t("{care} en retard", { care: APPT_META[a.type].label })}
           </Text>
         </View>

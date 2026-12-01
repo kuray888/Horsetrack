@@ -21,7 +21,7 @@ import { ModalHeader } from "@/components/ModalHeader";
 import { useDiscardGuard } from "@/components/useDiscardGuard";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 type Draft = { id?: string; name: string; role: ContactRole; phone: string; email: string; notes: string; address: string };
 const EMPTY: Draft = { name: "", role: "veto", phone: "", email: "", notes: "", address: "" };
@@ -87,7 +87,7 @@ export default function ContactsScreen() {
       {draft ? (
         <FadeInView>
           <View className={`${CARD} gap-4`}>
-            <Text className="text-sm font-bold uppercase tracking-wide text-link">
+            <Text className="text-subhead font-bold uppercase tracking-wide text-link">
               {draft.id ? t("Modifier le contact") : t("Nouveau contact")}
             </Text>
             <Field label={t("Métier")}>
@@ -155,7 +155,7 @@ export default function ContactsScreen() {
             <PrimaryButton label={t("Enregistrer")} onPress={handleSave} disabled={!draft.name.trim()} />
             <View className="flex-row justify-center gap-6">
               <TouchableOpacity accessibilityRole="button" onPress={() => setDraft(null)}>
-                <Text className="text-sm font-semibold text-muted">{t("Annuler")}</Text>
+                <Text className="text-subhead font-semibold text-muted">{t("Annuler")}</Text>
               </TouchableOpacity>
               {draft.id ? (
                 <TouchableOpacity
@@ -165,7 +165,7 @@ export default function ContactsScreen() {
                     if (c) confirmDelete(c);
                   }}
                 >
-                  <Text className="text-sm font-semibold text-danger">{t("Supprimer")}</Text>
+                  <Text className="text-subhead font-semibold text-danger">{t("Supprimer")}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -181,13 +181,13 @@ export default function ContactsScreen() {
             <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
               <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
             </View>
-            <Text className="text-base font-semibold text-primary">{t("Ajouter un contact")}</Text>
+            <Text className="text-body font-semibold text-primary">{t("Ajouter un contact")}</Text>
           </TouchableOpacity>
         </FadeInView>
       )}
 
       {sorted.length === 0 && !draft ? (
-        <Text className="text-center text-sm text-muted">
+        <Text className="text-center text-subhead text-muted">
           {t("Ajoute ton véto et ton maréchal : tes rendez-vous proposeront de les appeler d'un toucher.")}
         </Text>
       ) : null}
@@ -210,8 +210,8 @@ export default function ContactsScreen() {
                   <MaterialCommunityIcons name={meta.icon} size={20} color={colors.primary} />
                 </View>
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-base font-semibold text-text">{c.name}</Text>
-                  <Text className="text-xs text-muted">
+                  <Text className="text-body font-semibold text-text">{c.name}</Text>
+                  <Text className="text-footnote text-muted">
                     {meta.label}
                     {c.notes ? ` · ${c.notes}` : ""}
                   </Text>
@@ -235,7 +235,7 @@ export default function ContactsScreen() {
                       onPress={() => void Linking.openURL(tel)}
                     >
                       <MaterialCommunityIcons name="phone" size={16} color={colors.textOnPrimary} />
-                      <Text className="text-sm font-bold text-on-primary">{t("Appeler")}</Text>
+                      <Text className="text-subhead font-bold text-on-primary">{t("Appeler")}</Text>
                     </TouchableOpacity>
                   ) : null}
                   {route ? (
@@ -250,7 +250,7 @@ export default function ContactsScreen() {
                       }}
                     >
                       <MaterialCommunityIcons name="map-marker-outline" size={16} color={colors.text} />
-                      <Text className="text-sm font-semibold text-text">{t("Itinéraire")}</Text>
+                      <Text className="text-subhead font-semibold text-text">{t("Itinéraire")}</Text>
                     </TouchableOpacity>
                   ) : null}
                   {c.email ? (
@@ -261,7 +261,7 @@ export default function ContactsScreen() {
                       onPress={() => void Linking.openURL(`mailto:${encodeURIComponent(c.email)}`)}
                     >
                       <MaterialCommunityIcons name="email-outline" size={16} color={colors.text} />
-                      <Text className="text-sm font-semibold text-text">{t("Email")}</Text>
+                      <Text className="text-subhead font-semibold text-text">{t("Email")}</Text>
                     </TouchableOpacity>
                   ) : null}
                 </View>

@@ -21,7 +21,7 @@ function HorseLimitReached({ limit }: { limit: number }) {
           <MaterialCommunityIcons name="lock-outline" size={28} color={colors.primary} />
         </View>
         <Text className="text-center text-xl font-bold text-text">{t("Toute ton écurie, au même endroit")}</Text>
-        <Text className="text-center text-sm text-muted">
+        <Text className="text-center text-subhead text-muted">
           {limit > 1
             ? t("La version gratuite suit {n} chevaux. Avec Premium, ajoute autant de chevaux que tu veux, chacun avec son planning, sa santé et son budget.", { n: limit })
             : t("La version gratuite suit 1 cheval. Avec Premium, ajoute autant de chevaux que tu veux, chacun avec son planning, sa santé et son budget.")}
@@ -31,10 +31,10 @@ function HorseLimitReached({ limit }: { limit: number }) {
           onPress={() => openPaywall("horses", { feature: "add_horse_limit" })}
           className="rounded-full bg-primary px-6 py-3"
         >
-          <Text className="text-sm font-bold text-on-primary">{t("Découvrir Premium")}</Text>
+          <Text className="text-subhead font-bold text-on-primary">{t("Découvrir Premium")}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => router.back()} hitSlop={12}>
-          <Text className="text-sm font-semibold text-muted">{t("Retour")}</Text>
+          <Text className="text-subhead font-semibold text-muted">{t("Retour")}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

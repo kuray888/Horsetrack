@@ -18,7 +18,7 @@ export function GoogleSignInButton({ onPress, disabled }: { onPress: () => void;
       style={{ opacity: disabled ? 0.6 : 1 }}
     >
       <MaterialCommunityIcons name="google" size={20} color={colors.text} />
-      <Text className="text-base font-semibold text-text">{t("Continuer avec Google")}</Text>
+      <Text className="text-body font-semibold text-text">{t("Continuer avec Google")}</Text>
     </TouchableOpacity>
   );
 }

@@ -60,7 +60,7 @@ export function BudgetExportCard({ horseName, expenses }: { horseName: string; e
   return (
     <Locked message={t("Exporte tes dépenses de l'année en PDF ou en tableur")} placement="budget" feature="budget_export">
       <View className="gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
-        <Text className="text-base font-semibold text-text">{t("Exporter les dépenses")}</Text>
+        <Text className="text-body font-semibold text-text">{t("Exporter les dépenses")}</Text>
         <View className="flex-row items-center justify-between">
           <TouchableOpacity
             onPress={() => step(1)}
@@ -72,7 +72,7 @@ export function BudgetExportCard({ horseName, expenses }: { horseName: string; e
           >
             <MaterialCommunityIcons name="chevron-left" size={22} color={colors.text} />
           </TouchableOpacity>
-          <Text className="text-base font-semibold text-text">{t("{year} · {count} dépense(s)", { year, count })}</Text>
+          <Text className="text-body font-semibold text-text">{t("{year} · {count} dépense(s)", { year, count })}</Text>
           <TouchableOpacity
             onPress={() => step(-1)}
             disabled={index <= 0}

@@ -89,7 +89,7 @@ export default function SessionNoteModal() {
         <FadeInView>
           <View className={`${CARD} items-center gap-2`}>
             <MaterialCommunityIcons name="notebook-outline" size={28} color={colors.textMuted} />
-            <Text className="text-sm text-muted">{t("Cette séance est introuvable.")}</Text>
+            <Text className="text-subhead text-muted">{t("Cette séance est introuvable.")}</Text>
           </View>
         </FadeInView>
       </Screen>
@@ -109,8 +109,8 @@ export default function SessionNoteModal() {
       <Screen>
         <FadeInView>
           <View className="gap-1">
-            <Text className="text-2xl font-display tracking-tight text-text">{t("Un mot sur cette séance ?")}</Text>
-            <Text className="text-sm text-muted">
+            <Text className="text-title2 font-display tracking-tight text-text">{t("Un mot sur cette séance ?")}</Text>
+            <Text className="text-subhead text-muted">
               {t("Ce que tu écris ici rejoint le journal de ")}{horse?.name ?? t("ton cheval")}.
             </Text>
           </View>
@@ -125,7 +125,7 @@ export default function SessionNoteModal() {
             </View>
             <View className="flex-1 gap-0.5">
               <Text className="text-subhead font-semibold text-text">{title}</Text>
-              <Text className="text-sm text-muted">
+              <Text className="text-subhead text-muted">
                 {formatDate(session.date)}
                 {session.time ? ` · ${session.time}` : ""}
                 {session.durationMinutes ? ` · ${formatDuration(session.durationMinutes)}` : ""}

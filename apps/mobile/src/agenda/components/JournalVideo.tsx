@@ -30,7 +30,7 @@ export function JournalVideo({ uri, height }: { uri: string; height: number }) {
   if (!mod) {
     return (
       <View className="items-center justify-center rounded-card bg-border/40" style={{ height }}>
-        <Text className="text-sm text-muted">{t("Vidéo lisible après la mise à jour de l'app.")}</Text>
+        <Text className="text-subhead text-muted">{t("Vidéo lisible après la mise à jour de l'app.")}</Text>
       </View>
     );
   }

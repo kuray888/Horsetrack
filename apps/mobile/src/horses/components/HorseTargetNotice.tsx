@@ -31,7 +31,7 @@ export function HorseTargetNotice({ horseName }: { horseName: string | null | un
       accessibilityLabel={t("Entrée pour {horseName}", { horseName: horseName })}
     >
       <MaterialCommunityIcons name="horse-variant" size={14} color={colors.primary} accessibilityElementsHidden />
-      <Text className="text-xs font-semibold text-primary">{t("Pour ")}{horseName}</Text>
+      <Text className="text-footnote font-semibold text-primary">{t("Pour ")}{horseName}</Text>
     </View>
   );
 }

@@ -23,7 +23,7 @@ import { pickAndPersistVideo } from "@/lib/imagePicker";
 import { JournalVideo } from "@/agenda/components/JournalVideo";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Formulaire de journal (création/édition) d'AgendaScreen — JSX extrait tel
  * quel (cf. plan Phase 3 Étape 1), aucun changement de comportement. */
@@ -77,7 +77,7 @@ export function JournalForm({
 
   return (
     <View className={`${CARD} gap-3`}>
-      <Text className="text-sm font-bold uppercase tracking-wide text-link">
+      <Text className="text-subhead font-bold uppercase tracking-wide text-link">
         {editingJournalId ? t("Modifier l'entrée de journal") : t("Nouvelle entrée de journal")}
       </Text>
       <HorseTargetNotice horseName={targetHorseName} />
@@ -107,7 +107,7 @@ export function JournalForm({
               style={{ width: "100%", height: 160, borderRadius: 20 }}
               contentFit="cover"
             />
-            <Text className="text-center text-sm font-semibold text-link">{t("Changer la photo")}</Text>
+            <Text className="text-center text-subhead font-semibold text-link">{t("Changer la photo")}</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -116,7 +116,7 @@ export function JournalForm({
             className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-4"
           >
             <MaterialCommunityIcons name="image-outline" size={17} color={colors.textMuted} />
-            <Text className="text-sm font-semibold text-muted">{t("Ajouter une photo du jour")}</Text>
+            <Text className="text-subhead font-semibold text-muted">{t("Ajouter une photo du jour")}</Text>
           </TouchableOpacity>
         )}
       </Locked>
@@ -132,10 +132,10 @@ export function JournalForm({
                   if (uri) setForm((f) => ({ ...f, videoUri: uri }));
                 }}
               >
-                <Text className="text-sm font-semibold text-link">{t("Changer la vidéo")}</Text>
+                <Text className="text-subhead font-semibold text-link">{t("Changer la vidéo")}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button" onPress={() => setForm((f) => ({ ...f, videoUri: null }))}>
-                <Text className="text-sm font-semibold text-danger">{t("Retirer la vidéo")}</Text>
+                <Text className="text-subhead font-semibold text-danger">{t("Retirer la vidéo")}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -150,12 +150,12 @@ export function JournalForm({
             className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-4"
           >
             <MaterialCommunityIcons name="video-outline" size={17} color={colors.textMuted} />
-            <Text className="text-sm font-semibold text-muted">{t("Ajouter une vidéo (1 min)")}</Text>
+            <Text className="text-subhead font-semibold text-muted">{t("Ajouter une vidéo (1 min)")}</Text>
           </TouchableOpacity>
         )}
       </Locked>
       <View className="gap-2">
-        <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Notes (optionnel)")}</Text>
+        <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">{t("Notes (optionnel)")}</Text>
         <TextInput
           className={INPUT}
           placeholder={t("Ex : très bonne séance, cheval détendu")}
@@ -170,7 +170,7 @@ export function JournalForm({
           animateNextLayout();
           onCancel();
         }} className="flex-1 items-center rounded-full border border-border p-4">
-          <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+          <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
         <View className="flex-1">
           <PrimaryButton

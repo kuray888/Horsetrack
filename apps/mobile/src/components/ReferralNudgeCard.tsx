@@ -52,8 +52,8 @@ export function ReferralNudgeCard() {
         <View className="flex-row items-start gap-3">
           <MaterialCommunityIcons name="gift-outline" size={22} color={colors.primary} accessibilityElementsHidden />
           <View className="flex-1 gap-1">
-            <Text className="text-base font-bold text-text">{t("Un ami cavalier aimerait Horsetrack ?")}</Text>
-            <Text className="text-sm text-muted">{t("Partage ton code : quand il s'abonne, tu gagnes un mois de Premium.")}</Text>
+            <Text className="text-body font-bold text-text">{t("Un ami cavalier aimerait Horsetrack ?")}</Text>
+            <Text className="text-subhead text-muted">{t("Partage ton code : quand il s'abonne, tu gagnes un mois de Premium.")}</Text>
           </View>
           <TouchableOpacity onPress={() => close("dismissed")} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
             <MaterialCommunityIcons name="close" size={18} color={colors.textMuted} accessibilityElementsHidden />
@@ -69,7 +69,7 @@ export function ReferralNudgeCard() {
           accessibilityRole="button"
           className="self-start rounded-full bg-primary px-5 py-2"
         >
-          <Text className="text-sm font-bold text-on-primary">{t("Parrainer un ami")}</Text>
+          <Text className="text-subhead font-bold text-on-primary">{t("Parrainer un ami")}</Text>
         </TouchableOpacity>
       </View>
     </FadeInView>

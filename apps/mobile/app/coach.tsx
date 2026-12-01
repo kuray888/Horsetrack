@@ -28,7 +28,7 @@ import { ModalHeader } from "@/components/ModalHeader";
 import { ListSkeleton, Skeleton } from "@/components/Skeleton";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 const EXAMPLES = [
   t("C'est quand le prochain vermifuge ?"),
@@ -191,7 +191,7 @@ export default function CoachScreen() {
       ) : gate === "locked" ? (
         <FadeInView delay={40}>
           <View className={`${CARD} gap-3`}>
-            <Text className="text-base text-text">
+            <Text className="text-body text-text">
               {status?.freeQuestionsLeft === 0
                 ? t("Tu as utilisé tes questions offertes. Avec Premium, pose-en jusqu'à 30 par mois et reçois chaque mois un résumé de votre travail.")
                 : t("Pose une question sur ton cheval, et reçois chaque mois un résumé de votre travail. Réservé à Premium.")}

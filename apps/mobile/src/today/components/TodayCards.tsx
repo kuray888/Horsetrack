@@ -53,7 +53,7 @@ export function DailyTipCard({ discipline }: { discipline: Discipline | null }) 
           <MaterialCommunityIcons name="lightbulb-on-outline" size={20} color={colors.primary} />
         </View>
         <View className="flex-1 gap-0.5">
-          <Text className="text-sm font-bold uppercase tracking-wide text-primary">{t("Conseil du jour")}</Text>
+          <Text className="text-subhead font-bold uppercase tracking-wide text-primary">{t("Conseil du jour")}</Text>
           <Text className="text-subhead leading-5 text-text">{dailyTip(new Date(), discipline)}</Text>
         </View>
       </View>
@@ -89,7 +89,7 @@ export function WeatherWarningBanner({
           color={colors.warning}
           accessibilityElementsHidden
         />
-        <Text className="flex-1 text-sm text-text">
+        <Text className="flex-1 text-subhead text-text">
           {t("Séance {when} — {message}.", { when: formatWhen(warning.date).toLowerCase(), message: warning.message })}
         </Text>
         <MaterialCommunityIcons name="chevron-right" size={16} color={colors.textMuted} />
@@ -119,11 +119,11 @@ export function NotificationPrompt({
       {state === "denied" ? (
         <View className={`${CARD} flex-row items-center gap-3`}>
           <MaterialCommunityIcons name="bell-off-outline" size={20} color={colors.textMuted} />
-          <Text className="flex-1 text-sm text-muted">
+          <Text className="flex-1 text-subhead text-muted">
             {t("Notifications désactivées : tes rappels et ton bilan du dimanche ne s'afficheront pas sur ton téléphone.")}
           </Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => Linking.openSettings().catch(() => {})} activeOpacity={0.7} hitSlop={8}>
-            <Text className="text-sm font-bold text-link">{t("Réglages")}</Text>
+            <Text className="text-subhead font-bold text-link">{t("Réglages")}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -133,7 +133,7 @@ export function NotificationPrompt({
           </View>
           <View className="flex-1 gap-0.5">
             <Text className="text-subhead font-bold text-text">{t("Ne rate rien pour ")}{horseName ?? t("ton cheval")}</Text>
-            <Text className="text-sm text-muted">{t("Ton bilan du dimanche et tes rappels avant chaque soin.")}</Text>
+            <Text className="text-subhead text-muted">{t("Ton bilan du dimanche et tes rappels avant chaque soin.")}</Text>
           </View>
           <TouchableOpacity accessibilityRole="button"
             onPress={() =>
@@ -144,7 +144,7 @@ export function NotificationPrompt({
             activeOpacity={0.85}
             className="rounded-full bg-primary px-4 py-2"
           >
-            <Text className="text-sm font-bold text-on-primary">{t("Activer")}</Text>
+            <Text className="text-subhead font-bold text-on-primary">{t("Activer")}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -161,7 +161,7 @@ export function AlertsCard({ alerts }: { alerts: HorseAlert[] }) {
       <View className={`${CARD} gap-2`}>
         <View className="flex-row items-center gap-2">
           <MaterialCommunityIcons name="bell-alert-outline" size={16} color={colors.warning} />
-          <Text className="text-xs font-bold uppercase tracking-wide text-warning">{t("À surveiller")}</Text>
+          <Text className="text-footnote font-bold uppercase tracking-wide text-warning">{t("À surveiller")}</Text>
         </View>
         {alerts.map((alert) => (
           <TouchableOpacity accessibilityRole="button"
@@ -184,7 +184,7 @@ export function AlertsCard({ alerts }: { alerts: HorseAlert[] }) {
               size={15}
               color={alert.kind === "concours" ? colors.accent : colors.warning}
             />
-            <Text className="flex-1 text-sm text-text">
+            <Text className="flex-1 text-subhead text-text">
               <Text className="font-semibold">{alert.horseName}</Text> · {alert.message}
             </Text>
             <MaterialCommunityIcons name="chevron-right" size={16} color={colors.textMuted} />
@@ -221,9 +221,9 @@ export function UpcomingCard({ events }: { events: UnifiedEvent[] }) {
                 </View>
                 <View className="flex-1 gap-0.5">
                   <Text className="text-subhead font-semibold text-text">{meta.title}</Text>
-                  <Text className="text-sm text-muted">{when}</Text>
+                  <Text className="text-subhead text-muted">{when}</Text>
                 </View>
-                <Text className={`text-xs font-bold ${meta.tag}`}>{meta.label}</Text>
+                <Text className={`text-footnote font-bold ${meta.tag}`}>{meta.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -265,7 +265,7 @@ export function WeekRecapCard({
           </Text>
         </CircularProgress>
         <View className="flex-1 gap-0.5">
-          <Text className="text-xs font-bold uppercase tracking-wide text-muted">{t("Cette semaine")}</Text>
+          <Text className="text-footnote font-bold uppercase tracking-wide text-muted">{t("Cette semaine")}</Text>
           <Text className="text-footnote leading-[17px] text-text">{weeklyRecapMessage(done, total)}</Text>
           {streak >= 2 ? (
             <View className="flex-row items-center gap-1">

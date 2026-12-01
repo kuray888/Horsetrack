@@ -58,7 +58,7 @@ import { t } from "@/i18n";
 import { RideShareBlock } from "@/rides/components/RideShareBlock";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Activités proposées au départ : le repos ne s'enregistre pas en direct. */
 const RIDE_ACTIVITIES: ActivityType[] = ["balade", "dressage", "plat", "cso", "barres_au_sol", "cross", "endurance", "trec", "longe", "travail_a_pied"];
@@ -208,7 +208,7 @@ function RideSetupView({ sessionId, horseIdParam }: { sessionId: string | null; 
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1 gap-1">
             <AccentTitle title={t("Séance en direct")} accent={t("direct")} size="2xl" />
-            <Text className="text-sm text-muted">
+            <Text className="text-subhead text-muted">
               {t("Chrono, distance et allures, même écran verrouillé. La séance s'ajoute à ton planning.")}
             </Text>
           </View>
@@ -238,8 +238,8 @@ function RideSetupView({ sessionId, horseIdParam }: { sessionId: string | null; 
           </Field>
           <View className="flex-row items-center gap-3">
             <View className="flex-1 gap-0.5">
-              <Text className="text-base font-semibold text-text">{t("Suivre le parcours (GPS)")}</Text>
-              <Text className="text-xs text-muted">{t("Distance, vitesse, allures et tracé. À couper en manège couvert.")}</Text>
+              <Text className="text-body font-semibold text-text">{t("Suivre le parcours (GPS)")}</Text>
+              <Text className="text-footnote text-muted">{t("Distance, vitesse, allures et tracé. À couper en manège couvert.")}</Text>
             </View>
             <Switch
               value={gps}
@@ -355,7 +355,7 @@ function RideLiveView({ draft }: { draft: RideDraft }) {
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("Réduire")} onPress={() => closeRide()} hitSlop={10}>
           <MaterialCommunityIcons name="chevron-down" size={28} color={colors.textMuted} />
         </TouchableOpacity>
-        <Text className="text-sm font-semibold text-muted">
+        <Text className="text-subhead font-semibold text-muted">
           {ACTIVITY_META[draft.activityType].label}
           {horse ? ` · ${horse.name}` : ""}
         </Text>
@@ -364,8 +364,8 @@ function RideLiveView({ draft }: { draft: RideDraft }) {
 
       {safety.checkStartedAt !== null ? (
         <View className="gap-3 rounded-card border border-warning bg-warning/15 p-4" accessibilityLiveRegion="assertive">
-          <Text className="text-base font-bold text-text">{t("Tout va bien ?")}</Text>
-          <Text className="text-sm text-text">
+          <Text className="text-body font-bold text-text">{t("Tout va bien ?")}</Text>
+          <Text className="text-subhead text-text">
             {t("Tu n'as pas bougé depuis 5 minutes. Sans réponse, tes proches seront prévenus dans 2 minutes.")}
           </Text>
           <TouchableOpacity
@@ -382,7 +382,7 @@ function RideLiveView({ draft }: { draft: RideDraft }) {
         <Text className="text-6xl font-display-bold text-text" style={{ fontVariant: ["tabular-nums"] }}>
           {formatClock(elapsed)}
         </Text>
-        <Text className="text-sm font-semibold text-muted">
+        <Text className="text-subhead font-semibold text-muted">
           {paused ? t("En pause") : draft.gps ? (gait ? t("{v} (estimé)", { v: GAIT_LABEL[gait] }) : t("Recherche du GPS…")) : t("Chrono seul")}
         </Text>
       </View>
@@ -427,7 +427,7 @@ function RideLiveView({ draft }: { draft: RideDraft }) {
             color={safety.alertSent ? colors.danger : colors.success}
           />
           <View className="flex-1">
-            <Text className="text-sm font-semibold text-text">
+            <Text className="text-subhead font-semibold text-text">
               {safety.alertSent ? t("Tes proches ont été alertés") : t("Tes proches suivent ta position")}
             </Text>
             <TouchableOpacity
@@ -512,7 +512,7 @@ function RideSummaryView({ draft, endedAt }: { draft: RideDraft; endedAt: number
       <FadeInView>
         <View className="gap-1">
           <AccentTitle title={t("Bravo !")} accent={t("Bravo")} size="2xl" />
-          <Text className="text-sm text-muted">
+          <Text className="text-subhead text-muted">
             {ACTIVITY_META[draft.activityType].label}
             {horse ? t(" avec {name}", { name: horse.name }) : ""}
           </Text>
@@ -531,7 +531,7 @@ function RideSummaryView({ draft, endedAt }: { draft: RideDraft; endedAt: number
               <GaitBreakdown
                 seconds={{ walk: ride.walkSeconds, trot: ride.trotSeconds, canter: ride.canterSeconds, halt: ride.haltSeconds }}
               />
-              <Text className="text-xs text-muted">{t("Allures estimées d'après la vitesse.")}</Text>
+              <Text className="text-footnote text-muted">{t("Allures estimées d'après la vitesse.")}</Text>
             </>
           ) : null}
         </View>
@@ -582,10 +582,10 @@ function RideSummaryView({ draft, endedAt }: { draft: RideDraft; endedAt: number
             accessibilityRole="button"
             accessibilityState={{ disabled: saving }}
           >
-            <Text className="text-lg font-bold text-on-primary">{t("Enregistrer la séance")}</Text>
+            <Text className="text-body font-bold text-on-primary">{t("Enregistrer la séance")}</Text>
           </TouchableOpacity>
           <TouchableOpacity className="items-center p-3" onPress={handleDiscard} accessibilityRole="button">
-            <Text className="text-sm font-semibold text-danger">{t("Supprimer")}</Text>
+            <Text className="text-subhead font-semibold text-danger">{t("Supprimer")}</Text>
           </TouchableOpacity>
         </View>
       </FadeInView>
@@ -596,7 +596,7 @@ function RideSummaryView({ draft, endedAt }: { draft: RideDraft; endedAt: number
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View className="items-center gap-1" accessible accessibilityLabel={`${label} ${value}`}>
-      <Text className="text-xs font-bold uppercase tracking-wide text-muted">{label}</Text>
+      <Text className="text-footnote font-bold uppercase tracking-wide text-muted">{label}</Text>
       <Text className="text-xl font-bold text-text">{value}</Text>
     </View>
   );

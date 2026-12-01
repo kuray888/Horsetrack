@@ -32,7 +32,7 @@ export function SectionHeader({
             hitSlop={12}
             className="min-h-[44px] justify-center"
           >
-            <Text className="text-sm font-semibold text-link">{action.label}</Text>
+            <Text className="text-subhead font-semibold text-link">{action.label}</Text>
           </TouchableOpacity>
         ) : null}
       </View>

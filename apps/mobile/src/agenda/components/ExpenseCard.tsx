@@ -39,12 +39,12 @@ export function ExpenseCard({
           <MaterialCommunityIcons name={meta.icon.name} size={20} color={meta.icon.color} />
         </View>
         <View className="flex-1 gap-0.5">
-          <Text className="text-base font-bold text-text">{meta.label}</Text>
-          <Text className="text-sm text-muted">{formatDate(expense.date)}</Text>
+          <Text className="text-body font-bold text-text">{meta.label}</Text>
+          <Text className="text-subhead text-muted">{formatDate(expense.date)}</Text>
         </View>
         <View className="items-end gap-0.5">
-          <Text className="text-base font-extrabold text-text">{formatAmount(expense.amount, expense.currency)}</Text>
-          <Text className={`text-xs font-semibold ${expense.isPaid ? "text-success" : "text-muted"}`}>
+          <Text className="text-body font-extrabold text-text">{formatAmount(expense.amount, expense.currency)}</Text>
+          <Text className={`text-footnote font-semibold ${expense.isPaid ? "text-success" : "text-muted"}`}>
             {expense.isPaid ? t("Payé") : t("À régler")}
           </Text>
         </View>
@@ -52,11 +52,11 @@ export function ExpenseCard({
 
       {expanded ? (
         <View className="mt-4 gap-2 border-t border-border pt-4">
-          {expense.notes ? <Text className="text-sm text-muted">{expense.notes}</Text> : null}
+          {expense.notes ? <Text className="text-subhead text-muted">{expense.notes}</Text> : null}
           {linkedAppointment ? (
             <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="link-variant" size={15} color={colors.textMuted} />
-              <Text className="text-sm text-text">
+              <Text className="text-subhead text-text">
                 {t("Lié à ")}{linkedAppointment.title} ({formatDate(linkedAppointment.date)})
               </Text>
             </View>
@@ -66,29 +66,29 @@ export function ExpenseCard({
               <View className="flex-row items-center justify-between gap-2">
                 <View className="flex-1 flex-row items-center gap-2">
                   <MaterialCommunityIcons name="receipt" size={15} color={colors.textMuted} />
-                  <Text className="text-sm text-text">{t("Reçu : ")}{linkedDocument.name}</Text>
+                  <Text className="text-subhead text-text">{t("Reçu : ")}{linkedDocument.name}</Text>
                 </View>
                 <TouchableOpacity onPress={onRemoveReceipt} hitSlop={8} activeOpacity={0.7}>
-                  <Text className="text-sm font-semibold text-danger">{t("Retirer")}</Text>
+                  <Text className="text-subhead font-semibold text-danger">{t("Retirer")}</Text>
                 </TouchableOpacity>
               </View>
             ) : (
               <View className="flex-row items-center gap-2">
                 <MaterialCommunityIcons name="lock-outline" size={15} color={colors.textMuted} />
-                <Text className="text-sm text-muted">{t("Reçu non disponible")}</Text>
+                <Text className="text-subhead text-muted">{t("Reçu non disponible")}</Text>
               </View>
             )
           ) : (
             <Locked message={t("Joins la facture à cette dépense pour la retrouver en deux secondes")} placement="vault" feature="expense_invoice">
               <TouchableOpacity onPress={onAttachReceipt} activeOpacity={0.7} className="flex-row items-center gap-2">
                 <MaterialCommunityIcons name="paperclip" size={15} color={colors.accent} />
-                <Text className="text-sm font-semibold text-link">{t("Joindre une facture")}</Text>
+                <Text className="text-subhead font-semibold text-link">{t("Joindre une facture")}</Text>
               </TouchableOpacity>
             </Locked>
           )}
           <Locked message={t("Suis ce qui est payé et ce qui reste à régler")} placement="budget" feature="expense_paid_status">
             <TouchableOpacity onPress={onTogglePaid} activeOpacity={0.7} className="mt-1">
-              <Text className="text-sm font-semibold text-link">
+              <Text className="text-subhead font-semibold text-link">
                 {expense.isPaid ? t("Marquer à régler") : t("Marquer payée")}
               </Text>
             </TouchableOpacity>
@@ -101,10 +101,10 @@ export function ExpenseCard({
               }}
               activeOpacity={0.7}
             >
-              <Text className="text-sm font-semibold text-link">{t("Modifier")}</Text>
+              <Text className="text-subhead font-semibold text-link">{t("Modifier")}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={onDelete} activeOpacity={0.7}>
-              <Text className="text-sm font-semibold text-danger">{t("Supprimer cette dépense")}</Text>
+              <Text className="text-subhead font-semibold text-danger">{t("Supprimer cette dépense")}</Text>
             </TouchableOpacity>
           </View>
         </View>

@@ -275,11 +275,11 @@ function ChevauxScreen() {
         <FadeInView delay={20}>
           <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
             <MaterialCommunityIcons name="cloud-off-outline" size={18} color={colors.warning} />
-            <Text className="flex-1 text-sm text-text">
+            <Text className="flex-1 text-subhead text-text">
               {t("Certaines modifications ne sont pas encore synchronisées.")}
             </Text>
             <TouchableOpacity accessibilityRole="button" onPress={() => { hapticTap(); onRefresh(); }} hitSlop={8}>
-              <Text className="text-sm font-bold text-warning">{t("Réessayer")}</Text>
+              <Text className="text-subhead font-bold text-warning">{t("Réessayer")}</Text>
             </TouchableOpacity>
           </View>
         </FadeInView>
@@ -300,7 +300,7 @@ function ChevauxScreen() {
               <MaterialCommunityIcons name="view-dashboard-outline" size={20} color={colors.primary} />
             </View>
             <View className="flex-1">
-              <Text className="text-base font-bold text-text">{t("Vue écurie")}</Text>
+              <Text className="text-body font-bold text-text">{t("Vue écurie")}</Text>
               <Text className="text-footnote text-muted">{t("Soins en retard et semaine de chaque cheval")}</Text>
             </View>
             {subscription.isPro ? null : (
@@ -329,7 +329,7 @@ function ChevauxScreen() {
                 className="flex-row items-center gap-3 rounded-card bg-highlight p-4"
               >
                 <MaterialCommunityIcons name="shield-check-outline" size={22} color={colors.primary} />
-                <Text className="flex-1 text-sm text-text">
+                <Text className="flex-1 text-subhead text-text">
                   {t("Tes autres chevaux sont conservés, avec toutes leurs données. Premium te permet de les retrouver.")}
                 </Text>
                 <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
@@ -348,7 +348,7 @@ function ChevauxScreen() {
             <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
               <MaterialCommunityIcons name="horse-variant" size={22} color={colors.textMuted} />
             </View>
-            <Text className="text-center text-sm text-muted">
+            <Text className="text-center text-subhead text-muted">
               {t("Aucun cheval pour l'instant.")}
             </Text>
             {/* L'écurie vide garde un bouton explicite en plus du « + » du

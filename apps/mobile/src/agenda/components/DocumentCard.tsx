@@ -76,10 +76,10 @@ export function DocumentCard({
           <MaterialCommunityIcons name={meta.icon.name} size={20} color={meta.icon.color} />
         </View>
         <View className="flex-1 gap-0.5">
-          <Text className="text-base font-bold text-text">{doc.name}</Text>
-          <Text className="text-sm text-muted">{formatDate(doc.date)}</Text>
+          <Text className="text-body font-bold text-text">{doc.name}</Text>
+          <Text className="text-subhead text-muted">{formatDate(doc.date)}</Text>
         </View>
-        <Text className={`text-xs font-bold ${meta.tag}`}>{meta.label}</Text>
+        <Text className={`text-footnote font-bold ${meta.tag}`}>{meta.label}</Text>
       </View>
 
       {expanded ? (
@@ -91,7 +91,7 @@ export function DocumentCard({
               className="flex-row items-center justify-center gap-2 rounded-card border border-border p-4"
             >
               <MaterialCommunityIcons name="file-pdf-box" size={20} color={colors.danger} />
-              <Text className="text-sm font-semibold text-link">{t("Consulter le PDF")}</Text>
+              <Text className="text-subhead font-semibold text-link">{t("Consulter le PDF")}</Text>
             </TouchableOpacity>
           ) : doc.fileUri ? (
             <TouchableOpacity
@@ -106,12 +106,12 @@ export function DocumentCard({
                 style={{ width: "100%", height: 260, borderRadius: 20 }}
                 contentFit="contain"
               />
-              <Text className="text-center text-xs font-semibold text-link">{t("Toucher pour ouvrir en grand")}</Text>
+              <Text className="text-center text-footnote font-semibold text-link">{t("Toucher pour ouvrir en grand")}</Text>
             </TouchableOpacity>
           ) : (
             <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="paperclip" size={15} color={colors.textMuted} />
-              <Text className="text-sm text-muted">{t("Aucun fichier joint")}</Text>
+              <Text className="text-subhead text-muted">{t("Aucun fichier joint")}</Text>
             </View>
           )}
           {/* Modifier/supprimer un document existant est écrit côté serveur (RLS
@@ -123,10 +123,10 @@ export function DocumentCard({
           <Locked message={t("Tes documents restent consultables. Pour les modifier ou les supprimer, Premium doit être actif.")} placement="vault" feature="document_manage">
             <View className="mt-1 flex-row items-center gap-4">
               <TouchableOpacity onPress={onEdit} activeOpacity={0.7}>
-                <Text className="text-sm font-semibold text-link">{t("Modifier")}</Text>
+                <Text className="text-subhead font-semibold text-link">{t("Modifier")}</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={onDelete} activeOpacity={0.7}>
-                <Text className="text-sm font-semibold text-danger">{t("Supprimer ce document")}</Text>
+                <Text className="text-subhead font-semibold text-danger">{t("Supprimer ce document")}</Text>
               </TouchableOpacity>
             </View>
           </Locked>

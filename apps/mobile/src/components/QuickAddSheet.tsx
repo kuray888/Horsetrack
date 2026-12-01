@@ -115,7 +115,7 @@ export function QuickAddSheet({
         >
           {/* Poignée : la feuille se lit comme une feuille iOS. */}
           <View className="mb-2 h-1 w-10 self-center rounded-full bg-border" accessibilityElementsHidden />
-          <Text className="mb-2 text-center text-xs font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
+          <Text className="mb-2 text-center text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
             {t("Ajouter")}
           </Text>
           {live ? (
@@ -200,7 +200,7 @@ export function QuickAddSheet({
             accessibilityRole="button"
             className="mt-4 min-h-[44px] items-center justify-center rounded-full border border-border bg-surface"
           >
-            <Text className="text-base font-semibold text-text">{t("Annuler")}</Text>
+            <Text className="text-body font-semibold text-text">{t("Annuler")}</Text>
           </TouchableOpacity>
         </Animated.View>
       </View>

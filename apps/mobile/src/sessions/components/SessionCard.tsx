@@ -112,23 +112,23 @@ export function SessionCard({
               la coche verte vit désormais dans la case à droite. */}
           <CategoryAccent category={categoryOfSession(session.activityType)} icon={meta.icon} dimmed={session.completed} />
           <View className="flex-1 gap-0.5">
-            <Text className={`text-base font-bold ${session.completed ? "text-muted line-through" : "text-text"}`}>
+            <Text className={`text-body font-bold ${session.completed ? "text-muted line-through" : "text-text"}`}>
               {session.customActivityLabel || meta.label}
             </Text>
-            <Text className="text-sm text-muted">
+            <Text className="text-subhead text-muted">
               {formatDate(session.date)} · {session.time || t("Heure libre")}
               {session.durationMinutes ? t(" · {durationMinutes} min", { durationMinutes: session.durationMinutes }) : session.activityType === "repos" || session.activityType === "liberte" ? ` · ${t("Journée complète")}` : ""}
             </Text>
             {riderLine ? (
               <View className="flex-row items-center gap-1">
                 <MaterialCommunityIcons name="account-outline" size={13} color={colors.textMuted} />
-                <Text className="text-xs font-semibold text-muted">{riderLine}</Text>
+                <Text className="text-footnote font-semibold text-muted">{riderLine}</Text>
               </View>
             ) : null}
             {session.ride?.gps ? (
               <View className="flex-row items-center gap-1">
                 <MaterialCommunityIcons name="map-marker-path" size={13} color={colors.accent} />
-                <Text className="text-xs font-semibold text-link">
+                <Text className="text-footnote font-semibold text-link">
                   {formatDistance(session.ride.distanceMeters)} · {formatSpeed(session.ride.avgSpeedKmh)} {t(" en moyenne")}
                 </Text>
               </View>
@@ -157,10 +157,10 @@ export function SessionCard({
             {session.intensity ? (
               <View className="flex-row items-center gap-2">
                 <MaterialCommunityIcons name={INTENSITY_META[session.intensity].icon.name} size={12} color={INTENSITY_META[session.intensity].icon.color} />
-                <Text className="text-sm text-muted">{t("Intensité : ")}{INTENSITY_META[session.intensity].label}</Text>
+                <Text className="text-subhead text-muted">{t("Intensité : ")}{INTENSITY_META[session.intensity].label}</Text>
               </View>
             ) : null}
-            {session.notes.trim() ? <Text className="text-sm leading-5 text-text">{session.notes}</Text> : null}
+            {session.notes.trim() ? <Text className="text-subhead leading-5 text-text">{session.notes}</Text> : null}
             {session.ride?.gps ? <RideDetails ride={session.ride} name={session.customActivityLabel || meta.label} sessionId={session.id} /> : null}
             <BravoButton horseId={session.horseId} targetType="session" targetId={session.id} author={session} />
             <CommentsButton horseId={session.horseId} targetType="session" targetId={session.id} />
@@ -174,7 +174,7 @@ export function SessionCard({
                     className="flex-row items-center justify-center gap-2 rounded-card border border-primary/30 p-3"
                   >
                     <MaterialCommunityIcons name="play-circle-outline" size={16} color={colors.primary} />
-                    <Text className="text-sm font-bold text-primary">{t("Démarrer en direct")}</Text>
+                    <Text className="text-subhead font-bold text-primary">{t("Démarrer en direct")}</Text>
                   </TouchableOpacity>
                 ) : null}
                 <TouchableOpacity
@@ -183,7 +183,7 @@ export function SessionCard({
                   activeOpacity={0.8}
                   className="items-center rounded-card bg-primary p-3"
                 >
-                  <Text className="text-sm font-bold text-on-primary">
+                  <Text className="text-subhead font-bold text-on-primary">
                     {session.completed ? t("Marquer à faire") : t("C'est fait")}
                   </Text>
                 </TouchableOpacity>
@@ -198,7 +198,7 @@ export function SessionCard({
                     className="flex-row items-center justify-center gap-2 rounded-card border border-primary/30 p-3"
                   >
                     <MaterialCommunityIcons name="play-circle-outline" size={16} color={colors.primary} />
-                    <Text className="text-sm font-bold text-primary">{t("Démarrer en direct")}</Text>
+                    <Text className="text-subhead font-bold text-primary">{t("Démarrer en direct")}</Text>
                   </TouchableOpacity>
                 ) : null}
                 <View className="flex-row gap-2">
@@ -207,7 +207,7 @@ export function SessionCard({
                     activeOpacity={0.8}
                     className="flex-1 items-center rounded-card bg-primary p-3"
                   >
-                    <Text className="text-sm font-bold text-on-primary">
+                    <Text className="text-subhead font-bold text-on-primary">
                       {session.completed ? t("Marquer à faire") : t("Marquer faite")}
                     </Text>
                   </TouchableOpacity>
@@ -216,7 +216,7 @@ export function SessionCard({
                     activeOpacity={0.8}
                     className="flex-1 items-center rounded-card border border-border p-3"
                   >
-                    <Text className="text-sm font-semibold text-text">{t("Modifier")}</Text>
+                    <Text className="text-subhead font-semibold text-text">{t("Modifier")}</Text>
                   </TouchableOpacity>
                 </View>
                 <View className="flex-row gap-2">
@@ -226,14 +226,14 @@ export function SessionCard({
                     className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
                   >
                     <MaterialCommunityIcons name="content-copy" size={15} color={colors.textMuted} />
-                    <Text className="text-sm font-semibold text-text">{t("Dupliquer +7j")}</Text>
+                    <Text className="text-subhead font-semibold text-text">{t("Dupliquer +7j")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button"
                     onPress={onDelete}
                     activeOpacity={0.8}
                     className="items-center justify-center rounded-card border border-border px-4"
                   >
-                    <Text className="text-sm font-semibold text-warning">{t("Suppr.")}</Text>
+                    <Text className="text-subhead font-semibold text-warning">{t("Suppr.")}</Text>
                   </TouchableOpacity>
                 </View>
               </>
@@ -269,7 +269,7 @@ function RideDetails({ ride, name, sessionId }: { ride: SessionRide; name: strin
           className="flex-row items-center gap-2 self-start"
         >
           <MaterialCommunityIcons name="play-circle-outline" size={16} color={colors.accent} />
-          <Text className="text-sm font-semibold text-link">{t("Relire la séance")}</Text>
+          <Text className="text-subhead font-semibold text-link">{t("Relire la séance")}</Text>
         </TouchableOpacity>
       ) : null}
       <TouchableOpacity
@@ -283,7 +283,7 @@ function RideDetails({ ride, name, sessionId }: { ride: SessionRide; name: strin
         className="flex-row items-center gap-2 self-start"
       >
         <MaterialCommunityIcons name="share-variant-outline" size={16} color={colors.accent} />
-        <Text className="text-sm font-semibold text-link">{t("Partager ma séance")}</Text>
+        <Text className="text-subhead font-semibold text-link">{t("Partager ma séance")}</Text>
       </TouchableOpacity>
       {route.length > 1 ? (
         <TouchableOpacity
@@ -297,7 +297,7 @@ function RideDetails({ ride, name, sessionId }: { ride: SessionRide; name: strin
           className="flex-row items-center gap-2 self-start"
         >
           <MaterialCommunityIcons name="export-variant" size={16} color={colors.accent} />
-          <Text className="text-sm font-semibold text-link">{t("Exporter le tracé en GPX")}</Text>
+          <Text className="text-subhead font-semibold text-link">{t("Exporter le tracé en GPX")}</Text>
         </TouchableOpacity>
       ) : null}
     </View>

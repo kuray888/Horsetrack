@@ -51,7 +51,7 @@ export function TimePickerField({
     }
     show(
       <TouchableOpacity activeOpacity={1} onPress={() => {}} className="w-full gap-4 rounded-card border border-border bg-surface p-5">
-        <Text className="text-center text-2xl font-extrabold text-text">{format(hour, minute)}</Text>
+        <Text className="text-center text-title2 font-extrabold text-text">{format(hour, minute)}</Text>
         <View className="flex-row gap-3" style={{ height: 160 }}>
           <ScrollView showsVerticalScrollIndicator={false} className="flex-1">
             {HOURS.map((h) => (
@@ -61,7 +61,7 @@ export function TimePickerField({
                 activeOpacity={0.8}
                 className={`items-center rounded-card py-2 ${h === hour ? "bg-highlight" : ""}`}
               >
-                <Text className={`text-base ${h === hour ? "font-bold text-primary" : "text-text"}`}>
+                <Text className={`text-body ${h === hour ? "font-bold text-primary" : "text-text"}`}>
                   {String(h).padStart(2, "0")} {t(" h")}
                 </Text>
               </TouchableOpacity>
@@ -75,7 +75,7 @@ export function TimePickerField({
                 activeOpacity={0.8}
                 className={`items-center rounded-card py-2 ${m === minute ? "bg-highlight" : ""}`}
               >
-                <Text className={`text-base ${m === minute ? "font-bold text-primary" : "text-text"}`}>
+                <Text className={`text-body ${m === minute ? "font-bold text-primary" : "text-text"}`}>
                   {String(m).padStart(2, "0")} {t(" min")}
                 </Text>
               </TouchableOpacity>
@@ -90,7 +90,7 @@ export function TimePickerField({
           activeOpacity={0.85}
           className="items-center rounded-card bg-primary p-4"
         >
-          <Text className="text-base font-bold text-on-primary">{t("Valider")}</Text>
+          <Text className="text-body font-bold text-on-primary">{t("Valider")}</Text>
         </TouchableOpacity>
       </TouchableOpacity>,
       () => setOpen(false)
@@ -106,7 +106,7 @@ export function TimePickerField({
         activeOpacity={0.8}
         className="rounded-field border border-border bg-surface p-4"
       >
-        <Text className={value ? "text-base text-text" : "text-base text-muted"}>
+        <Text className={value ? "text-body text-text" : "text-body text-muted"}>
           {value || t("Sélectionner une heure")}
         </Text>
       </TouchableOpacity>

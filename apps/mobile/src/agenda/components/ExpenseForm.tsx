@@ -25,7 +25,7 @@ import { DateShortcuts } from "@/components/DateShortcuts";
 import { expenseMissingHint, pastDateChoices } from "@/agenda/formDefaults";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Formulaire de dépense (création/édition) d'AgendaScreen — JSX extrait tel
  * quel (cf. plan Phase 3 Étape 1), aucun changement de comportement.
@@ -101,7 +101,7 @@ export function ExpenseForm({
 
   return (
     <View className={`${CARD} gap-3`}>
-      <Text className="text-sm font-bold uppercase tracking-wide text-link">
+      <Text className="text-subhead font-bold uppercase tracking-wide text-link">
         {editingExpenseId ? t("Modifier la dépense") : t("Nouvelle dépense")}
       </Text>
       {offerHorseChoice ? null : <HorseTargetNotice horseName={targetHorseName} />}
@@ -152,7 +152,7 @@ export function ExpenseForm({
       <DateShortcuts choices={pastDateChoices(new Date())} value={form.date} onPick={(date) => setForm((f) => ({ ...f, date }))} />
       <FormDetails open={showDetails} onToggle={() => setShowDetails((v) => !v)} summary={detailsSummary}>
       <View className="gap-2">
-        <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Notes (optionnel)")}</Text>
+        <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">{t("Notes (optionnel)")}</Text>
         <TextInput
           className={INPUT}
           placeholder={t("Ex : Vermifuge d'automne")}
@@ -181,7 +181,7 @@ export function ExpenseForm({
               size={18}
               color={linked ? colors.primary : colors.textMuted}
             />
-            <Text className="flex-1 text-sm text-text">
+            <Text className="flex-1 text-subhead text-text">
               {linked ? t("Lié à ") : t("Lier à ")}
               <Text className="font-semibold">{suggestion.title}</Text> ({formatDate(suggestion.date)})
             </Text>
@@ -189,7 +189,7 @@ export function ExpenseForm({
         );
       })()}
       {editingExpenseId ? (
-        <Text className="text-xs text-muted">
+        <Text className="text-footnote text-muted">
           {t("Le reçu joint se gère depuis la fiche de la dépense, pas depuis ce formulaire.")}
         </Text>
       ) : (
@@ -197,7 +197,7 @@ export function ExpenseForm({
           {form.fileUri ? (
             <TouchableOpacity onPress={onPickPhoto} activeOpacity={0.8} className="gap-2">
               <AttachmentPreview uri={form.fileUri} height={128} />
-              <Text className="text-center text-sm font-semibold text-link">{t("Changer la facture")}</Text>
+              <Text className="text-center text-subhead font-semibold text-link">{t("Changer la facture")}</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
@@ -206,7 +206,7 @@ export function ExpenseForm({
               className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-4"
             >
               <MaterialCommunityIcons name="paperclip" size={17} color={colors.textMuted} />
-              <Text className="text-sm font-semibold text-muted">{t("Joindre une facture (photos ou PDF)")}</Text>
+              <Text className="text-subhead font-semibold text-muted">{t("Joindre une facture (photos ou PDF)")}</Text>
             </TouchableOpacity>
           )}
         </Locked>
@@ -220,7 +220,7 @@ export function ExpenseForm({
           animateNextLayout();
           onCancel();
         }} className="flex-1 items-center rounded-full border border-border p-4">
-          <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+          <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
         <View className="flex-1">
           <PrimaryButton

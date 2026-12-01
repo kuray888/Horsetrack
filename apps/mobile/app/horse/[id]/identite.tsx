@@ -18,7 +18,7 @@ import { can, roleOf } from "@/lib/permissions";
 import { SubScreenHeader } from "@/components/SubScreenHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /**
  * Carte d'identité du cheval : SIRE, UELN, transpondeur, assurance, écurie —
@@ -43,7 +43,7 @@ export default function HorseIdentityScreen() {
       <Screen>
         <View className={`${CARD} items-center gap-2`}>
           <MaterialCommunityIcons name="horse-variant" size={28} color={colors.textMuted} />
-          <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+          <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
         </View>
       </Screen>
     );
@@ -82,7 +82,7 @@ export default function HorseIdentityScreen() {
         maxLength={80}
       />
       {opts.warn ? (
-        <Text className="text-xs text-warning">{t("Format inhabituel : vérifie le numéro sur le passeport.")}</Text>
+        <Text className="text-footnote text-warning">{t("Format inhabituel : vérifie le numéro sur le passeport.")}</Text>
       ) : null}
     </Field>
   );
@@ -118,7 +118,7 @@ export default function HorseIdentityScreen() {
         ) : (
           <PrimaryButton label={saved && !draft ? t("Enregistré ✓") : t("Enregistrer")} onPress={handleSave} disabled={!draft} />
         )}
-        <Text className="pt-2 text-center text-xs text-muted">
+        <Text className="pt-2 text-center text-footnote text-muted">
           {t("Visible aussi par les personnes avec qui tu partages ce cheval.")}
         </Text>
       </FadeInView>

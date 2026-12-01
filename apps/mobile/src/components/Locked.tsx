@@ -96,7 +96,7 @@ export function Locked({
         >
           <MaterialCommunityIcons name="lock-outline" size={20} color={colors.primary} />
         </View>
-        <Text className="text-center text-sm font-semibold text-text">{message}</Text>
+        <Text className="text-center text-subhead font-semibold text-text">{message}</Text>
         <Animated.View style={{ transform: [{ scale }] }}>
           <TouchableOpacity
             onPress={() => openPaywall(placement, { feature, horseId })}
@@ -106,7 +106,7 @@ export function Locked({
             activeOpacity={0.85}
             className="rounded-full bg-primary px-5 py-3"
           >
-            <Text className="text-sm font-bold text-on-primary">
+            <Text className="text-subhead font-bold text-on-primary">
               {trialConfirmed ? t("Essayer gratuitement") : t("Découvrir Premium")}
             </Text>
           </TouchableOpacity>

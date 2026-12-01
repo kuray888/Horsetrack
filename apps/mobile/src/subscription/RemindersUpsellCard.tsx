@@ -74,8 +74,8 @@ export function RemindersUpsellCard() {
       <View className="flex-row items-start gap-3">
         <MaterialCommunityIcons name="bell-ring-outline" size={22} color={colors.primary} />
         <View className="flex-1 gap-1">
-          <Text className="text-base font-bold text-text">{t("Veux-tu qu'on te prévienne avant le prochain soin de ")}{name} ?</Text>
-          <Text className="text-sm text-muted">{t("Avec Premium, une notification avant chaque véto, maréchal ou vaccin.")}</Text>
+          <Text className="text-body font-bold text-text">{t("Veux-tu qu'on te prévienne avant le prochain soin de ")}{name} ?</Text>
+          <Text className="text-subhead text-muted">{t("Avec Premium, une notification avant chaque véto, maréchal ou vaccin.")}</Text>
         </View>
         <TouchableOpacity onPress={dismiss} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
           <MaterialCommunityIcons name="close" size={18} color={colors.textMuted} accessibilityElementsHidden />
@@ -86,7 +86,7 @@ export function RemindersUpsellCard() {
         activeOpacity={0.85}
         className="self-start rounded-full bg-primary px-5 py-3"
       >
-        <Text className="text-sm font-bold text-on-primary">{t("Découvrir les rappels")}</Text>
+        <Text className="text-subhead font-bold text-on-primary">{t("Découvrir les rappels")}</Text>
       </TouchableOpacity>
     </View>
     </FadeInView>

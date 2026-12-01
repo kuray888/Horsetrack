@@ -41,7 +41,7 @@ import { t } from "@/i18n";
 import { ContactShortcuts } from "@/extras/ContactShortcuts";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Formulaire de rendez-vous (création/édition) d'AgendaScreen — JSX extrait
  * tel quel (cf. plan Phase 3 Étape 1), aucun changement de comportement.
@@ -154,7 +154,7 @@ export function AppointmentForm({
 
   return (
     <View className={`${CARD} gap-3`}>
-      <Text className="text-sm font-bold uppercase tracking-wide text-link">
+      <Text className="text-subhead font-bold uppercase tracking-wide text-link">
         {editingApptId ? t("Modifier le rendez-vous") : t("Nouveau rendez-vous")}
       </Text>
       {offerHorseChoice ? null : <HorseTargetNotice horseName={targetHorseName} />}
@@ -238,7 +238,7 @@ export function AppointmentForm({
             />
           ) : null}
           {isInternational && form.date && form.endDate && form.endDate <= form.date ? (
-            <Text className="text-xs text-danger">
+            <Text className="text-footnote text-danger">
               {t("Le dernier jour doit être après le premier : sinon le concours sera enregistré sur un seul jour.")}
             </Text>
           ) : null}
@@ -301,7 +301,7 @@ export function AppointmentForm({
               vouloir chercher une date dans un calendrier. */}
           {form.date && nextDueShortcuts(form.type).length > 0 ? (
             <View className="-mt-1 flex-row flex-wrap items-center gap-2">
-              <Text className="text-xs text-muted">{t("Dans")}</Text>
+              <Text className="text-footnote text-muted">{t("Dans")}</Text>
               {nextDueShortcuts(form.type).map((shortcut) => {
                 const target = applyNextDueShortcut(form.date!, shortcut);
                 const selected = !!form.nextDueDate && isSameDate(form.nextDueDate, target);
@@ -317,7 +317,7 @@ export function AppointmentForm({
                       selected ? "border-primary bg-highlight" : "border-border bg-surface"
                     }`}
                   >
-                    <Text className={`text-xs font-semibold ${selected ? "text-primary" : "text-text"}`}>
+                    <Text className={`text-footnote font-semibold ${selected ? "text-primary" : "text-text"}`}>
                       {shortcut.label}
                     </Text>
                   </TouchableOpacity>
@@ -330,7 +330,7 @@ export function AppointmentForm({
               ne recevait rien, sans le savoir. */}
           {form.nextDueDate ? (
             isActiveOrTrialing ? (
-              <Text className="-mt-1 text-xs text-muted">{t("On te préviendra 3 jours avant cette échéance.")}</Text>
+              <Text className="-mt-1 text-footnote text-muted">{t("On te préviendra 3 jours avant cette échéance.")}</Text>
             ) : (
               <TouchableOpacity
                 onPress={() => openPaywall("reminders", { feature: "next_due_reminder" })}
@@ -338,7 +338,7 @@ export function AppointmentForm({
                 className="-mt-1 flex-row items-center gap-1"
               >
                 <MaterialCommunityIcons name="bell-ring-outline" size={16} color={themeColors.primary} />
-                <Text className="flex-1 text-xs font-semibold text-link">
+                <Text className="flex-1 text-footnote font-semibold text-link">
                   {t("Date notée. Avec Premium, on te prévient 3 jours avant.")}
                 </Text>
               </TouchableOpacity>
@@ -363,7 +363,7 @@ export function AppointmentForm({
             onChange={(reminder) => setForm((f) => ({ ...f, reminder }))}
           />
           {reminderUnlocked && !isActiveOrTrialing ? (
-            <Text className="text-xs text-muted">
+            <Text className="text-footnote text-muted">
               {t("Rappel offert : un rappel à la fois en version gratuite, illimités avec Premium.")}
             </Text>
           ) : null}
@@ -375,7 +375,7 @@ export function AppointmentForm({
       {form.type === "concours" ? (
         <>
           {targetHorseCount > 1 ? (
-            <Text className="text-xs text-muted">
+            <Text className="text-footnote text-muted">
               {t("Le dossard est propre à chaque cheval : renseigne-le ensuite concours par concours (Modifier).")}
             </Text>
           ) : (
@@ -397,7 +397,7 @@ export function AppointmentForm({
             <>
               <Locked message={t("Détaille chaque épreuve : horaires, résultats")} placement="competitions" feature="competition_detail">
                 <View className="gap-2">
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Épreuves")}</Text>
+                  <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">{t("Épreuves")}</Text>
                   {form.competitionEntries.map((entry) => (
                     <View key={entry.id} className="gap-2 rounded-card border border-border p-3">
                       <View className="flex-row items-center gap-2">
@@ -408,7 +408,7 @@ export function AppointmentForm({
                           onChangeText={(name) => onUpdateEntry(entry.id, { name })}
                         />
                         <TouchableOpacity onPress={() => onRemoveEntry(entry.id)} hitSlop={8} activeOpacity={0.7}>
-                          <Text className="text-sm text-muted">✕</Text>
+                          <Text className="text-subhead text-muted">✕</Text>
                         </TouchableOpacity>
                       </View>
                       <ChipSelect
@@ -433,7 +433,7 @@ export function AppointmentForm({
                     activeOpacity={0.8}
                     className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-3"
                   >
-                    <Text className="text-sm font-semibold text-link">{t("＋ Ajouter une épreuve")}</Text>
+                    <Text className="text-subhead font-semibold text-link">{t("＋ Ajouter une épreuve")}</Text>
                   </TouchableOpacity>
                 </View>
               </Locked>
@@ -443,7 +443,7 @@ export function AppointmentForm({
       ) : null}
       </FormDetails>
       {overLimit ? (
-        <Text className="text-xs text-danger">
+        <Text className="text-footnote text-danger">
           {t("{createCount} rendez-vous d'un coup, c'est trop (maximum {MAX_ENTRIES_PER_SUBMIT}) : chacun programme un rappel. Réduis la répétition ou le nombre de chevaux.", { createCount: createCount, MAX_ENTRIES_PER_SUBMIT: MAX_ENTRIES_PER_SUBMIT })}
         </Text>
       ) : null}
@@ -455,7 +455,7 @@ export function AppointmentForm({
           animateNextLayout();
           onCancel();
         }} className="flex-1 items-center rounded-full border border-border p-4">
-          <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+          <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
         <View className="flex-1">
           <PrimaryButton

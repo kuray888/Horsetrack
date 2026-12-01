@@ -62,7 +62,7 @@ export default function ResetPasswordScreen() {
   if (!ready) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center gap-5 bg-background px-8">
-        <Text className="text-center text-base text-muted">
+        <Text className="text-center text-body text-muted">
           {t("Ce lien n'est plus valide. Demande un nouveau lien depuis l'écran de connexion.")}
         </Text>
         <PrimaryButton label={t("Retour à la connexion")} onPress={() => router.replace("/(auth)/login")} />
@@ -75,14 +75,14 @@ export default function ResetPasswordScreen() {
       <KeyboardAvoider>
         <View className="flex-1 gap-5 px-5 pt-8">
           <View className="gap-2">
-            <Text className="text-2xl font-display tracking-tight text-text">{t("Nouveau mot de passe")}</Text>
-            <Text className="text-base text-muted">
+            <Text className="text-title2 font-display tracking-tight text-text">{t("Nouveau mot de passe")}</Text>
+            <Text className="text-body text-muted">
               {accountEmail
                 ? t("Choisis un nouveau mot de passe pour le compte {accountEmail}.", { accountEmail: accountEmail })
                 : t("Choisis un nouveau mot de passe pour ton compte.")}
             </Text>
             {accountEmail ? (
-              <Text className="text-sm text-muted">{t("Ce n'est pas ton adresse ? Ferme cet écran et déconnecte-toi.")}</Text>
+              <Text className="text-subhead text-muted">{t("Ce n'est pas ton adresse ? Ferme cet écran et déconnecte-toi.")}</Text>
             ) : null}
           </View>
 

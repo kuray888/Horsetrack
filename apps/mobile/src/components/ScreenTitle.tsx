@@ -40,7 +40,7 @@ export function ScreenTitle({
         <Text className="text-3xl font-display tracking-tight text-text" accessibilityRole="header">
           {title}
         </Text>
-        {subtitle ? <Text className="text-base text-muted">{subtitle}</Text> : null}
+        {subtitle ? <Text className="text-body text-muted">{subtitle}</Text> : null}
       </View>
       {onMore ? (
         <TouchableOpacity

@@ -46,14 +46,14 @@ export function ChipSelect<T extends string>({
                   accessibilityElementsHidden
                 />
               ) : (
-                <Text className="text-sm" accessibilityElementsHidden importantForAccessibility="no">
+                <Text className="text-subhead" accessibilityElementsHidden importantForAccessibility="no">
                   {opt.icon}
                 </Text>
               )
             ) : (
               <MaterialCommunityIcons name={opt.icon.name} size={15} color={opt.icon.color} accessibilityElementsHidden />
             )}
-            <Text className={`text-sm font-semibold ${selected ? "text-primary" : "text-text"}`}>{opt.label}</Text>
+            <Text className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}>{opt.label}</Text>
           </TouchableOpacity>
         );
       })}
@@ -77,7 +77,7 @@ export function AddToggle({ label, onPress, color }: { label: string; onPress: (
       className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
     >
       <MaterialCommunityIcons name="plus" size={18} color={color} />
-      <Text className="text-base font-semibold text-primary">{label}</Text>
+      <Text className="text-body font-semibold text-primary">{label}</Text>
     </TouchableOpacity>
   );
 }

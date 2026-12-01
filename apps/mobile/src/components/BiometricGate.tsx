@@ -175,17 +175,17 @@ export function BiometricGate() {
       <View className="h-16 w-16 items-center justify-center rounded-full bg-highlight">
         <MaterialCommunityIcons name="shield-lock-outline" size={30} color={colors.primary} />
       </View>
-      <Text className="text-center text-lg font-bold text-text">{t("Authentification requise")}</Text>
-      <Text className="text-center text-sm text-muted">{t("Confirme ton identité pour accéder à Horsetrack.")}</Text>
+      <Text className="text-center text-body font-bold text-text">{t("Authentification requise")}</Text>
+      <Text className="text-center text-subhead text-muted">{t("Confirme ton identité pour accéder à Horsetrack.")}</Text>
       <TouchableOpacity
         onPress={tryUnlock}
         activeOpacity={0.85}
         className="rounded-card bg-primary px-6 py-3"
       >
-        <Text className="text-base font-bold text-on-primary">{t("Déverrouiller")}</Text>
+        <Text className="text-body font-bold text-on-primary">{t("Déverrouiller")}</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={offerFallback} hitSlop={12}>
-        <Text className="text-sm font-semibold text-muted">{t("Ça ne fonctionne pas ?")}</Text>
+        <Text className="text-subhead font-semibold text-muted">{t("Ça ne fonctionne pas ?")}</Text>
       </TouchableOpacity>
     </View>
   );

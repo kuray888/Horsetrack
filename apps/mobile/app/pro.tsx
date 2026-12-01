@@ -102,12 +102,12 @@ function ProPaywall() {
     return (
       <SafeAreaView className="flex-1 justify-center gap-5 bg-background px-6" edges={["top", "bottom"]}>
         <View className="gap-2">
-          <Text className="text-2xl font-display tracking-tight text-text">{t("Écurie Pro est active")}</Text>
-          <Text className="text-base text-muted">{t("Toutes les fonctionnalités Pro sont débloquées sur ton compte.")}</Text>
+          <Text className="text-title2 font-display tracking-tight text-text">{t("Écurie Pro est active")}</Text>
+          <Text className="text-body text-muted">{t("Toutes les fonctionnalités Pro sont débloquées sur ton compte.")}</Text>
         </View>
         <PrimaryButton label={t("Ouvrir la vue écurie")} onPress={() => router.replace("/ecurie")} />
         <TouchableOpacity onPress={() => void openManageSubscriptions()} className="items-center py-2">
-          <Text className="text-sm font-semibold text-link">{t("Gérer mon abonnement")}</Text>
+          <Text className="text-subhead font-semibold text-link">{t("Gérer mon abonnement")}</Text>
         </TouchableOpacity>
       </SafeAreaView>
     );
@@ -124,12 +124,12 @@ function ProPaywall() {
         <FadeInView>
           <View className="gap-3">
             <View className="self-start rounded-full bg-primary px-3 py-1">
-              <Text className="text-xs font-bold uppercase tracking-wide text-on-primary">{t("Écurie Pro")}</Text>
+              <Text className="text-footnote font-bold uppercase tracking-wide text-on-primary">{t("Écurie Pro")}</Text>
             </View>
             <Text className="text-3xl font-display leading-tight tracking-tight text-text">
               {t("Toute ton écurie, et tous ceux qui s'en occupent.")}
             </Text>
-            <Text className="text-base text-muted">
+            <Text className="text-body text-muted">
               {t("Pour plusieurs chevaux, plusieurs demi-pensions, ou un coach qui suit tes cavaliers.")}
             </Text>
           </View>
@@ -173,7 +173,7 @@ function ProPaywall() {
         </View>
 
         {premiumSubscriber ? (
-          <Text className="text-sm leading-5 text-muted">
+          <Text className="text-subhead leading-5 text-muted">
             {t("Ton abonnement Premium est remplacé par Écurie Pro, sans double paiement : le store ajuste au prorata.")}
           </Text>
         ) : null}
@@ -191,10 +191,10 @@ function ProPaywall() {
         />
         {unavailable ? (
           <TouchableOpacity onPress={retry} hitSlop={8} className="py-1">
-            <Text className="text-center text-sm font-semibold text-link">{t("Les prix n'ont pas pu être chargés. Réessayer")}</Text>
+            <Text className="text-center text-subhead font-semibold text-link">{t("Les prix n'ont pas pu être chargés. Réessayer")}</Text>
           </TouchableOpacity>
         ) : (
-          <Text className="text-center text-xs leading-4 text-muted">
+          <Text className="text-center text-footnote leading-4 text-muted">
             {trialConfirmed
               ? t("Gratuit pendant {d}, puis {priceLine}, renouvelé automatiquement.", { d: trialDurationLabel(trial), priceLine })
               : t("{priceLine}, renouvelé automatiquement.", { priceLine })}{" "}
@@ -203,13 +203,13 @@ function ProPaywall() {
         )}
         <View className="flex-row flex-wrap justify-center gap-x-4 gap-y-1">
           <TouchableOpacity onPress={restore} disabled={restoring} hitSlop={12} accessibilityRole="button">
-            <Text className="text-xs font-semibold text-link">{restoring ? t("Restauration…") : t("Restaurer mes achats")}</Text>
+            <Text className="text-footnote font-semibold text-link">{restoring ? t("Restauration…") : t("Restaurer mes achats")}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => void openLegal("terms")} hitSlop={12} accessibilityRole="link">
-            <Text className="text-xs font-semibold text-link">{t("Conditions d'utilisation")}</Text>
+            <Text className="text-footnote font-semibold text-link">{t("Conditions d'utilisation")}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => void openLegal("privacy")} hitSlop={12} accessibilityRole="link">
-            <Text className="text-xs font-semibold text-link">{t("Politique de confidentialité")}</Text>
+            <Text className="text-footnote font-semibold text-link">{t("Politique de confidentialité")}</Text>
           </TouchableOpacity>
         </View>
       </View>

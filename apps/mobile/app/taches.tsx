@@ -26,7 +26,7 @@ import { track } from "@/lib/analytics";
 import { LOCALE, t } from "@/i18n";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 const NOBODY = "__nobody";
 const OTHER = "__other";
 const DAYS = [
@@ -122,10 +122,10 @@ function TasksScreen() {
         <FadeInView>
           <View className="flex-row items-center justify-between">
             <View className="flex-1 gap-1">
-              <Text className="font-display text-2xl tracking-tight text-text" accessibilityRole="header">
+              <Text className="font-display text-title2 tracking-tight text-text" accessibilityRole="header">
                 {t("Tâches")}
               </Text>
-              <Text className="text-sm capitalize text-muted">{dayLabel}</Text>
+              <Text className="text-subhead capitalize text-muted">{dayLabel}</Text>
             </View>
             <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
               <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
@@ -160,7 +160,7 @@ function TasksScreen() {
             />
           ) : (
             <TouchableOpacity onPress={() => setDay(new Date())} accessibilityRole="button">
-              <Text className="text-sm font-semibold text-link">{t("Aujourd'hui")}</Text>
+              <Text className="text-subhead font-semibold text-link">{t("Aujourd'hui")}</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -179,7 +179,7 @@ function TasksScreen() {
         {summary.total > 0 ? (
           <View className={`flex-row items-center gap-2 rounded-card p-4 ${summary.late > 0 ? "bg-warning/15" : "bg-success/15"}`} accessibilityLiveRegion="polite">
             <MaterialCommunityIcons name={summary.late > 0 ? "clock-alert-outline" : "check-circle-outline"} size={18} color={summary.late > 0 ? colors.warning : colors.success} />
-            <Text className="flex-1 text-sm font-semibold text-text">
+            <Text className="flex-1 text-subhead font-semibold text-text">
               {t("{done} sur {total} faites", { done: summary.done, total: summary.total })}
               {summary.late > 0 ? ` · ${t("{count} en retard", { count: summary.late })}` : ""}
             </Text>
@@ -193,7 +193,7 @@ function TasksScreen() {
                 <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
                   <MaterialCommunityIcons name="clipboard-check-outline" size={22} color={colors.textMuted} />
                 </View>
-                <Text className="text-center text-sm text-muted">
+                <Text className="text-center text-subhead text-muted">
                   {mine
                     ? t("Rien ne t'est confié ce jour-là.")
                     : writable.length > 0
@@ -225,8 +225,8 @@ function TasksScreen() {
                       accessibilityLabel={`${o.task.title}, ${horseName(o.task.horseId)}`}
                     />
                     <View className="flex-1 gap-1">
-                      <Text className={`text-base font-semibold ${done ? "text-muted line-through" : "text-text"}`}>{o.task.title}</Text>
-                      <Text className="text-sm text-muted">
+                      <Text className={`text-body font-semibold ${done ? "text-muted line-through" : "text-text"}`}>{o.task.title}</Text>
+                      <Text className="text-subhead text-muted">
                         {[horseName(o.task.horseId), o.task.time, who, rec].filter(Boolean).join(" · ")}
                         {done && doneBy ? ` · ${t("fait par {name}", { name: doneBy })}` : ""}
                       </Text>
@@ -245,8 +245,8 @@ function TasksScreen() {
 
         {writable.length === 0 && horses.some((h) => !h.sharedRole) && !isPro ? (
           <View className={`${CARD} gap-3`}>
-            <Text className="text-base font-semibold text-text">{t("Qui fait quoi à l'écurie")}</Text>
-            <Text className="text-sm text-muted">
+            <Text className="text-body font-semibold text-text">{t("Qui fait quoi à l'écurie")}</Text>
+            <Text className="text-subhead text-muted">
               {t("Confie la sortie au pré, les repas ou la couverture à ton groom ou ta demi-pension, et vois qui a fait quoi. Avec Écurie Pro.")}
             </Text>
             <PrimaryButton label={t("Découvrir Écurie Pro")} onPress={() => router.push("/pro")} />
@@ -257,7 +257,7 @@ function TasksScreen() {
           <FadeInView delay={60}>
             {showForm ? (
               <View className={`${CARD} gap-4`}>
-                <Text className="text-sm font-bold uppercase tracking-wide text-link">{t("Nouvelle tâche")}</Text>
+                <Text className="text-subhead font-bold uppercase tracking-wide text-link">{t("Nouvelle tâche")}</Text>
                 <Field label={t("Quoi ?")}>
                   <TextInput className={INPUT} placeholder={t("Ex : Sortie au pré")} placeholderTextColor={colors.textMuted} value={title} onChangeText={setTitle} maxLength={120} accessibilityLabel={t("Quoi ?")} />
                 </Field>
@@ -289,12 +289,12 @@ function TasksScreen() {
                           accessibilityState={{ checked: on }}
                           className={`h-11 w-11 items-center justify-center rounded-full border ${on ? "border-primary bg-highlight" : "border-border bg-surface"}`}
                         >
-                          <Text className={`text-sm font-semibold ${on ? "text-primary" : "text-text"}`}>{d.label}</Text>
+                          <Text className={`text-subhead font-semibold ${on ? "text-primary" : "text-text"}`}>{d.label}</Text>
                         </TouchableOpacity>
                       );
                     })}
                   </View>
-                  <Text className="text-sm text-muted">{weekdays.length === 0 ? t("Sans jour choisi, la tâche n'a lieu que ce jour-là.") : t("Chaque semaine, aux jours choisis.")}</Text>
+                  <Text className="text-subhead text-muted">{weekdays.length === 0 ? t("Sans jour choisi, la tâche n'a lieu que ce jour-là.") : t("Chaque semaine, aux jours choisis.")}</Text>
                 </Field>
                 <TimePickerField label={t("Heure (optionnel)")} value={time} onChange={setTime} />
                 <Field label={t("Confiée à")}>
@@ -316,7 +316,7 @@ function TasksScreen() {
                 </Field>
                 <View className="flex-row gap-2">
                   <TouchableOpacity onPress={() => setShowForm(false)} accessibilityRole="button" className="flex-1 items-center rounded-full border border-border p-4">
-                    <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+                    <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
                   </TouchableOpacity>
                   <View className="flex-1">
                     <PrimaryButton label={t("Ajouter")} disabled={!title.trim() || (assignee === OTHER && !assigneeName.trim())} onPress={handleAdd} />

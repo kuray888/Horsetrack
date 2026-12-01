@@ -8,7 +8,7 @@ import type { SafetySettings } from "@/rides/safety";
 import { t } from "@/i18n";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-field border border-border bg-surface px-4 py-3 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface px-4 py-3 text-body text-text";
 
 /**
  * « Prévenir mes proches » — réglage de la sécurité en balade, avant le
@@ -38,8 +38,8 @@ export function SafetySetupCard({
           <MaterialCommunityIcons name="shield-account-outline" size={20} color={colors.primary} />
         </View>
         <View className="flex-1 gap-0.5">
-          <Text className="text-base font-semibold text-text">{t("Prévenir mes proches")}</Text>
-          <Text className="text-xs text-muted">
+          <Text className="text-body font-semibold text-text">{t("Prévenir mes proches")}</Text>
+          <Text className="text-footnote text-muted">
             {t("Ils suivent ta position et reçoivent une alerte si tu ne bouges plus. Avec Premium.")}
           </Text>
         </View>
@@ -61,8 +61,8 @@ export function SafetySetupCard({
           <MaterialCommunityIcons name="shield-account-outline" size={20} color={colors.primary} />
         </View>
         <View className="flex-1 gap-0.5">
-          <Text className="text-base font-semibold text-text">{t("Prévenir mes proches")}</Text>
-          <Text className="text-xs text-muted">
+          <Text className="text-body font-semibold text-text">{t("Prévenir mes proches")}</Text>
+          <Text className="text-footnote text-muted">
             {t("Lien de suivi par email au départ. Si tu ne bouges plus 5 min et ne réponds pas, ils sont alertés.")}
           </Text>
         </View>
@@ -90,7 +90,7 @@ export function SafetySetupCard({
           {contacts.map((c, i) => (
             <View key={i} className="gap-2">
               <View className="flex-row items-center justify-between">
-                <Text className="text-sm font-semibold text-muted">{t("Proche ")}{i + 1}</Text>
+                <Text className="text-subhead font-semibold text-muted">{t("Proche ")}{i + 1}</Text>
                 {contacts.length > 1 ? (
                   <TouchableOpacity
                     accessibilityRole="button"
@@ -98,7 +98,7 @@ export function SafetySetupCard({
                     hitSlop={8}
                     onPress={() => onChange({ ...settings, contacts: contacts.filter((_, j) => j !== i) })}
                   >
-                    <Text className="text-xs font-semibold text-danger">{t("Retirer")}</Text>
+                    <Text className="text-footnote font-semibold text-danger">{t("Retirer")}</Text>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -131,7 +131,7 @@ export function SafetySetupCard({
               accessibilityRole="button"
               onPress={() => onChange({ ...settings, contacts: [...contacts, { name: "", email: "" }] })}
             >
-              <Text className="text-sm font-semibold text-link">{t("+ Ajouter un proche")}</Text>
+              <Text className="text-subhead font-semibold text-link">{t("+ Ajouter un proche")}</Text>
             </TouchableOpacity>
           ) : null}
         </View>
