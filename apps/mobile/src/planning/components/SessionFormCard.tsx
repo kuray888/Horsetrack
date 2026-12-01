@@ -20,6 +20,8 @@ import { DURATION_OPTIONS, allowsFullDay, isFullDay, type SessionForm, type Sess
 import { RiderField } from "@/planning/components/RiderField";
 import type { TeamMember } from "@/planning/riders";
 import { t } from "@/i18n";
+import { DateShortcuts } from "@/components/DateShortcuts";
+import { sessionDateChoices } from "@/agenda/formDefaults";
 
 const FULL_DAY = "full_day";
 const CARD = "rounded-card bg-surface p-5 shadow-card";
@@ -128,6 +130,7 @@ export function SessionFormCard({
         </Field>
       ) : null}
       <DatePickerField label={t("Date")} value={form.date} onChange={(date) => setForm((f) => ({ ...f, date }))} />
+      <DateShortcuts choices={sessionDateChoices(new Date())} value={form.date} onPick={(date) => setForm((f) => ({ ...f, date }))} />
       {isFullDay(form) ? (
         <Field label={t("Durée")}>
           <View className="flex-row items-center gap-2 rounded-card border border-border bg-surface p-4">

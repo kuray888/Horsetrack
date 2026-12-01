@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { withAppointmentType } from "@/agenda/formDefaults";
 import { CategoryAccent } from "@/components/CategoryAccent";
 import { TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
@@ -181,7 +182,7 @@ export default function HorseSanteScreen() {
     // premier type de l'énumération complète (qui inclut concours/autre, hors
     // sujet sur cet écran) — l'utilisateur garde la main pour changer le type
     // dans le sélecteur du formulaire.
-    setApptForm((f) => ({ ...f, type: "veto" }));
+    setApptForm((f) => withAppointmentType(f, "veto"));
     setShowApptForm(true);
   }
 

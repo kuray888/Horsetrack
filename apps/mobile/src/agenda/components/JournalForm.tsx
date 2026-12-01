@@ -12,11 +12,13 @@ import { TimePickerField } from "@/components/TimePickerField";
 import { PrimaryButton } from "@/components/onboarding";
 import { ChipSelect, AddToggle } from "@/components/FormChips";
 import { Locked } from "@/components/Locked";
-import { ACTIVITY_META, type ActivityType, type Mood } from "@/agenda/store";
-import { MOOD_META } from "@/agenda/meta";
+import { ACTIVITY_META, type ActivityType } from "@/agenda/store";
 import type { JournalFormValue } from "@/agenda/hooks/useJournalForm";
 import { animateNextLayout } from "@/lib/motion";
 import { t } from "@/i18n";
+import { MoodPicker } from "@/components/MoodPicker";
+import { DateShortcuts } from "@/components/DateShortcuts";
+import { pastDateChoices } from "@/agenda/formDefaults";
 import { pickAndPersistVideo } from "@/lib/imagePicker";
 import { JournalVideo } from "@/agenda/components/JournalVideo";
 
@@ -91,17 +93,10 @@ export function JournalForm({
         />
       </Field>
       <Field label={t("Ressenti")}>
-        <ChipSelect
-          options={Object.entries(MOOD_META).map(([value, meta]) => ({
-            value: value as Mood,
-            label: meta.label,
-            icon: meta.emoji,
-          }))}
-          value={form.mood}
-          onChange={(mood) => setForm((f) => ({ ...f, mood }))}
-        />
+        <MoodPicker value={form.mood} onChange={(mood) => setForm((f) => ({ ...f, mood }))} />
       </Field>
       <DatePickerField label={t("Date")} value={form.date} onChange={(date) => setForm((f) => ({ ...f, date }))} />
+      <DateShortcuts choices={pastDateChoices(new Date())} value={form.date} onPick={(date) => setForm((f) => ({ ...f, date }))} />
       <FormDetails open={showDetails} onToggle={() => setShowDetails((v) => !v)} summary={detailsSummary}>
       <TimePickerField label={t("Heure")} value={form.time} onChange={(time) => setForm((f) => ({ ...f, time }))} />
       <Locked message={t("Ajoute la photo du jour pour revoir ses progrès")} placement="journal_photo" feature="journal_photo">

@@ -35,6 +35,8 @@ import type { Discipline } from "@/onboarding/store";
 import { animateNextLayout } from "@/lib/motion";
 import { isSameDate } from "@/lib/dateFormat";
 import { applyNextDueShortcut, nextDueShortcuts } from "@/agenda/nextDue";
+import { appointmentDateChoices, appointmentMissingHint, withAppointmentType } from "@/agenda/formDefaults";
+import { DateShortcuts } from "@/components/DateShortcuts";
 import { t } from "@/i18n";
 import { ContactShortcuts } from "@/extras/ContactShortcuts";
 
@@ -164,7 +166,7 @@ export function AppointmentForm({
             icon: APPT_META[value].icon,
           }))}
           value={form.type}
-          onChange={(type) => setForm((f) => ({ ...f, type }))}
+          onChange={(type) => setForm((f) => withAppointmentType(f, type))}
         />
       </Field>
       {offerHorseChoice ? (
@@ -199,6 +201,11 @@ export function AppointmentForm({
                 : f.endDate,
           }))
         }
+      />
+      <DateShortcuts
+        choices={appointmentDateChoices(form.type, new Date())}
+        value={form.date}
+        onPick={(date) => setForm((f) => ({ ...f, date }))}
       />
       {isConcours ? (
         <>
@@ -439,6 +446,9 @@ export function AppointmentForm({
         <Text className="text-xs text-danger">
           {t("{createCount} rendez-vous d'un coup, c'est trop (maximum {MAX_ENTRIES_PER_SUBMIT}) : chacun programme un rappel. Réduis la répétition ou le nombre de chevaux.", { createCount: createCount, MAX_ENTRIES_PER_SUBMIT: MAX_ENTRIES_PER_SUBMIT })}
         </Text>
+      ) : null}
+      {!overLimit && !missingHorseChoice && appointmentMissingHint(form) ? (
+        <Text className="text-center text-footnote text-muted">{appointmentMissingHint(form)}</Text>
       ) : null}
       <View className="flex-row gap-2">
         <TouchableOpacity onPress={() => {

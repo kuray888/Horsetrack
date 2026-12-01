@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { withAppointmentType } from "@/agenda/formDefaults";
 import { AppState, RefreshControl } from "react-native";
 import { router } from "expo-router";
 import { RideInProgressBanner } from "@/rides/components/RideInProgressBanner";
@@ -333,15 +334,15 @@ function TodayScreen() {
         router.push({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } });
         return;
       case "soin":
-        setApptForm((f) => ({ ...f, type: "veto" }));
+        setApptForm((f) => withAppointmentType(f, "veto"));
         setShowApptForm(true);
         return;
       case "rendezvous":
-        setApptForm((f) => ({ ...f, type: "autre" }));
+        setApptForm((f) => withAppointmentType(f, "autre"));
         setShowApptForm(true);
         return;
       case "concours":
-        setApptForm((f) => ({ ...f, type: "concours" }));
+        setApptForm((f) => withAppointmentType(f, "concours"));
         setShowApptForm(true);
         return;
       case "depense":

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { withAppointmentType } from "@/agenda/formDefaults";
 import { HorseStatsStrip } from "@/horses/components/HorseStatsStrip";
 import { horseStats } from "@/horses/horseStats";
 import { streakSummary } from "@/lib/progress";
@@ -382,15 +383,15 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
         goToTab({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } });
         return;
       case "soin":
-        setApptForm((f) => ({ ...f, type: "veto" }));
+        setApptForm((f) => withAppointmentType(f, "veto"));
         setShowApptForm(true);
         return;
       case "rendezvous":
-        setApptForm((f) => ({ ...f, type: "autre" }));
+        setApptForm((f) => withAppointmentType(f, "autre"));
         setShowApptForm(true);
         return;
       case "concours":
-        setApptForm((f) => ({ ...f, type: "concours" }));
+        setApptForm((f) => withAppointmentType(f, "concours"));
         setShowApptForm(true);
         return;
       case "depense":

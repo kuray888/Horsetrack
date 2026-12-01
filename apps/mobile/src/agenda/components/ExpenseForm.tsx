@@ -21,6 +21,8 @@ import { AmountModeField } from "@/agenda/components/AmountModeField";
 import type { ExpenseFormValue } from "@/agenda/hooks/useExpenseForm";
 import { animateNextLayout } from "@/lib/motion";
 import { t } from "@/i18n";
+import { DateShortcuts } from "@/components/DateShortcuts";
+import { expenseMissingHint, pastDateChoices } from "@/agenda/formDefaults";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 const INPUT = "rounded-field border border-border bg-surface p-4 text-base text-text";
@@ -103,6 +105,21 @@ export function ExpenseForm({
         {editingExpenseId ? t("Modifier la dépense") : t("Nouvelle dépense")}
       </Text>
       {offerHorseChoice ? null : <HorseTargetNotice horseName={targetHorseName} />}
+      {/* Le montant d'abord, en grand : c'est la seule chose qu'on tape. */}
+      <View className="items-center gap-1 py-2" accessible={false}>
+        <View className="flex-row items-baseline justify-center gap-1">
+          <TextInput
+            className="min-w-[40px] text-center font-display text-large text-text"
+            placeholder="0"
+            value={form.amount}
+            onChangeText={(amount) => setForm((f) => ({ ...f, amount }))}
+            keyboardType="decimal-pad"
+            accessibilityLabel={t("Montant (€)")}
+          />
+          <Text className="font-display text-title1 text-muted">€</Text>
+        </View>
+        <Text className="text-footnote text-muted">{t("Montant (€)")}</Text>
+      </View>
       <Field label={t("Catégorie")}>
         <ChipSelect
           options={Object.entries(EXPENSE_META).map(([value, meta]) => ({
@@ -124,15 +141,6 @@ export function ExpenseForm({
           onChange={(horseIds) => setForm((f) => ({ ...f, horseIds, appointmentId: null }))}
         />
       ) : null}
-      <Field label={t("Montant (€)")}>
-        <TextInput
-          className={INPUT}
-          placeholder={t("Ex : 45")}
-          value={form.amount}
-          onChangeText={(amount) => setForm((f) => ({ ...f, amount }))}
-          keyboardType="decimal-pad"
-        />
-      </Field>
       <AmountModeField
         mode={form.amountMode}
         onChange={(amountMode) => setForm((f) => ({ ...f, amountMode }))}
@@ -141,6 +149,7 @@ export function ExpenseForm({
         noun={t("dépenses")}
       />
       <DatePickerField label={t("Date")} value={form.date} onChange={(date) => setForm((f) => ({ ...f, date }))} />
+      <DateShortcuts choices={pastDateChoices(new Date())} value={form.date} onPick={(date) => setForm((f) => ({ ...f, date }))} />
       <FormDetails open={showDetails} onToggle={() => setShowDetails((v) => !v)} summary={detailsSummary}>
       <View className="gap-2">
         <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Notes (optionnel)")}</Text>
@@ -203,6 +212,9 @@ export function ExpenseForm({
         </Locked>
       )}
       </FormDetails>
+      {!missingHorseChoice && expenseMissingHint(form, parsedAmount) ? (
+        <Text className="text-center text-footnote text-muted">{expenseMissingHint(form, parsedAmount)}</Text>
+      ) : null}
       <View className="flex-row gap-2">
         <TouchableOpacity onPress={() => {
           animateNextLayout();

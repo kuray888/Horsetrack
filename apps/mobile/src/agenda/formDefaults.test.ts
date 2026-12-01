@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import {
+  appointmentDateChoices,
+  appointmentMissingHint,
+  defaultAppointmentTitle,
+  expenseMissingHint,
+  pastDateChoices,
+  sessionDateChoices,
+  withAppointmentType,
+} from "@/agenda/formDefaults";
+
+const NOW = new Date(2026, 11, 1, 15, 30);
+const iso = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+describe("withAppointmentType", () => {
+  it("remplit le titre quand il est vide et le suit quand on change de type", () => {
+    const a = withAppointmentType({ type: "veto" as const, title: "" }, "marechal");
+    expect(a).toEqual({ type: "marechal", title: defaultAppointmentTitle("marechal") });
+    const b = withAppointmentType(a, "vaccination");
+    expect(b.title).toBe(defaultAppointmentTitle("vaccination"));
+  });
+
+  it("n'écrase jamais un titre saisi à la main", () => {
+    const f = withAppointmentType({ type: "marechal" as const, title: "Ferrure de Gin" }, "veto");
+    expect(f.title).toBe("Ferrure de Gin");
+    expect(f.type).toBe("veto");
+  });
+
+  it("concours et autre n'ont pas de titre proposé : un titre proposé est retiré", () => {
+    expect(withAppointmentType({ type: "marechal" as const, title: defaultAppointmentTitle("marechal") }, "concours").title).toBe("");
+  });
+});
+
+describe("appointmentDateChoices", () => {
+  it("aujourd'hui, demain et le rythme de la ferrure (6 semaines)", () => {
+    const c = appointmentDateChoices("marechal", NOW);
+    expect(c.map((x) => iso(x.date))).toEqual(["2026-12-1", "2026-12-2", "2027-1-12"]);
+  });
+
+  it("pas de rythme pour un concours ou autre : seulement aujourd'hui et demain", () => {
+    expect(appointmentDateChoices("concours", NOW)).toHaveLength(2);
+  });
+});
+
+describe("pastDateChoices et indications", () => {
+  it("aujourd'hui et hier", () => {
+    expect(pastDateChoices(NOW).map((x) => iso(x.date))).toEqual(["2026-12-1", "2026-11-30"]);
+  });
+
+  it("dit ce qui manque", () => {
+    expect(appointmentMissingHint({ title: "", date: null })).toBeTruthy();
+    expect(appointmentMissingHint({ title: "Ferrure", date: null })).toBeTruthy();
+    expect(appointmentMissingHint({ title: "Ferrure", date: NOW })).toBeNull();
+    expect(expenseMissingHint({ amount: "" }, 0)).toBeTruthy();
+    expect(expenseMissingHint({ amount: "42" }, 42)).toBeNull();
+  });
+
+  it("séance : hier, aujourd'hui, demain", () => {
+    expect(sessionDateChoices(NOW).map((x) => iso(x.date))).toEqual(["2026-11-30", "2026-12-1", "2026-12-2"]);
+  });
+});

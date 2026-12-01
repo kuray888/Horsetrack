@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { withAppointmentType } from "@/agenda/formDefaults";
 import { WeekStrip } from "@/planning/components/WeekStrip";
 import { weekStripDays } from "@/planning/weekStrip";
 import { ActionSheetIOS, Alert, Platform, TouchableOpacity, View } from "react-native";
@@ -699,15 +700,15 @@ function PlanningScreen() {
         openCreateForm();
         return;
       case "soin":
-        setApptForm((f) => ({ ...f, type: "veto" }));
+        setApptForm((f) => withAppointmentType(f, "veto"));
         setShowApptForm(true);
         return;
       case "rendezvous":
-        setApptForm((f) => ({ ...f, type: "autre" }));
+        setApptForm((f) => withAppointmentType(f, "autre"));
         setShowApptForm(true);
         return;
       case "concours":
-        setApptForm((f) => ({ ...f, type: "concours" }));
+        setApptForm((f) => withAppointmentType(f, "concours"));
         setShowApptForm(true);
         return;
       case "depense":
