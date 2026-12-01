@@ -50,6 +50,12 @@ export const EXPERIMENTS = {
    * Éteint : un seul test à la fois à notre volume (après paywall_layout).
    * À juger sur paywall_viewed → purchase_completed. */
   paywall_social_proof: { variants: ["control", "rating"], enabled: false },
+
+  /** Notification « presque au palier » (cf. progress/nearGoalNudgeLogic.ts) :
+   * une par semaine au plus, positive, seulement si les notifications sont
+   * déjà autorisées. Témoin : aucune. À juger sur la rétention J7/J30
+   * (app_opened) et le défi du mois atteint, par variante. */
+  near_goal_nudge: { variants: ["control", "nudge"], enabled: true },
 } as const satisfies Record<string, ExperimentDef>;
 
 export type ExperimentKey = keyof typeof EXPERIMENTS;

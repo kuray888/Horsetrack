@@ -1,4 +1,5 @@
 import { removeJson } from "@/lib/localStore";
+import { cancelNearGoalNudge } from "@/progress/nearGoalNudge";
 import { AccentTitle } from "@/components/AccentTitle";
 import { SAFETY_LEGACY_KEY, safetyKeyForUser } from "@/rides/safetyStorage";
 import { translateAuthError } from "@/lib/authErrors";
@@ -297,6 +298,7 @@ function ProfileScreen() {
     try {
       await cancelWeeklySummary();
       await cancelComebackReminders();
+      await cancelNearGoalNudge();
       await unregisterPushToken().catch(() => {});
       await supabase.auth.signOut();
     } catch {
@@ -347,6 +349,7 @@ function ProfileScreen() {
     await Promise.all([
       cancelWeeklySummary(),
       cancelComebackReminders(),
+      cancelNearGoalNudge(),
       resetOnboardingCompleted(),
       clearHorses(),
       clearRiderProfile(),

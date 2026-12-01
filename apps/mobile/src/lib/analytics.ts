@@ -168,6 +168,7 @@ export type AnalyticsEvent =
   | "create_completed"
   | "create_abandoned"
   | "search_used"
+  | "near_goal_nudge_scheduled"
   | "session_created"
   // Suppression annulable (toast « Annuler ») : part des annulations = suppressions par erreur.
   | "item_deleted"

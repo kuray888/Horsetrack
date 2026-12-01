@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { refreshNearGoalNudge } from "@/progress/nearGoalNudge";
+import { monthChallenge } from "@/progress/monthChallenge";
+import { challengeTierName } from "@/progress/challengeText";
+import { computeMilestones, nextMilestone, remainingFor } from "@/horses/milestones";
 import { sheetKind } from "@/lib/formSession";
 import { withAppointmentType } from "@/agenda/formDefaults";
 import { AppState, RefreshControl } from "react-native";
@@ -238,6 +242,21 @@ function TodayScreen() {
     });
     return () => sub.remove();
   }, [horseName, notifPermission]);
+
+  // « Presque au palier » (test A/B near_goal_nudge, cf. progress/nearGoalNudge.ts) :
+  // reprogrammée à chaque ouverture, elle ne part que si on ne revient pas.
+  const nudgeHorseId = horse?.id ?? null;
+  useEffect(() => {
+    if (!nudgeHorseId || !horseName || !notifPermission) return;
+    const now = new Date();
+    const c = monthChallenge({ horseId: nudgeHorseId, sessions, appointments, journal, now });
+    const badge = nextMilestone(computeMilestones({ horseId: nudgeHorseId, sessions, appointments, journal, now }));
+    void refreshNearGoalNudge(nudgeHorseId, {
+      horseName,
+      challenge: { remaining: c.remaining, tierName: challengeTierName(c.tier), daysLeft: c.daysLeft, done: c.done },
+      badge: badge ? { title: badge.title, remaining: remainingFor(badge) } : null,
+    });
+  }, [nudgeHorseId, horseName, notifPermission, sessions, appointments, journal]);
 
   // Ajout rapide (cf. plan Phase 3 Étape 4 §9) — mêmes hooks/formulaires que
   // Planning et le Horse Hub, rattachement automatique au cheval actif via

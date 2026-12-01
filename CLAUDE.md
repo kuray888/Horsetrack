@@ -129,6 +129,11 @@ ajouter une sans la placer dans ce tableau :
   (paywall `trial_ending`).
 - Retour d'inactivité (`comebackReminderLogic.ts`) : J+4 et J+11, repoussés
   à chaque ouverture, seulement si les notifications sont déjà autorisées.
+- « Presque au palier » (`progress/nearGoalNudgeLogic.ts`, test A/B
+  `near_goal_nudge`, décision du 2026-12-01) : positive (« Floy est à un jour
+  du palier argent »), jamais une menace ; une par semaine au plus, demain
+  18 h, reprogrammée à chaque ouverture, jamais un dimanche, seulement si les
+  notifications sont déjà autorisées ; témoin : aucune.
 - Bilan du mois (`monthlyReportReminderLogic.ts`) : notification le 1er à
   10 h, une par mois, cheval possédé, seulement si les notifications sont
   déjà autorisées ; ouvre le rapport (aperçu en gratuit).
