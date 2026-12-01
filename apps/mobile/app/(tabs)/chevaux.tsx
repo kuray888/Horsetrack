@@ -70,17 +70,16 @@ function HorseRow({
   const colors = useThemeColors();
   const cat = categoryColorsFor(useTheme().scheme);
   // Anneau indigo sur le cheval actif (charte Indigo Lin).
-  const avatar = (
-    <View
-      className={`h-16 w-16 items-center justify-center rounded-full ${isActive ? "border-2 border-primary p-1" : ""}`}
-    >
-      <View className="h-full w-full items-center justify-center overflow-hidden rounded-full bg-highlight">
-        {horse.photoUrl ? (
-          <Image source={{ uri: horse.photoUrl }} style={{ width: 62, height: 62 }} />
-        ) : (
-          <MaterialCommunityIcons name="horse-variant" size={28} color={colors.primary} />
-        )}
-      </View>
+  const size = isActive ? 52 : 64;
+  // La photo seule est la source de la transition zoom ; l'anneau reste
+  // autour, hors de la zone zoomée (sinon la photo disparaissait du cadre).
+  const photo = (
+    <View className="items-center justify-center overflow-hidden rounded-full bg-highlight" style={{ width: size, height: size }}>
+      {horse.photoUrl ? (
+        <Image source={{ uri: horse.photoUrl }} style={{ width: size, height: size }} />
+      ) : (
+        <MaterialCommunityIcons name="horse-variant" size={28} color={colors.primary} />
+      )}
     </View>
   );
   const row = (onRowPress?: () => void) => (
@@ -96,7 +95,9 @@ function HorseRow({
         {/* Source de la transition zoom (iOS 18+) : la photo ronde grandit
             jusqu'à devenir la bannière de la fiche (cf. HorseBanner). Hors
             d'un Link (cheval verrouillé), un simple affichage. */}
-        {locked ? avatar : <Link.AppleZoom>{avatar}</Link.AppleZoom>}
+        <View className={`h-16 w-16 items-center justify-center rounded-full ${isActive ? "border-2 border-primary" : ""}`}>
+          {locked || isActive ? photo : <Link.AppleZoom>{photo}</Link.AppleZoom>}
+        </View>
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-2">
             <Text className="flex-1 text-title3 font-display text-text" numberOfLines={1}>
