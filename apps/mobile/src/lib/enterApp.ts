@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { findNavigatorWith, type NavState } from "@/lib/navStateLookup";
+import { findNavigatorWith, onlyRouteIs, rootResetAction, type NavState } from "@/lib/navStateLookup";
 
 type RootRef = {
   isReady(): boolean;
@@ -25,8 +25,10 @@ export function enterApp(): void {
   if (ref?.isReady()) {
     const stack = findNavigatorWith(ref.getRootState() as NavState, "(tabs)");
     if (stack?.key) {
-      ref.dispatch({ type: "RESET", payload: { index: 0, routes: [{ name: "(tabs)" }] }, target: stack.key });
-      return;
+      ref.dispatch(rootResetAction(stack.key));
+      // Un RESET refusé ne lève rien (simple avertissement en dev) : sans ce
+      // contrôle, on resterait sur l'écran de connexion alors qu'on est connecté.
+      if (onlyRouteIs(findNavigatorWith(ref.getRootState() as NavState, "(tabs)"), "(tabs)")) return;
     }
   }
   router.replace("/(tabs)/today");
