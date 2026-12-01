@@ -1,4 +1,5 @@
 import { parseAmount } from "@/lib/parseAmount";
+import { isDueCovered } from "@/agenda/upcoming";
 import { markFormSaved } from "@/lib/formSession";
 import { useState } from "react";
 import { Alert } from "react-native";
@@ -406,6 +407,14 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
         for (let horseIndex = 0; horseIndex < targetHorseIds.length; horseIndex++) {
           const targetHorseId = targetHorseIds[horseIndex];
           const targetHorseName = horseNameFor(targetHorseId);
+          // Échéance d'un rendez-vous précédent du même type désormais
+          // couverte (cf. agenda/upcoming.ts isDueCovered) : sa notification
+          // « à prévoir » n'a plus lieu d'être.
+          for (const old of appointments) {
+            if (old.nextDueNotificationId && isDueCovered(old, [{ id: "__new__", horseId: targetHorseId, type: apptForm.type, date }])) {
+              cancelReminder(old.nextDueNotificationId);
+            }
+          }
           for (let i = 0; i < occurrenceDates.length; i++) {
             const occurrenceDate = occurrenceDates[i];
             // Rappel offert : une seule place, donc sur la première entrée

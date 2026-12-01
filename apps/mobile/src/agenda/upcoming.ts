@@ -19,8 +19,24 @@ export function findNextSession(sessions: TrainingSession[], horseId: string, to
 export function findNextDue(appointments: Appointment[], horseId: string, today: Date): Appointment | null {
   return (
     appointments
-      .filter((a) => a.horseId === horseId && a.nextDueDate && a.nextDueDate >= today)
+      .filter((a) => a.horseId === horseId && a.nextDueDate && a.nextDueDate >= today && !isDueCovered(a, appointments))
       .sort((a, b) => a.nextDueDate!.getTime() - b.nextDueDate!.getTime())[0] ?? null
+  );
+}
+
+type DueLike = Pick<Appointment, "id" | "horseId" | "type" | "date">;
+
+/**
+ * Échéance déjà « couverte » : un rendez-vous du même type est prévu ou fait
+ * APRÈS celui qui porte l'échéance, pour le même cheval. Ex. : ferrure du
+ * 20 octobre, échéance « dans 6 semaines » au 1er décembre, mais une ferrure
+ * est déjà planifiée demain → plus rien « à surveiller ». Avant, l'alerte
+ * « Maréchal-ferrant dans 8 jours » restait affichée à côté du rendez-vous
+ * déjà pris (retour TestFlight du 01/12).
+ */
+export function isDueCovered(source: DueLike, appointments: readonly DueLike[]): boolean {
+  return appointments.some(
+    (b) => b.id !== source.id && b.horseId === source.horseId && b.type === source.type && b.date.getTime() > source.date.getTime()
   );
 }
 

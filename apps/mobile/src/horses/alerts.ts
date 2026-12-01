@@ -1,4 +1,4 @@
-import { APPT_META, daysUntilLabel } from "@/agenda/meta";
+import { daysUntilLabel, dueLabel } from "@/agenda/meta";
 import { findNextDue, findNextCompetition } from "@/agenda/upcoming";
 import type { Appointment } from "@/agenda/store";
 import { recoveryAlertMessage } from "@/horses/injuries";
@@ -37,7 +37,7 @@ export function buildHorseAlerts(horses: Horse[], appointments: Appointment[], t
     if (nextDue) {
       const d = daysUntil(today, nextDue.nextDueDate!);
       if (d <= HEALTH_WINDOW_DAYS) {
-        candidates.push({ kind: "health", daysUntil: d, message: `${APPT_META[nextDue.type].label} ${daysUntilLabel(nextDue.nextDueDate!)}` });
+        candidates.push({ kind: "health", daysUntil: d, message: dueLabel(nextDue.type, nextDue.nextDueDate!) });
       }
     }
 

@@ -836,6 +836,7 @@ export const EN: Record<string, string> = {
   "Plus qu'un pas pour « {title} »": "One more step for “{title}”",
   "Une séance, un soin, un souvenir ou un jour de repos comptent.": "A session, care, a memory or a rest day all count.",
   "Avec {name}, le prochain badge est tout proche.": "With {name}, the next badge is within reach.",
+  "{label} à prévoir {when}": "{label} due {when}",
   "Ajoute ton adresse e-mail.": "Add your email address.",
   "Ouvre le calendrier": "Opens the calendar",
   "Ajoute ton mot de passe.": "Add your password.",

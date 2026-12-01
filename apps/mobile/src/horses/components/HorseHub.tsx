@@ -29,6 +29,7 @@ import { formatDuration, formatDate, WEEK_DAYS_FULL } from "@/lib/dateFormat";
 import {
   APPT_META,
   daysUntilLabel,
+  dueLabel,
   formatAmount,
   suggestedAppointmentFor as findSuggestedAppointment,
 } from "@/agenda/meta";
@@ -293,7 +294,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
 
   // — Modules —
   const nextDue = findNextDue(appointments, horse.id, today);
-  const santeValue = nextDue ? `${APPT_META[nextDue.type].label} ${daysUntilLabel(nextDue.nextDueDate!)}` : t("Aucune échéance");
+  const santeValue = nextDue ? dueLabel(nextDue.type, nextDue.nextDueDate!) : t("Aucune échéance");
 
   const stats = computeSessionStats(horseSessions, new Date(2000, 0, 1), new Date());
   const entrainementValue =

@@ -129,9 +129,16 @@ export function daysUntilLabel(date: Date): string {
   const target = new Date(date);
   target.setHours(0, 0, 0, 0);
   const days = Math.round((target.getTime() - daysFromNow(0).getTime()) / (24 * 60 * 60 * 1000));
-  if (days === 0) return "aujourd'hui";
+  if (days === 0) return t("aujourd'hui");
   if (days > 0) return t("dans {days} jour{v}", { days: days, v: days > 1 ? "s" : "" });
   return t("il y a {v} jour{v2}", { v: -days, v2: -days > 1 ? "s" : "" });
+}
+
+/** Échéance calculée (prochaine ferrure, rappel de vaccin…), dite comme une
+ * chose À PRÉVOIR et non comme un rendez-vous déjà pris : « Maréchal-ferrant
+ * dans 8 jours » se lisait comme une date de rendez-vous (retour du 01/12). */
+export function dueLabel(type: keyof typeof APPT_META, date: Date): string {
+  return t("{label} à prévoir {when}", { label: APPT_META[type].label, when: daysUntilLabel(date) });
 }
 
 /** id local le temps du formulaire de création (avant que l'épreuve ait un
