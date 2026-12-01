@@ -8,7 +8,9 @@ import { Image } from "@/components/AppImage";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
 import { Locked } from "@/components/Locked";
-import { useThemeColors } from "@/theme/ThemeProvider";
+import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
+import { categoryColorsFor } from "@/theme/palettes";
+import { IconChip } from "@/components/IconChip";
 import { useHorses, type Horse } from "@/horses/store";
 import { maxHorses, useSubscription } from "@/subscription/store";
 import { openPaywall } from "@/subscription/paywall";
@@ -27,7 +29,7 @@ import { EmptyStateButton } from "@/components/EmptyStateButton";
 import { GroupLabel } from "@/components/SectionHeader";
 import { hapticTap } from "@/lib/haptics";
 
-const CARD = "rounded-card bg-surface p-5 shadow-card";
+const CARD = "rounded-card border border-border bg-surface p-4 shadow-card";
 
 /** Ouvre le formulaire de séance du Planning. `ts` rend chaque demande
  * unique (cf. planning.tsx, qui reste monté entre deux visites). */
@@ -45,6 +47,7 @@ function HorseRow({
   isActive,
   nextSessionLabel,
   nextDueLabel,
+  dueSoon,
   onPress,
   onPlanSession,
 }: {
@@ -57,19 +60,27 @@ function HorseRow({
   isActive: boolean;
   nextSessionLabel: string | null;
   nextDueLabel: string | null;
+  /** Prochain soin à 8 jours ou moins : pastille « Bientôt ». */
+  dueSoon: boolean;
   /** Appelé juste avant d'ouvrir la fiche (la navigation, elle, passe par le
    * `Link`, qui porte la transition zoom). */
   onPress: () => void;
   onPlanSession: () => void;
 }) {
   const colors = useThemeColors();
+  const cat = categoryColorsFor(useTheme().scheme);
+  // Anneau indigo sur le cheval actif (charte Indigo Lin).
   const avatar = (
-    <View className="h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-highlight">
-      {horse.photoUrl ? (
-        <Image source={{ uri: horse.photoUrl }} style={{ width: 56, height: 56 }} />
-      ) : (
-        <MaterialCommunityIcons name="horse-variant" size={26} color={colors.primary} />
-      )}
+    <View
+      className={`h-16 w-16 items-center justify-center rounded-full ${isActive ? "border-2 border-primary p-1" : ""}`}
+    >
+      <View className="h-full w-full items-center justify-center overflow-hidden rounded-full bg-highlight">
+        {horse.photoUrl ? (
+          <Image source={{ uri: horse.photoUrl }} style={{ width: 62, height: 62 }} />
+        ) : (
+          <MaterialCommunityIcons name="horse-variant" size={28} color={colors.primary} />
+        )}
+      </View>
     </View>
   );
   const row = (onRowPress?: () => void) => (
@@ -79,38 +90,53 @@ function HorseRow({
       accessibilityRole="button"
       accessibilityLabel={t("Ouvrir la fiche de {name}", { name: horse.name })}
       accessibilityHint={locked ? undefined : t("Appui long pour plus d'actions")}
-      className={`${CARD} flex-row items-center gap-3`}
+      className={`${CARD} gap-3`}
     >
-      {/* Source de la transition zoom (iOS 18+) : la photo ronde grandit
-          jusqu'à devenir la bannière de la fiche (cf. HorseBanner). Hors
-          d'un Link (cheval verrouillé), un simple affichage. */}
-      {locked ? avatar : <Link.AppleZoom>{avatar}</Link.AppleZoom>}
-      <View className="flex-1 gap-0.5">
-        <View className="flex-row items-center gap-2">
-          <Text className="flex-1 text-base font-display-bold text-text" numberOfLines={1}>
-            {horse.name}
+      <View className="flex-row items-center gap-3">
+        {/* Source de la transition zoom (iOS 18+) : la photo ronde grandit
+            jusqu'à devenir la bannière de la fiche (cf. HorseBanner). Hors
+            d'un Link (cheval verrouillé), un simple affichage. */}
+        {locked ? avatar : <Link.AppleZoom>{avatar}</Link.AppleZoom>}
+        <View className="flex-1 gap-1">
+          <View className="flex-row items-center gap-2">
+            <Text className="flex-1 text-title3 font-display text-text" numberOfLines={1}>
+              {horse.name}
+            </Text>
+            {horse.isPrimary ? <MaterialCommunityIcons name="star" size={13} color={colors.warning} /> : null}
+          </View>
+          <View className="flex-row flex-wrap items-center gap-1">
+            {isActive ? (
+              <View className="flex-row items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5">
+                <Text className="text-caption font-semibold text-primary">{t("Actif")}</Text>
+              </View>
+            ) : null}
+            {horse.sharedRole ? (
+              <View className="flex-row items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5">
+                <MaterialCommunityIcons name="handshake-outline" size={11} color={colors.accent} />
+                <Text className="text-caption font-semibold text-link">{t("Partagé")}</Text>
+              </View>
+            ) : null}
+            <Text className="text-footnote text-muted">
+              {labelOf(DISCIPLINES, horse.discipline)} · {labelOf(HORSE_LEVELS, horse.level)}
+            </Text>
+          </View>
+          {nextSessionLabel ? <Text className="text-footnote text-muted">{nextSessionLabel}</Text> : null}
+        </View>
+        <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
+      </View>
+      {nextDueLabel ? (
+        <View className="flex-row items-center gap-3 border-t border-border pt-3">
+          <IconChip name="hammer" color={dueSoon ? colors.accent : cat.soin} size={36} />
+          <Text className="flex-1 text-subhead font-semibold text-text" numberOfLines={1}>
+            {nextDueLabel}
           </Text>
-          {horse.isPrimary ? <MaterialCommunityIcons name="star" size={13} color={colors.warning} /> : null}
-          {isActive ? (
-            <View className="flex-row items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5">
-              <View className="h-1.5 w-1.5 rounded-full bg-primary" />
-              <Text className="text-caption font-semibold text-primary">{t("Actif")}</Text>
-            </View>
-          ) : null}
-          {horse.sharedRole ? (
-            <View className="flex-row items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5">
-              <MaterialCommunityIcons name="handshake-outline" size={11} color={colors.accent} />
-              <Text className="text-caption font-semibold text-link">{t("Partagé")}</Text>
+          {dueSoon ? (
+            <View className="rounded-full bg-accent/15 px-2 py-0.5">
+              <Text className="text-caption font-bold text-link">{t("Bientôt")}</Text>
             </View>
           ) : null}
         </View>
-        <Text className="text-sm text-muted">
-          {labelOf(DISCIPLINES, horse.discipline)} · {labelOf(HORSE_LEVELS, horse.level)}
-        </Text>
-        {nextSessionLabel ? <Text className="text-xs text-muted">{nextSessionLabel}</Text> : null}
-        {nextDueLabel ? <Text className="text-xs font-semibold text-link">{nextDueLabel}</Text> : null}
-      </View>
-      <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
+      ) : null}
     </TouchableOpacity>
   );
   if (locked) {
@@ -209,6 +235,7 @@ function ChevauxScreen() {
         isActive={horse.id === selectedHorse?.id}
         nextSessionLabel={nextSession ? t("Séance {daysUntilLabel} · {label}", { daysUntilLabel: daysUntilLabel(nextSession.date), label: ACTIVITY_META[nextSession.activityType].label }) : null}
         nextDueLabel={nextDue ? `${APPT_META[nextDue.type].label} ${daysUntilLabel(nextDue.nextDueDate!)}` : null}
+        dueSoon={!!nextDue && (nextDue.nextDueDate!.getTime() - todayStart.getTime()) / 86_400_000 <= 8}
         onPress={() => openHorse(horse)}
         onPlanSession={() => planSessionFor(horse)}
       />
@@ -238,7 +265,7 @@ function ChevauxScreen() {
       }
     >
       <FadeInView>
-        <ScreenTitle title={t("Chevaux")} onAdd={() => setQuickAddVisible(true)} addLabel={t("Ajouter")} />
+        <ScreenTitle title={t("Chevaux")} subtitle={t("{n} chevaux", { n: horses.length })} onAdd={() => setQuickAddVisible(true)} addLabel={t("Ajouter")} />
       </FadeInView>
 
       {/* Cf. audit du 2026-09-16 : avant, un échec de synchro n'était visible
@@ -341,6 +368,45 @@ function ChevauxScreen() {
             </FadeInView>
           ))}
         </>
+      ) : null}
+
+      {/* Ajouter un cheval et partager l'accès : l'écran n'est jamais vide
+          de gestes (charte Indigo Lin). Le quota de formule est appliqué par
+          l'écran d'ajout lui-même. */}
+      {ownedHorses.length > 0 ? (
+        <FadeInView delay={260}>
+          <View className="gap-3">
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => {
+                hapticTap();
+                router.push("/add-horse-modal");
+              }}
+              activeOpacity={0.85}
+              className="flex-row items-center justify-center gap-2 rounded-card border-2 border-dashed border-primary/40 p-4"
+            >
+              <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
+              <Text className="text-subhead font-bold text-primary">{t("Ajouter un cheval")}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => {
+                hapticTap();
+                const target = selectedHorse && !selectedHorse.sharedRole ? selectedHorse : ownedHorses[0];
+                router.push(`/share-horse-modal?horseId=${target.id}`);
+              }}
+              activeOpacity={0.85}
+              className="flex-row items-center gap-3 rounded-card bg-highlight p-3"
+            >
+              <IconChip name="account-group-outline" color={colors.primary} size={36} />
+              <View className="flex-1">
+                <Text className="text-subhead font-bold text-text">{t("Partage tes chevaux")}</Text>
+                <Text className="text-footnote text-muted">{t("Invite ta DP ou ton coach.")}</Text>
+              </View>
+              <Text className="text-footnote font-bold text-link">{t("Inviter")}</Text>
+            </TouchableOpacity>
+          </View>
+        </FadeInView>
       ) : null}
     </Screen>
     <QuickAddSheet

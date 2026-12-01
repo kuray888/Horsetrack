@@ -2809,4 +2809,8 @@ export const EN: Record<string, string> = {
   "faire": "do",
   "direct": "live",
   "profil": "profile",
+  "Bientôt": "Soon",
+  "Partage tes chevaux": "Share your horses",
+  "Invite ta DP ou ton coach.": "Invite your part-boarder or coach.",
+  "{n} chevaux": "{n} horses",
 };
