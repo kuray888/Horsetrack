@@ -13,6 +13,8 @@ export type ActivityEntry = {
   iconColor: string;
   title: string;
   subtitle: string | null;
+  /** Photo du souvenir (journal), pour le Carnet de vie. */
+  photoUri?: string | null;
 };
 
 /**
@@ -71,6 +73,7 @@ export function buildActivityEntries(
         iconColor: ACTIVITY_META[j.activityType].tint,
         title: t("Journal — {label}", { label: ACTIVITY_META[j.activityType].label }),
         subtitle: j.notes || null,
+        photoUri: j.photoUri,
       })),
     ...expenses
       .filter((e) => e.horseId === horseId && e.date <= upTo)

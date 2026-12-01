@@ -42,7 +42,7 @@ export default function HorseHistoriqueScreen() {
   return (
     <Screen>
       <FadeInView>
-        <SubScreenHeader title={t("Historique")} subtitle={t("La vie de {name}, en un coup d'œil", { name: horse?.name ?? t("ce cheval") })} />
+        <SubScreenHeader title={t("Carnet de vie")} titleAccent={t("vie")} subtitle={t("La vie de {name}, en un coup d'œil", { name: horse?.name ?? t("ce cheval") })} />
       </FadeInView>
 
       <FadeInView delay={80}>
