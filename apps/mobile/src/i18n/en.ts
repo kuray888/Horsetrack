@@ -791,6 +791,7 @@ export const EN: Record<string, string> = {
   "Email envoyé": "Email sent",
   "Email non confirmé": "Email not confirmed",
   "Email ou mot de passe incorrect.": "Incorrect email or password.",
+  "Email ou mot de passe incorrect. Vérifie ton adresse et ton mot de passe, ou utilise « Mot de passe oublié ? ».": "Incorrect email or password. Check your address and password, or use “Forgot password?”.",
   "Empreinte digitale": "Fingerprint",
   "En attente": "Pending",
   "En complet, le fond se construit sur la durée : planifie des séances de galop régulières.": "In eventing, stamina is built over time: plan regular canter sessions.",

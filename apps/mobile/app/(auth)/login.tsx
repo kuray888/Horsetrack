@@ -304,7 +304,13 @@ export default function LoginScreen() {
           ]);
           return;
         }
-        setFormError(translateAuthError(error.message));
+        // Le serveur ne dit jamais lequel des deux est faux (sinon n'importe qui
+        // pourrait tester quelles adresses ont un compte) : on le dit à sa place.
+        setFormError(
+          error.message.toLowerCase().includes("invalid login credentials")
+            ? tr("Email ou mot de passe incorrect. Vérifie ton adresse et ton mot de passe, ou utilise « Mot de passe oublié ? ».")
+            : translateAuthError(error.message)
+        );
         return;
       }
 
