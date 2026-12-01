@@ -138,7 +138,7 @@ export default function SearchScreen() {
   return (
     <Screen>
       <FadeInView>
-        <ModalHeader title={t("Rechercher")} />
+        <ModalHeader title={t("Rechercher")} titleAccent={t("Rechercher")} />
       </FadeInView>
 
       <FadeInView delay={40}>

@@ -83,7 +83,7 @@ export default function ReferralScreen() {
 
   return (
     <Screen>
-      <ModalHeader title={t("Parrainer un ami")} />
+      <ModalHeader title={t("Parrainer un ami")} titleAccent={t("ami")} />
 
       {!info && !failed ? <ActivityIndicator color={colors.primary} /> : null}
 

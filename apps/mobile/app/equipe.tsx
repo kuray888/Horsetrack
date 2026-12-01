@@ -203,6 +203,7 @@ export default function TeamScreen() {
       <FadeInView>
         <ModalHeader
           title={t("Équipe")}
+          titleAccent={t("Équipe")}
           subtitle={
             people.length === 0 ? t("Les personnes qui suivent tes chevaux") : t("{count} personne(s) autour de tes chevaux", { count: people.length })
           }

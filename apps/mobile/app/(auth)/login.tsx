@@ -44,6 +44,7 @@ import { markAllKnown } from "@/lib/remoteIndex";
 import { useSubscription } from "@/subscription/store";
 import { BrandMark } from "@/components/BrandMark";
 import { t as tr } from "@/i18n";
+import { AccentTitle } from "@/components/AccentTitle";
 import { useTheme } from "@/theme/ThemeProvider";
 import { GOOGLE_AUTH_ENABLED, signInWithGoogle } from "@/lib/googleAuth";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
@@ -390,9 +391,7 @@ export default function LoginScreen() {
         <ScrollView contentContainerClassName="gap-6 px-5 pt-8 pb-4" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <BrandMark size={72} style={{ alignSelf: "center" }} />
           <View className="gap-2">
-            <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-              {tr("Connecte-toi à ton compte")}
-            </Text>
+            <AccentTitle title={tr("Connecte-toi à ton compte")} accent={tr("compte")} size="2xl" />
             <Text className="text-base text-muted">{tr("Retrouve ton planning et ton suivi.")}</Text>
           </View>
 
@@ -476,7 +475,7 @@ export default function LoginScreen() {
                         ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
                         : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
                     }
-                    cornerRadius={12}
+                    cornerRadius={26}
                     style={{ height: 52, width: "100%" }}
                     onPress={handleAppleSignIn}
                   />

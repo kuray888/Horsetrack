@@ -216,6 +216,7 @@ export default function LibraryScreen() {
       header={
       <ModalHeader
           title={t("Bibliothèque d'exercices")}
+          titleAccent={t("exercices")}
           subtitle={
             t("{n} exercices, ceux que le coach utilise pour tes séances.", { n: libraryExercises().length })
           }

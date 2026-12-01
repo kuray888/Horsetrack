@@ -81,7 +81,7 @@ export default function LanguageScreen() {
 
   return (
     <Screen>
-      <ModalHeader title={t("Langue")} />
+      <ModalHeader title={t("Langue")} titleAccent={t("Langue")} />
       <FadeInView delay={40}>
         <View className={`${CARD} gap-1`} accessibilityRole="radiogroup">
           {options.map((opt, i) => {

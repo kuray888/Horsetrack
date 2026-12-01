@@ -81,7 +81,7 @@ export default function ContactsScreen() {
   return (
     <Screen>
       <FadeInView>
-        <ModalHeader title={t("Mes contacts")} subtitle={t("Véto, maréchal, ostéo, coach : un toucher pour appeler.")} />
+        <ModalHeader title={t("Mes contacts")} titleAccent={t("contacts")} subtitle={t("Véto, maréchal, ostéo, coach : un toucher pour appeler.")} />
       </FadeInView>
 
       {draft ? (
