@@ -64,6 +64,13 @@ import * as SecureStore from "expo-secure-store";
 import { LANG_PREF_KEY, languageSummary, parseLangPreference, resolveLang, type LangPreference } from "@/i18n/langs";
 import { hapticSelection } from "@/lib/haptics";
 import { Skeleton } from "@/components/Skeleton";
+import { IconChip } from "@/components/IconChip";
+import { SubScreenHeader } from "@/components/SubScreenHeader";
+import { Image } from "@/components/AppImage";
+import { HorseStatsStrip } from "@/horses/components/HorseStatsStrip";
+import { horseStats } from "@/horses/horseStats";
+import { streakSummary } from "@/lib/progress";
+import { animateNextLayout } from "@/lib/motion";
 import { SectionHeader } from "@/components/SectionHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
@@ -80,15 +87,6 @@ function daysUntil(dateIso: string | null): number {
 
 function SectionTitle({ children }: { children: string }) {
   return <SectionHeader title={children} />;
-}
-
-function InfoRow({ label, value }: { label: string; value: string }) {
-  return (
-    <View className="flex-row items-center justify-between py-2">
-      <Text className="text-sm text-muted">{label}</Text>
-      <Text className="text-sm font-semibold text-text">{value}</Text>
-    </View>
-  );
 }
 
 function SettingRow({
@@ -186,7 +184,7 @@ function ProfileScreen() {
     loading: subLoading,
     clearAll: clearSubscription,
   } = subscription;
-  const { horses, clearAll: clearHorses } = useHorses();
+  const { horses, selectedHorse, clearAll: clearHorses } = useHorses();
   const { riderProfile, clearAll: clearRiderProfile } = useRiderProfile();
   const { appointments, journal, expenses, documents, clearAll: clearAgenda } = useAgenda();
   const { goals, clearAll: clearGoals } = useGoals();
@@ -194,6 +192,9 @@ function ProfileScreen() {
   const { measurements, clearAll: clearWeight } = useWeight();
   const { sessions, clearAll: clearSessions } = useSessions();
   const [exporting, setExporting] = useState(false);
+  // Rubrique de réglages ouverte (charte Indigo Lin : le profil est une
+  // vitrine, chaque rubrique a sa page). null = la vitrine.
+  const [section, setSection] = useState<"apparence" | "reglages" | "donnees" | "aide" | "compte" | null>(null);
 
   async function openLegal(page: LegalPage) {
     if (await openLegalPage(page)) return;
@@ -458,196 +459,47 @@ function ProfileScreen() {
     return tr("Palier gratuit");
   }
 
-  return (
-    <Screen>
-      {/* En-tête */}
-      <FadeInView>
-        <View className="flex-row items-center gap-4">
-          <View className="h-16 w-16 items-center justify-center rounded-full bg-highlight">
-            <Text maxFontSizeMultiplier={1.3} className="text-2xl font-display text-primary">
-              {(user?.email ?? "?").charAt(0).toUpperCase()}
-            </Text>
-          </View>
-          <View className="flex-1 gap-0.5">
-            <AccentTitle title={tr("Mon profil")} accent={tr("profil")} size="title1" />
-            <Text className="text-sm text-muted">{user?.email ?? tr("Non connecté")}</Text>
-          </View>
-        </View>
-      </FadeInView>
+  const statsTarget = selectedHorse ?? horses[0] ?? null;
+  const statsHorse = statsTarget
+    ? {
+        name: statsTarget.name,
+        stats: horseStats({
+          horseId: statsTarget.id,
+          sessions,
+          streakWeeks: streakSummary({ horseId: statsTarget.id, sessions, appointments, journal }).current,
+          weightKg: statsTarget.weightKg,
+        }),
+      }
+    : null;
 
-      {/* Abonnement — teinté quand Premium est actif, pour que le statut se
-          voie d'un coup d'œil plutôt que de se lire dans une carte neutre. */}
-      <FadeInView delay={60}>
-        <View
-          className={`flex-row items-center gap-3 rounded-card p-5 shadow-card ${
-            isActiveOrTrialing ? "bg-primary" : "bg-surface"
-          }`}
-        >
-          <View className={`h-10 w-10 items-center justify-center rounded-2xl ${isActiveOrTrialing ? "bg-on-primary/15" : "bg-highlight"}`}>
-            <MaterialCommunityIcons
-              name={isActiveOrTrialing ? "star-outline" : "star-off-outline"}
-              size={20}
-              color={isActiveOrTrialing ? colors.textOnPrimary : colors.primary}
-            />
-          </View>
-          <View className="flex-1 gap-0.5">
-            {/* Statut en cours de lecture : une barre plutôt qu'un mot. */}
-            {subLoading ? (
-              <View accessible accessibilityLabel={tr("Chargement…")} accessibilityRole="progressbar" className="py-1">
-                <Skeleton width="55%" height={16} />
-              </View>
-            ) : (
-              <Text className={`text-base font-display-bold ${isActiveOrTrialing ? "text-on-primary" : "text-text"}`}>
-                {subscriptionLabel()}
-              </Text>
-            )}
-            <Text className={`text-xs ${isActiveOrTrialing ? "text-on-primary/80" : "text-muted"}`}>
-              {isActiveOrTrialing && status === "trialing" && trialEndsAt
-                ? tr("Fin de l'essai le {formatFullDate}", { formatFullDate: formatFullDate(new Date(trialEndsAt)) })
-                : isActiveOrTrialing && promotional
-                  ? tr("Offert par Horsetrack — aucun paiement")
-                  : monthlySubscriber
-                  ? annualSavings
-                    ? tr("Passe à l'annuel : −{savings} % sur l'année", { savings: annualSavings })
-                    : tr("Passe à l'annuel pour payer moins")
-                  : isActiveOrTrialing
-                  ? tr("Profite de toutes les fonctionnalités Premium")
-                  : tr("1 cheval, planning et agenda gratuits — passe à Premium pour plus")}
-            </Text>
-          </View>
-          {/* Toujours le paywall : on y voit les formules et c'est le choix
-              d'une formule qui ouvre la feuille d'achat du store (changement
-              mensuel ↔ annuel compris). Ouvrir directement la gestion du store
-              depuis ici n'incitait à rien (retour produit du 2026-09-26) ; la
-              résiliation se fait dans Réglages > Abonnements, comme partout. */}
-          {/* Premium offert : aucun bouton — le paywall proposerait d'acheter
-              ce qu'elle a déjà gratuitement (risque de prélèvement inutile). */}
-          {promotional && isActiveOrTrialing ? null : (
-          <TouchableOpacity
-            onPress={() => {
-              if (storeManaged) track("manage_subscription_opened", { status });
-              openPaywall(monthlySubscriber ? "annual_upgrade" : isActiveOrTrialing && status === "trialing" ? "trial_ending" : "profile");
-            }}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            testID="profile-premium"
-          >
-            <Text className={`text-sm font-bold ${isActiveOrTrialing ? "text-on-primary" : "text-link"}`}>
-              {monthlySubscriber ? tr("Passer à l'annuel") : storeManaged ? tr("Gérer") : isActiveOrTrialing ? tr("Garder Premium") : tr("Voir Premium")}
-            </Text>
-          </TouchableOpacity>
-          )}
-        </View>
-      </FadeInView>
-
-      {/* Profil cavalier */}
-      <FadeInView delay={260}>
-        <View className="flex-row items-center justify-between">
-          <SectionTitle>{tr("Mon profil cavalier")}</SectionTitle>
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => router.push("/edit-rider-modal")}
-            accessibilityRole="button"
-            accessibilityLabel={tr("Modifier mon profil cavalier")}
-            hitSlop={12}
-            className="min-h-[44px] justify-center"
-          >
-            <Text className="text-sm font-semibold text-link">{tr("Modifier")}</Text>
-          </TouchableOpacity>
-        </View>
-      </FadeInView>
-
-      <FadeInView delay={300}>
-        <View className={CARD}>
-          <InfoRow label={tr("Niveau")} value={labelOf(RIDER_LEVELS, riderProfile.level)} />
-          <InfoRow label={tr("Discipline principale")} value={labelOf(DISCIPLINES, riderProfile.mainDiscipline)} />
-          {/* Plus demandés à l'inscription : affichés une fois renseignés
-              (bouton « Modifier » ci-dessus). */}
-          {riderProfile.rideFrequency ? (
-            <InfoRow label={tr("Fréquence de monte")} value={labelOf(RIDE_FREQUENCIES, riderProfile.rideFrequency)} />
-          ) : null}
-          {riderProfile.primaryGoal ? (
-            <InfoRow label={tr("Objectif principal")} value={labelOf(RIDER_GOALS, riderProfile.primaryGoal)} />
-          ) : null}
-        </View>
-      </FadeInView>
-
-      {/* Mes objectifs */}
-      <FadeInView delay={330}>
-        <SectionTitle>{tr("Mes objectifs")}</SectionTitle>
-      </FadeInView>
-
-      <FadeInView delay={360}>
-        <View className="gap-3">
-          {goals.length === 0 ? (
-            <View className={`${CARD} items-center gap-2`}>
-              <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                <MaterialCommunityIcons name="flag-outline" size={22} color={colors.textMuted} />
-              </View>
-              <Text className="text-sm text-muted">{tr("Aucun objectif pour l'instant.")}</Text>
-            </View>
-          ) : (
-            goals
-              .slice()
-              .sort((a, b) => (a.targetDate?.getTime() ?? Infinity) - (b.targetDate?.getTime() ?? Infinity))
-              .map((goal) => {
-                const horseName = goal.horseId ? horses.find((h) => h.id === goal.horseId)?.name : null;
-                const icon = goal.type ? RIDER_GOALS.find((g) => g.value === goal.type)?.icon : null;
-                const subtitle = [goal.targetDate ? formatDate(goal.targetDate) : null, horseName]
-                  .filter(Boolean)
-                  .join(" · ");
-                return (
-                  <TouchableOpacity
-                    key={goal.id}
-                    activeOpacity={0.8}
-                    onPress={() => router.push(`/goal-modal?id=${goal.id}`)}
-                    accessibilityRole="button"
-                    className={`${CARD} flex-row items-center gap-3`}
-                  >
-                    <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
-                      <MaterialCommunityIcons name={icon?.name ?? "flag-outline"} size={18} color={icon?.color ?? colors.primary} />
-                    </View>
-                    <View className="flex-1 gap-0.5">
-                      <Text className="text-base font-bold text-text">{goal.title}</Text>
-                      {subtitle ? <Text className="text-sm text-muted">{subtitle}</Text> : null}
-                    </View>
-                    <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
-                  </TouchableOpacity>
-                );
-              })
-          )}
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={() => {
-              // Gratuit resserré : un objectif à la fois (cf. freeTier.ts,
-              // trigger goals_free_limit côté serveur).
-              if (!freeTier.canAddGoal(goals.length)) {
-                track("goal_limit_reached", { goals: goals.length });
-                openPaywall("goals", { feature: "goal_add" });
-                return;
-              }
-              router.push("/goal-modal");
-            }}
-            accessibilityRole="button"
-            className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
-          >
-            <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
-            <Text className="text-base font-semibold text-primary">{tr("Ajouter un objectif")}</Text>
-          </TouchableOpacity>
-        </View>
-      </FadeInView>
-
+  if (section === "apparence") {
+    return (
+      <Screen key="section-apparence">
+        <FadeInView>
+          <SubScreenHeader title={tr("Apparence")} onBack={() => { animateNextLayout(); setSection(null); }} />
+        </FadeInView>
       {/* Apparence */}
-      <FadeInView delay={400}>
-        <SectionTitle>{tr("Apparence")}</SectionTitle>
-      </FadeInView>
-
       <FadeInView delay={410}>
         <View className={`${CARD} gap-3`}>
+          {/* Aperçu en direct : il suit la palette et le mode choisis. */}
+          <View className="gap-2 rounded-2xl bg-background p-3">
+            <Text className="text-caption font-bold uppercase tracking-widest text-muted">{tr("Aperçu")}</Text>
+            <View className="gap-2 rounded-2xl border border-border bg-surface p-3">
+              <Text className="font-display text-subhead text-text">
+                {tr("Prêt pour une séance avec ")}
+                <Text className="font-display-italic text-accent">{tr("ton cheval")}</Text>
+              </Text>
+              <View className="h-1.5 rounded-full bg-highlight">
+                <View className="h-full w-[70%] rounded-full bg-primary" />
+              </View>
+              <View className="items-center rounded-full bg-primary py-2">
+                <Text className="text-footnote font-bold text-on-primary">{tr("Planifier")}</Text>
+              </View>
+            </View>
+          </View>
           {/* Mode clair / sombre. « Automatique » suit le réglage de l'iPhone,
               y compris son passage en sombre le soir. */}
-          <View className="flex-row gap-1 rounded-full bg-background p-1">
+          <View className="flex-row gap-1 rounded-full bg-highlight p-1">
             {(
               [
                 { value: "system", label: tr("Automatique") },
@@ -666,9 +518,11 @@ function ProfileScreen() {
                   activeOpacity={0.85}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
-                  className={`min-h-[44px] flex-1 items-center justify-center rounded-full ${selected ? "bg-primary" : ""}`}
+                  // Ombre en style en ligne (jamais en classe alternée).
+                  style={selected ? { shadowColor: colors.text, shadowOpacity: 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } } : undefined}
+                  className={`min-h-[44px] flex-1 items-center justify-center rounded-full ${selected ? "bg-surface" : ""}`}
                 >
-                  <Text className={`text-sm font-semibold ${selected ? "text-on-primary" : "text-muted"}`}>{opt.label}</Text>
+                  <Text className={`text-subhead font-semibold ${selected ? "text-text" : "text-muted"}`}>{opt.label}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -689,21 +543,19 @@ function ProfileScreen() {
                   accessibilityLabel={THEME_LABELS[id]}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
-                  className="w-[30%] items-center gap-2"
+                  className={`w-[47%] gap-2 rounded-card p-2 ${selected ? "border-2 border-primary" : "border border-border"}`}
                 >
-                  <View
-                    className="h-12 w-12 items-center justify-center rounded-full"
-                    style={{
-                      backgroundColor: swatch.primary,
-                      borderWidth: selected ? 3 : 0,
-                      borderColor: colors.text,
-                    }}
-                  >
-                    {selected ? <MaterialCommunityIcons name="check" size={18} color={swatch.textOnPrimary} /> : null}
+                  <View className="h-14 items-end justify-end rounded-2xl p-2" style={{ backgroundColor: swatch.primary }}>
+                    {selected ? (
+                      <View className="h-6 w-6 items-center justify-center rounded-full bg-surface">
+                        <MaterialCommunityIcons name="check" size={14} color={colors.primary} />
+                      </View>
+                    ) : null}
                   </View>
-                  <Text className={`text-xs font-semibold ${selected ? "text-text" : "text-muted"}`}>
-                    {THEME_LABELS[id]}
-                  </Text>
+                  <View className="flex-row items-center justify-between px-1">
+                    <Text className="flex-1 text-footnote font-bold text-text" numberOfLines={1}>{THEME_LABELS[id]}</Text>
+                    {selected ? <Text className="text-caption font-bold text-link">{tr("Actuelle")}</Text> : null}
+                  </View>
                 </TouchableOpacity>
               );
             })}
@@ -711,11 +563,17 @@ function ProfileScreen() {
         </View>
       </FadeInView>
 
-      {/* Réglages */}
-      <FadeInView delay={420}>
-        <SectionTitle>{tr("Réglages")}</SectionTitle>
-      </FadeInView>
+      </Screen>
+    );
+  }
 
+  if (section === "reglages") {
+    return (
+      <Screen key="section-reglages">
+        <FadeInView>
+          <SubScreenHeader title={tr("Réglages")} onBack={() => { animateNextLayout(); setSection(null); }} />
+        </FadeInView>
+      {/* Réglages */}
       <FadeInView delay={460}>
         <View className={CARD}>
           <SettingRow
@@ -805,6 +663,360 @@ function ProfileScreen() {
         </FadeInView>
       ) : null}
 
+      </Screen>
+    );
+  }
+
+  if (section === "donnees") {
+    return (
+      <Screen key="section-donnees">
+        <FadeInView>
+          <SubScreenHeader title={tr("Mes données")} onBack={() => { animateNextLayout(); setSection(null); }} />
+        </FadeInView>
+      <FadeInView delay={499}>
+        <View className={CARD}>
+          <LinkRow
+            icon="card-account-phone-outline"
+            label={tr("Mes contacts")}
+            description={tr("Véto, maréchal, ostéo, coach : un toucher pour appeler.")}
+            onPress={() => router.push("/contacts")}
+          />
+          <View className="border-t border-border" />
+          <LinkRow
+            icon="tray-arrow-down"
+            label={exporting ? tr("Préparation de l'export…") : tr("Exporter mes données")}
+            description={tr("Chevaux, séances, soins, journal, dépenses… en fichiers Excel")}
+            onPress={() => void handleExport()}
+          />
+          {PRO_ENABLED ? (
+            <>
+          <View className="border-t border-border" />
+          <LinkRow
+            icon="view-dashboard-outline"
+            label={subscription.isPro ? tr("Écurie Pro · active") : tr("Écurie Pro")}
+            description={
+              subscription.isPro
+                ? tr("Vue écurie, 5 personnes par cheval, coach ×3")
+                : tr("Pour plusieurs chevaux : 5 personnes par cheval, vue écurie, coach ×3")
+            }
+            onPress={() => router.push(subscription.isPro ? "/ecurie" : "/pro")}
+          />
+            </>
+          ) : null}
+        </View>
+      </FadeInView>
+
+      </Screen>
+    );
+  }
+
+  if (section === "aide") {
+    return (
+      <Screen key="section-aide">
+        <FadeInView>
+          <SubScreenHeader title={tr("Aide et mentions légales")} onBack={() => { animateNextLayout(); setSection(null); }} />
+        </FadeInView>
+      {/* Aide — un utilisateur qui bloque écrit ici plutôt que de laisser une
+          note basse sur l'App Store. Restauration et pages légales : aussi
+          exigées hors du paywall (règles App Store 3.1.1 et 5.1.1) — un
+          cavalier qui réinstalle l'app ou veut relire ses droits les trouve
+          ici. */}
+      <FadeInView delay={500}>
+        <View className={CARD}>
+          <LinkRow
+            icon="lifebuoy"
+            label={tr("Contacter le support")}
+            description={tr("Une question, un souci, une idée ? On répond vite.")}
+            onPress={async () => {
+              track("support_contacted");
+              const opened = await openSupportEmail();
+              if (!opened) Alert.alert(tr("Nous écrire"), tr("Écris-nous à {SUPPORT_EMAIL}", { SUPPORT_EMAIL: SUPPORT_EMAIL }));
+            }}
+          />
+          <View className="border-t border-border" />
+          <LinkRow
+            icon="restore"
+            label={restoring ? tr("Restauration…") : tr("Restaurer mes achats")}
+            description={tr("Retrouve ton abonnement après une réinstallation")}
+            onPress={() => {
+              if (!restoring) void restore();
+            }}
+          />
+          <View className="border-t border-border" />
+          <LinkRow icon="file-document-outline" label={tr("Conditions d'utilisation")} onPress={() => void openLegal("terms")} />
+          <View className="border-t border-border" />
+          <LinkRow icon="shield-lock-outline" label={tr("Politique de confidentialité")} onPress={() => void openLegal("privacy")} />
+        </View>
+      </FadeInView>
+
+      </Screen>
+    );
+  }
+
+  if (section === "compte") {
+    return (
+      <Screen key="section-compte">
+        <FadeInView>
+          <SubScreenHeader title={tr("Compte")} onBack={() => { animateNextLayout(); setSection(null); }} />
+        </FadeInView>
+      {/* Compte */}
+      <FadeInView delay={540}>
+        <View className={CARD}>
+          <LinkRow icon="lock-reset" label={tr("Changer le mot de passe")} onPress={() => router.push("/change-password-modal")} />
+          <View className="border-t border-border" />
+          <LinkRow icon="logout" label={tr("Se déconnecter")} chevron={false} onPress={() => void confirmSignOut()} />
+          <View className="border-t border-border" />
+          <LinkRow
+            icon="account-remove-outline"
+            tone="danger"
+            chevron={false}
+            label={deletingAccount ? tr("Suppression…") : tr("Supprimer mon compte")}
+            disabled={deletingAccount}
+            onPress={handleDeleteAccount}
+          />
+        </View>
+      </FadeInView>
+
+      <FadeInView delay={580}>
+        <Text className="pt-2 text-center text-xs text-muted">{tr("Horsetrack · v")}{Constants.expoConfig?.version ?? "—"}</Text>
+      </FadeInView>
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen key="vitrine">
+      {/* En-tête : identité, niveau et discipline en pastilles (charte Indigo Lin). */}
+      <FadeInView>
+        <View className="flex-row items-center gap-4">
+          <View className="h-20 w-20 items-center justify-center rounded-full bg-primary">
+            <Text maxFontSizeMultiplier={1.3} className="text-title1 font-display text-on-primary">
+              {(user?.email ?? "?").charAt(0).toUpperCase()}
+            </Text>
+          </View>
+          <View className="flex-1 gap-1">
+            <AccentTitle title={tr("Mon profil")} accent={tr("profil")} size="title1" />
+            <Text className="text-footnote text-muted" numberOfLines={1}>{user?.email ?? tr("Non connecté")}</Text>
+          </View>
+        </View>
+        <View className="mt-3 flex-row flex-wrap items-center gap-2">
+          {riderProfile.level ? (
+            <View className="rounded-full bg-primary/15 px-3 py-1">
+              <Text className="text-footnote font-bold text-primary">{labelOf(RIDER_LEVELS, riderProfile.level)}</Text>
+            </View>
+          ) : null}
+          {riderProfile.mainDiscipline ? (
+            <View className="rounded-full bg-accent/15 px-3 py-1">
+              <Text className="text-footnote font-bold text-link">{labelOf(DISCIPLINES, riderProfile.mainDiscipline)}</Text>
+            </View>
+          ) : null}
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => router.push("/edit-rider-modal")}
+            accessibilityRole="button"
+            accessibilityLabel={tr("Modifier mon profil cavalier")}
+            hitSlop={12}
+            className="min-h-[44px] justify-center px-1"
+          >
+            <Text className="text-footnote font-semibold text-link">{tr("Modifier")}</Text>
+          </TouchableOpacity>
+        </View>
+        {riderProfile.rideFrequency ? (
+          <Text className="text-footnote text-muted">{labelOf(RIDE_FREQUENCIES, riderProfile.rideFrequency)}</Text>
+        ) : null}
+      </FadeInView>
+
+      {/* Les chiffres du cheval actif, juste sous l'identité. */}
+      {statsHorse ? (
+        <FadeInView delay={40}>
+          <View className="gap-2">
+            <Text className="px-1 text-caption font-bold uppercase tracking-widest text-muted">
+              {tr("Avec {name}", { name: statsHorse.name })}
+            </Text>
+            <HorseStatsStrip stats={statsHorse.stats} />
+          </View>
+        </FadeInView>
+      ) : null}
+
+      {/* Abonnement — teinté quand Premium est actif, pour que le statut se
+          voie d'un coup d'œil plutôt que de se lire dans une carte neutre. */}
+      <FadeInView delay={60}>
+        <View
+          className={`flex-row items-center gap-3 rounded-card p-5 shadow-card ${
+            isActiveOrTrialing ? "bg-primary" : "bg-surface"
+          }`}
+        >
+          <View className={`h-10 w-10 items-center justify-center rounded-2xl ${isActiveOrTrialing ? "bg-on-primary/15" : "bg-highlight"}`}>
+            <MaterialCommunityIcons
+              name={isActiveOrTrialing ? "star-outline" : "star-off-outline"}
+              size={20}
+              color={isActiveOrTrialing ? colors.textOnPrimary : colors.primary}
+            />
+          </View>
+          <View className="flex-1 gap-0.5">
+            {/* Statut en cours de lecture : une barre plutôt qu'un mot. */}
+            {subLoading ? (
+              <View accessible accessibilityLabel={tr("Chargement…")} accessibilityRole="progressbar" className="py-1">
+                <Skeleton width="55%" height={16} />
+              </View>
+            ) : (
+              <Text className={`text-base font-display-bold ${isActiveOrTrialing ? "text-on-primary" : "text-text"}`}>
+                {subscriptionLabel()}
+              </Text>
+            )}
+            <Text className={`text-xs ${isActiveOrTrialing ? "text-on-primary/80" : "text-muted"}`}>
+              {isActiveOrTrialing && status === "trialing" && trialEndsAt
+                ? tr("Fin de l'essai le {formatFullDate}", { formatFullDate: formatFullDate(new Date(trialEndsAt)) })
+                : isActiveOrTrialing && promotional
+                  ? tr("Offert par Horsetrack — aucun paiement")
+                  : monthlySubscriber
+                  ? annualSavings
+                    ? tr("Passe à l'annuel : −{savings} % sur l'année", { savings: annualSavings })
+                    : tr("Passe à l'annuel pour payer moins")
+                  : isActiveOrTrialing
+                  ? tr("Profite de toutes les fonctionnalités Premium")
+                  : tr("1 cheval, planning et agenda gratuits — passe à Premium pour plus")}
+            </Text>
+          </View>
+          {/* Toujours le paywall : on y voit les formules et c'est le choix
+              d'une formule qui ouvre la feuille d'achat du store (changement
+              mensuel ↔ annuel compris). Ouvrir directement la gestion du store
+              depuis ici n'incitait à rien (retour produit du 2026-09-26) ; la
+              résiliation se fait dans Réglages > Abonnements, comme partout. */}
+          {/* Premium offert : aucun bouton — le paywall proposerait d'acheter
+              ce qu'elle a déjà gratuitement (risque de prélèvement inutile). */}
+          {promotional && isActiveOrTrialing ? null : (
+          <TouchableOpacity
+            onPress={() => {
+              if (storeManaged) track("manage_subscription_opened", { status });
+              openPaywall(monthlySubscriber ? "annual_upgrade" : isActiveOrTrialing && status === "trialing" ? "trial_ending" : "profile");
+            }}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            testID="profile-premium"
+          >
+            <Text className={`text-sm font-bold ${isActiveOrTrialing ? "text-on-primary" : "text-link"}`}>
+              {monthlySubscriber ? tr("Passer à l'annuel") : storeManaged ? tr("Gérer") : isActiveOrTrialing ? tr("Garder Premium") : tr("Voir Premium")}
+            </Text>
+          </TouchableOpacity>
+          )}
+        </View>
+      </FadeInView>
+
+      {/* Mes chevaux */}
+      {horses.length > 0 ? (
+        <FadeInView delay={200}>
+          <View className="gap-2">
+            <View className="flex-row items-center justify-between px-1">
+              <Text className="text-caption font-bold uppercase tracking-widest text-muted">{tr("Mes chevaux")}</Text>
+              <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={() => router.push("/(tabs)/chevaux")}>
+                <Text className="text-footnote font-bold text-link">{tr("Gérer")}</Text>
+              </TouchableOpacity>
+            </View>
+            <View className="flex-row flex-wrap gap-4 px-1">
+              {horses.slice(0, 5).map((h) => (
+                <TouchableOpacity
+                  key={h.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={tr("Ouvrir la fiche de {name}", { name: h.name })}
+                  onPress={() => router.push(`/horse/${h.id}`)}
+                  activeOpacity={0.8}
+                  className="w-[68px] items-center gap-1"
+                >
+                  <View className={`h-16 w-16 items-center justify-center rounded-full ${h.id === selectedHorse?.id ? "border-2 border-primary p-1" : ""}`}>
+                    <View className="h-full w-full items-center justify-center overflow-hidden rounded-full bg-highlight">
+                      {h.photoUrl ? (
+                        <Image source={{ uri: h.photoUrl }} style={{ width: 60, height: 60 }} />
+                      ) : (
+                        <MaterialCommunityIcons name="horse-variant" size={24} color={colors.primary} />
+                      )}
+                    </View>
+                  </View>
+                  <Text className="text-caption font-bold text-text" numberOfLines={2} style={{ textAlign: "center" }}>{h.name}</Text>
+                </TouchableOpacity>
+              ))}
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={tr("Ajouter un cheval")}
+                onPress={() => router.push("/add-horse-modal")}
+                activeOpacity={0.8}
+                className="w-[68px] items-center gap-1"
+              >
+                <View className="h-16 w-16 items-center justify-center rounded-full border-2 border-dashed border-primary/40">
+                  <MaterialCommunityIcons name="plus" size={24} color={colors.primary} />
+                </View>
+                <Text className="text-caption font-bold text-muted">{tr("Ajouter")}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </FadeInView>
+      ) : null}
+
+      {/* Mes objectifs */}
+      <FadeInView delay={330}>
+        <Text className="px-1 text-caption font-bold uppercase tracking-widest text-muted">{tr("Mes objectifs")}</Text>
+      </FadeInView>
+      <FadeInView delay={360}>
+        <View className="gap-3">
+          {goals.length === 0 ? (
+            <View className={`${CARD} items-center gap-2`}>
+              <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
+                <MaterialCommunityIcons name="flag-outline" size={22} color={colors.textMuted} />
+              </View>
+              <Text className="text-sm text-muted">{tr("Aucun objectif pour l'instant.")}</Text>
+            </View>
+          ) : (
+            goals
+              .slice()
+              .sort((a, b) => (a.targetDate?.getTime() ?? Infinity) - (b.targetDate?.getTime() ?? Infinity))
+              .map((goal) => {
+                const horseName = goal.horseId ? horses.find((h) => h.id === goal.horseId)?.name : null;
+                const icon = goal.type ? RIDER_GOALS.find((g) => g.value === goal.type)?.icon : null;
+                const subtitle = [goal.targetDate ? formatDate(goal.targetDate) : null, horseName]
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
+                  <TouchableOpacity
+                    key={goal.id}
+                    activeOpacity={0.8}
+                    onPress={() => router.push(`/goal-modal?id=${goal.id}`)}
+                    accessibilityRole="button"
+                    className={`${CARD} flex-row items-center gap-3`}
+                  >
+                    <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
+                      <MaterialCommunityIcons name={icon?.name ?? "flag-outline"} size={18} color={icon?.color ?? colors.primary} />
+                    </View>
+                    <View className="flex-1 gap-0.5">
+                      <Text className="text-base font-bold text-text">{goal.title}</Text>
+                      {subtitle ? <Text className="text-sm text-muted">{subtitle}</Text> : null}
+                    </View>
+                    <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
+                  </TouchableOpacity>
+                );
+              })
+          )}
+
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => {
+              // Gratuit resserré : un objectif à la fois (cf. freeTier.ts,
+              // trigger goals_free_limit côté serveur).
+              if (!freeTier.canAddGoal(goals.length)) {
+                track("goal_limit_reached", { goals: goals.length });
+                openPaywall("goals", { feature: "goal_add" });
+                return;
+              }
+              router.push("/goal-modal");
+            }}
+            accessibilityRole="button"
+            className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
+          >
+            <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
+            <Text className="text-base font-semibold text-primary">{tr("Ajouter un objectif")}</Text>
+          </TouchableOpacity>
+        </View>
+      </FadeInView>
+
       {/* Bouche-à-oreille — un utilisateur content a de quoi recommander l'app
           à son écurie. */}
       <FadeInView delay={495}>
@@ -845,99 +1057,60 @@ function ProfileScreen() {
         </View>
       </FadeInView>
 
-      <FadeInView delay={499}>
-        <SectionTitle>{tr("Mes données")}</SectionTitle>
-      </FadeInView>
-
-      <FadeInView delay={499}>
-        <View className={CARD}>
-          <LinkRow
-            icon="card-account-phone-outline"
-            label={tr("Mes contacts")}
-            description={tr("Véto, maréchal, ostéo, coach : un toucher pour appeler.")}
-            onPress={() => router.push("/contacts")}
-          />
-          <View className="border-t border-border" />
-          <LinkRow
-            icon="tray-arrow-down"
-            label={exporting ? tr("Préparation de l'export…") : tr("Exporter mes données")}
-            description={tr("Chevaux, séances, soins, journal, dépenses… en fichiers Excel")}
-            onPress={() => void handleExport()}
-          />
-          {PRO_ENABLED ? (
-            <>
-          <View className="border-t border-border" />
-          <LinkRow
-            icon="view-dashboard-outline"
-            label={subscription.isPro ? tr("Écurie Pro · active") : tr("Écurie Pro")}
-            description={
-              subscription.isPro
-                ? tr("Vue écurie, 5 personnes par cheval, coach ×3")
-                : tr("Pour plusieurs chevaux : 5 personnes par cheval, vue écurie, coach ×3")
-            }
-            onPress={() => router.push(subscription.isPro ? "/ecurie" : "/pro")}
-          />
-            </>
-          ) : null}
+      {/* Réglages : chaque rubrique a sa page (charte Indigo Lin), avec sa
+          valeur actuelle. Rien n'est retiré : tout est dans ces pages. */}
+      <FadeInView delay={520}>
+        <View className="gap-2">
+          <Text className="px-1 text-caption font-bold uppercase tracking-widest text-muted">{tr("Réglages")}</Text>
+          <View className={CARD}>
+            {(
+              [
+                { id: "apparence", icon: "palette-outline", label: tr("Apparence"), sub: tr("Palette et mode clair / sombre"), value: THEME_LABELS[themeId] },
+                { id: "reglages", icon: "bell-outline", label: tr("Réglages"), sub: tr("Notifications, verrouillage, langue"), value: "" },
+                { id: "donnees", icon: "database-outline", label: tr("Mes données"), sub: tr("Contacts, export Excel"), value: "" },
+                { id: "aide", icon: "lifebuoy", label: tr("Aide et mentions légales"), sub: tr("Support, achats, conditions"), value: "" },
+                { id: "compte", icon: "account-cog-outline", label: tr("Compte"), sub: tr("Mot de passe, déconnexion"), value: "" },
+              ] as const
+            ).map((row, i) => (
+              <View key={row.id}>
+                {i > 0 ? <View className="border-t border-border" /> : null}
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => {
+                    setSection(row.id);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${row.label}, ${row.sub}`}
+                  testID={`profile-section-${row.id}`}
+                  className="flex-row items-center gap-3 py-3"
+                >
+                  <IconChip name={row.icon} color={colors.primary} size={36} />
+                  <View className="flex-1 gap-0.5">
+                    <Text className="text-body font-semibold text-text">{row.label}</Text>
+                    <Text className="text-footnote text-muted">{row.sub}</Text>
+                  </View>
+                  {row.value ? <Text className="text-footnote font-semibold text-muted">{row.value}</Text> : null}
+                  <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
         </View>
       </FadeInView>
 
-      {/* Aide — un utilisateur qui bloque écrit ici plutôt que de laisser une
-          note basse sur l'App Store. Restauration et pages légales : aussi
-          exigées hors du paywall (règles App Store 3.1.1 et 5.1.1) — un
-          cavalier qui réinstalle l'app ou veut relire ses droits les trouve
-          ici. */}
-      <FadeInView delay={500}>
-        <SectionTitle>{tr("Aide et mentions légales")}</SectionTitle>
-      </FadeInView>
-
-      <FadeInView delay={500}>
-        <View className={CARD}>
-          <LinkRow
-            icon="lifebuoy"
-            label={tr("Contacter le support")}
-            description={tr("Une question, un souci, une idée ? On répond vite.")}
-            onPress={async () => {
-              track("support_contacted");
-              const opened = await openSupportEmail();
-              if (!opened) Alert.alert(tr("Nous écrire"), tr("Écris-nous à {SUPPORT_EMAIL}", { SUPPORT_EMAIL: SUPPORT_EMAIL }));
-            }}
-          />
-          <View className="border-t border-border" />
-          <LinkRow
-            icon="restore"
-            label={restoring ? tr("Restauration…") : tr("Restaurer mes achats")}
-            description={tr("Retrouve ton abonnement après une réinstallation")}
-            onPress={() => {
-              if (!restoring) void restore();
-            }}
-          />
-          <View className="border-t border-border" />
-          <LinkRow icon="file-document-outline" label={tr("Conditions d'utilisation")} onPress={() => void openLegal("terms")} />
-          <View className="border-t border-border" />
-          <LinkRow icon="shield-lock-outline" label={tr("Politique de confidentialité")} onPress={() => void openLegal("privacy")} />
-        </View>
-      </FadeInView>
-
-      {/* Compte */}
-      <FadeInView delay={500}>
-        <SectionTitle>{tr("Compte")}</SectionTitle>
-      </FadeInView>
-
+      {/* Restaurer et pages légales restent visibles ici (règles App Store
+          3.1.1 et 5.1.1), en plus de « Aide et mentions légales ». */}
       <FadeInView delay={540}>
-        <View className={CARD}>
-          <LinkRow icon="lock-reset" label={tr("Changer le mot de passe")} onPress={() => router.push("/change-password-modal")} />
-          <View className="border-t border-border" />
-          <LinkRow icon="logout" label={tr("Se déconnecter")} chevron={false} onPress={() => void confirmSignOut()} />
-          <View className="border-t border-border" />
-          <LinkRow
-            icon="account-remove-outline"
-            tone="danger"
-            chevron={false}
-            label={deletingAccount ? tr("Suppression…") : tr("Supprimer mon compte")}
-            disabled={deletingAccount}
-            onPress={handleDeleteAccount}
-          />
+        <View className="flex-row flex-wrap items-center justify-center gap-x-4">
+          <TouchableOpacity accessibilityRole="button" hitSlop={8} className="min-h-[44px] justify-center" onPress={() => { if (!restoring) void restore(); }}>
+            <Text className="text-footnote font-semibold text-link">{restoring ? tr("Restauration…") : tr("Restaurer mes achats")}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" hitSlop={8} className="min-h-[44px] justify-center" onPress={() => void openLegal("terms")}>
+            <Text className="text-footnote font-semibold text-link">{tr("Conditions d'utilisation")}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" hitSlop={8} className="min-h-[44px] justify-center" onPress={() => void openLegal("privacy")}>
+            <Text className="text-footnote font-semibold text-link">{tr("Politique de confidentialité")}</Text>
+          </TouchableOpacity>
         </View>
       </FadeInView>
 

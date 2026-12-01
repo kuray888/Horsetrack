@@ -245,9 +245,12 @@ ajouter une sans la placer dans ce tableau :
   `cat-journal`, `cat-repos`, `cat-planning` (même sens partout ; en icône
   ou pastille, jamais sous du texte blanc) : `theme/categories.ts`,
   `CategoryAccent`, `IconChip`.
-- **NativeWind : jamais de classe d'ombre (`shadow-card`) qui apparaît ou
-  disparaît selon un état** (onglet sélectionné…) : l'app plante avec
-  « Couldn't find a navigation context ». Ombre statique, ou style en ligne.
+- **NativeWind et `shadow-card`** : l'app plante (« Couldn't find a
+  navigation context ») quand un élément réutilisé par React change de
+  classes alors qu'il porte, gagne ou perd `shadow-card`. Deux cas vus :
+  un onglet sélectionné qui alterne l'ombre (la mettre en `style` en ligne),
+  et une page qui en remplace une autre à la même place (donner une `key`
+  différente à la racine de chaque page, cf. sous-pages du Profil).
 - **Chaque interaction répond** :
   - pression : `usePressScale` sur les cartes et boutons principaux
     (`PrimaryButton` le fait déjà, avec `hapticTap`) ;

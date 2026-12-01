@@ -2818,4 +2818,11 @@ export const EN: Record<string, string> = {
   "poids": "weight",
   "{month} · 1 souvenir": "{month} · 1 memory",
   "{month} · {n} souvenirs": "{month} · {n} memories",
+  "Actuelle": "Current",
+  "Aperçu": "Preview",
+  "Palette et mode clair / sombre": "Palette and light / dark mode",
+  "Notifications, verrouillage, langue": "Notifications, lock, language",
+  "Contacts, export Excel": "Contacts, Excel export",
+  "Support, achats, conditions": "Support, purchases, terms",
+  "Mot de passe, déconnexion": "Password, sign out",
 };

@@ -143,6 +143,8 @@ describe("système de design", () => {
       // « Premium » en italique dans le titre du paywall.
       "src/components/PaywallView.tsx": 1,
       "app/(onboarding)/welcome.tsx": 1,
+      // Aperçu de la palette (Profil > Apparence) : titre à mot en italique.
+      "app/(tabs)/profile.tsx": 1,
     });
   });
 
