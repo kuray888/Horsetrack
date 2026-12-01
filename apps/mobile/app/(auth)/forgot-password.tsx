@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Alert, View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
+import { BackButton } from "@/components/BackButton";
 import { PrimaryButton } from "@/components/onboarding";
 import { Field } from "@/components/Field";
 import { supabase } from "@/lib/supabase";
@@ -14,7 +15,9 @@ import { KeyboardAvoider } from "@/components/KeyboardAvoider";
 const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 export default function ForgotPasswordScreen() {
-  const [email, setEmail] = useState("");
+  // Adresse déjà saisie sur l'écran de connexion : pas besoin de la retaper.
+  const params = useLocalSearchParams<{ email?: string }>();
+  const [email, setEmail] = useState(typeof params.email === "string" ? params.email : "");
   const [loading, setLoading] = useState(false);
 
   async function sendResetLink() {
@@ -47,7 +50,9 @@ export default function ForgotPasswordScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <KeyboardAvoider>
-        <View className="flex-1 gap-5 px-5 pt-8">
+        <View className="flex-1 gap-5 px-5 pt-4">
+          {/* Retour visible : seul le geste depuis le bord ramenait à la connexion. */}
+          <BackButton />
           <BrandMark size={72} style={{ alignSelf: "center" }} />
           <View className="gap-2">
             <Text className="text-title2 font-display tracking-tight text-text">{t("Mot de passe oublié")}</Text>

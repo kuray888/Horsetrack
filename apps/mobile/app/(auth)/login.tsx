@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { enterApp } from "@/lib/enterApp";
+import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
 import { clearExtras, refreshExtras } from "@/extras/store";
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
@@ -63,8 +64,10 @@ export default function LoginScreen() {
   // effacée dès qu'on retouche la saisie.
   const [formError, setFormError] = useState<string | null>(null);
   const passwordRef = useRef<TextInput>(null);
+  const emailRef = useRef<TextInput>(null);
   const { scheme } = useTheme();
   const appleAvailable = useAppleSignInAvailable();
+  const keyboardVisible = useKeyboardVisible();
   const { clearAll: clearHorses, hydrateFromCloud } = useHorses();
   const { clearAll: clearRiderProfile, setRiderProfile } = useRiderProfile();
   const { clearAll: clearSessions, hydrateFromCloud: hydrateSessionsFromCloud } = useSessions();
@@ -282,7 +285,12 @@ export default function LoginScreen() {
   }
 
   async function signIn() {
-    if (loading || !email.trim() || !password) return;
+    if (loading) return;
+    if (!email.trim() || !password) {
+      setFormError(!email.trim() ? tr("Ajoute ton adresse e-mail.") : tr("Ajoute ton mot de passe."));
+      (!email.trim() ? emailRef : passwordRef).current?.focus();
+      return;
+    }
     setFormError(null);
     setLoading(true);
     try {
@@ -405,6 +413,7 @@ export default function LoginScreen() {
           <View className="gap-4">
             <Field label={tr("Email")}>
               <TextInput
+                ref={emailRef}
                 className={INPUT}
                 placeholder="toi@exemple.com"
                 value={email}
@@ -415,8 +424,8 @@ export default function LoginScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="email-address"
-                autoComplete="email"
-                textContentType="emailAddress"
+                autoComplete="username"
+                textContentType="username"
                 returnKeyType="next"
                 onSubmitEditing={() => passwordRef.current?.focus()}
                 submitBehavior="submit"
@@ -440,31 +449,40 @@ export default function LoginScreen() {
               />
             </Field>
 
-            {formError ? (
-              <Text className="text-subhead text-danger" accessibilityLiveRegion="polite" accessibilityRole="alert">
-                {formError}
-              </Text>
-            ) : null}
 
-            <TouchableOpacity
-              onPress={() => router.push("/(auth)/forgot-password")}
-              className="self-end py-1"
-              hitSlop={8}
-              accessibilityRole="link"
-            >
-              <Text className="text-subhead font-semibold text-link">{tr("Mot de passe oublié ?")}</Text>
-            </TouchableOpacity>
           </View>
         </ScrollView>
 
         <View className="gap-3 px-5 pb-2 pt-3">
+          {/* Dans la barre du bas, au-dessus du bouton : clavier ouvert, sous
+              les champs il passait derrière la barre et restait invisible. */}
+          {formError ? (
+            <Text className="text-subhead text-danger" accessibilityLiveRegion="polite" accessibilityRole="alert">
+              {formError}
+            </Text>
+          ) : null}
+          {/* Jamais grisé faute de saisie : le toucher dit ce qui manque. */}
           <PrimaryButton
             testID="login-submit"
             label={loading ? tr("Connexion…") : tr("Se connecter")}
-            disabled={loading || !email.trim() || !password}
+            disabled={loading}
             onPress={signIn}
           />
-          {hasSocial ? (
+          {/* Sous le bouton, et non en fin de formulaire : clavier ouvert, la
+              barre du bas le recouvrait au moment où on en a besoin. Le reste
+              de la barre (Apple, inscription) se replie avec le clavier : il
+              recouvrait le champ mot de passe, qu'on ne pouvait donc pas
+              toucher avant d'avoir rempli l'e-mail (retour TestFlight du 01/12). */}
+          <TouchableOpacity
+            onPress={() => router.push({ pathname: "/(auth)/forgot-password", params: email.trim() ? { email: email.trim() } : {} })}
+            className="self-center py-1"
+            hitSlop={8}
+            accessibilityRole="link"
+            testID="login-forgot"
+          >
+            <Text className="text-subhead font-semibold text-link">{tr("Mot de passe oublié ?")}</Text>
+          </TouchableOpacity>
+          {hasSocial && !keyboardVisible ? (
             <>
               <View className="flex-row items-center gap-3">
                 <View className="h-px flex-1 bg-border" />
@@ -491,16 +509,18 @@ export default function LoginScreen() {
               {GOOGLE_AUTH_ENABLED ? <GoogleSignInButton onPress={() => void handleGoogleSignIn()} disabled={loading} /> : null}
             </>
           ) : null}
-          <TouchableOpacity
-            onPress={() => router.push("/(onboarding)/welcome")}
-            accessibilityRole="button"
-            hitSlop={8}
-            className="py-1"
-          >
-            <Text className="text-center text-subhead font-semibold text-link">
-              {tr("Pas encore de compte ? S'inscrire")}
-            </Text>
-          </TouchableOpacity>
+          {keyboardVisible ? null : (
+            <TouchableOpacity
+              onPress={() => router.push("/(onboarding)/welcome")}
+              accessibilityRole="button"
+              hitSlop={8}
+              className="py-1"
+            >
+              <Text className="text-center text-subhead font-semibold text-link">
+                {tr("Pas encore de compte ? S'inscrire")}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

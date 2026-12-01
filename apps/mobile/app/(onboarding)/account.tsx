@@ -14,6 +14,7 @@ import { supabase } from "@/lib/supabase";
 import { isEmailAlreadyRegisteredError, isEmailNotConfirmedError, MIN_PASSWORD_LENGTH, translateAuthError } from "@/lib/authErrors";
 import { getLocalDataOwner, setLocalDataOwner } from "@/lib/deviceOwner";
 import { signInWithApple, useAppleSignInAvailable } from "@/lib/appleAuth";
+import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
 import { pullPendingInvites } from "@/lib/sharing";
 import { withTimeout } from "@/lib/withTimeout";
 import { track } from "@/lib/analytics";
@@ -71,12 +72,14 @@ export default function OnboardingAccount() {
   const ownerDraft = flow === "owner" && hasResumableDraft({ horses: draftHorses });
   const draftName = draftHorses.find((h) => h.isPrimary)?.name.trim() || draftHorses.find((h) => h.name.trim())?.name.trim() || null;
   const passwordRef = useRef<TextInput>(null);
+  const [missing, setMissing] = useState<string | null>(null);
   const ownerDraftRef = useRef(ownerDraft);
   useEffect(() => {
     ownerDraftRef.current = ownerDraft;
   }, [ownerDraft]);
   const [resendResult, setResendResult] = useState<{ ok: boolean; message: string } | null>(null);
   const appleAvailable = useAppleSignInAvailable();
+  const keyboardVisible = useKeyboardVisible();
   const { scheme } = useTheme();
   // Horses/rider sont écrasés par les réponses d'onboarding à l'étape
   // paywall (cf. (onboarding)/paywall.tsx)… mais seulement sur ce chemin-là :
@@ -435,10 +438,25 @@ export default function OnboardingAccount() {
   }
 
   const hasSocial = appleAvailable || GOOGLE_AUTH_ENABLED;
-  const canCreate = !loading && !!email.trim() && password.length >= MIN_PASSWORD_LENGTH;
 
-  // Création en un toucher d'abord (Apple, Google), l'e-mail ensuite : un
-  // seul mot de passe, affichable (cf. PasswordInput), sans champ de
+  /** Bouton jamais grisé faute de saisie : le toucher dit ce qui manque. */
+  function submit() {
+    if (loading) return;
+    if (!email.trim()) {
+      setMissing(t("Ajoute ton adresse e-mail."));
+      return;
+    }
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setMissing(t("Ton mot de passe doit faire au moins {n} caractères.", { n: MIN_PASSWORD_LENGTH }));
+      passwordRef.current?.focus();
+      return;
+    }
+    setMissing(null);
+    void createAccount();
+  }
+
+  // E-mail et mot de passe d'abord, Apple et Google sous le bouton (comme la
+  // connexion) : un seul mot de passe, affichable (cf. PasswordInput), sans champ de
   // confirmation — une faute de frappe se rattrape par « Mot de passe
   // oublié ? ». Le formulaire défile : le clavier ne cache jamais le bouton.
   return (
@@ -464,7 +482,10 @@ export default function OnboardingAccount() {
                 className={INPUT}
                 placeholder="toi@exemple.com"
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={(v) => {
+                  setEmail(v);
+                  setMissing(null);
+                }}
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="email"
@@ -481,10 +502,13 @@ export default function OnboardingAccount() {
               <PasswordInput
                 inputRef={passwordRef}
                 returnKeyType="go"
-                onSubmitEditing={() => canCreate && void createAccount()}
+                onSubmitEditing={submit}
                 placeholder={t("{MIN_PASSWORD_LENGTH} caractères minimum", { MIN_PASSWORD_LENGTH: MIN_PASSWORD_LENGTH })}
                 value={password}
-                onChangeText={setPassword}
+                onChangeText={(v) => {
+                  setPassword(v);
+                  setMissing(null);
+                }}
                 autoComplete="new-password"
               />
             </Field>
@@ -492,13 +516,21 @@ export default function OnboardingAccount() {
         </ScrollView>
 
         <View className="gap-3 px-5 pb-2 pt-3">
+          {/* Dans la barre du bas, au-dessus du bouton : clavier ouvert, sous
+              les champs il passait derrière la barre et restait invisible. */}
+          {missing ? (
+            <Text className="text-subhead text-danger" accessibilityLiveRegion="polite" accessibilityRole="alert">
+              {missing}
+            </Text>
+          ) : null}
           <PrimaryButton
             testID="account-create"
             label={loading ? t("Création...") : t("Créer mon compte")}
-            disabled={!canCreate}
-            onPress={createAccount}
+            disabled={loading}
+            onPress={submit}
           />
-          {hasSocial ? (
+          {/* Repliés avec le clavier : sinon ils recouvrent les champs. */}
+          {hasSocial && !keyboardVisible ? (
             <>
               <View className="flex-row items-center gap-3">
                 <View className="h-px flex-1 bg-border" />
@@ -523,11 +555,13 @@ export default function OnboardingAccount() {
               {GOOGLE_AUTH_ENABLED ? <GoogleSignInButton onPress={() => void handleGoogleSignIn()} disabled={loading} /> : null}
             </>
           ) : null}
-          <TouchableOpacity testID="account-go-login" accessibilityRole="button" onPress={() => router.replace("/(auth)/login")} hitSlop={8} className="py-1">
+          {keyboardVisible ? null : (
+            <TouchableOpacity testID="account-go-login" accessibilityRole="button" onPress={() => router.replace("/(auth)/login")} hitSlop={8} className="py-1">
             <Text className="text-center text-subhead font-semibold text-link">
               {t("Déjà un compte ? Se connecter")}
             </Text>
           </TouchableOpacity>
+          )}
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

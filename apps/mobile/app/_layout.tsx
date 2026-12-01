@@ -5,7 +5,8 @@ import { startupTrace, formatTrace, summarizeTrace } from "@/lib/startupTrace";
 import "../global.css";
 import { useEffect, useRef } from "react";
 import { AppState, type AppStateStatus } from "react-native";
-import { Stack } from "expo-router";
+import { Stack, useNavigationContainerRef } from "expo-router";
+import { setRootNavigationRef } from "@/lib/enterApp";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as Sentry from "@sentry/react-native";
 import * as SplashScreen from "expo-splash-screen";
@@ -233,6 +234,8 @@ export default Sentry.wrap(RootLayout);
  * visible en mode sombre. */
 function AppStack() {
   const { colors } = useTheme();
+  const navigationRef = useNavigationContainerRef();
+  setRootNavigationRef(navigationRef as unknown as Parameters<typeof setRootNavigationRef>[0]);
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="index" />
