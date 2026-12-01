@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { streakSummary } from "@/lib/progress";
 import { View } from "react-native";
 import { Text } from "@/components/AppText";
 import { useLocalSearchParams } from "expo-router";
@@ -52,6 +53,13 @@ export default function HorseProgressionScreen() {
   const now = useMemo(() => new Date(), []);
   const points = useMemo(() => (horse ? weeklySeries(sessions, horse.id, now, WEEKS) : []), [sessions, horse, now]);
   const reg = useMemo(() => regularity(points), [points]);
+  // Série : la même que l'Accueil et la fiche (séances, repos, soins et
+  // souvenirs, fer porte-bonheur compris) — pas les seules séances, sinon le
+  // même cheval affichait deux séries différentes.
+  const streakWeeks = useMemo(
+    () => (horse ? streakSummary({ horseId: horse.id, sessions, appointments, journal, now }).current : 0),
+    [horse, sessions, appointments, journal, now]
+  );
   const cmp = useMemo(() => comparePeriods(points, 4), [points]);
   const weights = useMemo(
     () => (horse ? measurements.filter((m) => m.horseId === horse.id).map((m) => ({ date: m.date, weightKg: m.weightKg })) : []),
@@ -172,9 +180,9 @@ export default function HorseProgressionScreen() {
             <View className={`${CARD} gap-3`} accessible accessibilityLabel={`${t("Régularité")} : ${regularityText}`}>
               <Text className="text-body font-semibold text-text">{t("Régularité")}</Text>
               <Text className="text-subhead text-muted">{regularityText}</Text>
-              {reg.currentStreak > 1 ? (
+              {streakWeeks > 1 ? (
                 <Text className="text-footnote font-semibold text-primary">
-                  {t("{n} semaines d'affilée", { n: reg.currentStreak })}
+                  {t("{n} semaines d'affilée", { n: streakWeeks })}
                 </Text>
               ) : null}
             </View>

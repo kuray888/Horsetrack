@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { markMilestoneCelebrated } from "@/horses/components/MilestoneWatcher";
 import { Animated, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { router, type Href } from "expo-router";
@@ -102,6 +103,8 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
       computeMilestones({ horseId: session.horseId, sessions: before, appointments, journal }),
       computeMilestones({ horseId: session.horseId, sessions, appointments, journal })
     )[0];
+    // Annoncé ici : MilestoneWatcher ne le fêtera pas une seconde fois.
+    if (unlocked) markMilestoneCelebrated(session.horseId, unlocked.id);
     return unlocked ?? null;
   });
   const horseName = horses.find((h) => h.id === session.horseId)?.name;

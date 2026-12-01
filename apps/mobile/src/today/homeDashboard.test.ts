@@ -27,9 +27,20 @@ describe("wellbeingToday", () => {
     expect(w.total).toBe(100);
   });
 
+  it("journée complète sans soin du jour : séance, souvenir et prévu font 100", () => {
+    const w = wellbeingToday({
+      horseId: H,
+      sessions: [session(day(30)), session(new Date(2026, 11, 2), "cso", false)],
+      appointments: [],
+      journal: [{ horseId: H, date: day(30) }],
+      now: NOW,
+    });
+    expect(w.total).toBe(100);
+  });
+
   it("un repos déclaré vaut une séance", () => {
     const w = wellbeingToday({ horseId: H, sessions: [session(day(30), "repos")], appointments: [], journal: [], now: NOW });
-    expect(w.parts).toEqual([{ category: "repos", percent: 35 }]);
+    expect(w.parts).toEqual([{ category: "repos", percent: 40 }]);
   });
 
   it("ignore les autres chevaux, les séances non faites d'hier et ce qui est prévu à plus d'une semaine", () => {

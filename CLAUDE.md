@@ -229,9 +229,13 @@ ajouter une sans la placer dans ce tableau :
   voulus à la charte : terracotta `#b4532f` et texte secondaire `#6f675f`
   (AA), pervenche sombre `#a0a8ff` (moins violette), échelle typo d'iOS
   gardée. Carte du cheval vivant : reste bleu nuit (« carte forte », dessins
-  à fond incrusté). Accueil : jauge « Bien-être du jour » et série de la
-  semaine calculées dans `today/homeDashboard.ts` (jamais culpabilisantes,
-  un repos vaut une séance).
+  à fond incrusté). Accueil : jauge « Ta journée avec … » (ex-« Bien-être du
+  jour » : elle mesure ce qui a été noté, pas l'état du cheval ; 100 %
+  atteignable sans soin du jour), série de la semaine et défi du mois
+  calculés dans `today/homeDashboard.ts` et `progress/` (jamais
+  culpabilisants, un repos vaut une séance). Une seule série partout
+  (`streakSummary`, lib/progress.ts). Tout badge obtenu est fêté
+  (`MilestoneWatcher`), pas seulement après une séance.
 - **Typo** : titres et chiffres clés en `font-display` (Fraunces SemiBold) ;
   le mot mis en avant d'un titre en `font-display-italic` + `text-accent` ;
   jamais `font-display` avec `font-bold`. Corps en DM Sans : toujours

@@ -426,6 +426,7 @@ function TodayScreen() {
         <FadeInView delay={50}>
           <HomeDashboard
             horseId={horse.id}
+            horseName={horse.name}
             sessions={sessions}
             appointments={appointments}
             journal={journal}

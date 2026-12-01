@@ -3,7 +3,8 @@ import { HEALTH_APPOINTMENT_TYPES } from "@/lib/progress";
 /**
  * Tableau de bord de l'Accueil (charte Indigo Lin) — logique pure, testée
  * (homeDashboard.test.ts) :
- * - jauge « Bien-être du jour » : ce qui a été fait aujourd'hui pour le
+ * - jauge « Ta journée avec … » (ex-« Bien-être du jour », qui laissait croire
+ *   à un état du cheval) : ce qui a été fait aujourd'hui pour le
  *   cheval, une part par catégorie ;
  * - les 7 jours de la semaine de la série ;
  * - les tuiles « Prochain soin » et « Dernière séance ».
@@ -34,7 +35,10 @@ export type DashboardInput = {
 
 /** Parts de la jauge (en %, total 100) : bouger (séance OU repos déclaré),
  * prendre soin, écrire un souvenir, avoir quelque chose de prévu. */
-export const WELLBEING_WEIGHTS = { activity: 35, soin: 20, journal: 20, planning: 25 } as const;
+export const WELLBEING_WEIGHTS = { activity: 40, attention: 30, planning: 30 } as const;
+/* Une journée complète (100 %) se fait sans soin du jour : un soin n'a lieu
+ * que toutes les quelques semaines. Soin ou souvenir comptent pour la même
+ * part (« attention »), partagée à parts égales si les deux ont eu lieu. */
 
 export type WellbeingPart = { category: Category; percent: number };
 export type Wellbeing = { total: number; parts: WellbeingPart[] };
@@ -67,8 +71,11 @@ export function wellbeingToday({ horseId, sessions, appointments, journal, now }
   const parts: WellbeingPart[] = [];
   if (worked) parts.push({ category: "seance", percent: WELLBEING_WEIGHTS.activity });
   else if (rested) parts.push({ category: "repos", percent: WELLBEING_WEIGHTS.activity });
-  if (cared) parts.push({ category: "soin", percent: WELLBEING_WEIGHTS.soin });
-  if (wrote) parts.push({ category: "journal", percent: WELLBEING_WEIGHTS.journal });
+  if (cared && wrote) {
+    parts.push({ category: "soin", percent: WELLBEING_WEIGHTS.attention / 2 });
+    parts.push({ category: "journal", percent: WELLBEING_WEIGHTS.attention / 2 });
+  } else if (cared) parts.push({ category: "soin", percent: WELLBEING_WEIGHTS.attention });
+  else if (wrote) parts.push({ category: "journal", percent: WELLBEING_WEIGHTS.attention });
   if (planned) parts.push({ category: "planning", percent: WELLBEING_WEIGHTS.planning });
   return { total: parts.reduce((n, p) => n + p.percent, 0), parts };
 }

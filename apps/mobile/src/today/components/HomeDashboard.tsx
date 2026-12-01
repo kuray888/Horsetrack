@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { View } from "react-native";
+import { monthChallenge, type MonthChallenge } from "@/progress/monthChallenge";
+import { TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import { Text } from "@/components/AppText";
 import { IconChip } from "@/components/IconChip";
@@ -31,12 +32,13 @@ function useCategoryColors() {
 }
 
 /**
- * Haut de l'Accueil de la charte Indigo Lin : jauge « Bien-être du jour »,
+ * Haut de l'Accueil de la charte Indigo Lin : jauge « Ta journée avec … »,
  * série de la semaine, tuiles « Prochain soin » et « Dernière séance ».
  * Calculs dans today/homeDashboard.ts.
  */
 export function HomeDashboard({
   horseId,
+  horseName,
   sessions,
   appointments,
   journal,
@@ -45,6 +47,7 @@ export function HomeDashboard({
   now,
 }: {
   horseId: string;
+  horseName: string;
   sessions: TrainingSession[];
   appointments: Appointment[];
   journal: JournalEntry[];
@@ -57,11 +60,13 @@ export function HomeDashboard({
   const week = useMemo(() => weekDays(input), [horseId, sessions, appointments, journal, now]); // eslint-disable-line react-hooks/exhaustive-deps
   const care = useMemo(() => nextCare({ horseId, appointments, now }), [horseId, appointments, now]);
   const last = useMemo(() => lastSession({ horseId, sessions, now }), [horseId, sessions, now]);
+  // Défi du mois montré ici : il n'était visible que dans Progression, à trois touchers.
+  const challenge = useMemo(() => monthChallenge(input), [horseId, sessions, appointments, journal, now]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <View className="gap-3">
-      <WellbeingCard total={wellbeing.total} parts={wellbeing.parts} />
-      <StreakWeekCard streak={streak} jokers={jokers} week={week} />
+      <WellbeingCard name={horseName} total={wellbeing.total} parts={wellbeing.parts} />
+      <StreakWeekCard horseId={horseId} streak={streak} jokers={jokers} week={week} challenge={challenge} />
       {care || last ? (
         <View className="flex-row gap-3">
           {care ? <CareTile appointment={care.appointment} days={care.days} now={now} /> : null}
@@ -72,7 +77,7 @@ export function HomeDashboard({
   );
 }
 
-function WellbeingCard({ total, parts }: { total: number; parts: { category: Category; percent: number }[] }) {
+function WellbeingCard({ name, total, parts }: { name: string; total: number; parts: { category: Category; percent: number }[] }) {
   const cat = useCategoryColors();
   const summary = parts.length
     ? parts.map((p) => CATEGORY_LABEL[p.category]).join(", ")
@@ -81,10 +86,12 @@ function WellbeingCard({ total, parts }: { total: number; parts: { category: Cat
     <View
       className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
       accessible
-      accessibilityLabel={t("Bien-être du jour : {n} %, {detail}", { n: total, detail: summary })}
+      accessibilityLabel={t("Ta journée avec {name} : {n} %, {detail}", { name, n: total, detail: summary })}
     >
       <View className="flex-row items-center justify-between">
-        <Text className="text-subhead font-bold text-text">{t("Bien-être du jour")}</Text>
+        <Text className="flex-1 text-subhead font-bold text-text" numberOfLines={1}>
+          {t("Ta journée avec {name}", { name })}
+        </Text>
         <Text className="font-display text-title3 text-text">{total} %</Text>
       </View>
       <View className="h-3 flex-row gap-0.5 overflow-hidden rounded-full bg-highlight">
@@ -109,7 +116,19 @@ function WellbeingCard({ total, parts }: { total: number; parts: { category: Cat
   );
 }
 
-function StreakWeekCard({ streak, jokers, week }: { streak: number; jokers: number; week: ReturnType<typeof weekDays> }) {
+function StreakWeekCard({
+  horseId,
+  streak,
+  jokers,
+  week,
+  challenge,
+}: {
+  horseId: string;
+  streak: number;
+  jokers: number;
+  week: ReturnType<typeof weekDays>;
+  challenge: MonthChallenge;
+}) {
   const colors = useThemeColors();
   const cat = useCategoryColors();
   const title =
@@ -118,13 +137,18 @@ function StreakWeekCard({ streak, jokers, week }: { streak: number; jokers: numb
       : streak === 1
         ? t("1 semaine de suite")
         : t("{n} semaines de suite", { n: streak });
+  const challengeText = challenge.done
+    ? t("Défi du mois réussi : {n} jours actifs", { n: challenge.count })
+    : t("Défi du mois : {n} jours sur {target}", { n: challenge.count, target: challenge.target });
+  const label = jokers > 0 ? t("{title}, {n} fer(s) porte-bonheur", { title, n: jokers }) : title;
   return (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.85}
+      onPress={() => router.push(`/horse/${horseId}/progression`)}
       className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
-      accessible
-      accessibilityLabel={
-        jokers > 0 ? t("{title}, {n} fer(s) porte-bonheur", { title, n: jokers }) : title
-      }
+      accessibilityRole="button"
+      accessibilityLabel={`${label}. ${challengeText}`}
+      accessibilityHint={t("Ouvre la progression du cheval")}
     >
       <IconChip name="fire" color={colors.accent} size={44} />
       <View className="flex-1 gap-2">
@@ -143,6 +167,7 @@ function StreakWeekCard({ streak, jokers, week }: { streak: number; jokers: numb
             );
           })}
         </View>
+        <Text className={`text-footnote font-semibold ${challenge.done ? "text-success" : "text-muted"}`}>{challengeText}</Text>
       </View>
       {jokers > 0 ? (
         <View className="items-center gap-1">
@@ -152,7 +177,7 @@ function StreakWeekCard({ streak, jokers, week }: { streak: number; jokers: numb
           </Text>
         </View>
       ) : null}
-    </View>
+    </TouchableOpacity>
   );
 }
 

@@ -58,6 +58,7 @@ import { SessionReminders } from "@/sessions/SessionReminders";
 import { GlossaryProvider } from "@/glossary/GlossaryProvider";
 import { PickerOverlayProvider } from "@/components/PickerOverlay";
 import { ToastProvider } from "@/components/Toast";
+import { MilestoneWatcher } from "@/horses/components/MilestoneWatcher";
 import { markReferralFirstSeen } from "@/lib/referralNudge";
 import { CrashFallback } from "@/components/CrashFallback";
 import { retryPendingWrites } from "@/lib/cloudSync";
@@ -207,6 +208,8 @@ function RootLayout() {
                     {/* Rappels de séance et leurs boutons « C'est fait » /
                         « Reporter à demain ». */}
                     <SessionReminders />
+                    {/* Badge obtenu par un soin, un souvenir ou un repos : fêté aussi. */}
+                    <MilestoneWatcher />
                     <BiometricGate />
                     <LastCrashNotice />
                   </CloudRefreshProvider>
