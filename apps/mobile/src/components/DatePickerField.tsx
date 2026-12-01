@@ -74,13 +74,13 @@ export function DatePickerField({
     show(
       <TouchableOpacity activeOpacity={1} onPress={() => {}} className="w-full rounded-card border border-border bg-surface p-5">
         <View className="mb-3 flex-row items-center justify-between">
-          <TouchableOpacity onPress={() => changeMonth(-1)} hitSlop={8}>
+          <TouchableOpacity onPress={() => changeMonth(-1)} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("Mois précédent")}>
             <Text className="text-xl font-bold text-primary">‹</Text>
           </TouchableOpacity>
           <Text className="text-body font-bold text-text">
             {MONTHS[viewMonth]} {viewYear}
           </Text>
-          <TouchableOpacity onPress={() => changeMonth(1)} hitSlop={8}>
+          <TouchableOpacity onPress={() => changeMonth(1)} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("Mois suivant")}>
             <Text className="text-xl font-bold text-primary">›</Text>
           </TouchableOpacity>
         </View>
@@ -106,6 +106,9 @@ export function DatePickerField({
                       setOpen(false);
                     }}
                     activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel={formatDate(new Date(viewYear, viewMonth, day))}
+                    accessibilityState={{ selected }}
                     className={`h-9 w-9 items-center justify-center rounded-full ${
                       selected ? "bg-primary" : isToday ? "border border-primary" : ""
                     }`}
@@ -132,6 +135,9 @@ export function DatePickerField({
       <TouchableOpacity
         onPress={openPicker}
         activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel={`${label} : ${value ? formatDate(value) : t("Sélectionner une date")}`}
+        accessibilityHint={t("Ouvre le calendrier")}
         className="rounded-field border border-border bg-surface p-4"
       >
         <Text className={value ? "text-body text-text" : "text-body text-muted"}>

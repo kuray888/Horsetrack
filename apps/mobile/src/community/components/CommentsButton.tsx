@@ -38,7 +38,7 @@ export function CommentsButton({ horseId, targetType, targetId }: { horseId: str
       activeOpacity={0.8}
       className="flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
     >
-      <MaterialCommunityIcons name="message-text-outline" size={15} color={colors.accent} />
+      <MaterialCommunityIcons name="message-text-outline" size={16} color={colors.accent} />
       <Text className="text-subhead font-semibold text-text">{t("Commentaires")}</Text>
     </TouchableOpacity>
   );

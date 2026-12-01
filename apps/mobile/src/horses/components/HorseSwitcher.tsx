@@ -79,7 +79,7 @@ export function HorseSwitcher({
           >
             <MaterialCommunityIcons
               name="view-grid-outline"
-              size={22}
+              size={24}
               color={allSelected ? colors.primary : colors.textMuted}
             />
           </View>
@@ -125,7 +125,7 @@ export function HorseSwitcher({
               )}
               {locked ? (
                 <View className="absolute inset-0 items-center justify-center bg-surface/50">
-                  <MaterialCommunityIcons name="lock" size={18} color={colors.text} accessibilityElementsHidden />
+                  <MaterialCommunityIcons name="lock" size={20} color={colors.text} accessibilityElementsHidden />
                 </View>
               ) : null}
             </View>

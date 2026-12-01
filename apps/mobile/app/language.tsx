@@ -101,7 +101,7 @@ export default function LanguageScreen() {
                     <Text className="text-body font-semibold text-text">{opt.label}</Text>
                     {opt.detail ? <Text className="text-footnote text-muted">{opt.detail}</Text> : null}
                   </View>
-                  {selected ? <MaterialCommunityIcons name="check" size={22} color={colors.primary} /> : null}
+                  {selected ? <MaterialCommunityIcons name="check" size={24} color={colors.primary} /> : null}
                 </TouchableOpacity>
               </View>
             );

@@ -91,7 +91,7 @@ export function ChecklistTemplateCard({
             accessibilityLabel={t("Modifier la checklist des concours")}
             className="flex-row items-center gap-2 rounded-full border border-border px-4 py-2"
           >
-            <MaterialCommunityIcons name="pencil-outline" size={15} color={colors.textMuted} accessibilityElementsHidden />
+            <MaterialCommunityIcons name="pencil-outline" size={16} color={colors.textMuted} accessibilityElementsHidden />
             <Text className="text-subhead font-semibold text-text">{t("Modifier")}</Text>
           </TouchableOpacity>
         </View>
@@ -125,7 +125,7 @@ export function ChecklistTemplateCard({
                 accessibilityLabel={t("Déplacer {v}", { v: d.label || t("cet élément") })}
                 accessibilityHint={t("Maintenir puis glisser pour ranger.")}
               >
-                <MaterialCommunityIcons name="drag" size={22} color={colors.textMuted} />
+                <MaterialCommunityIcons name="drag" size={24} color={colors.textMuted} />
               </TouchableOpacity>
               <TextInput
                 className={`${INPUT} flex-1`}

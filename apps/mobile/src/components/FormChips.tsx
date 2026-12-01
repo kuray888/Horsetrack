@@ -41,7 +41,7 @@ export function ChipSelect<T extends string>({
               chipIconKind(opt.icon, BaseIcons.glyphMap) === "glyph" ? (
                 <MaterialCommunityIcons
                   name={opt.icon as IconSpec["name"]}
-                  size={15}
+                  size={16}
                   color={colors.primary}
                   accessibilityElementsHidden
                 />
@@ -51,7 +51,7 @@ export function ChipSelect<T extends string>({
                 </Text>
               )
             ) : (
-              <MaterialCommunityIcons name={opt.icon.name} size={15} color={opt.icon.color} accessibilityElementsHidden />
+              <MaterialCommunityIcons name={opt.icon.name} size={16} color={opt.icon.color} accessibilityElementsHidden />
             )}
             <Text className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}>{opt.label}</Text>
           </TouchableOpacity>
@@ -76,7 +76,7 @@ export function AddToggle({ label, onPress, color }: { label: string; onPress: (
       accessibilityRole="button"
       className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
     >
-      <MaterialCommunityIcons name="plus" size={18} color={color} />
+      <MaterialCommunityIcons name="plus" size={20} color={color} />
       <Text className="text-body font-semibold text-primary">{label}</Text>
     </TouchableOpacity>
   );

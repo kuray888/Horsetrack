@@ -50,13 +50,13 @@ export function ReferralNudgeCard() {
     <FadeInView delay={59}>
       <View className="gap-3 rounded-card bg-highlight p-4">
         <View className="flex-row items-start gap-3">
-          <MaterialCommunityIcons name="gift-outline" size={22} color={colors.primary} accessibilityElementsHidden />
+          <MaterialCommunityIcons name="gift-outline" size={24} color={colors.primary} accessibilityElementsHidden />
           <View className="flex-1 gap-1">
             <Text className="text-body font-bold text-text">{t("Un ami cavalier aimerait Horsetrack ?")}</Text>
             <Text className="text-subhead text-muted">{t("Partage ton code : quand il s'abonne, tu gagnes un mois de Premium.")}</Text>
           </View>
           <TouchableOpacity onPress={() => close("dismissed")} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={18} color={colors.textMuted} accessibilityElementsHidden />
+            <MaterialCommunityIcons name="close" size={20} color={colors.textMuted} accessibilityElementsHidden />
           </TouchableOpacity>
         </View>
         <TouchableOpacity

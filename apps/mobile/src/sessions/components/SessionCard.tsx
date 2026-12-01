@@ -140,7 +140,7 @@ export function SessionCard({
           {!canToggleDone ? (
             session.completed ? (
               <View accessibilityLabel={t("Séance faite")} className="h-7 w-7 items-center justify-center rounded-full bg-success">
-                <MaterialCommunityIcons name="check" size={17} color={colors.textOnStatus} />
+                <MaterialCommunityIcons name="check" size={16} color={colors.textOnStatus} />
               </View>
             ) : null
           ) : (
@@ -225,7 +225,7 @@ export function SessionCard({
                     activeOpacity={0.8}
                     className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
                   >
-                    <MaterialCommunityIcons name="content-copy" size={15} color={colors.textMuted} />
+                    <MaterialCommunityIcons name="content-copy" size={16} color={colors.textMuted} />
                     <Text className="text-subhead font-semibold text-text">{t("Dupliquer +7j")}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button"

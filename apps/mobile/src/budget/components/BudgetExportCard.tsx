@@ -70,7 +70,7 @@ export function BudgetExportCard({ horseName, expenses }: { horseName: string; e
             accessibilityState={{ disabled: index >= years.length - 1 }}
             className={`h-11 w-11 items-center justify-center rounded-full bg-border ${index >= years.length - 1 ? "opacity-40" : ""}`}
           >
-            <MaterialCommunityIcons name="chevron-left" size={22} color={colors.text} />
+            <MaterialCommunityIcons name="chevron-left" size={24} color={colors.text} />
           </TouchableOpacity>
           <Text className="text-body font-semibold text-text">{t("{year} · {count} dépense(s)", { year, count })}</Text>
           <TouchableOpacity
@@ -81,7 +81,7 @@ export function BudgetExportCard({ horseName, expenses }: { horseName: string; e
             accessibilityState={{ disabled: index <= 0 }}
             className={`h-11 w-11 items-center justify-center rounded-full bg-border ${index <= 0 ? "opacity-40" : ""}`}
           >
-            <MaterialCommunityIcons name="chevron-right" size={22} color={colors.text} />
+            <MaterialCommunityIcons name="chevron-right" size={24} color={colors.text} />
           </TouchableOpacity>
         </View>
         <PrimaryButton

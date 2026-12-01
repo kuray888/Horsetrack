@@ -119,7 +119,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
       <View className="gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
         <View className="flex-row items-center gap-2">
           <View className="h-8 w-8 items-center justify-center rounded-full bg-highlight">
-            <MaterialCommunityIcons name="lightbulb-on-outline" size={17} color={colors.primary} />
+            <MaterialCommunityIcons name="lightbulb-on-outline" size={16} color={colors.primary} />
           </View>
           <Text className="flex-1 text-subhead font-bold uppercase tracking-wide text-primary" accessibilityRole="header">
             {t("Ton coach IA")}

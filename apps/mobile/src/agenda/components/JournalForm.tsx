@@ -115,7 +115,7 @@ export function JournalForm({
             activeOpacity={0.8}
             className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-4"
           >
-            <MaterialCommunityIcons name="image-outline" size={17} color={colors.textMuted} />
+            <MaterialCommunityIcons name="image-outline" size={16} color={colors.textMuted} />
             <Text className="text-subhead font-semibold text-muted">{t("Ajouter une photo du jour")}</Text>
           </TouchableOpacity>
         )}
@@ -149,7 +149,7 @@ export function JournalForm({
             activeOpacity={0.8}
             className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-4"
           >
-            <MaterialCommunityIcons name="video-outline" size={17} color={colors.textMuted} />
+            <MaterialCommunityIcons name="video-outline" size={16} color={colors.textMuted} />
             <Text className="text-subhead font-semibold text-muted">{t("Ajouter une vidéo (1 min)")}</Text>
           </TouchableOpacity>
         )}

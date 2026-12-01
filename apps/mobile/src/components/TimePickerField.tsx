@@ -59,6 +59,8 @@ export function TimePickerField({
                 key={h}
                 onPress={() => setHour(h)}
                 activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: h === hour }}
                 className={`items-center rounded-card py-2 ${h === hour ? "bg-highlight" : ""}`}
               >
                 <Text className={`text-body ${h === hour ? "font-bold text-primary" : "text-text"}`}>
@@ -73,6 +75,8 @@ export function TimePickerField({
                 key={m}
                 onPress={() => setMinute(m)}
                 activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: m === minute }}
                 className={`items-center rounded-card py-2 ${m === minute ? "bg-highlight" : ""}`}
               >
                 <Text className={`text-body ${m === minute ? "font-bold text-primary" : "text-text"}`}>
@@ -88,7 +92,8 @@ export function TimePickerField({
             setOpen(false);
           }}
           activeOpacity={0.85}
-          className="items-center rounded-card bg-primary p-4"
+          accessibilityRole="button"
+          className="items-center rounded-full bg-primary p-4"
         >
           <Text className="text-body font-bold text-on-primary">{t("Valider")}</Text>
         </TouchableOpacity>
@@ -104,6 +109,8 @@ export function TimePickerField({
       <TouchableOpacity
         onPress={openPicker}
         activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel={`${label} : ${value || t("Sélectionner une heure")}`}
         className="rounded-field border border-border bg-surface p-4"
       >
         <Text className={value ? "text-body text-text" : "text-body text-muted"}>

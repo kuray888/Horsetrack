@@ -203,7 +203,7 @@ export default function ShareHorseModal() {
         {!loaded ? null : loadError ? (
           <View className={`${CARD} items-center gap-2`}>
             <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-              <MaterialCommunityIcons name="wifi-off" size={22} color={colors.textMuted} />
+              <MaterialCommunityIcons name="wifi-off" size={24} color={colors.textMuted} />
             </View>
             <Text className="text-subhead text-muted">{t("Impossible de charger les personnes partagées. Vérifie ta connexion.")}</Text>
             <TouchableOpacity onPress={refresh} hitSlop={8}>
@@ -213,7 +213,7 @@ export default function ShareHorseModal() {
         ) : collaborators.length === 0 ? (
           <View className={`${CARD} items-center gap-2`}>
             <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-              <MaterialCommunityIcons name="handshake-outline" size={22} color={colors.textMuted} />
+              <MaterialCommunityIcons name="handshake-outline" size={24} color={colors.textMuted} />
             </View>
             <Text className="text-subhead text-muted">{t("Personne n'est encore connecté à ce cheval.")}</Text>
           </View>
@@ -310,7 +310,7 @@ export default function ShareHorseModal() {
                         selected ? "border-primary bg-highlight" : "border-border bg-surface"
                       }`}
                     >
-                      <MaterialCommunityIcons name={meta.icon} size={15} color={selected ? colors.primary : colors.textMuted} />
+                      <MaterialCommunityIcons name={meta.icon} size={16} color={selected ? colors.primary : colors.textMuted} />
                       <Text className={`text-subhead font-semibold ${selected ? "text-primary" : locked ? "text-muted" : "text-text"}`}>{meta.label}</Text>
                       {locked ? <MaterialCommunityIcons name="lock-outline" size={13} color={colors.textMuted} accessibilityElementsHidden /> : null}
                     </TouchableOpacity>

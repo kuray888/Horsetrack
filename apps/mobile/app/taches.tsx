@@ -128,7 +128,7 @@ function TasksScreen() {
               <Text className="text-subhead capitalize text-muted">{dayLabel}</Text>
             </View>
             <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-              <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
+              <MaterialCommunityIcons name="close" size={24} color={colors.textMuted} />
             </TouchableOpacity>
           </View>
         </FadeInView>
@@ -143,7 +143,7 @@ function TasksScreen() {
             accessibilityLabel={t("Jour précédent")}
             className="h-11 w-11 items-center justify-center rounded-full bg-surface"
           >
-            <MaterialCommunityIcons name="chevron-left" size={22} color={colors.text} />
+            <MaterialCommunityIcons name="chevron-left" size={24} color={colors.text} />
           </TouchableOpacity>
           {isToday ? (
             <ChipSelect
@@ -172,7 +172,7 @@ function TasksScreen() {
             accessibilityLabel={t("Jour suivant")}
             className="h-11 w-11 items-center justify-center rounded-full bg-surface"
           >
-            <MaterialCommunityIcons name="chevron-right" size={22} color={colors.text} />
+            <MaterialCommunityIcons name="chevron-right" size={24} color={colors.text} />
           </TouchableOpacity>
         </View>
 
@@ -191,7 +191,7 @@ function TasksScreen() {
             {shown.length === 0 ? (
               <View className={`${CARD} items-center gap-2`}>
                 <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                  <MaterialCommunityIcons name="clipboard-check-outline" size={22} color={colors.textMuted} />
+                  <MaterialCommunityIcons name="clipboard-check-outline" size={24} color={colors.textMuted} />
                 </View>
                 <Text className="text-center text-subhead text-muted">
                   {mine
@@ -233,7 +233,7 @@ function TasksScreen() {
                     </View>
                     {rights.can(o.task.horseId, "manage_tasks") ? (
                       <TouchableOpacity onPress={() => confirmDelete(o.task.id, o.task.title)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("Supprimer")}>
-                        <MaterialCommunityIcons name="trash-can-outline" size={18} color={colors.textMuted} />
+                        <MaterialCommunityIcons name="trash-can-outline" size={20} color={colors.textMuted} />
                       </TouchableOpacity>
                     ) : null}
                   </View>

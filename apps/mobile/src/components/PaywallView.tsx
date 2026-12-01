@@ -701,7 +701,7 @@ export function PaywallView({
           <FadeInView key={id} delay={80 + i * 60}>
             <View className="flex-row items-center gap-3">
               <View className="h-8 w-8 items-center justify-center rounded-full bg-highlight">
-                <MaterialCommunityIcons name={BENEFITS[id].icon as IconName} size={17} color={colors.primary} />
+                <MaterialCommunityIcons name={BENEFITS[id].icon as IconName} size={16} color={colors.primary} />
               </View>
               <Text className="flex-1 text-subhead leading-5 text-text">{BENEFITS[id].text}</Text>
             </View>
@@ -719,7 +719,7 @@ export function PaywallView({
           accessibilityState={{ expanded: compareOpen }}
         >
           <Text className="text-subhead font-semibold text-link">{t("Comparer gratuit et Premium")}</Text>
-          <MaterialCommunityIcons name={compareOpen ? "chevron-up" : "chevron-down"} size={18} color={colors.link} />
+          <MaterialCommunityIcons name={compareOpen ? "chevron-up" : "chevron-down"} size={20} color={colors.link} />
         </TouchableOpacity>
         {compareOpen ? <ComparisonCard /> : null}
       </View>
@@ -790,7 +790,7 @@ export function PaywallView({
       {onClose ? (
         <View className="flex-row justify-end px-5 pt-2">
           <TouchableOpacity onPress={close} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button" testID="paywall-close">
-            <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} accessibilityElementsHidden />
+            <MaterialCommunityIcons name="close" size={24} color={colors.textMuted} accessibilityElementsHidden />
           </TouchableOpacity>
         </View>
       ) : null}

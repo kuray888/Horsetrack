@@ -138,7 +138,7 @@ export function WeatherForecastStrip({ hideSetup = false }: {
         >
           <MaterialCommunityIcons name="horse-variant" size={20} color={colors.primary} accessibilityElementsHidden />
           <Text className="flex-1 text-subhead text-text">{t("Le meilleur moment pour monter aujourd'hui")}</Text>
-          <MaterialCommunityIcons name="lock-outline" size={18} color={colors.textMuted} accessibilityElementsHidden />
+          <MaterialCommunityIcons name="lock-outline" size={20} color={colors.textMuted} accessibilityElementsHidden />
         </TouchableOpacity>
       ) : null}
       {alerts.map((a) => (

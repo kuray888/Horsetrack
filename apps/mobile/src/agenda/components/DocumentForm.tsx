@@ -74,7 +74,7 @@ export function DocumentForm({
       </Field>
       <DatePickerField label={t("Date")} value={form.date} onChange={(date) => setForm((f) => ({ ...f, date }))} />
       {form.fileUri ? (
-        <TouchableOpacity onPress={onPickDocument} activeOpacity={0.8} className="gap-2">
+        <TouchableOpacity onPress={onPickDocument} activeOpacity={0.8} accessibilityRole="button" className="gap-2">
           <AttachmentPreview uri={form.fileUri} />
           <Text className="text-center text-subhead font-semibold text-link">{t("Changer le document")}</Text>
         </TouchableOpacity>
@@ -82,9 +82,10 @@ export function DocumentForm({
         <TouchableOpacity
           onPress={onPickDocument}
           activeOpacity={0.8}
+          accessibilityRole="button"
           className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-4"
         >
-          <MaterialCommunityIcons name="paperclip" size={17} color={colors.textMuted} />
+          <MaterialCommunityIcons name="paperclip" size={16} color={colors.textMuted} />
           <Text className="text-subhead font-semibold text-muted">{t("Joindre des photos ou un PDF")}</Text>
         </TouchableOpacity>
       )}
@@ -92,7 +93,7 @@ export function DocumentForm({
         <TouchableOpacity onPress={() => {
           animateNextLayout();
           onCancel();
-        }} className="flex-1 items-center rounded-full border border-border p-4">
+        }} accessibilityRole="button" className="flex-1 items-center rounded-full border border-border p-4">
           <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
         <View className="flex-1">

@@ -44,7 +44,7 @@ function StableScreen() {
       <View className="flex-row items-center justify-between px-5 pt-2">
         <Text className="text-title2 font-display tracking-tight text-text">{t("Vue écurie")}</Text>
         <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-          <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} accessibilityElementsHidden />
+          <MaterialCommunityIcons name="close" size={24} color={colors.textMuted} accessibilityElementsHidden />
         </TouchableOpacity>
       </View>
 

@@ -178,7 +178,7 @@ export function ExpenseForm({
           >
             <MaterialCommunityIcons
               name={linked ? "check-circle-outline" : "link-variant"}
-              size={18}
+              size={20}
               color={linked ? colors.primary : colors.textMuted}
             />
             <Text className="flex-1 text-subhead text-text">
@@ -205,7 +205,7 @@ export function ExpenseForm({
               activeOpacity={0.8}
               className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-4"
             >
-              <MaterialCommunityIcons name="paperclip" size={17} color={colors.textMuted} />
+              <MaterialCommunityIcons name="paperclip" size={16} color={colors.textMuted} />
               <Text className="text-subhead font-semibold text-muted">{t("Joindre une facture (photos ou PDF)")}</Text>
             </TouchableOpacity>
           )}

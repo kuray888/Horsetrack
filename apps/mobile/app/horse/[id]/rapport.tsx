@@ -149,7 +149,7 @@ export default function MonthlyReportScreen() {
               accessibilityLabel={t("Mois précédent")}
               className="h-11 w-11 items-center justify-center rounded-full bg-surface"
             >
-              <MaterialCommunityIcons name="chevron-left" size={22} color={colors.text} />
+              <MaterialCommunityIcons name="chevron-left" size={24} color={colors.text} />
             </TouchableOpacity>
             <Text className="text-body font-semibold capitalize text-text">{monthLabel}</Text>
             <TouchableOpacity
@@ -163,7 +163,7 @@ export default function MonthlyReportScreen() {
               accessibilityState={{ disabled: isCurrent }}
               className={`h-11 w-11 items-center justify-center rounded-full bg-surface ${isCurrent ? "opacity-40" : ""}`}
             >
-              <MaterialCommunityIcons name="chevron-right" size={22} color={colors.text} />
+              <MaterialCommunityIcons name="chevron-right" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
         </>

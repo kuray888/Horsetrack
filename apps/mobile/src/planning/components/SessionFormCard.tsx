@@ -186,7 +186,7 @@ export function SessionFormCard({
           activeOpacity={0.8}
           className="flex-row items-center gap-2 rounded-card border border-dashed border-primary p-3"
         >
-          <MaterialCommunityIcons name="check-circle-outline" size={18} color={colors.primary} />
+          <MaterialCommunityIcons name="check-circle-outline" size={20} color={colors.primary} />
           <Text className="flex-1 text-subhead text-text">
             {t("Une séance est déjà prévue ce jour-là —")}{" "}
             <Text className="font-semibold text-primary">{t("la marquer comme faite")}</Text> {t(" plutôt que d'en ajouter une deuxième.")}

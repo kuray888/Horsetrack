@@ -437,7 +437,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
       {inTab && syncFailed ? (
         <FadeInView>
           <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
-            <MaterialCommunityIcons name="cloud-off-outline" size={18} color={colors.warning} />
+            <MaterialCommunityIcons name="cloud-off-outline" size={20} color={colors.warning} />
             <Text className="flex-1 text-subhead text-text">
               {t("Certaines modifications ne sont pas encore synchronisées.")}
             </Text>
@@ -597,13 +597,13 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             className="flex-row items-center gap-3 rounded-card bg-primary p-4 shadow-card"
           >
             <View className="h-11 w-11 items-center justify-center rounded-2xl bg-on-primary/20">
-              <MaterialCommunityIcons name="party-popper" size={22} color={colors.textOnPrimary} />
+              <MaterialCommunityIcons name="party-popper" size={24} color={colors.textOnPrimary} />
             </View>
             <View className="flex-1">
               <Text className="text-title3 font-display text-on-primary">{t("Bilan {year}", { year: reviewYear })}</Text>
               <Text className="text-footnote text-on-primary/85">{t("Ton année avec {name}, à partager", { name: horse.name })}</Text>
             </View>
-            <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textOnPrimary} />
+            <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textOnPrimary} />
           </TouchableOpacity>
         </FadeInView>
       ) : null}
@@ -867,7 +867,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             onPress={() => router.push("/add-horse-modal")}
             className="mt-1 flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
           >
-            <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
+            <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
             <Text className="text-body font-semibold text-primary">{t("Ajouter un cheval")}</Text>
           </TouchableOpacity>
         </FadeInView>

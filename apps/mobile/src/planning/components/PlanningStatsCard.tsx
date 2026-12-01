@@ -68,7 +68,7 @@ export function PlanningStatsCard({
                     const meta = ACTIVITY_META[activityType];
                     return (
                       <View key={activityType} className="flex-row items-center gap-3">
-                        <MaterialCommunityIcons name={meta.icon} size={15} color={meta.tint} />
+                        <MaterialCommunityIcons name={meta.icon} size={16} color={meta.tint} />
                         <Text className="flex-1 text-subhead text-text">{meta.label}</Text>
                         <Text className="text-subhead font-semibold text-text">
                           {count} {t(" séance")}{count > 1 ? "s" : ""}

@@ -63,7 +63,7 @@ export function HorseMultiSelect({
             >
               <MaterialCommunityIcons
                 name={selected ? "check-circle" : "circle-outline"}
-                size={15}
+                size={16}
                 color={selected ? colors.primary : colors.textMuted}
                 accessibilityElementsHidden
               />

@@ -271,7 +271,7 @@ export default function RideReplayScreen() {
           }}
           className="min-h-[44px] flex-row items-center justify-center gap-2 self-center rounded-full border border-primary px-5 py-2"
         >
-          <MaterialCommunityIcons name="share-variant-outline" size={18} color={colors.primary} />
+          <MaterialCommunityIcons name="share-variant-outline" size={20} color={colors.primary} />
           <Text className="text-subhead font-bold text-primary">{t("Partager ma séance")}</Text>
         </TouchableOpacity>
       </FadeInView>

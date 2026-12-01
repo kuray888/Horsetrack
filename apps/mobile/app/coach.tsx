@@ -210,7 +210,7 @@ export default function CoachScreen() {
           {status && !status.available ? (
             <FadeInView delay={30}>
               <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
-                <MaterialCommunityIcons name="pause-circle-outline" size={18} color={colors.warning} />
+                <MaterialCommunityIcons name="pause-circle-outline" size={20} color={colors.warning} />
                 <Text className="flex-1 text-footnote text-text">{t("Le coach fait une pause pour le moment. Réessaie plus tard.")}</Text>
               </View>
             </FadeInView>

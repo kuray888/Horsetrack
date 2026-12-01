@@ -110,7 +110,7 @@ export function InjuryHistoryField({
               accessibilityLabel={t("Marquer {type} comme rétablie", { type: t(injury.type) })}
               className="mt-1 flex-row items-center gap-2 self-start"
             >
-              <MaterialCommunityIcons name="check-circle-outline" size={15} color={colors.success} />
+              <MaterialCommunityIcons name="check-circle-outline" size={16} color={colors.success} />
               <Text className="text-subhead font-semibold text-success">{t("Marquer comme rétablie")}</Text>
             </TouchableOpacity>
           ) : null}
@@ -183,7 +183,7 @@ export function InjuryHistoryField({
           activeOpacity={0.8}
           className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
         >
-          <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
+          <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
           <Text className="text-body font-semibold text-primary">{t("Ajouter une blessure passée")}</Text>
         </TouchableOpacity>
       )}

@@ -50,7 +50,7 @@ export function PlanningFilter({
               selected ? "border-primary bg-highlight" : "border-border bg-surface"
             }`}
           >
-            <MaterialCommunityIcons name={opt.icon} size={15} color={selected ? colors.primary : colors.textMuted} accessibilityElementsHidden />
+            <MaterialCommunityIcons name={opt.icon} size={16} color={selected ? colors.primary : colors.textMuted} accessibilityElementsHidden />
             <Text className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}>{opt.label}</Text>
           </TouchableOpacity>
         );

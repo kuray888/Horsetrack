@@ -107,9 +107,7 @@ function SettingRow({
   const colors = useThemeColors();
   return (
     <View className="flex-row items-center gap-3 py-3">
-      <View className="h-9 w-9 items-center justify-center rounded-2xl bg-highlight">
-        <MaterialCommunityIcons name={icon} size={18} color={colors.primary} />
-      </View>
+      <IconChip name={icon} color={colors.primary} size={36} />
       <View className="flex-1 gap-0.5">
         <Text className="text-body font-semibold text-text">{label}</Text>
         {description ? <Text className="text-footnote text-muted">{description}</Text> : null}
@@ -155,9 +153,7 @@ function LinkRow({
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
     >
-      <View className={`h-9 w-9 items-center justify-center rounded-2xl ${danger ? "bg-danger/10" : "bg-highlight"}`}>
-        <MaterialCommunityIcons name={icon} size={18} color={danger ? colors.danger : colors.primary} />
-      </View>
+      <IconChip name={icon} color={danger ? colors.danger : colors.primary} size={36} />
       <View className="flex-1 gap-0.5">
         <Text className={`text-body font-semibold ${danger ? "text-danger" : "text-text"}`}>{label}</Text>
         {description ? <Text className="text-footnote text-muted">{description}</Text> : null}
@@ -654,7 +650,7 @@ function ProfileScreen() {
               Alert.alert(tr("Mesures de démarrage"), texte);
             }}
           >
-            <MaterialCommunityIcons name="timer-outline" size={22} color={colors.textMuted} />
+            <MaterialCommunityIcons name="timer-outline" size={24} color={colors.textMuted} />
             <View className="flex-1">
               <Text className="text-body font-semibold text-text">{tr("Mesures de démarrage")}</Text>
               <Text className="text-footnote text-muted">{tr("Visible en développement seulement")}</Text>
@@ -961,7 +957,7 @@ function ProfileScreen() {
           {goals.length === 0 ? (
             <View className={`${CARD} items-center gap-2`}>
               <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                <MaterialCommunityIcons name="flag-outline" size={22} color={colors.textMuted} />
+                <MaterialCommunityIcons name="flag-outline" size={24} color={colors.textMuted} />
               </View>
               <Text className="text-subhead text-muted">{tr("Aucun objectif pour l'instant.")}</Text>
             </View>
@@ -983,9 +979,7 @@ function ProfileScreen() {
                     accessibilityRole="button"
                     className={`${CARD} flex-row items-center gap-3`}
                   >
-                    <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
-                      <MaterialCommunityIcons name={icon?.name ?? "flag-outline"} size={18} color={icon?.color ?? colors.primary} />
-                    </View>
+                    <IconChip name={icon?.name ?? "flag-outline"} color={icon?.color ?? colors.primary} />
                     <View className="flex-1 gap-0.5">
                       <Text className="text-body font-bold text-text">{goal.title}</Text>
                       {subtitle ? <Text className="text-subhead text-muted">{subtitle}</Text> : null}
@@ -1011,7 +1005,7 @@ function ProfileScreen() {
             accessibilityRole="button"
             className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
           >
-            <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
+            <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
             <Text className="text-body font-semibold text-primary">{tr("Ajouter un objectif")}</Text>
           </TouchableOpacity>
         </View>

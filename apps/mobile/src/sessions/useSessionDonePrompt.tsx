@@ -146,7 +146,7 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
             <BadgeMedal milestone={milestone} size={36} />
           </TouchableOpacity>
         ) : weekComplete ? (
-          <MaterialCommunityIcons name="star-circle-outline" size={22} color={colors.success} />
+          <MaterialCommunityIcons name="star-circle-outline" size={24} color={colors.success} />
         ) : (
           <MaterialCommunityIcons name="check-circle" size={20} color={colors.success} />
         )}

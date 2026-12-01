@@ -212,7 +212,7 @@ export default function TeamScreen() {
 
       {notice ? (
         <View className="flex-row items-start gap-2 rounded-card bg-highlight p-4" accessibilityLiveRegion="polite">
-          <MaterialCommunityIcons name="information-outline" size={18} color={colors.primary} />
+          <MaterialCommunityIcons name="information-outline" size={20} color={colors.primary} />
           <Text className="flex-1 text-subhead text-text">{notice}</Text>
         </View>
       ) : null}
@@ -265,7 +265,7 @@ export default function TeamScreen() {
                             selected ? "border-primary bg-highlight" : "border-border bg-surface"
                           }`}
                         >
-                          <MaterialCommunityIcons name={selected ? "check" : "horse-variant"} size={15} color={selected ? colors.primary : colors.textMuted} />
+                          <MaterialCommunityIcons name={selected ? "check" : "horse-variant"} size={16} color={selected ? colors.primary : colors.textMuted} />
                           <Text className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}>{h.name}</Text>
                         </TouchableOpacity>
                       );
@@ -329,7 +329,7 @@ export default function TeamScreen() {
           ) : people.length === 0 ? (
             <View className={`${CARD} items-center gap-2`}>
               <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                <MaterialCommunityIcons name="account-group-outline" size={22} color={colors.textMuted} />
+                <MaterialCommunityIcons name="account-group-outline" size={24} color={colors.textMuted} />
               </View>
               <Text className="text-center text-subhead text-muted">
                 {t("Personne pour l'instant. Invite ta demi-pension, ton coach ou ton groom : ils retrouvent le planning et les soins.")}
@@ -390,7 +390,7 @@ export default function TeamScreen() {
                           {share.fullAccess ? ` · ${t("accès complet")}` : ""}
                           {share.status === "PENDING" ? ` · ${t("en attente")}` : ""}
                         </Text>
-                        <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textMuted} />
+                        <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
                       </View>
                     </TouchableOpacity>
                   ))}

@@ -70,7 +70,7 @@ export function InvitePartnerCard({ horseId, horseName, partnerName }: { horseId
     <FadeInView>
       <View className="gap-3 rounded-card bg-highlight p-4">
         <View className="flex-row items-start gap-3">
-          <MaterialCommunityIcons name="account-multiple-plus-outline" size={22} color={colors.primary} />
+          <MaterialCommunityIcons name="account-multiple-plus-outline" size={24} color={colors.primary} />
           <View className="flex-1 gap-1">
             <Text className="text-body font-bold text-text">
               {t("Invite {partner} à suivre {horse}", { partner: partnerName, horse: horseName })}
@@ -80,7 +80,7 @@ export function InvitePartnerCard({ horseId, horseName, partnerName }: { horseId
             </Text>
           </View>
           <TouchableOpacity onPress={dismiss} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={18} color={colors.textMuted} accessibilityElementsHidden />
+            <MaterialCommunityIcons name="close" size={20} color={colors.textMuted} accessibilityElementsHidden />
           </TouchableOpacity>
         </View>
         <TouchableOpacity

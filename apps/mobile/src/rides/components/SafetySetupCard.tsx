@@ -1,4 +1,5 @@
 import { Switch, TouchableOpacity, View } from "react-native";
+import { IconChip } from "@/components/IconChip";
 import { Text, TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Field } from "@/components/Field";
@@ -34,16 +35,14 @@ export function SafetySetupCard({
         accessibilityHint={t("Ouvre l'offre Premium")}
         onPress={() => openPaywall("ride_safety", { feature: "ride_safety" })}
       >
-        <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
-          <MaterialCommunityIcons name="shield-account-outline" size={20} color={colors.primary} />
-        </View>
+        <IconChip name="shield-account-outline" color={colors.primary} />
         <View className="flex-1 gap-0.5">
           <Text className="text-body font-semibold text-text">{t("Prévenir mes proches")}</Text>
           <Text className="text-footnote text-muted">
             {t("Ils suivent ta position et reçoivent une alerte si tu ne bouges plus. Avec Premium.")}
           </Text>
         </View>
-        <MaterialCommunityIcons name="lock-outline" size={18} color={colors.textMuted} />
+        <MaterialCommunityIcons name="lock-outline" size={20} color={colors.textMuted} />
       </TouchableOpacity>
     );
   }
@@ -57,9 +56,7 @@ export function SafetySetupCard({
   return (
     <View className={`${CARD} gap-4`}>
       <View className="flex-row items-center gap-3">
-        <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
-          <MaterialCommunityIcons name="shield-account-outline" size={20} color={colors.primary} />
-        </View>
+        <IconChip name="shield-account-outline" color={colors.primary} />
         <View className="flex-1 gap-0.5">
           <Text className="text-body font-semibold text-text">{t("Prévenir mes proches")}</Text>
           <Text className="text-footnote text-muted">

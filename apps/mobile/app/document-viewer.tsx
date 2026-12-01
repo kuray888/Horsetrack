@@ -67,7 +67,7 @@ export default function DocumentViewerScreen() {
           accessibilityLabel={t("Fermer")}
           className="h-10 w-10 items-center justify-center rounded-full bg-white/20"
         >
-          <MaterialCommunityIcons name="close" size={22} color="#FFFFFF" accessibilityElementsHidden />
+          <MaterialCommunityIcons name="close" size={24} color="#FFFFFF" accessibilityElementsHidden />
         </TouchableOpacity>
       </View>
     </View>

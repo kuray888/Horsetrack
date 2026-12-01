@@ -143,7 +143,7 @@ export function JournalCard({
                 activeOpacity={0.8}
                 className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
               >
-                <MaterialCommunityIcons name="pencil-outline" size={15} color={meta.tint} />
+                <MaterialCommunityIcons name="pencil-outline" size={16} color={meta.tint} />
                 <Text className="text-subhead font-semibold text-text">{t("Modifier")}</Text>
               </TouchableOpacity>
               <TouchableOpacity accessibilityRole="button"
@@ -152,7 +152,7 @@ export function JournalCard({
                 accessibilityLabel={t("Supprimer ce souvenir")}
                 className="flex-row items-center justify-center gap-2 rounded-card border border-border px-4"
               >
-                <MaterialCommunityIcons name="trash-can-outline" size={15} color={STATUS_COLORS.danger} />
+                <MaterialCommunityIcons name="trash-can-outline" size={16} color={STATUS_COLORS.danger} />
                 <Text className="text-subhead font-semibold text-danger">{t("Supprimer")}</Text>
               </TouchableOpacity>
             </View>

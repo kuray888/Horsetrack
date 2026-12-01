@@ -10,7 +10,7 @@ export function ReadOnlyNote({ text = t("Seuls le propriétaire et le gérant pe
   const colors = useThemeColors();
   return (
     <View className="flex-row items-center justify-center gap-2" accessibilityRole="text">
-      <MaterialCommunityIcons name="lock-outline" size={15} color={colors.textMuted} />
+      <MaterialCommunityIcons name="lock-outline" size={16} color={colors.textMuted} />
       <Text className="text-subhead text-muted">{text}</Text>
     </View>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { IconChip } from "@/components/IconChip";
 import { Alert, Platform, ScrollView, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -117,7 +118,7 @@ function ProPaywall() {
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <View className="flex-row justify-end px-5 pt-2">
         <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button" testID="pro-close">
-          <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} accessibilityElementsHidden />
+          <MaterialCommunityIcons name="close" size={24} color={colors.textMuted} accessibilityElementsHidden />
         </TouchableOpacity>
       </View>
       <ScrollView contentContainerClassName="px-5 pt-4 pb-4 gap-6" showsVerticalScrollIndicator={false}>
@@ -139,9 +140,7 @@ function ProPaywall() {
           {PRO_FEATURES.map((f, i) => (
             <FadeInView key={f.title} delay={80 + i * 60}>
               <View className="flex-row gap-3">
-                <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
-                  <MaterialCommunityIcons name={f.icon} size={20} color={colors.primary} />
-                </View>
+                <IconChip name={f.icon} color={colors.primary} />
                 <View className="flex-1 gap-1">
                   <Text className="text-subhead font-bold text-text">{f.title}</Text>
                   <Text className="text-footnote leading-5 text-muted">{f.text}</Text>

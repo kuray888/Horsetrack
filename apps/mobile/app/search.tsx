@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { IconChip } from "@/components/IconChip";
 import { View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { router } from "expo-router";
@@ -181,7 +182,7 @@ export default function SearchScreen() {
         <FadeInView delay={80}>
           <View className={`${CARD} items-center gap-2`}>
             <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-              <MaterialCommunityIcons name="magnify" size={22} color={colors.textMuted} />
+              <MaterialCommunityIcons name="magnify" size={24} color={colors.textMuted} />
             </View>
             <Text className="text-center text-subhead text-muted">
               {t("Cherche dans les séances, rendez-vous, entrées de journal, dépenses et documents — de tous tes chevaux.")}
@@ -214,9 +215,7 @@ export default function SearchScreen() {
                 activeOpacity={0.7}
                 className={`${CARD} flex-row items-center gap-3`}
               >
-                <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
-                  <MaterialCommunityIcons name={meta.icon} size={18} color={colors.primary} />
-                </View>
+                <IconChip name={meta.icon} color={colors.primary} />
                 <View className="flex-1 gap-0.5">
                   <Text className="text-subhead font-semibold text-text" numberOfLines={1}>
                     {result.title}
@@ -230,7 +229,7 @@ export default function SearchScreen() {
                     </Text>
                   ) : null}
                 </View>
-                {go ? <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textMuted} /> : null}
+                {go ? <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} /> : null}
               </PressableCard>
             </FadeInView>
           );

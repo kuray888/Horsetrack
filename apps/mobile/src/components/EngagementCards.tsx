@@ -112,7 +112,7 @@ export function FirstStepsCard({
             accessibilityLabel={t("Masquer les premiers pas")}
             accessibilityRole="button"
           >
-            <MaterialCommunityIcons name="close" size={18} color={colors.textMuted} accessibilityElementsHidden />
+            <MaterialCommunityIcons name="close" size={20} color={colors.textMuted} accessibilityElementsHidden />
           </TouchableOpacity>
         </View>
         {steps.map((step) => (
@@ -141,7 +141,7 @@ export function FirstStepsCard({
             <Text className={`flex-1 text-subhead ${step.done ? "text-muted line-through" : "font-semibold text-text"}`}>
               {step.label}
             </Text>
-            {!step.done ? <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textMuted} /> : null}
+            {!step.done ? <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} /> : null}
           </TouchableOpacity>
         ))}
       </View>
@@ -198,7 +198,7 @@ export function MonthlyRecapCard({
             </Text>
           </View>
           <TouchableOpacity onPress={dismiss} hitSlop={12} accessibilityLabel={t("Masquer le bilan")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={18} color={colors.textOnPrimary} accessibilityElementsHidden />
+            <MaterialCommunityIcons name="close" size={20} color={colors.textOnPrimary} accessibilityElementsHidden />
           </TouchableOpacity>
         </View>
         <View className="gap-1">

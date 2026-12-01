@@ -157,7 +157,7 @@ export function AppointmentCard({
         <View className="mt-4 gap-2 border-t border-border pt-4">
           {appt.location ? (
             <View className="flex-row items-center gap-2">
-              <MaterialCommunityIcons name="map-marker-outline" size={15} color={colors.textMuted} />
+              <MaterialCommunityIcons name="map-marker-outline" size={16} color={colors.textMuted} />
               <Text className="text-subhead text-text">{appt.location}</Text>
             </View>
           ) : null}
@@ -165,7 +165,7 @@ export function AppointmentCard({
             <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons
                 name={appt.competitionLevel === "international" ? "earth" : "flag-outline"}
-                size={15}
+                size={16}
                 color={colors.textMuted}
               />
               <Text className="text-subhead text-text">
@@ -175,20 +175,20 @@ export function AppointmentCard({
           ) : null}
           {appt.professional ? (
             <View className="flex-row items-center gap-2">
-              <MaterialCommunityIcons name="account-outline" size={15} color={colors.textMuted} />
+              <MaterialCommunityIcons name="account-outline" size={16} color={colors.textMuted} />
               <Text className="text-subhead text-text">{appt.professional}</Text>
             </View>
           ) : null}
           {appt.cost !== null ? (
             <View className="flex-row items-center gap-2">
-              <MaterialCommunityIcons name="cash" size={15} color={colors.textMuted} />
+              <MaterialCommunityIcons name="cash" size={16} color={colors.textMuted} />
               <Text className="text-subhead text-text">{formatAmount(appt.cost, "EUR")}</Text>
             </View>
           ) : null}
           {appt.notes ? <Text className="text-subhead text-muted">{appt.notes}</Text> : null}
           {appt.nextDueDate ? (
             <View className="flex-row items-center gap-2">
-              <MaterialCommunityIcons name="calendar-clock-outline" size={15} color={colors.accent} />
+              <MaterialCommunityIcons name="calendar-clock-outline" size={16} color={colors.accent} />
               <Text className="text-subhead font-semibold text-link">
                 {t("Prochaine échéance : ")}{formatDate(appt.nextDueDate)} ({daysUntilLabel(appt.nextDueDate)})
               </Text>

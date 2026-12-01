@@ -278,7 +278,7 @@ export default function HorseBudgetScreen() {
                         return (
                           <View key={category} className="flex-row items-center gap-3">
                             <View className={`h-8 w-8 items-center justify-center rounded-full ${meta.chip}`}>
-                              <MaterialCommunityIcons name={meta.icon.name} size={15} color={meta.icon.color} />
+                              <MaterialCommunityIcons name={meta.icon.name} size={16} color={meta.icon.color} />
                             </View>
                             <Text className="flex-1 text-subhead text-text">{meta.label}</Text>
                             <Text className="text-footnote text-muted">{pct}%</Text>
@@ -375,7 +375,7 @@ export default function HorseBudgetScreen() {
           <FadeInView delay={120}>
             <View className={`${CARD} items-center gap-2`}>
               <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                <MaterialCommunityIcons name="wallet-outline" size={22} color={colors.textMuted} />
+                <MaterialCommunityIcons name="wallet-outline" size={24} color={colors.textMuted} />
               </View>
               <Text className="text-center text-subhead text-muted">
                 {t("Aucune dépense pour l'instant. Pension, maréchal, véto : les noter ici permet de voir ce que coûte vraiment un mois.")}

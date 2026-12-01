@@ -108,7 +108,7 @@ function ActionPanel({
 
   const content = (
     <Animated.View style={[{ alignItems: "center", gap: 4 }, contentStyle]}>
-      <MaterialCommunityIcons name={action.icon} size={22} color={colors.textOnStatus} />
+      <MaterialCommunityIcons name={action.icon} size={24} color={colors.textOnStatus} />
       <Text className="text-footnote font-bold text-on-status">{action.label}</Text>
     </Animated.View>
   );

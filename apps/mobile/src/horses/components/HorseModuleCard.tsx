@@ -128,7 +128,7 @@ export function HorseModuleRow({
           {value}
         </Text>
       </View>
-      <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textMuted} />
+      <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
     </TouchableOpacity>
   );
 }

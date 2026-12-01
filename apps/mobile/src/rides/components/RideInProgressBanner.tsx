@@ -39,7 +39,7 @@ export function RideInProgressBanner() {
       <Text className="flex-1 text-body font-bold text-on-primary" style={{ fontVariant: ["tabular-nums"] }}>
         {label}
       </Text>
-      <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textOnPrimary} />
+      <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textOnPrimary} />
     </TouchableOpacity>
   );
 }

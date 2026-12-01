@@ -88,7 +88,7 @@ export function DoneCheckbox({
       <View
         className={`h-7 w-7 items-center justify-center rounded-full ${checked ? "bg-success" : "border-2 border-border"}`}
       >
-        {checked ? <MaterialCommunityIcons name="check" size={17} color={colors.textOnStatus} /> : null}
+        {checked ? <MaterialCommunityIcons name="check" size={16} color={colors.textOnStatus} /> : null}
       </View>
     </IconButton>
   );

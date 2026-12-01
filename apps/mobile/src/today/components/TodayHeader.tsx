@@ -60,7 +60,7 @@ export function TodayHeader({ horse, onAdd }: { horse: Horse | null; onAdd?: () 
                   {horse.photoUrl ? (
                     <Image source={{ uri: horse.photoUrl }} style={{ width: 56, height: 56 }} />
                   ) : (
-                    <MaterialCommunityIcons name="horse-variant" size={26} color={colors.primary} />
+                    <MaterialCommunityIcons name="horse-variant" size={24} color={colors.primary} />
                   )}
                 </View>
               </Link.AppleZoom>
@@ -68,7 +68,7 @@ export function TodayHeader({ horse, onAdd }: { horse: Horse | null; onAdd?: () 
           </Link>
         ) : (
           <View className="h-14 w-14 items-center justify-center rounded-full bg-highlight">
-            <MaterialCommunityIcons name="horse-variant" size={26} color={colors.primary} />
+            <MaterialCommunityIcons name="horse-variant" size={24} color={colors.primary} />
           </View>
         )}
       </View>

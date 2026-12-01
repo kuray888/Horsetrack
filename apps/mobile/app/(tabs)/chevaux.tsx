@@ -274,7 +274,7 @@ function ChevauxScreen() {
       {syncFailed ? (
         <FadeInView delay={20}>
           <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
-            <MaterialCommunityIcons name="cloud-off-outline" size={18} color={colors.warning} />
+            <MaterialCommunityIcons name="cloud-off-outline" size={20} color={colors.warning} />
             <Text className="flex-1 text-subhead text-text">
               {t("Certaines modifications ne sont pas encore synchronisées.")}
             </Text>
@@ -296,9 +296,7 @@ function ChevauxScreen() {
             testID="open-stable-view"
             className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
           >
-            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
-              <MaterialCommunityIcons name="view-dashboard-outline" size={20} color={colors.primary} />
-            </View>
+            <IconChip name="view-dashboard-outline" color={colors.primary} />
             <View className="flex-1">
               <Text className="text-body font-bold text-text">{t("Vue écurie")}</Text>
               <Text className="text-footnote text-muted">{t("Soins en retard et semaine de chaque cheval")}</Text>
@@ -328,7 +326,7 @@ function ChevauxScreen() {
                 activeOpacity={0.85}
                 className="flex-row items-center gap-3 rounded-card bg-highlight p-4"
               >
-                <MaterialCommunityIcons name="shield-check-outline" size={22} color={colors.primary} />
+                <MaterialCommunityIcons name="shield-check-outline" size={24} color={colors.primary} />
                 <Text className="flex-1 text-subhead text-text">
                   {t("Tes autres chevaux sont conservés, avec toutes leurs données. Premium te permet de les retrouver.")}
                 </Text>
@@ -346,7 +344,7 @@ function ChevauxScreen() {
         <FadeInView delay={40}>
           <View className={`${CARD} items-center gap-2`}>
             <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-              <MaterialCommunityIcons name="horse-variant" size={22} color={colors.textMuted} />
+              <MaterialCommunityIcons name="horse-variant" size={24} color={colors.textMuted} />
             </View>
             <Text className="text-center text-subhead text-muted">
               {t("Aucun cheval pour l'instant.")}
@@ -386,7 +384,7 @@ function ChevauxScreen() {
               activeOpacity={0.85}
               className="flex-row items-center justify-center gap-2 rounded-card border-2 border-dashed border-primary/40 p-4"
             >
-              <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
+              <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
               <Text className="text-subhead font-bold text-primary">{t("Ajouter un cheval")}</Text>
             </TouchableOpacity>
             <TouchableOpacity

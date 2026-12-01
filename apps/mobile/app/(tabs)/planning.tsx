@@ -1423,7 +1423,7 @@ function PlanningScreen() {
                   <Text className="text-title3 font-display-bold text-text">{t("Événements passés ({n})", { n: done.length })}</Text>
                   <MaterialCommunityIcons
                     name={showPast ? "chevron-up" : "chevron-down"}
-                    size={22}
+                    size={24}
                     color={colors.textMuted}
                   />
                 </TouchableOpacity>

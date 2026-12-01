@@ -37,7 +37,7 @@ export function SyncStatusBanners({
       {saveFailed ? (
         <FadeInView delay={50}>
           <View className="flex-row items-center gap-3 rounded-card bg-danger/15 p-4">
-            <MaterialCommunityIcons name="content-save-off-outline" size={18} color={colors.danger} />
+            <MaterialCommunityIcons name="content-save-off-outline" size={20} color={colors.danger} />
             <Text className="flex-1 text-subhead text-text">
               {t("Tes dernières modifications n'ont pas pu être enregistrées sur cet appareil. Vérifie l'espace de stockage disponible.")}
             </Text>
@@ -54,7 +54,7 @@ export function SyncStatusBanners({
       {pendingSync > 0 ? (
         <FadeInView delay={55}>
           <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
-            <MaterialCommunityIcons name="cloud-sync-outline" size={18} color={colors.warning} />
+            <MaterialCommunityIcons name="cloud-sync-outline" size={20} color={colors.warning} />
             <Text className="flex-1 text-subhead text-text">
               {pendingSync === 1
                 ? t("1 modification enregistrée sur cet appareil attend la sauvegarde en ligne.")
@@ -72,7 +72,7 @@ export function SyncStatusBanners({
       {rejectedSync > 0 ? (
         <FadeInView delay={56}>
           <View className="flex-row items-center gap-3 rounded-card bg-danger/15 p-4">
-            <MaterialCommunityIcons name="cloud-alert-outline" size={18} color={colors.danger} />
+            <MaterialCommunityIcons name="cloud-alert-outline" size={20} color={colors.danger} />
             <Text className="flex-1 text-subhead text-text">
               {rejectedSync === 1
                 ? t("1 modification a été refusée par le serveur : elle n'est pas sauvegardée en ligne. Si ça persiste, contacte le support.")
@@ -90,7 +90,7 @@ export function SyncStatusBanners({
       {conflictSync > 0 ? (
         <FadeInView delay={60}>
           <View className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4">
-            <MaterialCommunityIcons name="sync-alert" size={18} color={colors.primary} />
+            <MaterialCommunityIcons name="sync-alert" size={20} color={colors.primary} />
             <Text className="flex-1 text-subhead text-text">
               {conflictSync === 1
                 ? t("1 modification faite hors ligne a été remplacée par une version plus récente, faite sur un autre appareil.")

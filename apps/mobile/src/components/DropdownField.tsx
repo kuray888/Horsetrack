@@ -60,11 +60,11 @@ export function DropdownField<T extends string>({
                 className={`flex-row items-center gap-3 rounded-card p-4 ${isSelected ? "bg-highlight" : ""}`}
               >
                 {opt.icon ? (
-                  <MaterialCommunityIcons name={opt.icon.name} size={17} color={opt.icon.color} accessibilityElementsHidden />
+                  <MaterialCommunityIcons name={opt.icon.name} size={16} color={opt.icon.color} accessibilityElementsHidden />
                 ) : null}
                 <Text className={`flex-1 text-body ${isSelected ? "font-bold text-primary" : "text-text"}`}>{opt.label}</Text>
                 {isSelected ? (
-                  <MaterialCommunityIcons name="check" size={18} color={colors.primary} accessibilityElementsHidden />
+                  <MaterialCommunityIcons name="check" size={20} color={colors.primary} accessibilityElementsHidden />
                 ) : null}
               </TouchableOpacity>
             );
@@ -87,12 +87,12 @@ export function DropdownField<T extends string>({
         className="flex-row items-center gap-2 rounded-field border border-border bg-surface p-4"
       >
         {selected?.icon ? (
-          <MaterialCommunityIcons name={selected.icon.name} size={17} color={selected.icon.color} accessibilityElementsHidden />
+          <MaterialCommunityIcons name={selected.icon.name} size={16} color={selected.icon.color} accessibilityElementsHidden />
         ) : null}
         <Text className={`flex-1 ${selected ? "text-body text-text" : "text-body text-muted"}`}>
           {selected ? selected.label : placeholder}
         </Text>
-        <MaterialCommunityIcons name="chevron-down" size={18} color={colors.textMuted} accessibilityElementsHidden />
+        <MaterialCommunityIcons name="chevron-down" size={20} color={colors.textMuted} accessibilityElementsHidden />
       </TouchableOpacity>
     </Field>
   );

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { IconChip } from "@/components/IconChip";
 import { Alert, Linking, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -178,9 +179,7 @@ export default function ContactsScreen() {
             accessibilityRole="button"
             onPress={() => setDraft(EMPTY)}
           >
-            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
-              <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
-            </View>
+            <IconChip name="plus" color={colors.primary} />
             <Text className="text-body font-semibold text-primary">{t("Ajouter un contact")}</Text>
           </TouchableOpacity>
         </FadeInView>
@@ -206,9 +205,7 @@ export default function ContactsScreen() {
                 accessibilityLabel={t("{name}, {role}. Modifier", { name: c.name, role: meta.label })}
                 onPress={() => setDraft({ id: c.id, name: c.name, role: c.role, phone: c.phone, email: c.email, notes: c.notes, address: c.address ?? "" })}
               >
-                <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
-                  <MaterialCommunityIcons name={meta.icon} size={20} color={colors.primary} />
-                </View>
+                <IconChip name={meta.icon} color={colors.primary} />
                 <View className="flex-1 gap-0.5">
                   <Text className="text-body font-semibold text-text">{c.name}</Text>
                   <Text className="text-footnote text-muted">

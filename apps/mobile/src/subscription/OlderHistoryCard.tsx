@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { IconChip } from "@/components/IconChip";
 import { View } from "react-native";
 import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -33,9 +34,7 @@ export function OlderHistoryCard({
   if (hiddenCount <= 0) return null;
   return (
     <View className="items-center gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
-      <View className="h-11 w-11 items-center justify-center rounded-2xl bg-highlight" accessible={false}>
-        <MaterialCommunityIcons name="history" size={20} color={colors.primary} />
-      </View>
+      <IconChip name="history" color={colors.primary} size={44} />
       <Text className="text-center text-body font-semibold text-text">
         {t("{count} entrée(s) plus ancienne(s), gardée(s) pour toi", { count: hiddenCount })}
       </Text>

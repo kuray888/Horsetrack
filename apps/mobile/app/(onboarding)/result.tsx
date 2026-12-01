@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { IconChip } from "@/components/IconChip";
 import { Animated, Easing, View, ScrollView } from "react-native";
 import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -100,9 +101,7 @@ function FeatureCard({ need, access }: { need: OnboardingNeed; access: FeatureAc
   const tag = accessTag(need, access);
   return (
     <View className="flex-row items-start gap-3" accessible accessibilityLabel={`${copy.title}. ${copy.detail} ${tag}`}>
-      <View className="h-10 w-10 items-center justify-center rounded-2xl bg-highlight">
-        <MaterialCommunityIcons name={copy.icon} size={20} color={colors.primary} />
-      </View>
+      <IconChip name={copy.icon} color={colors.primary} />
       <View className="flex-1 gap-1">
         <Text className="text-subhead font-semibold text-text">{copy.title}</Text>
         <Text className="text-footnote leading-4 text-muted">{copy.detail}</Text>

@@ -274,7 +274,7 @@ function JournalScreen() {
           activeOpacity={0.85}
           className="flex-row items-center justify-center gap-2 rounded-card border-2 border-dashed border-primary/40 p-4"
         >
-          <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
+          <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
           <Text className="text-subhead font-bold text-primary">{t("Ajouter un souvenir")}</Text>
         </TouchableOpacity>
       ) : null}

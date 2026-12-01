@@ -176,7 +176,7 @@ export default function HorseWeightScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={t("Supprimer la pesée du {formatDate}", { formatDate: formatDate(m.date) })}
                   >
-                    <MaterialCommunityIcons name="trash-can-outline" size={18} color={colors.textMuted} />
+                    <MaterialCommunityIcons name="trash-can-outline" size={20} color={colors.textMuted} />
                   </TouchableOpacity>
                   ) : null}
                 </View>

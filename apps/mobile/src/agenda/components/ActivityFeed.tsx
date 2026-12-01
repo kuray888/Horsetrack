@@ -34,7 +34,7 @@ export function ActivityFeed({
     return (
       <View className="items-center gap-2 rounded-card border border-border bg-surface p-6 shadow-card">
         <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-          <MaterialCommunityIcons name="history" size={22} color={colors.textMuted} />
+          <MaterialCommunityIcons name="history" size={24} color={colors.textMuted} />
         </View>
         <Text className="text-center text-footnote text-muted">{emptyMessage}</Text>
       </View>

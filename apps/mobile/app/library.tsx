@@ -180,7 +180,7 @@ export default function LibraryScreen() {
                 if (toggleFavorite(e.id)) track("exercise_favorited", { type: e.type });
               }}
             >
-              <MaterialCommunityIcons name={fav ? "star" : "star-outline"} size={22} color={fav ? colors.warning : colors.textMuted} />
+              <MaterialCommunityIcons name={fav ? "star" : "star-outline"} size={24} color={fav ? colors.warning : colors.textMuted} />
             </TouchableOpacity>
           </View>
           {open ? (

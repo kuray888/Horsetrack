@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { IconChip } from "@/components/IconChip";
 import { Alert, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { useLocalSearchParams } from "expo-router";
@@ -191,7 +192,7 @@ export default function HorseSlotsScreen() {
 
         {notice ? (
           <View className="flex-row items-center gap-2 rounded-card bg-success/15 p-4" accessibilityLiveRegion="polite">
-            <MaterialCommunityIcons name="check-circle" size={18} color={colors.success} />
+            <MaterialCommunityIcons name="check-circle" size={20} color={colors.success} />
             <Text className="flex-1 text-subhead text-text">{notice}</Text>
           </View>
         ) : null}
@@ -216,7 +217,7 @@ export default function HorseSlotsScreen() {
             {slots.length === 0 ? (
               <View className={`${CARD} items-center gap-2`}>
                 <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                  <MaterialCommunityIcons name="calendar-sync-outline" size={22} color={colors.textMuted} />
+                  <MaterialCommunityIcons name="calendar-sync-outline" size={24} color={colors.textMuted} />
                 </View>
                 <Text className="text-center text-subhead text-muted">
                   {canEdit
@@ -230,9 +231,7 @@ export default function HorseSlotsScreen() {
                 const label = `${day} · ${timeLabel(slot.startTime, slot.endTime)}`;
                 return (
                   <View key={slot.id} className={`${CARD} flex-row items-center gap-3`}>
-                    <View className="h-11 w-11 items-center justify-center rounded-2xl bg-highlight">
-                      <MaterialCommunityIcons name="calendar-sync-outline" size={20} color={colors.primary} />
-                    </View>
+                    <IconChip name="calendar-sync-outline" color={colors.primary} size={44} />
                     <View className="flex-1 gap-1">
                       <Text className="text-body font-bold text-text">{label}</Text>
                       <Text className="text-subhead text-muted">

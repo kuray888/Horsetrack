@@ -165,7 +165,7 @@ export default function PartnershipScreen() {
           accessibilityRole="button"
           onPress={() => router.push(`/share-horse-modal?horseId=${horse.id}`)}
         >
-          <MaterialCommunityIcons name="account-plus-outline" size={22} color={colors.primary} />
+          <MaterialCommunityIcons name="account-plus-outline" size={24} color={colors.primary} />
           <View className="flex-1">
             <Text className="text-body font-semibold text-text">{t("Donner accès à la demi-pension")}</Text>
             <Text className="text-footnote text-muted">{t("Elle voit le planning, la santé et la ration, et note ses séances.")}</Text>

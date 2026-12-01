@@ -100,7 +100,7 @@ export default function ReferralScreen() {
         <>
           <FadeInView>
             <View className={`${CARD} items-center gap-3`}>
-              <MaterialCommunityIcons name="gift-outline" size={32} color={colors.primary} />
+              <MaterialCommunityIcons name="gift-outline" size={28} color={colors.primary} />
               <Text className="text-center text-body text-text">
                 {t("Un mois de Premium offert pour toi chaque fois qu'un ami parrainé s'abonne.")}
               </Text>

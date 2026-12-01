@@ -1,4 +1,5 @@
 import { TouchableOpacity, View } from "react-native";
+import { IconChip } from "@/components/IconChip";
 import { Text } from "@/components/AppText";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -49,7 +50,7 @@ export function TodaySection({
         <SectionHeader title={t("Aujourd'hui")} action={{ label: t("Voir le planning"), onPress: () => router.push("/(tabs)/planning") }} />
         {partnerToday ? (
           <View className="mt-1 flex-row items-center gap-2">
-            <MaterialCommunityIcons name="account-heart-outline" size={15} color={colors.accent} />
+            <MaterialCommunityIcons name="account-heart-outline" size={16} color={colors.accent} />
             <Text className="text-subhead font-semibold text-link">{t("C'est le jour de {name}", { name: partnerToday })}</Text>
           </View>
         ) : null}
@@ -76,7 +77,7 @@ export function TodaySection({
               onPress={planSession}
               className="flex-row items-center justify-center gap-2 rounded-card bg-primary p-4"
             >
-              <MaterialCommunityIcons name="plus" size={18} color={colors.textOnPrimary} />
+              <MaterialCommunityIcons name="plus" size={20} color={colors.textOnPrimary} />
               <Text className="text-body font-bold text-on-primary">{t("Planifier une séance")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -85,7 +86,7 @@ export function TodaySection({
               onPress={() => router.push("/ride")}
               className="flex-row items-center justify-center gap-2 rounded-card border border-primary/30 p-4"
             >
-              <MaterialCommunityIcons name="play-circle-outline" size={18} color={colors.primary} />
+              <MaterialCommunityIcons name="play-circle-outline" size={20} color={colors.primary} />
               <Text className="text-body font-bold text-primary">{t("Démarrer une séance en direct")}</Text>
             </TouchableOpacity>
           </View>
@@ -105,9 +106,7 @@ export function TodaySection({
                     activeOpacity={0.7}
                     className="flex-1 flex-row items-center gap-3"
                   >
-                    <View className={`h-9 w-9 items-center justify-center rounded-2xl ${meta.chip}`}>
-                      <MaterialCommunityIcons name={meta.icon} size={18} color={meta.tint} />
-                    </View>
+                    <IconChip name={meta.icon} color={meta.tint} size={36} />
                     <View className="flex-1 gap-1 py-1">
                       <Text
                         className={`text-subhead font-semibold ${session?.completed ? "text-muted line-through" : "text-text"}`}
@@ -125,7 +124,7 @@ export function TodaySection({
                       accessibilityLabel={t("Démarrer {title} en direct", { title: meta.title })}
                     >
                       <View className="h-8 w-8 items-center justify-center rounded-full bg-primary">
-                        <MaterialCommunityIcons name="play" size={18} color={colors.textOnPrimary} />
+                        <MaterialCommunityIcons name="play" size={20} color={colors.textOnPrimary} />
                       </View>
                     </IconButton>
                   ) : null}
@@ -149,9 +148,7 @@ export function TodaySection({
               onPress={planSession}
               className="flex-row items-center gap-3 border-t border-border pt-3"
             >
-              <View className="h-9 w-9 items-center justify-center rounded-2xl bg-highlight">
-                <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
-              </View>
+              <IconChip name="plus" color={colors.primary} size={36} />
               <Text className="text-subhead font-semibold text-primary">{t("Planifier une séance")}</Text>
             </TouchableOpacity>
             {/* Une séance prévue a déjà son bouton lecture : la ligne
@@ -165,9 +162,7 @@ export function TodaySection({
                 onPress={() => router.push("/ride")}
                 className="mt-3 flex-row items-center gap-3 border-t border-border pt-3"
               >
-                <View className="h-9 w-9 items-center justify-center rounded-2xl bg-highlight">
-                  <MaterialCommunityIcons name="play-circle-outline" size={18} color={colors.primary} />
-                </View>
+                <IconChip name="play-circle-outline" color={colors.primary} size={36} />
                 <Text className="text-subhead font-semibold text-primary">{t("Démarrer une séance en direct")}</Text>
               </TouchableOpacity>
             )}

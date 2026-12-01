@@ -135,7 +135,7 @@ function HorseFeesScreen() {
           accessibilityLabel={t("Mois précédent")}
           className="h-11 w-11 items-center justify-center rounded-full bg-surface"
         >
-          <MaterialCommunityIcons name="chevron-left" size={22} color={colors.text} />
+          <MaterialCommunityIcons name="chevron-left" size={24} color={colors.text} />
         </TouchableOpacity>
         <Text className="text-body font-semibold capitalize text-text">{monthLabel}</Text>
         <TouchableOpacity
@@ -147,7 +147,7 @@ function HorseFeesScreen() {
           accessibilityLabel={t("Mois suivant")}
           className="h-11 w-11 items-center justify-center rounded-full bg-surface"
         >
-          <MaterialCommunityIcons name="chevron-right" size={22} color={colors.text} />
+          <MaterialCommunityIcons name="chevron-right" size={24} color={colors.text} />
         </TouchableOpacity>
       </View>
 
@@ -204,7 +204,7 @@ function HorseFeesScreen() {
               <Text className="text-body font-bold text-text">{formatEuros(f.amount, LOCALE)}</Text>
               {canEdit ? (
                 <TouchableOpacity onPress={() => confirmDelete(f.id, nameOf(f))} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("Supprimer")}>
-                  <MaterialCommunityIcons name="trash-can-outline" size={18} color={colors.textMuted} />
+                  <MaterialCommunityIcons name="trash-can-outline" size={20} color={colors.textMuted} />
                 </TouchableOpacity>
               ) : null}
             </View>

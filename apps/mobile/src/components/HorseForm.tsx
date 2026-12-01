@@ -167,7 +167,7 @@ export function HorseForm({
                 <Image source={{ uri: photoUrl }} style={{ width: 96, height: 96, borderRadius: 48 }} contentFit="cover" />
               ) : (
                 <View className="h-24 w-24 items-center justify-center rounded-full border border-dashed border-border bg-surface">
-                  <MaterialCommunityIcons name="horse-variant" size={32} color={colors.textMuted} />
+                  <MaterialCommunityIcons name="horse-variant" size={28} color={colors.textMuted} />
                 </View>
               )}
             </TouchableOpacity>

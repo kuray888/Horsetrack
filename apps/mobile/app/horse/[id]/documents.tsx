@@ -115,7 +115,7 @@ export default function HorseDocumentsScreen() {
           <FadeInView delay={80}>
             <View className={`${CARD} items-center gap-2`}>
               <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                <MaterialCommunityIcons name="folder-outline" size={22} color={colors.textMuted} />
+                <MaterialCommunityIcons name="folder-outline" size={24} color={colors.textMuted} />
               </View>
               <Text className="text-center text-subhead text-muted">
                 {t("Aucun document pour l'instant. Carnet de vaccination, licence, factures : rangés ici, ils restent consultables même sans réseau.")}

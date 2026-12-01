@@ -288,7 +288,7 @@ export function RideShareBlock({
         accessibilityState={{ disabled: sharing || waitingMap }}
         className="min-h-[44px] flex-row items-center gap-2 rounded-full border border-primary px-5 py-2"
       >
-        <MaterialCommunityIcons name="share-variant-outline" size={18} color={colors.primary} accessibilityElementsHidden />
+        <MaterialCommunityIcons name="share-variant-outline" size={20} color={colors.primary} accessibilityElementsHidden />
         <Text className="text-subhead font-bold text-primary">{sharing || waitingMap ? t("Un instant…") : t("Partager ma séance")}</Text>
       </TouchableOpacity>
 

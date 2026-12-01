@@ -170,9 +170,9 @@ describe("système de design", () => {
   });
 
   it("icônes : 16, 20, 24 ou 28 pt — les autres tailles ne peuvent que diminuer", () => {
-    // Quatorze tailles coexistaient (12 à 34 pt) : à ramener sur l'échelle
+    // 1.4.0 : 128 ramenées sur l’échelle (15/17 → 16, 18 → 20, 22 → 24…) ; restent les très petites (11 à 14) et les illustrations. À ramener sur l’échelle
     // quand on retouche l'écran. Baisser ce plafond, ne jamais le monter.
-    const PLAFOND = 161;
+    const PLAFOND = 21;
     const total = [...count(/<MaterialCommunityIcons\b[^>]*\bsize=\{(?!16\}|20\}|24\}|28\})\d+\}/g).values()].reduce(
       (a, b) => a + b,
       0

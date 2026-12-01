@@ -791,6 +791,7 @@ export const EN: Record<string, string> = {
   "Email envoyé": "Email sent",
   "Email non confirmé": "Email not confirmed",
   "Ajoute ton adresse e-mail.": "Add your email address.",
+  "Ouvre le calendrier": "Opens the calendar",
   "Ajoute ton mot de passe.": "Add your password.",
   "Ton mot de passe doit faire au moins {n} caractères.": "Your password must be at least {n} characters.",
   "Email ou mot de passe incorrect.": "Incorrect email or password.",

@@ -423,7 +423,7 @@ function RideLiveView({ draft }: { draft: RideDraft }) {
         <View className={`${CARD} flex-row items-center gap-3`}>
           <MaterialCommunityIcons
             name={safety.alertSent ? "alert-circle" : "shield-check-outline"}
-            size={22}
+            size={24}
             color={safety.alertSent ? colors.danger : colors.success}
           />
           <View className="flex-1">

@@ -173,7 +173,7 @@ export function BiometricGate() {
   return (
     <View className="absolute inset-0 z-50 items-center justify-center gap-4 bg-background px-8">
       <View className="h-16 w-16 items-center justify-center rounded-full bg-highlight">
-        <MaterialCommunityIcons name="shield-lock-outline" size={30} color={colors.primary} />
+        <MaterialCommunityIcons name="shield-lock-outline" size={28} color={colors.primary} />
       </View>
       <Text className="text-center text-body font-bold text-text">{t("Authentification requise")}</Text>
       <Text className="text-center text-subhead text-muted">{t("Confirme ton identité pour accéder à Horsetrack.")}</Text>

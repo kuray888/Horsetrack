@@ -53,7 +53,7 @@ export function FormDetails({
       >
         <MaterialCommunityIcons
           name={open ? "chevron-down" : "chevron-right"}
-          size={18}
+          size={20}
           color={colors.textMuted}
           accessibilityElementsHidden
         />

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { IconChip } from "@/components/IconChip";
 import { Alert, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { router } from "expo-router";
@@ -139,9 +140,7 @@ export default function WeekPlanningScreen() {
     const meta = ACTIVITY_META[item.activityType];
     return (
       <View key={item.id} className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4">
-        <View className={`h-10 w-10 items-center justify-center rounded-2xl ${meta.chip}`}>
-          <MaterialCommunityIcons name={meta.icon} size={18} color={meta.tint} />
-        </View>
+        <IconChip name={meta.icon} color={meta.tint} />
         <View className="flex-1 gap-1">
           <Text className={`text-body font-semibold ${item.completed ? "text-muted line-through" : "text-text"}`}>
             {showHorse ? `${horseName(item.horseId)} · ` : ""}
@@ -154,7 +153,7 @@ export default function WeekPlanningScreen() {
           </Text>
         </View>
         {item.completed ? (
-          <MaterialCommunityIcons name="check-circle" size={22} color={colors.success} accessibilityLabel={t("Séance faite")} />
+          <MaterialCommunityIcons name="check-circle" size={24} color={colors.success} accessibilityLabel={t("Séance faite")} />
         ) : access !== "none" ? (
           <TouchableOpacity
             onPress={() => markDone(item)}
@@ -187,7 +186,7 @@ export default function WeekPlanningScreen() {
             <Text className="text-subhead text-muted">{weekLabel}</Text>
           </View>
           <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
+            <MaterialCommunityIcons name="close" size={24} color={colors.textMuted} />
           </TouchableOpacity>
         </View>
       </FadeInView>
@@ -204,7 +203,7 @@ export default function WeekPlanningScreen() {
           accessibilityLabel={t("Semaine précédente")}
           className="h-11 w-11 items-center justify-center rounded-full bg-surface"
         >
-          <MaterialCommunityIcons name="chevron-left" size={22} color={colors.text} />
+          <MaterialCommunityIcons name="chevron-left" size={24} color={colors.text} />
         </TouchableOpacity>
         {!isThisWeek ? (
           <TouchableOpacity
@@ -242,7 +241,7 @@ export default function WeekPlanningScreen() {
           accessibilityLabel={t("Semaine suivante")}
           className="h-11 w-11 items-center justify-center rounded-full bg-surface"
         >
-          <MaterialCommunityIcons name="chevron-right" size={22} color={colors.text} />
+          <MaterialCommunityIcons name="chevron-right" size={24} color={colors.text} />
         </TouchableOpacity>
       </View>
 

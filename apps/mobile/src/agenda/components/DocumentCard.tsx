@@ -1,4 +1,5 @@
 import { Alert, Linking, TouchableOpacity, View } from "react-native";
+import { IconChip } from "@/components/IconChip";
 import { Text } from "@/components/AppText";
 import { router } from "expo-router";
 import * as Sharing from "expo-sharing";
@@ -72,9 +73,7 @@ export function DocumentCard({
       onToggleExpand();
     }} className={CARD}>
       <View className="flex-row items-center gap-3">
-        <View className={`h-11 w-11 items-center justify-center rounded-2xl ${meta.chip}`}>
-          <MaterialCommunityIcons name={meta.icon.name} size={20} color={meta.icon.color} />
-        </View>
+        <IconChip name={meta.icon.name} color={meta.icon.color} size={44} />
         <View className="flex-1 gap-0.5">
           <Text className="text-body font-bold text-text">{doc.name}</Text>
           <Text className="text-subhead text-muted">{formatDate(doc.date)}</Text>
@@ -110,7 +109,7 @@ export function DocumentCard({
             </TouchableOpacity>
           ) : (
             <View className="flex-row items-center gap-2">
-              <MaterialCommunityIcons name="paperclip" size={15} color={colors.textMuted} />
+              <MaterialCommunityIcons name="paperclip" size={16} color={colors.textMuted} />
               <Text className="text-subhead text-muted">{t("Aucun fichier joint")}</Text>
             </View>
           )}
