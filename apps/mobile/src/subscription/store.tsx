@@ -8,6 +8,7 @@ import { safeJsonParse } from "@/lib/safeJsonParse";
 import { withKeyLock } from "@/lib/keyLock";
 import { runNativeInteraction } from "@/lib/nativeInteraction";
 import { track } from "@/lib/analytics";
+import { hapticSuccess } from "@/lib/haptics";
 import { appStoreOfferCodeUrl } from "@/lib/links";
 import { invalidatePaywallOffer } from "./paywall";
 import { requestServerSubscriptionSync } from "@/lib/subscriptionSync";
@@ -562,7 +563,11 @@ export function useSubscribeFlow() {
     [startTrial, applyCustomerInfo]
   );
 
-  const restore = useCallback(async () => {
+  /** `onRestored` : abonnement retrouvé — l'écran enchaîne (bienvenue
+   * Premium, fin d'onboarding) au lieu de laisser le paywall affiché. Ignoré
+   * s'il ne s'agit pas d'une fonction (restore passé tel quel à `onPress`
+   * reçoit l'événement du toucher). */
+  const restore = useCallback(async (onRestored?: (persisted: Persisted) => void | Promise<void>) => {
     track("restore_tapped");
     if (!isPurchasesAvailable()) {
       Alert.alert(t("Indisponible"), t("La restauration des achats sera possible une fois les abonnements activés."));
@@ -577,6 +582,11 @@ export function useSubscribeFlow() {
       const hasEntitlement = !!info.entitlements.active[ENTITLEMENT_ID];
       track("restore_completed", { restored: hasEntitlement });
       invalidatePaywallOffer();
+      if (hasEntitlement && typeof onRestored === "function") {
+        hapticSuccess();
+        await onRestored(await persistedFromCustomerInfo(info));
+        return;
+      }
       Alert.alert(hasEntitlement ? t("Abonnement restauré") : t("Rien à restaurer"), hasEntitlement ? "" : t("Aucun achat actif trouvé pour ce compte."));
     } catch {
       Alert.alert(t("Erreur"), t("Impossible de restaurer tes achats pour l'instant. Vérifie ta connexion et réessaie."));

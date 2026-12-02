@@ -6,6 +6,7 @@ import {
   formatFullDate,
   joinNames,
   orderedBenefits,
+  personalValueLines,
   PAYWALL_PLACEMENTS,
   shouldShowRemindersUpsell,
   hasFreeReminderSlot,
@@ -235,5 +236,33 @@ describe("annualFreeMonths", () => {
     expect(annualFreeMonths(3.99, 44.99)).toBeNull();
     expect(annualFreeMonths(3.99, 49.99)).toBeNull();
     expect(annualFreeMonths(0, 39.99)).toBeNull();
+  });
+});
+
+describe("personalValueLines", () => {
+  const now = new Date(2026, 11, 2, 10);
+  it("sans donnée : les bénéfices génériques dans l'ordre du contexte", () => {
+    const lines = personalValueLines({ placement: "vault", now });
+    expect(lines.map((l) => l.key)).toEqual(["vault", "horses", "reminders"]);
+  });
+  it("cite le soin prévu et les deux chevaux, en tête", () => {
+    const lines = personalValueLines({
+      placement: "onboarding",
+      horseNames: ["Floy", "Tornado"],
+      nextCare: { label: "Vermifuge", date: new Date(2026, 11, 12) },
+      now,
+    });
+    expect(lines.map((l) => l.key)).toEqual(["horses", "care", "coach"]);
+    expect(lines[0].text).toContain("Floy");
+    expect(lines[1].text).toContain("Vermifuge");
+  });
+  it("ignore un soin déjà passé", () => {
+    const lines = personalValueLines({ placement: "reminders", nextCare: { label: "Maréchal", date: new Date(2026, 10, 20) }, now });
+    expect(lines[0].key).toBe("reminders");
+  });
+  it("garde le bénéfice du contexte en premier", () => {
+    const lines = personalValueLines({ placement: "budget", horseNames: ["A", "B", "C"], now, count: 2 });
+    expect(lines.map((l) => l.key)).toEqual(["budget", "horses"]);
+    expect(lines[1].text).toContain("3");
   });
 });

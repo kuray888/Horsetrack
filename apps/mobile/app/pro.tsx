@@ -201,7 +201,7 @@ function ProPaywall() {
           </Text>
         )}
         <View className="flex-row flex-wrap justify-center gap-x-4 gap-y-1">
-          <TouchableOpacity onPress={restore} disabled={restoring} hitSlop={12} accessibilityRole="button">
+          <TouchableOpacity onPress={() => void restore()} disabled={restoring} hitSlop={12} accessibilityRole="button">
             <Text className="text-footnote font-semibold text-link">{restoring ? t("Restauration…") : t("Restaurer mes achats")}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => void openLegal("terms")} hitSlop={12} accessibilityRole="link">

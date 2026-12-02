@@ -35,8 +35,11 @@ export const EXPERIMENTS = {
    * tête, 3 bénéfices au lieu de 4 pour que les formules remontent, bouton à
    * la première personne (« Démarrer mon essai gratuit »). Prix, essai,
    * mentions légales et sortie gratuite identiques au témoin. À juger sur
-   * paywall_viewed → purchase_completed, par placement. */
-  paywall_layout: { variants: ["control", "focused"], enabled: true },
+   * paywall_viewed → purchase_completed, par placement. Terminé en 1.3.2 :
+   * remplacé pour tous par le paywall v2 (photo ronde, « Ce que Premium
+   * change pour … », frise compacte), qui ne lit plus cette variante.
+   * Événements v2 : `paywall_version: "v2"` sur paywall_viewed. */
+  paywall_layout: { variants: ["control", "focused"], enabled: false },
 
   /** Annuel seul au premier coup d'œil, le mensuel derrière « Voir toutes
    * les formules » (cas publié par RevenueCat : +15 à 20 % d'annuel). Prix,

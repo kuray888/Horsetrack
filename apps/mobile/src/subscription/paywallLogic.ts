@@ -483,3 +483,93 @@ export function hasFreeReminderSlot(
 export function isStoreRedeemUrl(url: string): boolean {
   return /^https:\/\/(apps\.apple\.com|play\.google\.com)\/redeem\?/.test(url);
 }
+
+/** Bénéfices en version courte (3 à 5 mots) pour le paywall v2 : lus d'un
+ * coup d'œil, comme les meilleurs paywalls (le détail est dans le comparatif). */
+export const SHORT_BENEFITS: Record<BenefitId, string> = {
+  horses: tr("Chevaux illimités"),
+  reminders: tr("Un rappel avant chaque soin"),
+  vault: tr("Tous ses papiers rangés"),
+  sharing: tr("Partage avec ta DP ou ton coach"),
+  competitions: tr("Concours épreuve par épreuve"),
+  budget: tr("Budget complet"),
+  safety: tr("Sécurité en balade"),
+  planning: tr("Créneaux réguliers, rapport PDF"),
+  coach: tr("Ton coach IA, sans limite"),
+  ride: tr("Le bilan de tes sorties"),
+  weather: tr("Le meilleur moment pour monter"),
+  history: tr("Tout l'historique, le bilan de l'année"),
+};
+
+/** Ligne de « Ce que Premium change pour … » (paywall v2, 1.3.2). */
+export type ValueLine = { key: string; icon: string; text: string };
+
+/**
+ * Ce que Premium fera pour CE cavalier, tiré de ses vraies données (prochain
+ * soin prévu, chevaux nommés), complété par les bénéfices habituels dans
+ * l'ordre du contexte. Rien n'est inventé : sans donnée, ce sont les
+ * bénéfices génériques. `nextCare` : soin à venir (premier soin de
+ * l'onboarding, ou prochain rendez-vous du cheval dans l'app).
+ */
+export function personalValueLines({
+  placement,
+  horseNames = [],
+  nextCare = null,
+  leadBenefit = null,
+  count = 3,
+  now = new Date(),
+}: {
+  placement: PaywallPlacement;
+  horseNames?: string[];
+  nextCare?: { label: string; date: Date } | null;
+  leadBenefit?: BenefitId | null;
+  count?: number;
+  now?: Date;
+}): ValueLine[] {
+  const names = horseNames.map((n) => n.trim()).filter(Boolean);
+  const lines: ValueLine[] = [];
+  const covered = new Set<BenefitId>();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const careLine: ValueLine | null =
+    nextCare && nextCare.date.getTime() >= startOfToday.getTime()
+      ? {
+          key: "care",
+          icon: "bell-ring-outline",
+          text: tr("{label} le {date} : on te prévient avant", {
+            label: nextCare.label,
+            date: formatDayMonth(nextCare.date, now),
+          }),
+        }
+      : null;
+  const horsesLine: ValueLine | null =
+    names.length >= 2
+      ? {
+          key: "horses",
+          icon: "horse-variant",
+          text:
+            names.length === 2
+              ? tr("{a} et {b} suivis", { a: names[0], b: names[1] })
+              : tr("Tes {n} chevaux suivis", { n: names.length }),
+        }
+      : null;
+  const order = orderedBenefits(placement, DEFAULT_BENEFIT_ORDER.length, leadBenefit);
+  for (const id of order) {
+    if (id === "reminders" && careLine) {
+      lines.push(careLine);
+      covered.add("reminders");
+      continue;
+    }
+    if (id === "horses" && horsesLine) {
+      lines.push(horsesLine);
+      covered.add("horses");
+      continue;
+    }
+    lines.push({ key: id, icon: BENEFITS[id].icon, text: SHORT_BENEFITS[id] });
+  }
+  // Les lignes personnelles passent devant les bénéfices génériques, le
+  // bénéfice du contexte restant en tête.
+  const first = lines[0];
+  const personal = lines.filter((l, i) => i > 0 && (l.key === "care" || l.key === "horses"));
+  const rest = lines.filter((l, i) => i > 0 && l.key !== "care" && l.key !== "horses");
+  return [first, ...personal, ...rest].slice(0, count);
+}

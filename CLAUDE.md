@@ -42,6 +42,14 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
 - **5.1.1(v)** : suppression du compte depuis l'app (Profil > Compte).
 - **4.8** : « Se connecter avec Apple » proposé dès qu'une autre connexion
   tierce (Google) l'est.
+- **Paywall v2 (1.3.2, `components/PaywallView.tsx`)** : « Ce que Premium
+  change pour … » tiré des vraies données (`personalValueLines` : prochain
+  soin, chevaux nommés ; jamais d'exemple inventé), frise d'essai compacte,
+  mode compact sous 700 pt de haut (prix visibles sans défiler sur iPhone
+  SE), tout ce qui dépend de l'offre a sa place réservée (squelettes) et
+  aucun texte ne cite un prix avant ceux du store. Restaurer avec succès
+  mène à la bienvenue Premium (ou termine l'onboarding). Aperçu en dev :
+  `horsetrack://dev-paywall`.
 - Fermeture du paywall visible immédiatement ; sortie gratuite visible à
   l'onboarding ; aucun prix écrit en dur (prix en $ sur TestFlight : normal).
 - Jamais : faux compte à rebours, fausse rareté, avis ou chiffres inventés,

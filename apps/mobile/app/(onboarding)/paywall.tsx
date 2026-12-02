@@ -258,6 +258,11 @@ export default function OnboardingPaywall() {
     await finish(undefined, exitOffer ? "onboarding_exit" : undefined);
   }
 
+  // Premier soin choisi à l'onboarding : cité dans « Ce que Premium change
+  // pour … » (la séance, elle, reste gratuite).
+  const firstCareDate = firstAction?.kind === "care" ? firstActionDate(firstAction) : null;
+  const nextCare = firstAction?.kind === "care" && firstCareDate ? { label: APPT_META[firstAction.careType].label, date: firstCareDate } : null;
+
   async function onSubscribe(period: BillingPeriod) {
     await subscribe(period, finish, "onboarding");
   }
@@ -275,7 +280,10 @@ export default function OnboardingPaywall() {
       // autres chevaux avant que la remise soit confirmée).
       onPromoSelected={namedHorses.length <= 1 ? () => void finish(undefined, "onboarding_banner") : undefined}
       skipLabel={skipLabel}
-      onRestore={restore}
+      nextCare={nextCare}
+      // Abonnement retrouvé : l'onboarding se termine comme après un achat
+      // (chevaux gardés, bienvenue Premium), au lieu de rester sur le paywall.
+      onRestore={() => void restore((persisted) => finish(persisted))}
       submitting={submitting}
       restoring={restoring}
     />
