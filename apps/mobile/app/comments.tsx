@@ -94,7 +94,12 @@ export default function CommentsScreen() {
         setComments(thread.comments);
         setReactions(thread.reactions);
       }
-    });
+    })
+      // Lecture impossible (session illisible…) : l'écran « Réessayer » au
+      // lieu d'un chargement sans fin.
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
     return () => {
       cancelled = true;
     };

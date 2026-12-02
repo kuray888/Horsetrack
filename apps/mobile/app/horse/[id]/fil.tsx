@@ -47,7 +47,12 @@ export default function HorseFeedScreen() {
       setFailed(!f);
       setMe(user);
       setShared(isShared);
-    });
+    })
+      // Lecture impossible : l'écran « Réessayer » au lieu d'un chargement
+      // sans fin.
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
     return () => {
       cancelled = true;
     };

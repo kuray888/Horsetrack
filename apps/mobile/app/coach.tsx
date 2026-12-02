@@ -81,16 +81,22 @@ export default function CoachScreen() {
   const [statusFailed, setStatusFailed] = useState(false);
   function loadStatus() {
     setStatusFailed(false);
-    fetchCoachStatus().then((s) => {
-      setStatus(s);
-      setStatusFailed(s === null);
-    });
+    fetchCoachStatus()
+      .then((s) => {
+        setStatus(s);
+        setStatusFailed(s === null);
+      })
+      // Jamais de chargement sans fin : l'état d'échec propose de réessayer.
+      .catch(() => setStatusFailed(true));
   }
   useEffect(() => {
-    fetchCoachStatus().then((s) => {
-      setStatus(s);
-      setStatusFailed(s === null);
-    });
+    fetchCoachStatus()
+      .then((s) => {
+        setStatus(s);
+        setStatusFailed(s === null);
+      })
+      // Jamais de chargement sans fin : l'état d'échec propose de réessayer.
+      .catch(() => setStatusFailed(true));
   }, [isActiveOrTrialing]);
   // Une fois les questions offertes épuisées pendant la visite, on reste sur
   // l'écran de questions : les réponses reçues ne doivent pas disparaître.

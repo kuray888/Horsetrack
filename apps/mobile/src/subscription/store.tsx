@@ -267,8 +267,12 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     // millisecondes d'écart par SIGNED_IN vs (auth)/login.tsx — deux appels
     // simultanés sur le même "current user" du SDK RevenueCat autrement.
     await withKeyLock("revenuecat", async () => {
-      const { data } = await supabase.auth.getUser();
-      if (data.user) await loginRevenueCat(data.user.id);
+      // Session locale, sans appel réseau : ce rafraîchissement tourne à
+      // chaque retour au premier plan (même après Face ID), getUser()
+      // interrogeait le serveur à chaque fois pour ne lire que l'identifiant.
+      const { data } = await supabase.auth.getSession();
+      const userId = data.session?.user.id;
+      if (userId) await loginRevenueCat(userId);
       // Non-null : on n'arrive ici que si isPurchasesAvailable() est true (cf. refresh()).
       const info = await Purchases!.getCustomerInfo();
       await applyCustomerInfo(info);
@@ -520,7 +524,22 @@ export function useSubscribeFlow() {
         // activité Android distincte, qui rejouerait sinon le verrou
         // biométrique en plein achat (cf. lib/nativeInteraction.ts). Sans
         // effet sur iOS.
-        const { customerInfo } = await runNativeInteraction(() => Purchases!.purchasePackage(pkg));
+        //
+        // Sous le verrou « revenuecat » jusqu'à l'état appliqué : la feuille de
+        // paiement qui se ferme fait repasser l'app au premier plan, ce qui
+        // relance refreshFromRevenueCat (cf. SubscriptionProvider). Sans
+        // verrou, cette lecture pouvait renvoyer l'état d'avant l'achat et
+        // l'appliquer APRÈS lui : Premium repassait en gratuit juste après
+        // l'achat, jusqu'au retour suivant dans l'app.
+        const persisted = await withKeyLock("revenuecat", async () => {
+          const { customerInfo } = await runNativeInteraction(() => Purchases!.purchasePackage(pkg));
+          const next = await persistedFromCustomerInfo(customerInfo);
+          // L'éligibilité à l'essai vient d'être consommée : l'offre en cache
+          // (cf. usePaywallOffer) ne doit plus la promettre.
+          invalidatePaywallOffer();
+          await applyCustomerInfo(customerInfo, next);
+          return next;
+        });
         // On calcule le résultat de l'achat ici plutôt que de laisser l'appelant
         // relire `subscription` (cf. useSubscription()) : applyCustomerInfo()
         // ci-dessous ne fait que programmer un re-render, donc toute closure
@@ -529,12 +548,7 @@ export function useSubscribeFlow() {
         // "free") au moment de son exécution — bug constaté : chevaux ajoutés
         // pendant l'onboarding supprimés juste après un abonnement Premium
         // réussi, car maxHorses() lisait encore l'état pré-achat.
-        const persisted = await persistedFromCustomerInfo(customerInfo);
         track("purchase_completed", { period, placement, plan, status: persisted.status, ...promoAnalyticsProps(getPromoContext()) });
-        // L'éligibilité à l'essai vient d'être consommée : l'offre en cache
-        // (cf. usePaywallOffer) ne doit plus la promettre.
-        invalidatePaywallOffer();
-        await applyCustomerInfo(customerInfo, persisted);
         await onSuccess(persisted);
       } catch (e) {
         if ((e as { userCancelled?: boolean })?.userCancelled) {
@@ -577,8 +591,12 @@ export function useSubscribeFlow() {
     try {
       // Non-null : isPurchasesAvailable() vérifié juste au-dessus.
       // `runNativeInteraction` : cf. `subscribe` ci-dessus.
-      const info = await runNativeInteraction(() => Purchases!.restorePurchases());
-      await applyCustomerInfo(info);
+      // Même verrou que l'achat, pour la même course (cf. subscribe).
+      const info = await withKeyLock("revenuecat", async () => {
+        const restored = await runNativeInteraction(() => Purchases!.restorePurchases());
+        await applyCustomerInfo(restored);
+        return restored;
+      });
       const hasEntitlement = !!info.entitlements.active[ENTITLEMENT_ID];
       track("restore_completed", { restored: hasEntitlement });
       invalidatePaywallOffer();
