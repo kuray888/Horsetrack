@@ -1,4 +1,5 @@
 import type { MaterialCommunityIcons } from "@expo/vector-icons";
+import { LIVING_HORSE_ENABLED } from "@/lib/features";
 import { colors } from "@/theme/colors";
 import type {
   RiderLevel,
@@ -22,7 +23,10 @@ import { t } from "@/i18n";
  * chevaux suivants s'ajoutent depuis l'app) ; la fiche du cheval se limite au
  * nom et à la photo ; une première action (soin ou séance) fait vivre la
  * valeur avant le compte. */
-export const TOTAL_STEPS = 5;
+/** L'écran « la robe » n'existe qu'avec le cheval vivant (il le dessine). */
+export const TOTAL_STEPS = LIVING_HORSE_ENABLED ? 5 : 4;
+/** Numéro d'étape après le nom du cheval (robe facultative). */
+export const STEP_AFTER_HORSE = LIVING_HORSE_ENABLED ? 4 : 3;
 
 /** Identifiants stables des étapes d'onboarding, envoyés dans
  * `onboarding_step_viewed.step` (cf. lib/analytics.ts). Ne jamais en

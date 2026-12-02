@@ -9,7 +9,7 @@ import { usePressScale } from "@/hooks/usePressScale";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useOnboarding } from "@/onboarding/store";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
-import { TOTAL_STEPS } from "@/onboarding/options";
+import { TOTAL_STEPS, STEP_AFTER_HORSE } from "@/onboarding/options";
 import { firstActionKindFor } from "@/onboarding/needs";
 import {
   CARE_DATE_PRESETS,
@@ -208,7 +208,7 @@ export default function FirstAction() {
   return (
     <OnboardingShell
       stepId="first_action"
-      step={5}
+      step={STEP_AFTER_HORSE + 1}
       total={TOTAL_STEPS}
       overline={t("Première action")}
       title={t("Que veux-tu noter pour {name} ?", { name })}

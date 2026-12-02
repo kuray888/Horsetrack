@@ -55,6 +55,12 @@ export default function PromoOffer() {
     if (banner === null) router.back();
   }, [banner]);
 
+  // Déjà en essai ou abonné : cette offre n'est pas pour lui (le code d'offre
+  // Apple ne vise que les nouveaux et anciens abonnés) ; on referme.
+  useEffect(() => {
+    if (isActiveOrTrialing && !awaitingStore.current) router.back();
+  }, [isActiveOrTrialing]);
+
   useEffect(() => {
     if (!banner || viewed.current) return;
     viewed.current = true;

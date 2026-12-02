@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LIVING_HORSE_ENABLED } from "@/lib/features";
 import { neoArt } from "@/horses/livingArt";
 import { onboardingCoatArt } from "@/onboarding/coats";
 import { IconChip } from "@/components/IconChip";
@@ -130,7 +131,7 @@ export default function Result() {
   const colors = useThemeColors();
   const { rider, horses, firstAction, needs } = useOnboarding();
   const primary = horses.find((h) => h.isPrimary) ?? horses[0];
-  const coatDrawing = primary?.coat ? neoArt("content", onboardingCoatArt(primary.coat)) : null;
+  const coatDrawing = LIVING_HORSE_ENABLED && primary?.coat ? neoArt("content", onboardingCoatArt(primary.coat)) : null;
   const horseName = primary?.name?.trim() || t("ton cheval");
   const disciplineLabel = DISCIPLINES.find((d) => d.value === (primary?.discipline ?? rider.mainDiscipline))?.label ?? null;
   const action = firstAction ? actionLine(firstAction) : null;

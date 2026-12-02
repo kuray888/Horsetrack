@@ -85,7 +85,10 @@ export default function AppPaywall() {
       }}
       // Le paywall laisse sa place à l'écran de l'offre (qui mène à la
       // bienvenue Premium si la remise est confirmée).
-      onPromoSelected={() => router.replace({ pathname: "/promo-offer", params: { from: "paywall_banner" } })}
+      // Jamais la promo pour un compte déjà en essai ou abonné (même si la
+      // formule en cours n'est pas encore connue) : le code d'offre Apple ne
+      // vise que les nouveaux et anciens abonnés.
+      onPromoSelected={isActiveOrTrialing ? undefined : () => router.replace({ pathname: "/promo-offer", params: { from: "paywall_banner" } })}
       submitting={submitting}
       restoring={restoring}
       currentPeriod={currentPeriod}

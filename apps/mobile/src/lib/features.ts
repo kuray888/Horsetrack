@@ -11,12 +11,13 @@
 export const PRO_ENABLED = false;
 
 /**
- * Cheval vivant (cf. horses/livingHorse.ts) : allumé avec la refonte de la
- * 1.4.0 (décision du 2026-12-01, « tout dans la 1.4.0 »), initialement prévu
- * pour la 1.5.0. Repasser à `false` l'éteint partout (carte, widget, bravos,
- * souvenirs), sans rien effacer.
+ * Cheval vivant (cf. horses/livingHorse.ts) : ÉTEINT (décision du 2026-12-02 :
+ * pas assez abouti pour sortir, la refonte part sans lui). Éteint aussi les
+ * bravos, les souvenirs, l'écran « Le coin de … » et l'écran « la robe » de
+ * l'onboarding. En développement, `EXPO_PUBLIC_DEV_LIVING_HORSE=1` l'affiche.
  */
-export const LIVING_HORSE_ENABLED: boolean = true;
+export const LIVING_HORSE_ENABLED: boolean =
+  false || (typeof __DEV__ !== "undefined" && __DEV__ && process.env.EXPO_PUBLIC_DEV_LIVING_HORSE === "1");
 
 /** « Bravo » sur les séances et souvenirs d'un cheval partagé, et bravos
  * reçus sur la carte du cheval (cf. community/bravo.ts) : allumés avec le

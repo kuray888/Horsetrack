@@ -1,4 +1,5 @@
 import { View, TouchableOpacity } from "react-native";
+import { LIVING_HORSE_ENABLED } from "@/lib/features";
 import { Text, TextInput } from "@/components/AppText";
 import { Image } from "@/components/AppImage";
 import { router } from "expo-router";
@@ -32,7 +33,7 @@ export default function HorseBasics() {
 
   function next() {
     // Touche « Suivant » du clavier ET bouton : une seule ouverture.
-    if (canContinue && guard.tryAdvance()) router.push("/(onboarding)/horse-coat");
+    if (canContinue && guard.tryAdvance()) router.push(LIVING_HORSE_ENABLED ? "/(onboarding)/horse-coat" : "/(onboarding)/needs");
   }
 
   return (

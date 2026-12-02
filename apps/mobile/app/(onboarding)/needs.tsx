@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { OnboardingShell, OptionCard } from "@/components/onboarding";
 import { useOnboarding } from "@/onboarding/store";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
-import { NEED_OPTIONS, TOTAL_STEPS } from "@/onboarding/options";
+import { NEED_OPTIONS, STEP_AFTER_HORSE, TOTAL_STEPS } from "@/onboarding/options";
 import { toggleNeed } from "@/onboarding/needs";
 import { track } from "@/lib/analytics";
 import { hapticSelection } from "@/lib/haptics";
@@ -29,7 +29,7 @@ export default function NeedsStep() {
   return (
     <OnboardingShell
       stepId="needs"
-      step={4}
+      step={STEP_AFTER_HORSE}
       total={TOTAL_STEPS}
       overline={t("Ton suivi")}
       title={t("Qu'est-ce que tu veux suivre pour {name} ?", { name })}
