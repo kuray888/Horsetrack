@@ -1,4 +1,36 @@
-# Soumission App Store 1.3.2 — Wrapped 2026 (préparée le 2026-11-29)
+# Soumission App Store 1.3.2 — refonte « Indigo Lin », nouveautés, Wrapped et promo de Noël
+
+**Mise à jour du 2026-12-02** : la 1.3.1 n'a jamais été publiée (dernière version en ligne : 1.3.0). La 1.3.2
+part depuis la branche `refonte/indigo-lin` (qui contient tout le contenu de la 1.3.1 et de l'ancienne 1.3.2) :
+nouveau design, nouveautés, corrections, Wrapped 2026 et bandeau de la promo de Noël. Le cheval vivant reste
+éteint (`LIVING_HORSE_ENABLED = false`). Avant d'envoyer en review :
+- **Confidentialité de l'app** (App Store Connect) : vérifier qu'elle correspond au manifeste déclaré dans
+  `app.json` (e-mail, identifiant, position précise, photos, contenu, historique d'achats, interactions, plantages).
+- **Code d'offre NOEL** : éligibilité « Nouveaux abonnés » et « Abonnés expirés » seulement (jamais « Abonnés
+  actuels ») : un compte en essai ne peut pas l'utiliser, et l'app ne la lui montre pas.
+
+## Nouveautés de la refonte (FR)
+
+• Nouveau design, plus clair et plus chaleureux, en clair comme en sombre
+• Ajoute une séance, un soin, une dépense ou un souvenir en deux touchers, dans une feuille dédiée, avec date et titre proposés
+• Ta journée et ta série de la semaine sur l'Accueil, le défi du mois en paliers et ton prochain badge
+• Carnet de vie de ton cheval, mois par mois
+• Ton année 2026 avec ton cheval, en story à partager
+• Connexion plus simple et de nombreuses corrections
+
+## What's New (EN)
+
+• A brand-new design, clearer and warmer, in light and dark mode
+• Add a ride, care, expense or memory in two taps, in a dedicated sheet with suggested date and title
+• Your day and weekly streak on Home, a tiered monthly challenge and your next badge
+• Your horse's life book, month by month
+• Your 2026 with your horse, as a story to share
+• Easier sign-in and many fixes
+
+---
+
+## (Historique) Préparation du 29/11, Wrapped seul
+
 
 Branche `release/1.3.2` (partie de la 1.3.1). À soumettre **juste après la publication de la 1.3.1**, idéalement
 avant le 10 décembre (Apple ralentit fortement autour de Noël). Adresses, confidentialité, compte de revue :
