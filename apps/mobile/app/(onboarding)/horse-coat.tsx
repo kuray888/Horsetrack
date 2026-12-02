@@ -8,6 +8,8 @@ import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
 import { TOTAL_STEPS } from "@/onboarding/options";
 import { ONBOARDING_COATS, onboardingCoatArt } from "@/onboarding/coats";
 import { neoArt } from "@/horses/livingArt";
+import { LivingHorseArt, type LivingHorseArtHandle } from "@/horses/components/LivingHorseArt";
+import { useRef } from "react";
 import { hapticSelection } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
@@ -22,6 +24,7 @@ const ART_HEIGHT = 168;
 export default function HorseCoat() {
   const { editingHorse, updateEditingHorse } = useOnboarding();
   const guard = useAdvanceGuard();
+  const artRef = useRef<LivingHorseArtHandle>(null);
   const name = editingHorse.name.trim() || t("ton cheval");
   const coat = editingHorse.coat;
   const art = neoArt("content", onboardingCoatArt(coat));
@@ -55,7 +58,8 @@ export default function HorseCoat() {
         importantForAccessibility="no-hide-descendants"
       >
         {art ? <Image source={art.backdrop} style={StyleSheet.absoluteFill} contentFit="fill" /> : null}
-        {art ? <Image source={art.art} style={{ width: ART_HEIGHT * art.ratio, height: ART_HEIGHT }} contentFit="cover" /> : null}
+        {/* Le même cheval animé que sur l'Accueil : il respire, et sautille à chaque robe. */}
+        <LivingHorseArt ref={artRef} key={coat ?? "bai"} mood="content" coat={onboardingCoatArt(coat)} height={ART_HEIGHT} />
       </View>
 
       <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
@@ -67,6 +71,7 @@ export default function HorseCoat() {
               onPress={() => {
                 hapticSelection();
                 updateEditingHorse({ coat: c.value });
+                setTimeout(() => artRef.current?.react("touch"), 50);
               }}
               activeOpacity={0.8}
               accessibilityRole="radio"

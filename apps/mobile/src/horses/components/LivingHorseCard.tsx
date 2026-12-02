@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { ActionSheetIOS, Animated, Platform, StyleSheet, TouchableOpacity, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ActionSheetIOS, Platform, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { router } from "expo-router";
 import { Image } from "@/components/AppImage";
@@ -12,7 +12,6 @@ import { horseMood, neoCoatArt, type HorseMood, type MoodResult, type NeoCoat } 
 import { neoArt } from "@/horses/livingArt";
 import { HORSE_COATS, OTHER_OPTION } from "@/onboarding/options";
 import { readJson, writeJson } from "@/lib/localStore";
-import { prefersReducedMotion } from "@/lib/motion";
 import { hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
@@ -21,18 +20,15 @@ import { GESTURE_KINDS, gestureDates, gestureToday, type GestureKind } from "@/h
 import { recordGesture, useGestureLog } from "@/horses/gestureStore";
 import { useHorseTeam } from "@/horses/team";
 import { useReceivedBravo, type ReceivedBravoView } from "@/community/useReceivedBravo";
+import { LivingHorseArt, type LivingHorseArtHandle } from "@/horses/components/LivingHorseArt";
 
 const FIRST_SEEN_KEY = "living_horse_first_seen_v1";
 /** Hauteur du dessin dans la carte (la largeur suit ses proportions). */
 const ART_HEIGHT = 156;
 
-/**
- * Cheval vivant sur l'Accueil (cf. horses/livingHorse.ts) : le cheval dans
- * SA robe, avec l'humeur de la semaine et UNE action douce. Jamais
- * culpabilisant : la plus basse humeur est « il t'attend ».
- */
-export function LivingHorseCard({ horse, hideAction = false }: { horse: Horse; hideAction?: boolean }) {
-  const { updateHorse } = useHorses();
+/** Humeur, geste du jour, équipe et bravo d'un cheval : partagé par la carte
+ * de l'Accueil et l'écran « Mon cheval ». */
+export function useLivingHorse(horse: Horse) {
   const { sessions } = useSessions();
   const { appointments, journal } = useAgenda();
 
@@ -74,6 +70,17 @@ export function LivingHorseCard({ horse, hideAction = false }: { horse: Horse; h
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, result.mood, coat]);
 
+  return { result, gesture, team, bravo, coat, ready, gestureLog };
+}
+
+/**
+ * Cheval vivant sur l'Accueil (cf. horses/livingHorse.ts) : le cheval dans
+ * SA robe, avec l'humeur de la semaine et UNE action douce. Jamais
+ * culpabilisant : la plus basse humeur est « il t'attend ».
+ */
+export function LivingHorseCard({ horse, hideAction = false }: { horse: Horse; hideAction?: boolean }) {
+  const { updateHorse } = useHorses();
+  const { result, gesture, team, bravo, coat, ready } = useLivingHorse(horse);
   if (!ready) return null;
 
   const canEditCoat = !horse.sharedRole;
@@ -113,6 +120,10 @@ export function LivingHorseCard({ horse, hideAction = false }: { horse: Horse; h
         track("living_horse_gesture", { kind, mood_before: result.mood });
       }}
       onChooseCoat={canEditCoat && !horse.coat ? chooseCoat : undefined}
+      onOpen={() => {
+        track("living_horse_opened", { mood: result.mood });
+        router.push(`/horse/${horse.id}/cheval`);
+      }}
       onPlan={hideAction ? undefined : () => {
         track("living_horse_cta", { mood: result.mood });
         router.navigate({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } });
@@ -132,6 +143,8 @@ export function LivingHorseView({
   onGesture,
   onChooseCoat,
   onPlan,
+  onOpen,
+  artHeight = ART_HEIGHT,
 }: {
   name: string;
   coat: NeoCoat;
@@ -147,6 +160,9 @@ export function LivingHorseView({
   onChooseCoat?: () => void;
   /** Absent : pas de bouton (l'Accueil propose déjà de planifier). */
   onPlan?: () => void;
+  /** Ouvre l'écran « Mon cheval » ; absent sur cet écran lui-même. */
+  onOpen?: () => void;
+  artHeight?: number;
 }) {
   const text = moodText(result.mood, name, result.streakWeeks, result.daysSinceActivity, team);
   const title = gesture && result.gestureToday && result.mood === "content" && result.daysSinceActivity !== 0 ? gestureTitle(gesture, name) : text.title;
@@ -156,16 +172,9 @@ export function LivingHorseView({
       ? t("Note aussi la séance ou le soin du jour : c'est ce qui fait la série.")
       : text.line;
   const action = text.action;
-  // L'humeur dans la robe si elle est dessinée, sinon la pose de la robe.
+  // Scène animée (respiration, étincelles, réactions) : cf. LivingHorseArt.
+  const artRef = useRef<LivingHorseArtHandle>(null);
   const art = neoArt(result.mood, coat);
-
-  // Petite respiration à chaque changement d'humeur (figée si « Réduire les animations »).
-  const [scale] = useState(() => new Animated.Value(1));
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    scale.setValue(0.92);
-    Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 12, bounciness: 10 }).start();
-  }, [result.mood, scale]);
 
   return (
     <FadeInView delay={50}>
@@ -174,20 +183,33 @@ export function LivingHorseView({
       <View className="gap-3 overflow-hidden rounded-card bg-night p-4 shadow-card">
       {art ? <Image source={art.backdrop} style={StyleSheet.absoluteFill} contentFit="fill" accessibilityElementsHidden /> : null}
       <View className="flex-row items-center gap-3">
-        <Animated.View
-          style={{ width: ART_HEIGHT * (art?.ratio ?? 1), height: ART_HEIGHT, transform: [{ scale }] }}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          {art ? <Image source={art.art} style={{ width: "100%", height: "100%" }} contentFit="cover" /> : null}
-        </Animated.View>
+        <LivingHorseArt ref={artRef} mood={result.mood} coat={coat} height={artHeight} onTouch={() => track("living_horse_touched", {})} />
         <View className="flex-1 gap-1">
-          <View accessible accessibilityLabel={`${title}. ${line}`}>
-            <Text className="text-body font-display text-on-night" numberOfLines={2}>
-              {title}
-            </Text>
-            <Text className="text-footnote text-on-night-muted">{line}</Text>
-          </View>
+          {onOpen ? (
+            <TouchableOpacity
+              onPress={() => {
+                hapticTap();
+                onOpen();
+              }}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={`${title}. ${line}`}
+              accessibilityHint={t("Ouvre la page de {name}", { name })}
+            >
+              <Text className="text-body font-display text-on-night" numberOfLines={2}>
+                {title}
+              </Text>
+              <Text className="text-footnote text-on-night-muted">{line}</Text>
+              <Text className="pt-1 text-footnote font-bold text-night-accent">{t("Voir {name} ›", { name })}</Text>
+            </TouchableOpacity>
+          ) : (
+            <View accessible accessibilityLabel={`${title}. ${line}`}>
+              <Text className="text-body font-display text-on-night" numberOfLines={2}>
+                {title}
+              </Text>
+              <Text className="text-footnote text-on-night-muted">{line}</Text>
+            </View>
+          )}
           {bravo ? (
             <TouchableOpacity
               onPress={() => {
@@ -233,7 +255,10 @@ export function LivingHorseView({
           {GESTURE_KINDS.map((kind) => (
             <TouchableOpacity
               key={kind}
-              onPress={() => onGesture(kind)}
+              onPress={() => {
+                artRef.current?.react(kind);
+                onGesture(kind);
+              }}
               accessibilityRole="button"
               accessibilityLabel={GESTURE_META[kind].a11y(name)}
               className="flex-1 flex-row items-center justify-center gap-1 rounded-full border border-on-night/20 bg-on-night/10 px-2 py-2"
@@ -252,7 +277,7 @@ export function LivingHorseView({
 }
 
 /** Textes de l'humeur, sans accord de genre (un cheval peut être une jument). */
-function moodText(
+export function moodText(
   mood: HorseMood,
   name: string,
   streakWeeks: number,
@@ -289,13 +314,13 @@ function moodText(
 type IconName = "carrot" | "brush" | "heart-outline";
 
 /** Gestes du jour : un toucher, un mot doux (sans accord de genre). */
-const GESTURE_META: Record<GestureKind, { icon: IconName; label: () => string; a11y: (name: string) => string }> = {
+export const GESTURE_META: Record<GestureKind, { icon: IconName; label: () => string; a11y: (name: string) => string }> = {
   carotte: { icon: "carrot", label: () => t("Carotte"), a11y: (name) => t("Donner une carotte à {name}", { name }) },
   pansage: { icon: "brush", label: () => t("Pansage"), a11y: (name) => t("Faire un pansage à {name}", { name }) },
   calin: { icon: "heart-outline", label: () => t("Câlin"), a11y: (name) => t("Faire un câlin à {name}", { name }) },
 };
 
-function gestureTitle(kind: GestureKind, name: string): string {
+export function gestureTitle(kind: GestureKind, name: string): string {
   switch (kind) {
     case "carotte":
       return t("{name} a croqué sa carotte", { name });
