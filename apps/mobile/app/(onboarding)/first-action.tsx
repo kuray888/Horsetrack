@@ -3,6 +3,7 @@ import { Animated, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { DatePickerField } from "@/components/DatePickerField";
 import { OnboardingShell } from "@/components/onboarding";
 import { FadeInView } from "@/components/FadeInView";
 import { usePressScale } from "@/hooks/usePressScale";
@@ -16,10 +17,10 @@ import {
   firstAppointmentTypesFor,
   FIRST_SESSION_ACTIVITIES,
   SESSION_DATE_PRESETS,
+  chosenDay,
   dayKey,
   defaultSessionActivity,
-  presetDate,
-  type DatePreset,
+  type DateChoice,
   type FirstCareType,
   type FirstSessionActivity,
 } from "@/onboarding/firstAction";
@@ -34,10 +35,12 @@ import { t } from "@/i18n";
 type Kind = "care" | "session";
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
-const PRESET_LABEL: Record<DatePreset, string> = {
+const PRESET_LABEL: Record<DateChoice, string> = {
   today: t("Aujourd'hui"),
   tomorrow: t("Demain"),
   in_2_days: t("Après-demain"),
+  in_3_days: t("Dans 3 jours"),
+  custom: t("Autre date"),
   in_1_week: t("Dans 1 semaine"),
   in_2_weeks: t("Dans 2 semaines"),
   in_1_month: t("Dans 1 mois"),
@@ -140,6 +143,19 @@ function Chips<T extends string>({
   );
 }
 
+/** Calendrier de « Autre date », avec un mot si la date est passée. */
+function CustomDate({ value, onChange, label }: { value: Date | null; onChange: (d: Date) => void; label: string }) {
+  const past = !!value && !chosenDay("custom", value);
+  return (
+    <FadeInView>
+      <View className="gap-1">
+        <DatePickerField label={label} value={value} onChange={onChange} />
+        {past ? <Text className="text-footnote text-danger">{t("Choisis une date à venir.")}</Text> : null}
+      </View>
+    </FadeInView>
+  );
+}
+
 /**
  * Première action, juste après le cheval : noter son prochain soin (le rappel
  * offert du palier gratuit) ou planifier sa prochaine séance. Quelques
@@ -157,15 +173,19 @@ export default function FirstAction() {
   // soin et la date restent à choisir par le cavalier.
   const [kind, setKind] = useState<Kind | null>(firstAction?.kind ?? firstActionKindFor(needs));
   const [careType, setCareType] = useState<FirstCareType | null>(firstAction?.kind === "care" ? firstAction.careType : null);
-  const [careDate, setCareDate] = useState<DatePreset | null>(null);
+  const [careDate, setCareDate] = useState<DateChoice | null>(null);
+  const [careCustom, setCareCustom] = useState<Date | null>(null);
   const [activity, setActivity] = useState<FirstSessionActivity>(
     firstAction?.kind === "session" ? firstAction.activity : defaultSessionActivity(rider.mainDiscipline)
   );
-  const [sessionDate, setSessionDate] = useState<DatePreset>("tomorrow");
+  const [sessionDate, setSessionDate] = useState<DateChoice>("tomorrow");
+  const [sessionCustom, setSessionCustom] = useState<Date | null>(null);
   const [saving, setSaving] = useState(false);
   const guard = useAdvanceGuard();
 
-  const ready = kind === "care" ? !!careType && !!careDate : kind === "session";
+  const careDay = chosenDay(careDate, careCustom);
+  const sessionDay = chosenDay(sessionDate, sessionCustom);
+  const ready = kind === "care" ? !!careType && !!careDay : kind === "session" && !!sessionDay;
   // « Préparer les concours » coché : le concours est proposé en tête.
   const competes = needs.includes("competition");
   const appointmentTypes = firstAppointmentTypesFor(needs);
@@ -182,14 +202,14 @@ export default function FirstAction() {
     if (!ready || saving || guard.advanced) return;
     setSaving(true);
     try {
-      if (kind === "care" && careType && careDate) {
+      if (kind === "care" && careType && careDate && careDay) {
         // Demande de notification EN CONTEXTE : l'écran vient de dire « on te
         // prévient la veille ». Un refus n'empêche pas de noter le soin.
         const reminder = await ensureNotificationPermission().catch(() => false);
-        setFirstAction({ kind: "care", careType, day: dayKey(presetDate(careDate)), reminder });
+        setFirstAction({ kind: "care", careType, day: dayKey(careDay), reminder });
         track("onboarding_first_action_saved", { kind: "care", type: careType, preset: careDate, reminder });
-      } else if (kind === "session") {
-        setFirstAction({ kind: "session", activity, day: dayKey(presetDate(sessionDate)) });
+      } else if (kind === "session" && sessionDay) {
+        setFirstAction({ kind: "session", activity, day: dayKey(sessionDay) });
         track("onboarding_first_action_saved", { kind: "session", type: activity, preset: sessionDate });
       }
       if (guard.tryAdvance()) router.push("/(onboarding)/result");
@@ -257,6 +277,9 @@ export default function FirstAction() {
                 labelOf={(v) => PRESET_LABEL[v]}
                 testIDPrefix="first-care-date"
               />
+              {careDate === "custom" ? (
+                <CustomDate value={careCustom} onChange={setCareCustom} label={t("Date du rendez-vous")} />
+              ) : null}
             </View>
           </FadeInView>
         ) : null}
@@ -288,6 +311,9 @@ export default function FirstAction() {
                 labelOf={(v) => PRESET_LABEL[v]}
                 testIDPrefix="first-session-date"
               />
+              {sessionDate === "custom" ? (
+                <CustomDate value={sessionCustom} onChange={setSessionCustom} label={t("Date de la séance")} />
+              ) : null}
             </View>
           </FadeInView>
         ) : null}

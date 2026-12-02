@@ -91,7 +91,11 @@ export default function OnboardingPaywall() {
     if (action.kind === "care") {
       const title = APPT_META[action.careType].label;
       let reminderNotificationId: string | null = null;
-      const trigger = action.reminder ? computeReminderTrigger(date, FIRST_CARE_TIME, "1d") : null;
+      // La veille à 9 h ; si c'est déjà passé (soin demain), le jour même à 8 h.
+      const dayBefore = action.reminder ? computeReminderTrigger(date, FIRST_CARE_TIME, "1d") : null;
+      const sameDay = action.reminder && !dayBefore ? computeReminderTrigger(date, FIRST_CARE_TIME, "1h") : null;
+      const trigger = dayBefore ?? sameDay;
+      const reminderOption = dayBefore ? "1d" : "1h";
       if (trigger) {
         const content = appointmentReminderContent(title, date, FIRST_CARE_TIME, "", horseName);
         reminderNotificationId = await scheduleReminder(content.title, content.body, trigger, appointmentReminderUrl(action.careType, horseId)).catch(
@@ -106,7 +110,7 @@ export default function OnboardingPaywall() {
         time: FIRST_CARE_TIME,
         location: "",
         notes: "",
-        reminder: reminderNotificationId ? "1d" : "none",
+        reminder: reminderNotificationId ? reminderOption : "none",
         reminderNotificationId,
         emailReminderId: null,
         dossard: null,
@@ -115,7 +119,7 @@ export default function OnboardingPaywall() {
         nextDueDate: null,
         nextDueNotificationId: null,
       });
-      if (reminderNotificationId) track("reminder_created", { type: action.careType, reminder: "1d" });
+      if (reminderNotificationId) track("reminder_created", { type: action.careType, reminder: reminderOption });
     } else {
       addSession({
         horseId,

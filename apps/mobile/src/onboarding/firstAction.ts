@@ -24,12 +24,25 @@ export function firstAppointmentTypesFor(needs: readonly string[]): readonly Fir
   return needs.includes("competition") ? ["concours", ...FIRST_CARE_TYPES] : FIRST_CARE_TYPES;
 }
 
-/** Dates rapides d'un soin : jamais « demain », dont le rappel de la veille
- * serait déjà passé. */
-export const CARE_DATE_PRESETS = ["in_1_week", "in_2_weeks", "in_1_month", "in_2_months"] as const;
-/** Dates rapides d'une séance. */
-export const SESSION_DATE_PRESETS = ["today", "tomorrow", "in_2_days"] as const;
-export type DatePreset = (typeof CARE_DATE_PRESETS)[number] | (typeof SESSION_DATE_PRESETS)[number];
+/** Dates rapides d'un soin, dès demain (un soin peut être tout proche) ;
+ * « Autre date » ouvre le calendrier. Pour demain, si le rappel de la veille
+ * est déjà passé, il part le jour même (cf. firstCareReminder). */
+export const CARE_DATE_PRESETS = ["tomorrow", "in_3_days", "in_1_week", "in_2_weeks", "in_1_month", "custom"] as const;
+/** Dates rapides d'une séance ; « Autre date » ouvre le calendrier. */
+export const SESSION_DATE_PRESETS = ["today", "tomorrow", "in_2_days", "custom"] as const;
+export type DatePreset = Exclude<(typeof CARE_DATE_PRESETS)[number] | (typeof SESSION_DATE_PRESETS)[number], "custom"> | "in_2_months";
+export type DateChoice = DatePreset | "custom";
+
+/** Jour choisi : la date rapide, ou celle du calendrier (null tant qu'elle
+ * manque ou qu'elle est passée : on ne note pas un premier rendez-vous hier). */
+export function chosenDay(choice: DateChoice | null, custom: Date | null, now: Date = new Date()): Date | null {
+  if (!choice) return null;
+  if (choice !== "custom") return presetDate(choice, now);
+  if (!custom) return null;
+  const day = new Date(custom.getFullYear(), custom.getMonth(), custom.getDate());
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return day.getTime() >= today.getTime() ? day : null;
+}
 
 /** Séances proposées. */
 export const FIRST_SESSION_ACTIVITIES = ["dressage", "cso", "balade", "longe", "travail_a_pied", "endurance"] as const satisfies readonly ActivityType[];
@@ -73,6 +86,9 @@ export function presetDate(preset: DatePreset, now: Date = new Date()): Date {
       break;
     case "in_2_days":
       d.setDate(d.getDate() + 2);
+      break;
+    case "in_3_days":
+      d.setDate(d.getDate() + 3);
       break;
     case "in_1_week":
       d.setDate(d.getDate() + 7);

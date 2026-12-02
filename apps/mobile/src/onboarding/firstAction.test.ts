@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  chosenDay,
   dayKey,
   defaultSessionActivity,
   firstActionDate,
@@ -22,6 +23,16 @@ describe("première action de l'onboarding", () => {
     expect(dayKey(presetDate("in_1_month", NOW))).toBe("2026-12-14");
     expect(dayKey(presetDate("in_2_months", NOW))).toBe("2027-01-14");
     expect(presetDate("in_1_week", NOW).getHours()).toBe(0);
+  });
+
+  it("date rapide ou date du calendrier, jamais une date passée", () => {
+    expect(dayKey(presetDate("in_3_days", NOW))).toBe("2026-11-17");
+    expect(dayKey(chosenDay("tomorrow", null, NOW)!)).toBe("2026-11-15");
+    expect(chosenDay("custom", null, NOW)).toBeNull();
+    expect(dayKey(chosenDay("custom", new Date(2026, 10, 18, 22, 0), NOW)!)).toBe("2026-11-18");
+    expect(dayKey(chosenDay("custom", new Date(2026, 10, 14, 7, 0), NOW)!)).toBe("2026-11-14");
+    expect(chosenDay("custom", new Date(2026, 10, 13), NOW)).toBeNull();
+    expect(chosenDay(null, null, NOW)).toBeNull();
   });
 
   it("dayKey et parseDayKey font l'aller-retour", () => {

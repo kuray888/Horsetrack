@@ -16,17 +16,8 @@ import type { TrainingSession } from "@/sessions/store";
 import { DAY_LABELS, formatDuration } from "@/lib/dateFormat";
 import { formatDistance } from "@/rides/rideMath";
 import { formatWhen } from "@/today/todayFormat";
-import { lastSession, nextCare, weekDays, wellbeingToday, type Category } from "@/today/homeDashboard";
+import { lastSession, nextCare, weekDays } from "@/today/homeDashboard";
 import { t } from "@/i18n";
-
-const CATEGORY_LABEL: Record<Category, string> = {
-  seance: t("Séance"),
-  soin: t("Soin"),
-  journal: t("Journal"),
-  repos: t("Repos"),
-  planning: t("Planning"),
-};
-const CATEGORY_ORDER: Category[] = ["seance", "soin", "journal", "repos", "planning"];
 
 function useCategoryColors() {
   const { scheme } = useTheme();
@@ -34,13 +25,12 @@ function useCategoryColors() {
 }
 
 /**
- * Haut de l'Accueil de la charte Indigo Lin : jauge « Ta journée avec … »,
- * série de la semaine, tuiles « Prochain soin » et « Dernière séance ».
+ * Haut de l'Accueil de la charte Indigo Lin : série de la semaine (la jauge
+ * « Ta journée avec … » est retirée en 1.3.2, mal comprise ; à retravailler), tuiles « Prochain soin » et « Dernière séance ».
  * Calculs dans today/homeDashboard.ts.
  */
 export function HomeDashboard({
   horseId,
-  horseName,
   sessions,
   appointments,
   journal,
@@ -57,7 +47,6 @@ export function HomeDashboard({
   jokers: number;
   now: Date;
 }) {
-  const wellbeing = useMemo(() => wellbeingToday({ horseId, sessions, appointments, journal, now }), [horseId, sessions, appointments, journal, now]);
   const week = useMemo(() => weekDays({ horseId, sessions, appointments, journal, now }), [horseId, sessions, appointments, journal, now]);
   const care = useMemo(() => nextCare({ horseId, appointments, now }), [horseId, appointments, now]);
   const last = useMemo(() => lastSession({ horseId, sessions, now }), [horseId, sessions, now]);
@@ -71,7 +60,6 @@ export function HomeDashboard({
 
   return (
     <View className="gap-3">
-      <WellbeingCard name={horseName} total={wellbeing.total} parts={wellbeing.parts} />
       <StreakWeekCard horseId={horseId} streak={streak} jokers={jokers} week={week} challenge={challenge} />
       {nextBadge ? <NextBadgeCard horseId={horseId} badge={nextBadge} /> : null}
       {care || last ? (
@@ -79,45 +67,6 @@ export function HomeDashboard({
           {care ? <CareTile appointment={care.appointment} days={care.days} now={now} /> : null}
           {last ? <LastSessionTile session={last} now={now} /> : null}
         </View>
-      ) : null}
-    </View>
-  );
-}
-
-function WellbeingCard({ name, total, parts }: { name: string; total: number; parts: { category: Category; percent: number }[] }) {
-  const cat = useCategoryColors();
-  const summary = parts.length
-    ? parts.map((p) => CATEGORY_LABEL[p.category]).join(", ")
-    : t("rien encore aujourd'hui");
-  return (
-    <View
-      className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
-      accessible
-      accessibilityLabel={t("Ta journée avec {name} : {n} %, {detail}", { name, n: total, detail: summary })}
-    >
-      <View className="flex-row items-center justify-between">
-        <Text className="flex-1 text-subhead font-bold text-text" numberOfLines={1}>
-          {t("Ta journée avec {name}", { name })}
-        </Text>
-        <Text className="font-display text-title3 text-text">{total} %</Text>
-      </View>
-      <View className="h-3 flex-row gap-0.5 overflow-hidden rounded-full bg-highlight">
-        {parts.map((p) => (
-          <View key={p.category} style={{ width: `${p.percent}%`, backgroundColor: cat[p.category] }} />
-        ))}
-      </View>
-      <View className="flex-row flex-wrap gap-x-3 gap-y-1">
-        {CATEGORY_ORDER.map((c) => (
-          <View key={c} className="flex-row items-center gap-1">
-            <View className="h-2 w-2 rounded-full" style={{ backgroundColor: cat[c] }} />
-            <Text className="text-caption font-semibold text-muted">{CATEGORY_LABEL[c]}</Text>
-          </View>
-        ))}
-      </View>
-      {total === 0 ? (
-        <Text className="text-footnote text-muted">
-          {t("Une séance, un soin, un repos ou un mot dans le journal la remplissent.")}
-        </Text>
       ) : null}
     </View>
   );

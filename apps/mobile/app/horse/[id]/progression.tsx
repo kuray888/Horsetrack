@@ -91,8 +91,9 @@ export default function HorseProgressionScreen() {
   const line = width > 0 ? linePoints(sorted.map((w) => w.weightKg), width, 56) : [];
 
   const regularityText = t("{a} semaines sur {n} avec au moins une séance", { a: reg.activeWeeks, n: reg.totalWeeks });
+  // Comparaison douce : montrée seulement quand elle est stable ou en hausse.
   const compareText =
-    cmp.deltaPct === null
+    cmp.deltaPct === null || cmp.deltaPct < 0
       ? t("{m} sur les 4 dernières semaines", { m: formatMinutes(cmp.current) })
       : t("{m} sur les 4 dernières semaines, {d} % par rapport aux 4 d'avant", {
           m: formatMinutes(cmp.current),
