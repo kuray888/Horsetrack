@@ -13,19 +13,19 @@ nouveau design, nouveautés, corrections, Wrapped 2026 et bandeau de la promo de
 
 • Nouveau design, plus clair et plus chaleureux, en clair comme en sombre
 • Ajoute une séance, un soin, une dépense ou un souvenir en deux touchers, dans une feuille dédiée, avec date et titre proposés
-• Ta journée et ta série de la semaine sur l'Accueil, le défi du mois en paliers et ton prochain badge
+• Ta série de la semaine sur l'Accueil, le défi du mois en paliers et ton prochain badge
 • Carnet de vie de ton cheval, mois par mois
 • Ton année 2026 avec ton cheval, en story à partager
-• Connexion plus simple et de nombreuses corrections
+• Connexion plus simple, choix d'une date précise à l'onboarding et de nombreuses corrections
 
 ## What's New (EN)
 
 • A brand-new design, clearer and warmer, in light and dark mode
 • Add a ride, care, expense or memory in two taps, in a dedicated sheet with suggested date and title
-• Your day and weekly streak on Home, a tiered monthly challenge and your next badge
+• Your weekly streak on Home, a tiered monthly challenge and your next badge
 • Your horse's life book, month by month
 • Your 2026 with your horse, as a story to share
-• Easier sign-in and many fixes
+• Easier sign-in, exact dates during onboarding and many fixes
 
 ---
 
