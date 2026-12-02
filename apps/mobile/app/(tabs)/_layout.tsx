@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Tabs } from "expo-router";
 import { NativeTabs } from "expo-router/unstable-native-tabs";
 import { Animated, Platform } from "react-native";
+import { prefersReducedMotion } from "@/lib/motion";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { t } from "@/i18n";
@@ -84,7 +85,8 @@ function TabIcon({ name, focused }: { name: string; focused: boolean }) {
 
   // Petit rebond quand l'onglet devient actif, pour marquer le changement.
   useEffect(() => {
-    if (!focused) return;
+    // Figé avec « Réduire les animations ».
+    if (!focused || prefersReducedMotion()) return;
     scale.setValue(0.7);
     Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 16, bounciness: 14 }).start();
   }, [focused, scale]);

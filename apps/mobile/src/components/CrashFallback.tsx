@@ -19,7 +19,7 @@ export function CrashFallback({ resetError }: { error: unknown; resetError: () =
       <Text className="text-center text-body text-muted">
         {t("Une erreur inattendue a interrompu l'affichage. Réessaie — si le problème persiste, redémarre l'application.")}
       </Text>
-      <TouchableOpacity onPress={resetError} className="mt-2 rounded-card bg-primary px-6 py-3" activeOpacity={0.85}>
+      <TouchableOpacity accessibilityRole="button" onPress={resetError} className="mt-2 rounded-card bg-primary px-6 py-3" activeOpacity={0.85}>
         <Text className="text-body font-bold text-on-primary">{t("Réessayer")}</Text>
       </TouchableOpacity>
     </SafeAreaView>

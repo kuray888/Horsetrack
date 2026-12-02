@@ -1,7 +1,7 @@
 import { parseAmount } from "@/lib/parseAmount";
 import { isDueCovered } from "@/agenda/upcoming";
 import { markFormSaved } from "@/lib/formSession";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert } from "react-native";
 import { hapticError } from "@/lib/haptics";
 import {
@@ -135,6 +135,9 @@ export function useAppointmentForm({
   const [showApptForm, setShowApptForm] = useState(false);
   const [apptForm, setApptForm] = useState<AppointmentFormValue>(initialApptForm);
   const [submittingAppt, setSubmittingAppt] = useState(false);
+  // Verrou immédiat : l'état ci-dessus n'est relu qu'au rendu suivant, un
+  // double toucher très rapide pouvait créer le rendez-vous deux fois.
+  const submitLock = useRef(false);
   // Non-null pendant l'édition d'un rendez-vous existant (cf. startEditAppt) —
   // réutilise le même formulaire/état que la création (apptForm), distingue
   // juste l'action à effectuer à la soumission (cf. handleSubmitAppointment).
@@ -266,13 +269,14 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
 
   async function handleSubmitAppointment() {
     const date = apptForm.date;
-    if (!apptForm.title.trim() || !date || !horse || submittingAppt) return;
+    if (!apptForm.title.trim() || !date || !horse || submittingAppt || submitLock.current) return;
     // Filet de sécurité : la base refuserait ce rendez-vous (cf. lib/permissions.ts).
     if (!editingApptId && !canCreateAppointment(roleOf(horse?.sharedRole, horse?.sharedFullAccess), apptForm.type)) {
       hapticError();
       Alert.alert(t("Ajout impossible"), notAllowedMessage());
       return;
     }
+    submitLock.current = true;
     setSubmittingAppt(true);
 
     const title = apptForm.title.trim();
@@ -492,6 +496,7 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
       markFormSaved();
       cancelApptForm();
     } finally {
+      submitLock.current = false;
       setSubmittingAppt(false);
     }
     if (hiddenNames.length > 0) Alert.alert(t("Rendez-vous enregistré"), hiddenTargetsMessage(hiddenNames));

@@ -42,7 +42,7 @@ export function DropdownField<T extends string>({
       return;
     }
     show(
-      <TouchableOpacity activeOpacity={1} onPress={() => {}} className="max-h-[70%] w-full rounded-card bg-surface p-2">
+      <TouchableOpacity accessible={false} activeOpacity={1} onPress={() => {}} className="max-h-[70%] w-full rounded-card bg-surface p-2">
         <ScrollView showsVerticalScrollIndicator={false}>
           {options.map((opt) => {
             const isSelected = opt.value === value;

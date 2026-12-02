@@ -72,7 +72,7 @@ export function DatePickerField({
     const grid = buildMonthGrid(viewYear, viewMonth);
     const today = new Date();
     show(
-      <TouchableOpacity activeOpacity={1} onPress={() => {}} className="w-full rounded-card border border-border bg-surface p-5">
+      <TouchableOpacity accessible={false} activeOpacity={1} onPress={() => {}} className="w-full rounded-card border border-border bg-surface p-5">
         <View className="mb-3 flex-row items-center justify-between">
           <TouchableOpacity onPress={() => changeMonth(-1)} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("Mois précédent")}>
             <Text className="text-xl font-bold text-primary">‹</Text>

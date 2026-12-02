@@ -1,6 +1,7 @@
 import { Alert, Linking, TouchableOpacity, View } from "react-native";
 import { IconChip } from "@/components/IconChip";
 import { Text } from "@/components/AppText";
+import { PressableCard } from "@/components/PressableCard";
 import { router } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -68,7 +69,7 @@ export function DocumentCard({
 }) {
   const meta = DOC_META[doc.category];
   return (
-    <TouchableOpacity activeOpacity={0.85} onPress={() => {
+    <PressableCard accessibilityRole="button" activeOpacity={0.85} onPress={() => {
       animateNextLayout();
       onToggleExpand();
     }} className={CARD}>
@@ -84,7 +85,7 @@ export function DocumentCard({
       {expanded ? (
         <View className="mt-4 gap-2 border-t border-border pt-4">
           {doc.fileUri && isPdfDoc(doc) ? (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={() => openDocument(doc.fileUri!, "application/pdf")}
               activeOpacity={0.8}
               className="flex-row items-center justify-center gap-2 rounded-card border border-border p-4"
@@ -121,16 +122,16 @@ export function DocumentCard({
               pré-publication. */}
           <Locked message={t("Tes documents restent consultables. Pour les modifier ou les supprimer, Premium doit être actif.")} placement="vault" feature="document_manage">
             <View className="mt-1 flex-row items-center gap-4">
-              <TouchableOpacity onPress={onEdit} activeOpacity={0.7}>
+              <TouchableOpacity accessibilityRole="button" onPress={onEdit} activeOpacity={0.7}>
                 <Text className="text-subhead font-semibold text-link">{t("Modifier")}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={onDelete} activeOpacity={0.7}>
+              <TouchableOpacity accessibilityRole="button" onPress={onDelete} activeOpacity={0.7}>
                 <Text className="text-subhead font-semibold text-danger">{t("Supprimer ce document")}</Text>
               </TouchableOpacity>
             </View>
           </Locked>
         </View>
       ) : null}
-    </TouchableOpacity>
+    </PressableCard>
   );
 }

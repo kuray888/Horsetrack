@@ -173,18 +173,18 @@ export function ChecklistTemplateCard({
         <Text className="text-footnote text-muted">{t("Maximum {n} éléments.", { n: MAX_CHECKLIST_ITEMS })}</Text>
       )}
 
-      <TouchableOpacity onPress={() => setDraft(toDraft(DEFAULT_CHECKLIST_LABELS))} activeOpacity={0.7} className="self-start">
+      <TouchableOpacity accessibilityRole="button" onPress={() => setDraft(toDraft(DEFAULT_CHECKLIST_LABELS))} activeOpacity={0.7} className="self-start">
         <Text className="text-subhead font-semibold text-link">{t("Revenir à la liste d'origine")}</Text>
       </TouchableOpacity>
 
       <View className="flex-row gap-2">
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => setEditing(false)}
           className="flex-1 items-center rounded-full border border-border p-4"
         >
           <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={handleSave} activeOpacity={0.85} className="flex-1 items-center rounded-card bg-primary p-4">
+        <TouchableOpacity accessibilityRole="button" onPress={handleSave} activeOpacity={0.85} className="flex-1 items-center rounded-card bg-primary p-4">
           <Text className="text-center text-body font-bold text-on-primary">{t("Enregistrer pour tous les concours à venir")}</Text>
         </TouchableOpacity>
       </View>

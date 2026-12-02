@@ -6,6 +6,7 @@ import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { usePressScale } from "@/hooks/usePressScale";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { GroupLabel } from "@/components/SectionHeader";
+import { PressableCard } from "@/components/PressableCard";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -28,14 +29,14 @@ export function HorseModuleCard({
 }) {
   const colors = useThemeColors();
   return (
-    <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onPress} className={`${CARD} flex-row items-center gap-3`}>
+    <PressableCard accessibilityRole="button" onPress={onPress} className={`${CARD} flex-row items-center gap-3`}>
       <IconChip name={icon} color={iconColor} size={44} />
       <View className="flex-1 gap-0.5">
         <Text className="text-body font-bold text-text">{title}</Text>
         <Text className="text-subhead text-muted">{value}</Text>
       </View>
       <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
-    </TouchableOpacity>
+    </PressableCard>
   );
 }
 

@@ -407,7 +407,7 @@ export function AppointmentForm({
                           value={entry.name}
                           onChangeText={(name) => onUpdateEntry(entry.id, { name })}
                         />
-                        <TouchableOpacity onPress={() => onRemoveEntry(entry.id)} hitSlop={8} activeOpacity={0.7}>
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("Retirer cette épreuve")} onPress={() => onRemoveEntry(entry.id)} hitSlop={8} activeOpacity={0.7}>
                           <Text className="text-subhead text-muted">✕</Text>
                         </TouchableOpacity>
                       </View>
@@ -428,7 +428,7 @@ export function AppointmentForm({
                       />
                     </View>
                   ))}
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     onPress={onAddEntry}
                     activeOpacity={0.8}
                     className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-3"
@@ -451,7 +451,7 @@ export function AppointmentForm({
         <Text className="text-center text-footnote text-muted">{appointmentMissingHint(form)}</Text>
       ) : null}
       <View className="flex-row gap-2">
-        <TouchableOpacity onPress={() => {
+        <TouchableOpacity accessibilityRole="button" onPress={() => {
           animateNextLayout();
           onCancel();
         }} className="flex-1 items-center rounded-full border border-border p-4">

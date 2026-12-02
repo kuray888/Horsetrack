@@ -158,14 +158,14 @@ export function InjuryHistoryField({
           </Field>
 
           <View className="flex-row gap-3">
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={resetForm}
               activeOpacity={0.8}
               className="flex-1 items-center rounded-full border border-border p-4"
             >
               <Text className="text-subhead font-semibold text-muted">{t("Annuler")}</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={saveInjury}
               disabled={!canSave}
               activeOpacity={0.85}
@@ -178,7 +178,7 @@ export function InjuryHistoryField({
           </View>
         </View>
       ) : (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={() => setFormOpen(true)}
           activeOpacity={0.8}
           className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"

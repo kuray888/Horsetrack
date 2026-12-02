@@ -206,7 +206,7 @@ export default function ShareHorseModal() {
               <MaterialCommunityIcons name="wifi-off" size={24} color={colors.textMuted} />
             </View>
             <Text className="text-subhead text-muted">{t("Impossible de charger les personnes partagées. Vérifie ta connexion.")}</Text>
-            <TouchableOpacity onPress={refresh} hitSlop={8}>
+            <TouchableOpacity accessibilityRole="button" onPress={refresh} hitSlop={8}>
               <Text className="text-subhead font-semibold text-link">{t("Réessayer")}</Text>
             </TouchableOpacity>
           </View>
@@ -228,7 +228,7 @@ export default function ShareHorseModal() {
                     {ROLE_META[c.role].label} · {STATUS_META[c.status]}
                   </Text>
                 </View>
-                <TouchableOpacity onPress={() => handleRevoke(c)} hitSlop={8}>
+                <TouchableOpacity accessibilityRole="button" onPress={() => handleRevoke(c)} hitSlop={8}>
                   <Text className="text-subhead font-semibold text-danger">{t("Révoquer")}</Text>
                 </TouchableOpacity>
               </View>

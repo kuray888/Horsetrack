@@ -114,9 +114,24 @@ export function useOfferingInfo(): OfferingInfo | undefined {
 // 2026-09-27. On invalide donc aussi à chaque retour au premier plan —
 // RevenueCat garde son propre cache léger côté SDK, ce n'est jamais un
 // aller-retour réseau à vide.
+// Seulement au retour depuis l'arrière-plan : une fenêtre système (permission
+// des notifications à l'onboarding, Face ID) fait passer l'app par
+// « inactive » sans qu'elle ait quitté l'écran, et viderait sinon l'offre
+// préchargée juste avant le paywall.
+let lastAppState = AppState.currentState;
 AppState.addEventListener("change", (next) => {
-  if (next === "active") invalidatePaywallOffer();
+  if (next === "active" && lastAppState === "background") invalidatePaywallOffer();
+  lastAppState = next;
 });
+
+/** Charge l'offre (prix, essai, promo) en avance, pour que le paywall
+ * s'ouvre avec ses prix au lieu de squelettes : appelé quelques écrans avant
+ * le paywall d'onboarding, et au démarrage d'un compte gratuit. Sans effet si
+ * elle est déjà en cache ; un échec n'est pas gardé (cf. getOffer). */
+export function preloadPaywallOffer(): void {
+  void getOffer("premium");
+  void getOfferingInfo();
+}
 
 function getOffer(plan: Plan): Promise<PaywallOffer> {
   let pending = cached[plan];

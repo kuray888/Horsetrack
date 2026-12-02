@@ -23,6 +23,7 @@ import { formatDate } from "@/lib/dateFormat";
 import { hapticSuccess } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
 import { track } from "@/lib/analytics";
+import { preloadPaywallOffer } from "@/subscription/paywall";
 import { supabase } from "@/lib/supabase";
 import { t } from "@/i18n";
 
@@ -138,6 +139,12 @@ export default function Result() {
   const careWithReminder = firstAction?.kind === "care" && firstAction.reminder;
   const [hasSession, setHasSession] = useState(false);
   const guard = useAdvanceGuard();
+
+  // Le paywall arrive deux écrans plus loin : ses prix sont chargés dès
+  // maintenant, pour qu'il s'ouvre complet.
+  useEffect(() => {
+    preloadPaywallOffer();
+  }, []);
 
   useEffect(() => {
     track("onboarding_step_viewed", { step: "result", first_action: firstAction?.kind ?? "none", needs_count: needs.length });

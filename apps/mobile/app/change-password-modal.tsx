@@ -223,7 +223,7 @@ export default function ChangePasswordModal() {
               ) : null}
 
               {hasPassword ? (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   onPress={() => router.push("/(auth)/forgot-password")}
                   disabled={loading}
                   hitSlop={8}

@@ -208,7 +208,7 @@ export function MonthlyRecapCard({
             </Text>
           ))}
         </View>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={share}
           activeOpacity={0.85}
           className="flex-row items-center gap-2 self-start rounded-full bg-on-primary/15 px-4 py-2"

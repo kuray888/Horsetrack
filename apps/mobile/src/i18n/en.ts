@@ -2958,4 +2958,6 @@ export const EN: Record<string, string> = {
   "Puis {priceLine} dès le {date}, renouvelé automatiquement, annulable dans {where}.": "Then {priceLine} from {date}, renews automatically, cancel anytime in {where}.",
   "Aucun paiement aujourd'hui.": "No payment today.",
   "{priceLine}, renouvelé automatiquement, annulable dans {where}.": "{priceLine}, renews automatically, cancel anytime in {where}.",
+  "Retirer cette épreuve": "Remove this class",
+  "Supprimer la photo": "Remove the photo",
 };

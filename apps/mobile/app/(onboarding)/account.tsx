@@ -18,6 +18,7 @@ import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
 import { pullPendingInvites } from "@/lib/sharing";
 import { withTimeout } from "@/lib/withTimeout";
 import { track } from "@/lib/analytics";
+import { preloadPaywallOffer } from "@/subscription/paywall";
 import { useSessions } from "@/sessions/store";
 import { useHorses } from "@/horses/store";
 import { useRiderProfile } from "@/rider/store";
@@ -39,6 +40,9 @@ const RESEND_COOLDOWN_SECONDS = 30;
 export default function OnboardingAccount() {
   useEffect(() => {
     track("onboarding_step_viewed", { step: "account" });
+    // Relance du préchargement (cf. result.tsx) : sans effet si l'offre est
+    // déjà en cache, utile si le store n'était pas prêt à l'écran d'avant.
+    preloadPaywallOffer();
   }, []);
 
   const [email, setEmail] = useState("");
@@ -417,7 +421,7 @@ export default function OnboardingAccount() {
             disabled={checkingConfirmation}
             onPress={checkEmailConfirmed}
           />
-          <TouchableOpacity onPress={resendConfirmationEmail} disabled={resending || resendCooldown > 0} hitSlop={8}>
+          <TouchableOpacity accessibilityRole="button" onPress={resendConfirmationEmail} disabled={resending || resendCooldown > 0} hitSlop={8}>
             <Text className={`text-center text-subhead font-semibold ${resending || resendCooldown > 0 ? "text-muted" : "text-link"}`}>
               {resending
                 ? "Envoi..."
@@ -426,10 +430,10 @@ export default function OnboardingAccount() {
                   : t("Renvoyer l'e-mail")}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={editEmail} hitSlop={8}>
+          <TouchableOpacity accessibilityRole="button" onPress={editEmail} hitSlop={8}>
             <Text className="text-center text-subhead font-semibold text-link">{t("Modifier mon adresse e-mail")}</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => router.replace("/(auth)/login")} hitSlop={8}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.replace("/(auth)/login")} hitSlop={8}>
             <Text className="text-center text-subhead font-semibold text-muted">{t("Retour à la connexion")}</Text>
           </TouchableOpacity>
         </View>

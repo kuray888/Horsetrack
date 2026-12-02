@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { preloadPaywallOffer } from "@/subscription/paywall";
 import { refreshNearGoalNudge } from "@/progress/nearGoalNudge";
 import { monthChallenge } from "@/progress/monthChallenge";
 import { challengeTierName } from "@/progress/challengeText";
@@ -107,6 +108,14 @@ function TodayScreen() {
   } = useAgenda();
   const subscription = useSubscription();
   const { isActiveOrTrialing } = subscription;
+  // Compte gratuit : l'offre se charge en arrière-plan quelques secondes
+  // après l'arrivée (sans gêner le démarrage), pour qu'un paywall ouvert
+  // ensuite affiche ses prix tout de suite.
+  useEffect(() => {
+    if (isActiveOrTrialing) return;
+    const timer = setTimeout(preloadPaywallOffer, 4000);
+    return () => clearTimeout(timer);
+  }, [isActiveOrTrialing]);
   const { riderProfile } = useRiderProfile();
   // Écritures cloud en attente d'un retour du réseau (cf. lib/syncQueue.ts).
   const pendingSync = usePendingSyncCount();

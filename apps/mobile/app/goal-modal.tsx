@@ -160,7 +160,7 @@ export default function GoalModal() {
           ) : null}
 
           {editing ? (
-            <TouchableOpacity onPress={confirmDelete} activeOpacity={0.7} className="items-center py-2">
+            <TouchableOpacity accessibilityRole="button" onPress={confirmDelete} activeOpacity={0.7} className="items-center py-2">
               <Text className="text-subhead font-semibold text-danger">{t("Supprimer cet objectif")}</Text>
             </TouchableOpacity>
           ) : null}

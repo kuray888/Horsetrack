@@ -169,7 +169,7 @@ export function ExpenseForm({
         if (!suggestion) return null;
         const linked = form.appointmentId === suggestion.id;
         return (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: linked }}
             onPress={() => setForm((f) => ({ ...f, appointmentId: linked ? null : suggestion.id }))}
             activeOpacity={0.8}
             className={`flex-row items-center gap-2 rounded-card border p-3 ${
@@ -195,12 +195,12 @@ export function ExpenseForm({
       ) : (
         <Locked message={t("Joins la facture à cette dépense pour la retrouver en deux secondes")} placement="vault" feature="expense_invoice">
           {form.fileUri ? (
-            <TouchableOpacity onPress={onPickPhoto} activeOpacity={0.8} className="gap-2">
+            <TouchableOpacity accessibilityRole="button" onPress={onPickPhoto} activeOpacity={0.8} className="gap-2">
               <AttachmentPreview uri={form.fileUri} height={128} />
               <Text className="text-center text-subhead font-semibold text-link">{t("Changer la facture")}</Text>
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={onPickPhoto}
               activeOpacity={0.8}
               className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-4"
@@ -216,7 +216,7 @@ export function ExpenseForm({
         <Text className="text-center text-footnote text-muted">{expenseMissingHint(form, parsedAmount)}</Text>
       ) : null}
       <View className="flex-row gap-2">
-        <TouchableOpacity onPress={() => {
+        <TouchableOpacity accessibilityRole="button" onPress={() => {
           animateNextLayout();
           onCancel();
         }} className="flex-1 items-center rounded-full border border-border p-4">

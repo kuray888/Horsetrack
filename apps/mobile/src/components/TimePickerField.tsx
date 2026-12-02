@@ -50,7 +50,7 @@ export function TimePickerField({
       return;
     }
     show(
-      <TouchableOpacity activeOpacity={1} onPress={() => {}} className="w-full gap-4 rounded-card border border-border bg-surface p-5">
+      <TouchableOpacity accessible={false} activeOpacity={1} onPress={() => {}} className="w-full gap-4 rounded-card border border-border bg-surface p-5">
         <Text className="text-center text-title2 font-extrabold text-text">{format(hour, minute)}</Text>
         <View className="flex-row gap-3" style={{ height: 160 }}>
           <ScrollView showsVerticalScrollIndicator={false} className="flex-1">

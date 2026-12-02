@@ -381,7 +381,7 @@ export default function HorseBudgetScreen() {
                 {t("Aucune dépense pour l'instant. Pension, maréchal, véto : les noter ici permet de voir ce que coûte vraiment un mois.")}
               </Text>
               {!showExpenseForm ? (
-                <TouchableOpacity onPress={() => setShowExpenseForm(true)} activeOpacity={0.7}>
+                <TouchableOpacity accessibilityRole="button" onPress={() => setShowExpenseForm(true)} activeOpacity={0.7}>
                   <Text className="text-subhead font-semibold text-link">{t("Ajouter une dépense")}</Text>
                 </TouchableOpacity>
               ) : null}

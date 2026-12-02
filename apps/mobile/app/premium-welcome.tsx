@@ -120,7 +120,7 @@ export default function PremiumWelcome() {
                   ? t("Active les notifications pour recevoir tes rappels de soins, et notre message avant la fin de l'essai. Sans elles, on te préviendra par email.")
                   : t("Active les notifications pour recevoir tes rappels de soins avant chaque rendez-vous.")}
               </Text>
-              <TouchableOpacity onPress={enableNotifications} activeOpacity={0.85} className="self-start rounded-full bg-primary px-5 py-3">
+              <TouchableOpacity accessibilityRole="button" onPress={enableNotifications} activeOpacity={0.85} className="self-start rounded-full bg-primary px-5 py-3">
                 <Text className="text-subhead font-bold text-on-primary">{t("Activer les notifications")}</Text>
               </TouchableOpacity>
             </View>
@@ -131,7 +131,7 @@ export default function PremiumWelcome() {
           <View className="gap-3">
             <Text className="text-subhead font-bold uppercase tracking-wide text-link">{t("Pour bien démarrer")}</Text>
             {actions.map((a) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={a.key}
                 onPress={() => go(a.key, a.href)}
                 activeOpacity={0.85}

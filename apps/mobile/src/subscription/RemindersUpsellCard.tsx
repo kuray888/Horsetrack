@@ -81,7 +81,7 @@ export function RemindersUpsellCard() {
           <MaterialCommunityIcons name="close" size={20} color={colors.textMuted} accessibilityElementsHidden />
         </TouchableOpacity>
       </View>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         onPress={() => openPaywall("reminders", { feature: "home_upsell_card" })}
         activeOpacity={0.85}
         className="self-start rounded-full bg-primary px-5 py-3"

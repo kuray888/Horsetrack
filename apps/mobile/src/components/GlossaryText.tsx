@@ -45,7 +45,7 @@ export function GlossaryText({ text, className }: Props) {
       {terms.length > 0 ? (
         <View className="mt-2 flex-row flex-wrap gap-2">
           {terms.map((term) => (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={term}
               onPress={() => showTerm(term)}
               hitSlop={6}

@@ -123,13 +123,13 @@ export default function PendingInvitesOnboarding() {
               {t("Tu es invité·e à accéder à la fiche de ")}<Text className="font-bold">{invite.horseName}</Text> {t(" (planning, santé, journal, budget) en tant que ")}<Text className="font-bold">{ROLE_LABEL_SHORT[invite.role]}</Text>.
             </Text>
             <View className="flex-row gap-2">
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={() => { hapticTap(); handleLater(invite.id); }}
                 className="flex-1 items-center rounded-card border border-border p-3"
               >
                 <Text className="text-subhead font-semibold text-muted">{t("Plus tard")}</Text>
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={() => { hapticTap(); handleAccept(invite); }}
                 disabled={acceptingId === invite.id}
                 activeOpacity={0.85}
@@ -143,7 +143,7 @@ export default function PendingInvitesOnboarding() {
           </View>
         ))}
 
-        <TouchableOpacity onPress={continueToOwnProfile} hitSlop={8}>
+        <TouchableOpacity accessibilityRole="button" onPress={continueToOwnProfile} hitSlop={8}>
           <Text className="text-center text-subhead font-semibold text-link">
             {t("Configurer mon propre profil à la place")}
           </Text>

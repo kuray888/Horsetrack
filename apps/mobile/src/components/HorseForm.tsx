@@ -174,7 +174,7 @@ export function HorseForm({
             {photoUrl ? (
               <View className="mt-2 flex-row items-center gap-4">
                 <Text className="text-footnote text-muted">{tr("Changer la photo")}</Text>
-                <TouchableOpacity onPress={() => setPhotoUrl(null)} hitSlop={10}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={tr("Supprimer la photo")} onPress={() => setPhotoUrl(null)} hitSlop={10}>
                   <Text className="text-footnote font-semibold text-danger">{tr("Supprimer")}</Text>
                 </TouchableOpacity>
               </View>
@@ -338,7 +338,7 @@ export function HorseForm({
             onPress={submit}
           />
           {onDelete ? (
-            <TouchableOpacity onPress={() => onDelete(leave)} activeOpacity={0.7} className="items-center py-2">
+            <TouchableOpacity accessibilityRole="button" onPress={() => onDelete(leave)} activeOpacity={0.7} className="items-center py-2">
               <Text className="text-subhead font-semibold text-danger">{tr("Supprimer ce cheval")}</Text>
             </TouchableOpacity>
           ) : null}

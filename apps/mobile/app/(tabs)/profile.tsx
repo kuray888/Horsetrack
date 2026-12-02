@@ -635,7 +635,7 @@ function ProfileScreen() {
           ce bloc n'existe tout simplement pas dans une build de production. */}
       {__DEV__ ? (
         <FadeInView delay={490}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             className={`${CARD} flex-row items-center gap-3`}
             activeOpacity={0.7}
             onPress={() => {

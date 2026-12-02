@@ -101,7 +101,7 @@ export function JournalForm({
       <TimePickerField label={t("Heure")} value={form.time} onChange={(time) => setForm((f) => ({ ...f, time }))} />
       <Locked message={t("Ajoute la photo du jour pour revoir ses progrès")} placement="journal_photo" feature="journal_photo">
         {form.photoUri ? (
-          <TouchableOpacity onPress={onPickPhoto} activeOpacity={0.8} className="gap-2">
+          <TouchableOpacity accessibilityRole="button" onPress={onPickPhoto} activeOpacity={0.8} className="gap-2">
             <Image
               source={{ uri: form.photoUri }}
               style={{ width: "100%", height: 160, borderRadius: 20 }}
@@ -110,7 +110,7 @@ export function JournalForm({
             <Text className="text-center text-subhead font-semibold text-link">{t("Changer la photo")}</Text>
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={onPickPhoto}
             activeOpacity={0.8}
             className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-4"
@@ -166,7 +166,7 @@ export function JournalForm({
       </View>
       </FormDetails>
       <View className="flex-row gap-2">
-        <TouchableOpacity onPress={() => {
+        <TouchableOpacity accessibilityRole="button" onPress={() => {
           animateNextLayout();
           onCancel();
         }} className="flex-1 items-center rounded-full border border-border p-4">

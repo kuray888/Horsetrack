@@ -252,12 +252,12 @@ function PromoCodeField({
           </View>
         ) : null}
         {feedback?.ok && feedback.redeemUrl ? (
-          <TouchableOpacity onPress={() => openStore(feedback.redeemUrl!, "server_offer")} hitSlop={8} className="self-start">
+          <TouchableOpacity accessibilityRole="button" onPress={() => openStore(feedback.redeemUrl!, "server_offer")} hitSlop={8} className="self-start">
             <Text className="text-subhead font-semibold text-link">{t("Rouvrir l'offre sur l'App Store")}</Text>
           </TouchableOpacity>
         ) : null}
         {!feedback?.ok && feedback?.storeFallbackUrl ? (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => openStore(feedback.storeFallbackUrl!, "unknown_code")}
             hitSlop={8}
             className="self-start"

@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Animated, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
+import { prefersReducedMotion } from "@/lib/motion";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -34,7 +35,7 @@ export function CircularProgress({
   useEffect(() => {
     Animated.timing(animatedProgress, {
       toValue: clamped,
-      duration: 400,
+      duration: prefersReducedMotion() ? 0 : 400,
       useNativeDriver: false,
     }).start();
   }, [clamped, animatedProgress]);

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LIST_PAGE_SIZE, ShowMoreButton } from "@/components/ShowMoreButton";
 import { Alert, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { useLocalSearchParams } from "expo-router";
@@ -40,6 +41,8 @@ export default function HorseWeightScreen() {
   const isActiveHorse = selectedHorse?.id === id;
 
   const [showForm, setShowForm] = useState(false);
+  // Historique des pesées par pages (cf. ShowMoreButton).
+  const [shownWeights, setShownWeights] = useState(LIST_PAGE_SIZE);
   const [weightInput, setWeightInput] = useState("");
   const [date, setDate] = useState<Date | null>(new Date());
 
@@ -138,7 +141,7 @@ export default function HorseWeightScreen() {
               </Field>
               <DatePickerField label={t("Date")} value={date} onChange={setDate} />
               <View className="flex-row gap-2">
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   onPress={() => setShowForm(false)}
                   className="flex-1 items-center rounded-full border border-border p-4"
                 >
@@ -162,7 +165,7 @@ export default function HorseWeightScreen() {
           <FadeInView delay={140}>
             <View className="gap-2">
               <GroupLabel>{t("Historique")}</GroupLabel>
-              {horseMeasurements.map((m) => (
+              {horseMeasurements.slice(0, shownWeights).map((m) => (
                 <View key={m.id} className={`${CARD} flex-row items-center justify-between`}>
                   <View className="gap-0.5">
                     <Text className="text-body font-bold text-text">{m.weightKg} {t(" kg")}</Text>
@@ -181,6 +184,13 @@ export default function HorseWeightScreen() {
                   ) : null}
                 </View>
               ))}
+              {horseMeasurements.length > shownWeights ? (
+                <ShowMoreButton
+                  hidden={horseMeasurements.length - shownWeights}
+                  label={t("Afficher la suite")}
+                  onPress={() => setShownWeights((n) => n + LIST_PAGE_SIZE)}
+                />
+              ) : null}
             </View>
           </FadeInView>
         ) : null}

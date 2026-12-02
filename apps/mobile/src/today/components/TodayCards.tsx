@@ -3,6 +3,7 @@ import { IconChip } from "@/components/IconChip";
 import { Text } from "@/components/AppText";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { PressableCard } from "@/components/PressableCard";
 import { FadeInView } from "@/components/FadeInView";
 import { CircularProgress } from "@/components/CircularProgress";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -27,9 +28,8 @@ export function YearReviewBanner({ horse, year }: { horse: Horse; year: number }
   const colors = useThemeColors();
   return (
     <FadeInView delay={56}>
-      <TouchableOpacity
+      <PressableCard
         accessibilityRole="button"
-        activeOpacity={0.85}
         onPress={() => router.push({ pathname: "/wrapped", params: { id: horse.id, year: String(year) } })}
         className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
       >
@@ -38,7 +38,7 @@ export function YearReviewBanner({ horse, year }: { horse: Horse; year: number }
           {t("Ton année {year} avec {name} est prête", { year, name: horse.name })}
         </Text>
         <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
-      </TouchableOpacity>
+      </PressableCard>
     </FadeInView>
   );
 }

@@ -3,6 +3,7 @@ import { CategoryAccent } from "@/components/CategoryAccent";
 import { categoryOfAppointment } from "@/theme/categories";
 import { Linking, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
+import { PressableCard } from "@/components/PressableCard";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { colors } from "@/theme/colors";
 import { formatDate } from "@/lib/dateFormat";
@@ -100,7 +101,7 @@ export function AppointmentCard({
   }
 
   return (
-    <TouchableOpacity
+    <PressableCard
       accessibilityRole="button"
       // Même principe que SessionCard : repliée, un élément avec ses actions
       // dans le rotor ; dépliée, la checklist et les champs redeviennent
@@ -396,7 +397,7 @@ export function AppointmentCard({
           </View>
         </View>
       ) : null}
-    </TouchableOpacity>
+    </PressableCard>
   );
 }
 

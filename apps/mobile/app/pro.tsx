@@ -107,7 +107,7 @@ function ProPaywall() {
           <Text className="text-body text-muted">{t("Toutes les fonctionnalités Pro sont débloquées sur ton compte.")}</Text>
         </View>
         <PrimaryButton label={t("Ouvrir la vue écurie")} onPress={() => router.replace("/ecurie")} />
-        <TouchableOpacity onPress={() => void openManageSubscriptions()} className="items-center py-2">
+        <TouchableOpacity accessibilityRole="button" onPress={() => void openManageSubscriptions()} className="items-center py-2">
           <Text className="text-subhead font-semibold text-link">{t("Gérer mon abonnement")}</Text>
         </TouchableOpacity>
       </SafeAreaView>
@@ -189,7 +189,7 @@ function ProPaywall() {
           }}
         />
         {unavailable ? (
-          <TouchableOpacity onPress={retry} hitSlop={8} className="py-1">
+          <TouchableOpacity accessibilityRole="button" onPress={retry} hitSlop={8} className="py-1">
             <Text className="text-center text-subhead font-semibold text-link">{t("Les prix n'ont pas pu être chargés. Réessayer")}</Text>
           </TouchableOpacity>
         ) : (

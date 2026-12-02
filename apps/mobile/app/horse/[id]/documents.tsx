@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Alert, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { useLocalSearchParams } from "expo-router";
+import { LIST_PAGE_SIZE, ShowMoreButton } from "@/components/ShowMoreButton";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
@@ -41,6 +42,7 @@ export default function HorseDocumentsScreen() {
 
   const horse = horses.find((h) => h.id === id);
   const [expandedDocId, setExpandedDocId] = useState<string | null>(null);
+  const [shownDocs, setShownDocs] = useState(LIST_PAGE_SIZE);
 
   const {
     showDocForm,
@@ -121,24 +123,34 @@ export default function HorseDocumentsScreen() {
                 {t("Aucun document pour l'instant. Carnet de vaccination, licence, factures : rangés ici, ils restent consultables même sans réseau.")}
               </Text>
               {!showDocForm ? (
-                <TouchableOpacity onPress={() => { hapticTap(); setShowDocForm(true); }} activeOpacity={0.7}>
+                <TouchableOpacity accessibilityRole="button" onPress={() => { hapticTap(); setShowDocForm(true); }} activeOpacity={0.7}>
                   <Text className="text-subhead font-semibold text-link">{t("Ajouter un document")}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
           </FadeInView>
         ) : (
-          sortedDocs.map((doc, i) => (
-            <FadeInView key={doc.id} delay={80 + i * 60}>
-              <DocumentCard
-                doc={doc}
-                expanded={expandedDocId === doc.id}
-                onToggleExpand={() => setExpandedDocId(expandedDocId === doc.id ? null : doc.id)}
-                onDelete={() => confirmDeleteDocument(doc)}
-                onEdit={() => startEditDoc(doc)}
+          <>
+            {/* Par pages : des années de papiers ralentiraient l'écran. */}
+            {sortedDocs.slice(0, shownDocs).map((doc, i) => (
+              <FadeInView key={doc.id} delay={80 + i * 60}>
+                <DocumentCard
+                  doc={doc}
+                  expanded={expandedDocId === doc.id}
+                  onToggleExpand={() => setExpandedDocId(expandedDocId === doc.id ? null : doc.id)}
+                  onDelete={() => confirmDeleteDocument(doc)}
+                  onEdit={() => startEditDoc(doc)}
+                />
+              </FadeInView>
+            ))}
+            {sortedDocs.length > shownDocs ? (
+              <ShowMoreButton
+                hidden={sortedDocs.length - shownDocs}
+                label={t("Afficher la suite")}
+                onPress={() => setShownDocs((n) => n + LIST_PAGE_SIZE)}
               />
-            </FadeInView>
-          ))
+            ) : null}
+          </>
         )}
       </Screen>
       <PickerOverlaySlot />

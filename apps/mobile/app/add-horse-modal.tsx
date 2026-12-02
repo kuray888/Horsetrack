@@ -26,14 +26,14 @@ function HorseLimitReached({ limit }: { limit: number }) {
             ? t("La version gratuite suit {n} chevaux. Avec Premium, ajoute autant de chevaux que tu veux, chacun avec son planning, sa santé et son budget.", { n: limit })
             : t("La version gratuite suit 1 cheval. Avec Premium, ajoute autant de chevaux que tu veux, chacun avec son planning, sa santé et son budget.")}
         </Text>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           activeOpacity={0.85}
           onPress={() => openPaywall("horses", { feature: "add_horse_limit" })}
           className="rounded-full bg-primary px-6 py-3"
         >
           <Text className="text-subhead font-bold text-on-primary">{t("Découvrir Premium")}</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => router.back()} hitSlop={12}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => router.back()} hitSlop={12}>
           <Text className="text-subhead font-semibold text-muted">{t("Retour")}</Text>
         </TouchableOpacity>
       </View>
