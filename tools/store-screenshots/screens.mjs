@@ -49,13 +49,13 @@ export const SCREENS = {
   sante: {
     theme: "cream",
     icon: "notifications_active",
-    stickers: [{ icon: "notifications_active", label: "Rappel la veille", x: 70, y: 860, rot: -6 }],
+    stickers: [{ icon: "notifications_active", label: "Rappel la veille", en: "Reminder the day before", x: 70, y: 860, rot: -6 }],
     arrows: [{ x: 360, y: 900, w: 200, h: 150, rot: 0 }],
     sparkles: [{ x: 1120, y: 780, s: 58 }, { x: 640, y: 1010, s: 34 }],
     scene: [
       { p: "sante", w: 1040, x: 230, y: 900, rz: 12, ry: -26, rx: 6, tz: 0 },
-      { c: "hub", crop: [53, 1644, 591, 383], w: 470, x: 150, y: 1960, rz: -6, ry: 12, rx: 0, tz: 330 },
-      { c: "sante", crop: [53, 1124, 1215, 225], w: 700, x: 330, y: 2380, rz: -3, ry: -8, rx: 0, tz: 330 },
+      { c: "hub", crop: [56, 1304, 588, 380], w: 470, x: 150, y: 1960, rz: -6, ry: 12, rx: 0, tz: 330 },
+      { c: "sante", crop: [53, 705, 1215, 250], w: 700, x: 330, y: 2380, rz: -3, ry: -8, rx: 0, tz: 330 },
     ],
     fr: { kicker: "Rappels", title: "Ne rate plus\n**aucun soin**", sub: "Un rappel avant chaque rendez-vous.", chips: ["Vaccins", "Maréchal", "Véto", "Dentiste"] },
     en: { kicker: "Reminders", title: "Never miss\n**a vet visit**", sub: "A reminder before every appointment.", chips: ["Vaccines", "Farrier", "Vet", "Dentist"] },
@@ -63,13 +63,13 @@ export const SCREENS = {
   today: {
     theme: "blue",
     icon: "today",
-    stickers: [{ icon: "event_available", label: "Séance du jour", x: 70, y: 760, rot: -5 }],
+    stickers: [{ icon: "event_available", label: "Séance du jour", en: "Today's session", x: 70, y: 760, rot: -5 }],
     arrows: [{ x: 380, y: 800, w: 200, h: 150, rot: 0 }],
     sparkles: [{ x: 1130, y: 700, s: 54 }, { x: 560, y: 740, s: 32 }],
     scene: [
       { p: "planning", w: 820, x: -210, y: 1110, rz: -9, ry: 24, rx: 3, tz: -80 },
       { p: "today", w: 940, x: 300, y: 820, rz: 6, ry: -16, rx: 3, tz: 60 },
-      { c: "sante", crop: [53, 1124, 1215, 225], w: 700, x: 90, y: 2330, rz: -4, ry: 8, rx: 0, tz: 330 },
+      { c: "sante", crop: [53, 705, 1215, 250], w: 700, x: 90, y: 2330, rz: -4, ry: 8, rx: 0, tz: 330 },
     ],
     fr: { kicker: "Accueil", title: "Ta journée\n**en un coup d'œil**", sub: "La séance du jour, et ce qui arrive ensuite." },
     en: { kicker: "Home", title: "Your barn day\n**at a glance**", sub: "Today's session, and what's coming next." },
@@ -77,12 +77,12 @@ export const SCREENS = {
   ride: {
     theme: "copper",
     icon: "route",
-    stickers: [{ icon: "shield_with_heart", label: "Tes proches suivent ta position", x: 70, y: 790, rot: -4 }],
+    stickers: [{ icon: "shield_with_heart", label: "Tes proches suivent ta position", en: "Your loved ones follow your location", x: 70, y: 790, rot: -4 }],
     arrows: [{ x: 420, y: 850, w: 200, h: 150, rot: 0 }],
     sparkles: [{ x: 1130, y: 700, s: 56 }, { x: 80, y: 1060, s: 34 }],
     scene: [
       { p: "ride-setup", w: 980, x: 40, y: 960, rz: -7, ry: 22, rx: 6, tz: -40 },
-      { c: "ride", crop: [53, 380, 1215, 1340], w: 700, x: 520, y: 1640, rz: 5, ry: -10, rx: 0, tz: 330 },
+      { c: "ride", crop: [53, 330, 1215, 1170], w: 700, x: 520, y: 1640, rz: 5, ry: -10, rx: 0, tz: 330 },
     ],
     fr: { kicker: "Séance en direct", title: "Suis tes balades\n**en direct**", sub: "Chrono, distance, allures et tracé GPS.", chips: ["Chrono", "Distance", "Allures", "GPS"] },
     en: { kicker: "Live ride", title: "Track your rides\n**live**", sub: "Timer, distance, gaits and GPS route.", chips: ["Timer", "Distance", "Gaits", "GPS"] },
@@ -90,7 +90,7 @@ export const SCREENS = {
   planning: {
     theme: "sky",
     icon: "calendar_month",
-    stickers: [{ icon: "date_range", label: "Ta semaine, organisée", x: 70, y: 790, rot: -5 }],
+    stickers: [{ icon: "date_range", label: "Ta semaine, organisée", en: "Your week, organised", x: 70, y: 790, rot: -5 }],
     arrows: [{ x: 430, y: 840, w: 200, h: 150, rot: 0 }],
     sparkles: [{ x: 1130, y: 760, s: 56 }, { x: 80, y: 1040, s: 36 }],
     scene: [
@@ -102,11 +102,11 @@ export const SCREENS = {
   coach: {
     theme: "navy",
     icon: "auto_awesome",
-    stickers: [{ icon: "auto_awesome", label: "Coach IA", x: 640, y: 770, rot: 4 }],
+    stickers: [{ icon: "auto_awesome", label: "Coach IA", en: "AI coach", x: 640, y: 770, rot: 4 }],
     sparkles: [{ x: 1130, y: 740, s: 62 }, { x: 960, y: 1790, s: 40 }, { x: 70, y: 1750, s: 34 }],
     scene: [
       { p: "coach", w: 990, x: 150, y: 860, rz: -2, ry: 18, rx: 4, tz: 0 },
-      { c: "coach", crop: [53, 1411, 1215, 336], w: 860, x: 160, y: 1890, rz: -3, ry: -8, rx: 0, tz: 330 },
+      { c: "coach", crop: { fr: [53, 1476, 1215, 340], en: [53, 1330, 1215, 335] }, w: 860, x: 160, y: 1890, rz: -3, ry: -8, rx: 0, tz: 330 },
     ],
     fr: { kicker: "Coach IA", title: "Un coach IA qui\n**connaît ton cheval**", sub: "Une IA qui répond d'après son carnet.", chips: ["Séances", "Soins", "Dépenses", "Poids"] },
     en: { kicker: "AI coach", title: "An AI coach that\n**knows your horse**", sub: "An AI that answers from their record.", chips: ["Sessions", "Care", "Expenses", "Weight"] },
@@ -114,20 +114,20 @@ export const SCREENS = {
   budget: {
     theme: "cream",
     icon: "payments",
-    stickers: [{ icon: "payments", label: "Payé · À régler", x: 70, y: 860, rot: -6 }],
+    stickers: [{ icon: "payments", label: "Payé · À régler", en: "Paid · Due", x: 70, y: 860, rot: -6 }],
     arrows: [{ x: 360, y: 900, w: 200, h: 150, rot: 0 }],
     sparkles: [{ x: 1120, y: 790, s: 56 }, { x: 600, y: 1000, s: 32 }],
     scene: [
       { p: "budget", w: 1020, x: 170, y: 880, rz: 8, ry: -22, rx: 6, tz: 0 },
-      { c: "hub", crop: [675, 2060, 593, 383], w: 470, x: 150, y: 2000, rz: -6, ry: 12, rx: 0, tz: 330 },
+      { c: "hub", crop: [684, 1736, 580, 376], w: 470, x: 150, y: 2000, rz: -6, ry: 12, rx: 0, tz: 330 },
     ],
     fr: { kicker: "Budget", title: "Sache ce que\nton cheval **te coûte**", sub: "Ce qui est payé, ce qui reste, où part l'argent.", chips: ["Pension", "Maréchal", "Véto", "Alimentation"] },
-    en: { kicker: "Budget", title: "Know what\nyour horse **costs you**", sub: "What's paid, what's due, where the money goes.", chips: ["Livery", "Farrier", "Vet", "Feed"] },
+    en: { kicker: "Budget", title: "Know what\n**your horse costs**", sub: "What's paid, what's due, where it goes.", chips: ["Livery", "Farrier", "Vet", "Feed"] },
   },
   partage: {
     theme: "blue",
     icon: "group",
-    stickers: [{ icon: "group", label: "Demi-pension, coach, groom", x: 70, y: 790, rot: -5 }],
+    stickers: [{ icon: "group", label: "Demi-pension, coach, groom", en: "Part-loaner, coach, groom", x: 70, y: 790, rot: -5 }],
     arrows: [{ x: 440, y: 830, w: 200, h: 150, rot: 0 }],
     sparkles: [{ x: 1130, y: 720, s: 54 }],
     scene: [
@@ -140,7 +140,7 @@ export const SCREENS = {
   journal: {
     theme: "copper",
     icon: "photo_camera",
-    stickers: [{ icon: "photo_camera", label: "Photos et vidéos", x: 70, y: 790, rot: -5 }],
+    stickers: [{ icon: "photo_camera", label: "Photos et vidéos", en: "Photos and videos", x: 70, y: 790, rot: -5 }],
     arrows: [{ x: 360, y: 830, w: 200, h: 150, rot: 0 }],
     sparkles: [{ x: 1130, y: 760, s: 56 }, { x: 640, y: 1000, s: 32 }],
     scene: [
@@ -167,7 +167,7 @@ export const SETS = {
 };
 
 /** Note affichée dans la médaille (vraie : à mettre à jour avec l'App Store). */
-export const RATING = { score: { fr: "5,0", en: "5.0" }, count: { fr: "12 avis", en: "12 reviews" } };
+export const RATING = { score: { fr: "5,0", en: "5.0" }, count: { fr: "15 avis", en: "15 reviews" } };
 
 /** Pastille de la première image de chaque jeu : un fait vrai (palier gratuit). */
 export const PILL = { fr: "Gratuit pour 1 cheval", en: "Free for 1 horse" };

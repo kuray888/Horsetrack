@@ -67,18 +67,21 @@ tags:
     visible:
       id: "hub-sante"
     timeout: 20000
+# Nouveau design (1.3.2) : les cartes Santé, Entraînement, Journal et Budget
+# sont sous le pli. On défile pour cadrer l'objectif et les cartes.
+- swipe:
+    start: 50%, 70%
+    end: 50%, 42%
+    duration: 500
+- waitForAnimationToEnd
 - takeScreenshot: hub
 
 # 3. Santé
 - tapOn:
     id: "hub-sante"
 - waitForAnimationToEnd
-# On fait défiler jusqu'aux soins et rendez-vous : c'est ce que promet le titre.
-- swipe:
-    start: 50%, 65%
-    end: 50%, 45%
-    duration: 400
-- waitForAnimationToEnd
+# Nouveau design (1.3.2) : « À venir » est en haut de l'écran, sous le bouton
+# « Ajouter un rendez-vous » : on capture sans défiler.
 - takeScreenshot: sante
 - swipe:
     start: 2%, 50%
@@ -87,14 +90,14 @@ tags:
 - waitForAnimationToEnd
 
 # 4. Budget
+- scrollUntilVisible:
+    element:
+      id: "hub-budget"
+    direction: DOWN
 - tapOn:
     id: "hub-budget"
 - waitForAnimationToEnd
-- swipe:
-    start: 50%, 65%
-    end: 50%, 40%
-    duration: 400
-- waitForAnimationToEnd
+# Haut de l'écran : total du mois et catégories (pas l'historique mensuel).
 - takeScreenshot: budget
 - swipe:
     start: 2%, 50%
@@ -102,7 +105,12 @@ tags:
     duration: 300
 - waitForAnimationToEnd
 
-# 5. Partage avec la demi-pension
+# 5. Partage avec la demi-pension (le bouton est en haut de la fiche : on remonte)
+- swipe:
+    start: 50%, 30%
+    end: 50%, 88%
+    duration: 400
+- waitForAnimationToEnd
 - runFlow:
     when:
       visible:
@@ -141,9 +149,12 @@ tags:
 - tapOn:
     text: "Accueil|Today|Home"
 - waitForAnimationToEnd
+# COACH_HORSE (facultatif, mettre 1) : le coach n'est demandé que pour le 2e
+# cheval (rien en cache dans la langue), l'Accueil et le reste restent sur le
+# cheval principal.
 - runFlow:
     when:
-      true: ${TODAY_HORSE}
+      true: ${COACH_HORSE}
     commands:
       - tapOn:
           point: 30%,21%

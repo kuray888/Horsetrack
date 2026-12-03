@@ -1,0 +1,35 @@
+appId: com.horsetrack.app
+---
+- waitForAnimationToEnd
+- tapOn:
+    text: "Chevaux|Horses"
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%,22%"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "hub-sante"
+    timeout: 20000
+- swipe:
+    start: 50%, 70%
+    end: 50%, 42%
+    duration: 500
+- waitForAnimationToEnd
+- tapOn:
+    id: "hub-sante"
+- waitForAnimationToEnd
+- takeScreenshot: sante
+- swipe:
+    start: 2%, 50%
+    end: 90%, 50%
+    duration: 300
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "hub-budget"
+    direction: DOWN
+- tapOn:
+    id: "hub-budget"
+- waitForAnimationToEnd
+- takeScreenshot: budget
