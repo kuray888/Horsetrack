@@ -16,7 +16,6 @@ import { useSubscription } from "@/subscription/store";
 import { useAgenda, type Appointment, type Expense, type ExpenseCategory } from "@/agenda/store";
 import {
   EXPENSE_META,
-  capitalize,
   formatAmount,
   suggestedAppointmentFor as findSuggestedAppointment,
 } from "@/agenda/meta";
@@ -28,6 +27,7 @@ import { t, LOCALE } from "@/i18n";
 import { FormSheet } from "@/components/FormSheet";
 import { useHorseDetails } from "@/extras/store";
 import { netMonthlyCost } from "@/extras/model";
+import { budgetMonthLabels } from "@/budget/monthLabel";
 import { can, roleOf } from "@/lib/permissions";
 import { useToast } from "@/components/Toast";
 import { hapticTap } from "@/lib/haptics";
@@ -136,7 +136,10 @@ export default function HorseBudgetScreen() {
           .reduce((sum, e) => sum + e.amount, 0);
         return {
           key: `${d.getFullYear()}-${d.getMonth()}`,
-          label: capitalize(d.toLocaleDateString(LOCALE, { month: "long", year: "numeric" })),
+          ...(() => {
+            const l = budgetMonthLabels(d, LOCALE);
+            return { label: l.short, fullLabel: l.full };
+          })(),
           total,
         };
       }),
@@ -295,15 +298,17 @@ export default function HorseBudgetScreen() {
                     <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Historique mensuel")}</Text>
                     {/* Barres à l'échelle du mois le plus cher : la tendance se lit
                         d'un coup d'œil, le montant reste écrit à côté. */}
-                    {monthlyHistory.map(({ key, label, total }) => {
+                    {monthlyHistory.map(({ key, label, fullLabel, total }) => {
                       return (
                         <View
                           key={key}
                           className="flex-row items-center gap-3"
                           accessible
-                          accessibilityLabel={`${label} ${formatAmount(total, "EUR")}`}
+                          accessibilityLabel={`${fullLabel} ${formatAmount(total, "EUR")}`}
                         >
-                          <Text className="w-20 text-subhead text-muted">{label}</Text>
+                          <Text className="w-20 text-subhead text-muted" numberOfLines={1}>
+                            {label}
+                          </Text>
                           <View className="h-2 flex-1 overflow-hidden rounded-full bg-border">
                             <View className="h-2 rounded-full bg-primary" style={{ width: `${Math.round((total / historyMax) * 100)}%` }} />
                           </View>
