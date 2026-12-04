@@ -5,6 +5,7 @@ import {
   defaultAppointmentTitle,
   expenseMissingHint,
   pastDateChoices,
+  recordedCareForm,
   sessionDateChoices,
   withAppointmentType,
 } from "@/agenda/formDefaults";
@@ -57,5 +58,28 @@ describe("pastDateChoices et indications", () => {
 
   it("séance : hier, aujourd'hui, demain", () => {
     expect(sessionDateChoices(NOW).map((x) => iso(x.date))).toEqual(["2026-11-30", "2026-12-1", "2026-12-2"]);
+  });
+});
+
+describe("recordedCareForm (« + » > Soin, « Noter : Soigner »)", () => {
+  const empty = { type: "autre" as const, title: "", date: null as Date | null, reminder: "1d" as const };
+
+  it("propose aujourd'hui : plus besoin de choisir une date pour un soin déjà fait", () => {
+    const f = recordedCareForm(empty, NOW);
+    expect(f.type).toBe("veto");
+    expect(f.title).toBe(defaultAppointmentTitle("veto"));
+    expect(iso(f.date!)).toBe(iso(NOW));
+    expect(f.date!.getHours()).toBe(0);
+  });
+
+  it("sans rappel : un rappel « 1 jour avant » d'un soin d'aujourd'hui ne partirait jamais", () => {
+    expect(recordedCareForm(empty, NOW).reminder).toBe("none");
+  });
+
+  it("garde une date déjà posée (scan, réouverture) et son rappel", () => {
+    const d = new Date(2026, 11, 20);
+    const f = recordedCareForm({ ...empty, date: d }, NOW);
+    expect(f.date).toBe(d);
+    expect(f.reminder).toBe("1d");
   });
 });

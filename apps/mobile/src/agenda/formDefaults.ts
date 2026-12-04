@@ -43,6 +43,23 @@ export function withAppointmentType<F extends { type: AppointmentType; title: st
   return { ...form, type, title: wasDefault ? defaultAppointmentTitle(type) : form.title };
 }
 
+/**
+ * Formulaire d'un soin NOTÉ (« + » > Soin, rangé dans « Enregistrer » ;
+ * « Noter : Soigner » de « La semaine de … ») : c'est un fait, daté
+ * d'aujourd'hui par défaut — le bouton disait sinon « Choisis une date pour
+ * continuer » (1.4.0). Sans rappel : « 1 jour avant » un soin d'aujourd'hui ne
+ * partirait jamais. Une date déjà posée (scan, réouverture) est gardée avec
+ * son rappel. Un rendez-vous À VENIR, lui, garde sa date à choisir.
+ */
+export function recordedCareForm<F extends { type: AppointmentType; title: string; date: Date | null; reminder: string }>(
+  form: F,
+  now: Date
+): F {
+  const typed = withAppointmentType(form, "veto");
+  if (form.date) return typed;
+  return { ...typed, date: startOfDay(now), reminder: "none" };
+}
+
 export type DateChoice = { label: string; date: Date };
 
 function startOfDay(d: Date): Date {

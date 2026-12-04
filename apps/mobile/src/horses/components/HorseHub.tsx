@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { sheetKind } from "@/lib/formSession";
-import { withAppointmentType } from "@/agenda/formDefaults";
+import { recordedCareForm, withAppointmentType } from "@/agenda/formDefaults";
 import { HorseStatsStrip } from "@/horses/components/HorseStatsStrip";
 import { horseStats } from "@/horses/horseStats";
 import { streakSummary } from "@/lib/progress";
@@ -390,7 +390,8 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
         goToTab({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: freshToken() } });
         return;
       case "soin":
-        setApptForm((f) => withAppointmentType(f, "veto"));
+        // Un soin noté (« Enregistrer ») : daté d'aujourd'hui, cf. recordedCareForm.
+        setApptForm((f) => recordedCareForm(f, new Date()));
         setShowApptForm(true);
         return;
       case "rendezvous":

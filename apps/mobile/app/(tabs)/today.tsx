@@ -6,7 +6,7 @@ import { rosetteTierOf } from "@/progress/rosetteText";
 import { weekKey } from "@/today/weekNeeds";
 import { computeMilestones, nextMilestone, remainingFor } from "@/horses/milestones";
 import { sheetKind } from "@/lib/formSession";
-import { withAppointmentType } from "@/agenda/formDefaults";
+import { recordedCareForm, withAppointmentType } from "@/agenda/formDefaults";
 import { AppState, RefreshControl } from "react-native";
 import { router } from "expo-router";
 import { RideInProgressBanner } from "@/rides/components/RideInProgressBanner";
@@ -426,7 +426,8 @@ function TodayScreen() {
         sessionForm.openCreateForm(undefined, requestedSessionForm("1"));
         return;
       case "soin":
-        setApptForm((f) => withAppointmentType(f, "veto"));
+        // Un soin noté (« Enregistrer ») : daté d'aujourd'hui, cf. recordedCareForm.
+        setApptForm((f) => recordedCareForm(f, new Date()));
         setShowApptForm(true);
         return;
       case "rendezvous":

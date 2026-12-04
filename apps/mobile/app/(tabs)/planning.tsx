@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sheetKind } from "@/lib/formSession";
-import { withAppointmentType } from "@/agenda/formDefaults";
+import { recordedCareForm, withAppointmentType } from "@/agenda/formDefaults";
 import { WeekStrip } from "@/planning/components/WeekStrip";
 import { weekStripDays } from "@/planning/weekStrip";
 import { ActionSheetIOS, Alert, Platform, TouchableOpacity, View } from "react-native";
@@ -671,7 +671,8 @@ function PlanningScreen() {
         openCreateForm();
         return;
       case "soin":
-        setApptForm((f) => withAppointmentType(f, "veto"));
+        // Un soin noté (« Enregistrer ») : daté d'aujourd'hui, cf. recordedCareForm.
+        setApptForm((f) => recordedCareForm(f, new Date()));
         setShowApptForm(true);
         return;
       case "rendezvous":
