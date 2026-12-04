@@ -35,7 +35,7 @@ import type { Discipline } from "@/onboarding/store";
 import { animateNextLayout } from "@/lib/motion";
 import { isSameDate } from "@/lib/dateFormat";
 import { applyNextDueShortcut, nextDueShortcuts } from "@/agenda/nextDue";
-import { appointmentDateChoices, appointmentMissingHint, withAppointmentType } from "@/agenda/formDefaults";
+import { appointmentDateChoices, appointmentMissingHint, withAppointmentDate, withAppointmentType } from "@/agenda/formDefaults";
 import { DateShortcuts } from "@/components/DateShortcuts";
 import { t } from "@/i18n";
 import { ContactShortcuts } from "@/extras/ContactShortcuts";
@@ -190,8 +190,7 @@ export function AppointmentForm({
         value={form.date}
         onChange={(date) =>
           setForm((f) => ({
-            ...f,
-            date,
+            ...withAppointmentDate(f, date, new Date()),
             // Un international garde une fin cohérente : si le premier jour
             // dépasse la fin déjà saisie, on la décale au lieu de la laisser
             // avant le début.
@@ -205,7 +204,7 @@ export function AppointmentForm({
       <DateShortcuts
         choices={appointmentDateChoices(form.type, new Date())}
         value={form.date}
-        onPick={(date) => setForm((f) => ({ ...f, date }))}
+        onPick={(date) => setForm((f) => withAppointmentDate(f, date, new Date()))}
       />
       {isConcours ? (
         <>
@@ -360,7 +359,7 @@ export function AppointmentForm({
               icon: meta.icon,
             }))}
             value={form.reminder}
-            onChange={(reminder) => setForm((f) => ({ ...f, reminder }))}
+            onChange={(reminder) => setForm((f) => ({ ...f, reminder, autoReminder: null }))}
           />
           {reminderUnlocked && !isActiveOrTrialing ? (
             <Text className="text-footnote text-muted">

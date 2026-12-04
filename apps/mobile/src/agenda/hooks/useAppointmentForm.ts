@@ -50,6 +50,9 @@ const emptyApptForm = {
   time: "09h00",
   location: "",
   reminder: "1d" as ReminderOption,
+  /** Rappel proposé, mis de côté pendant qu'il suit la date (soin noté, cf.
+   * formDefaults.recordedCareForm) ; null dès qu'il est choisi à la main. */
+  autoReminder: null as ReminderOption | null,
   dossard: "",
   competitionEntries: [] as CompetitionEntry[],
   /** Concours uniquement : national (défaut) ou international. */
@@ -158,6 +161,7 @@ export function useAppointmentForm({
       time: appt.time,
       location: appt.location,
       reminder: appt.reminder,
+      autoReminder: null,
       dossard: appt.dossard ?? "",
       competitionEntries: appt.competitionEntries,
       competitionLevel: appt.competitionLevel ?? "national",

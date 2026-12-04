@@ -47,17 +47,35 @@ export function withAppointmentType<F extends { type: AppointmentType; title: st
  * Formulaire d'un soin NOTÉ (« + » > Soin, rangé dans « Enregistrer » ;
  * « Noter : Soigner » de « La semaine de … ») : c'est un fait, daté
  * d'aujourd'hui par défaut — le bouton disait sinon « Choisis une date pour
- * continuer » (1.4.0). Sans rappel : « 1 jour avant » un soin d'aujourd'hui ne
- * partirait jamais. Une date déjà posée (scan, réouverture) est gardée avec
- * son rappel. Un rendez-vous À VENIR, lui, garde sa date à choisir.
+ * continuer » (1.4.0). Sans rappel tant que la date n'est pas à venir :
+ * « 1 jour avant » un soin d'aujourd'hui ne partirait jamais. Le rappel
+ * proposé est gardé de côté (`autoReminder`) et revient si la date passe
+ * dans le futur (cf. withAppointmentDate). Une date déjà posée (scan,
+ * réouverture) est gardée avec son rappel. Un rendez-vous À VENIR, lui, garde
+ * sa date à choisir.
  */
-export function recordedCareForm<F extends { type: AppointmentType; title: string; date: Date | null; reminder: string }>(
-  form: F,
-  now: Date
-): F {
+export function recordedCareForm<
+  F extends { type: AppointmentType; title: string; date: Date | null; reminder: R; autoReminder: R | null },
+  R extends string = F["reminder"],
+>(form: F, now: Date): F {
   const typed = withAppointmentType(form, "veto");
   if (form.date) return typed;
-  return { ...typed, date: startOfDay(now), reminder: "none" };
+  return { ...typed, date: startOfDay(now), reminder: "none" as R, autoReminder: form.reminder };
+}
+
+/**
+ * Change la date d'un rendez-vous. Tant que le rappel n'a pas été choisi à
+ * la main (`autoReminder` posé), il suit la date : aucun pour aujourd'hui ou
+ * avant, celui proposé d'origine pour une date à venir.
+ */
+export function withAppointmentDate<F extends { date: Date | null; reminder: R; autoReminder: R | null }, R extends string = F["reminder"]>(
+  form: F,
+  date: Date,
+  now: Date
+): F {
+  if (form.autoReminder == null) return { ...form, date };
+  const future = startOfDay(date).getTime() > startOfDay(now).getTime();
+  return { ...form, date, reminder: future ? form.autoReminder : ("none" as R) };
 }
 
 export type DateChoice = { label: string; date: Date };

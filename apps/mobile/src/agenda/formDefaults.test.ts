@@ -6,6 +6,7 @@ import {
   expenseMissingHint,
   pastDateChoices,
   recordedCareForm,
+  withAppointmentDate,
   sessionDateChoices,
   withAppointmentType,
 } from "@/agenda/formDefaults";
@@ -62,7 +63,13 @@ describe("pastDateChoices et indications", () => {
 });
 
 describe("recordedCareForm (« + » > Soin, « Noter : Soigner »)", () => {
-  const empty = { type: "autre" as const, title: "", date: null as Date | null, reminder: "1d" as const };
+  const empty = {
+    type: "autre" as const,
+    title: "",
+    date: null as Date | null,
+    reminder: "1d" as "1d" | "none" | "1h",
+    autoReminder: null as "1d" | "none" | "1h" | null,
+  };
 
   it("propose aujourd'hui : plus besoin de choisir une date pour un soin déjà fait", () => {
     const f = recordedCareForm(empty, NOW);
@@ -74,6 +81,19 @@ describe("recordedCareForm (« + » > Soin, « Noter : Soigner »)", () => {
 
   it("sans rappel : un rappel « 1 jour avant » d'un soin d'aujourd'hui ne partirait jamais", () => {
     expect(recordedCareForm(empty, NOW).reminder).toBe("none");
+  });
+
+  it("le rappel revient si la date passe dans le futur (« Dans 2 sem. »), et repart s'il revient à aujourd'hui", () => {
+    const care = recordedCareForm(empty, NOW);
+    const later = withAppointmentDate(care, new Date(2026, 11, 15), NOW);
+    expect(later.reminder).toBe("1d");
+    expect(withAppointmentDate(later, new Date(2026, 11, 1), NOW).reminder).toBe("none");
+  });
+
+  it("un rappel choisi à la main n'est plus jamais changé par la date", () => {
+    const touched = { ...recordedCareForm(empty, NOW), reminder: "1h" as const, autoReminder: null };
+    expect(withAppointmentDate(touched, new Date(2026, 11, 15), NOW).reminder).toBe("1h");
+    expect(withAppointmentDate({ ...empty, date: NOW }, new Date(2026, 11, 15), NOW).reminder).toBe("1d");
   });
 
   it("garde une date déjà posée (scan, réouverture) et son rappel", () => {
