@@ -27,6 +27,9 @@ import { Screen } from "@/components/Screen";
 import { useRiderProfile } from "@/rider/store";
 import { useScrollToOnOpen } from "@/components/useScrollToOnOpen";
 import { FormSheet } from "@/components/FormSheet";
+import { SessionFormCard } from "@/planning/components/SessionFormCard";
+import { requestedSessionForm } from "@/planning/sessionForm";
+import { useSessionForm } from "@/sessions/useSessionForm";
 import { t } from "@/i18n";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -360,6 +363,17 @@ function TodayScreen() {
     horse: horse ?? null,
   });
 
+  // Séance (faite ou à planifier) par-dessus l'Accueil, cadrée sur le cheval
+  // affiché : même hook et même formulaire que le Planning.
+  const sessionHorses = useMemo(() => (horse ? [horse] : []), [horse]);
+  const sessionHorseIds = useMemo(() => (horse ? [horse.id] : []), [horse]);
+  const sessionForm = useSessionForm({
+    selectableHorses: sessionHorses,
+    defaultHorseIds: sessionHorseIds,
+    visibleHorseIds: sessionHorseIds,
+    targetHorse: horse ?? null,
+  });
+
   // Scan IA d'un document : préremplit le formulaire de soin ou de dépense
   // ci-dessus, que l'utilisateur vérifie (cf. scan/useScanFlow.tsx).
   const scanFlow = useScanFlow({
@@ -406,16 +420,10 @@ function TodayScreen() {
         router.push("/ride");
         return;
       case "seance":
-        // Pas de formulaire de séance natif sur Accueil (cf. planning.tsx) —
-        // même choix que le Horse Hub, pour ne pas dupliquer ce formulaire.
-        // ?openForm=session ouvre directement le formulaire de création dans
-        // Planning, déjà scoped au cheval actif (selectedHorse global). `ts`
-        // rend chaque appui unique (cf. son commentaire dans planning.tsx) :
-        // sans lui, un deuxième appui avec la même valeur "session" ne
-        // rouvrait pas le formulaire si Planning était déjà resté monté avec
-        // ce paramètre depuis la visite précédente (cf. audit crash du
-        // 2026-09-05, Bug 1).
-        router.push({ pathname: "/(tabs)/planning", params: { openForm: "session", done: "1", ts: String(Date.now()) } });
+        // Par-dessus l'Accueil (1.4.0), comme le soin et le souvenir : le
+        // cheval réagit sur « La semaine de … » juste après l'enregistrement.
+        // Même formulaire que le Planning (cf. sessions/useSessionForm.ts).
+        sessionForm.openCreateForm(undefined, requestedSessionForm("1"));
         return;
       case "soin":
         setApptForm((f) => withAppointmentType(f, "veto"));
@@ -584,15 +592,18 @@ function TodayScreen() {
           place au formulaire ouvert, même principe que Planning/Horse Hub
           (jamais les deux affichés en même temps). */}
       <FormSheet
-        visible={showApptForm || showExpenseForm || showJournalForm}
+        visible={sessionForm.showForm || showApptForm || showExpenseForm || showJournalForm}
         kind={sheetKind({
+          session: sessionForm.showForm,
           appointment: showApptForm,
           expense: showExpenseForm,
           journal: showJournalForm,
-          editing: !!(editingApptId || editingExpenseId || editingJournalId),
+          editing: !!(sessionForm.editingId || editingApptId || editingExpenseId || editingJournalId),
         })}
         title={
-          showApptForm
+          sessionForm.showForm
+            ? t("Séance")
+            : showApptForm
             ? editingApptId
               ? t("Modifier le rendez-vous")
               : t("Rendez-vous")
@@ -605,7 +616,9 @@ function TodayScreen() {
                 : t("Souvenir")
         }
       >
-        {showApptForm ? (
+        {sessionForm.showForm ? (
+          <SessionFormCard {...sessionForm.cardProps} />
+        ) : showApptForm ? (
           <AppointmentForm
             show={showApptForm}
             form={apptForm}

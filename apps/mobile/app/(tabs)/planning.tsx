@@ -1,6 +1,5 @@
-import { celebrateSave } from "@/today/saveRewardStore";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { markFormSaved, sheetKind } from "@/lib/formSession";
+import { sheetKind } from "@/lib/formSession";
 import { withAppointmentType } from "@/agenda/formDefaults";
 import { WeekStrip } from "@/planning/components/WeekStrip";
 import { weekStripDays } from "@/planning/weekStrip";
@@ -16,7 +15,6 @@ import { LIST_PAGE_SIZE, ShowMoreButton } from "@/components/ShowMoreButton";
 import { useScrollToOnOpen } from "@/components/useScrollToOnOpen";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { FormSheet } from "@/components/FormSheet";
-import { NEVER_RECURRENCE, computeRecurrenceDates } from "@/lib/recurrence";
 import { animateNextLayout } from "@/lib/motion";
 import { hapticSelection, hapticTap } from "@/lib/haptics";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -24,20 +22,10 @@ import { formatDuration } from "@/lib/dateFormat";
 import { useHorses } from "@/horses/store";
 import { useSelectableHorses } from "@/horses/useSelectableHorses";
 import { HorseSwitcher } from "@/horses/components/HorseSwitcher";
-import {
-  hiddenTargetsMessage,
-  MAX_ENTRIES_PER_SUBMIT,
-  needsExplicitHorseChoice,
-  resolveTargetHorseIds,
-  shouldOfferHorseChoice,
-  targetsOutsideView,
-} from "@/horses/selectableHorses";
 import { useSubscription } from "@/subscription/store";
-import { OTHER_OPTION } from "@/onboarding/options";
 import { useAgenda, type Appointment, type CompetitionEntry, type ExpenseCategory } from "@/agenda/store";
 import { suggestedAppointmentFor as findSuggestedAppointment } from "@/agenda/meta";
 import { useSessions, type TrainingSession } from "@/sessions/store";
-import { findPlannedSessionToComplete } from "@/sessions/plannedDuplicate";
 import { SessionDonePrompt, useSessionDonePrompt } from "@/sessions/useSessionDonePrompt";
 import {
   computeSessionStats,
@@ -46,17 +34,13 @@ import {
 } from "@/sessions/stats";
 import { AddToggle } from "@/components/FormChips";
 import { addMonths, dayHeaderLabel, groupByDay, startOfMonth } from "@/planning/calendar";
-import { durationFor, emptyForm, formFromSession, nextFormFrom, requestedSessionForm, type SessionForm } from "@/planning/sessionForm";
+import { nextFormFrom, requestedSessionForm } from "@/planning/sessionForm";
 import { MonthGrid } from "@/planning/components/MonthGrid";
 import { SessionFormCard } from "@/planning/components/SessionFormCard";
-import { assignableRiders, riderColumns } from "@/planning/riders";
-import { useHorseTeam } from "@/horses/team";
-import { useHorseRights } from "@/horses/useHorseRights";
+import { useSessionForm } from "@/sessions/useSessionForm";
 import { useSlots } from "@/planning/slotsStore";
 import { track } from "@/lib/analytics";
-import { notifyPlanning } from "@/planning/planningNotify";
 import { PlanningStatsCard } from "@/planning/components/PlanningStatsCard";
-import { INTENSITY_META } from "@/sessions/components/SessionCard";
 import {
   buildUnifiedEvents,
   filterUnifiedEvents,
@@ -167,7 +151,7 @@ function PlanningScreen() {
     [showingAllHorses, targetHorse]
   );
   const { isActiveOrTrialing } = useSubscription();
-  const { sessions, addSession, updateSession, removeSessionUndoable, toggleCompleted } = useSessions();
+  const { sessions, addSession, removeSessionUndoable } = useSessions();
   const toast = useToast();
   // Cf. today.tsx : cocher une séance propose d'en dire un mot.
   const { toggleSessionDone, prompted, dismissPrompt } = useSessionDonePrompt();
@@ -194,31 +178,8 @@ function PlanningScreen() {
     updateJournalEntry,
   } = useAgenda();
 
-  const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<SessionForm>(emptyForm());
-  const rights = useHorseRights();
   const slotList = useSlots();
   const showWeekLink = (isActiveOrTrialing || slotList.length > 0 || horses.some((h) => h.sharedRole));
-  /** Verrou de soumission. handleSubmit est synchrone : deux appuis
-   * rapprochés sur « Ajouter » sont deux événements distincts qui lisent tous
-   * deux l'état d'avant le rendu suivant, et créent deux séances identiques
-   * — indiscernables ensuite, et à supprimer une par une. Une ref, et non un
-   * state : seule une écriture immédiatement visible protège la fenêtre entre
-   * les deux appuis (un setState ne serait lu qu'au rendu suivant).
-   *
-   * Il n'est PAS relâché après une soumission réussie — le formulaire est
-   * alors fermé — mais à chaque (ré)ouverture du formulaire et si la
-   * soumission a été refusée. La réouverture est détectée par un effet (cf.
-   * plus bas) et non dans `openCreateForm` : celle-ci est aussi appelée
-   * PENDANT le rendu (arrivée de ?openForm=session), où écrire dans une ref
-   * est interdit. */
-  const sessionSubmitLock = useRef(false);
-  // Détails facultatifs (heure, intensité, répétition, notes) repliés par
-  // défaut : la saisie courante tient dans type + date + durée, et déplier
-  // reste à un appui. L'état vit ici et non dans `form` : il ne décrit pas la
-  // séance, et `emptyForm()` le remettrait à zéro entre deux créations.
-  const [showSessionDetails, setShowSessionDetails] = useState(false);
   // Confirmation d'enregistrement affichée en haut de l'écran quelques
   // secondes (cf. son rendu plus bas) : le formulaire se contentait de
   // disparaître, sans dire ce qui avait été créé ni où le retrouver.
@@ -278,6 +239,54 @@ function PlanningScreen() {
       setFilterHorseId(selectedHorse?.id ?? null);
     }
   }
+
+  const [viewMode, setViewMode] = useState<"list" | "month">("list");
+  const [monthCursor, setMonthCursor] = useState(() => startOfMonth(new Date()));
+  const [selectedDay, setSelectedDay] = useState(() => new Date());
+  const [showStats, setShowStats] = useState(false);
+  const [showPast, setShowPast] = useState(false);
+  const [statsPeriod, setStatsPeriod] = useState<"month" | "all">("month");
+  const [quickAddVisible, setQuickAddVisible] = useState(false);
+  // Seul le setter est nécessaire (cf. useAppointmentForm), Planning
+  // n'affiche pas de bannière de permission notifications contrairement à
+  // agenda.tsx.
+  const [, setNotifPermission] = useState<boolean | null>(null);
+
+  // `filterHorseId` null = « Tous les chevaux » : on garde alors tout ce qui
+  // appartient à un cheval proposable (possédé, non verrouillé — cf.
+  // horses/selectableHorses.ts), et pas la liste brute : une entrée d'un
+  // cheval verrouillé par le palier gratuit n'a pas à réapparaître ici.
+  const selectableHorseIds = useMemo(() => selectableHorses.map((h) => h.id), [selectableHorses]);
+  // Chevaux dont la liste ci-dessous affiche les événements — l'écurie
+  // proposable en vue « Tous », le cheval ciblé sinon. Distinct de
+  // `defaultHorseIds` (vide en vue « Tous ») : sert à savoir si une entrée
+  // créée sera visible ici ou semblera perdue (cf. targetsOutsideView).
+  const visibleHorseIds = useMemo(
+    () => (activeFilterId ? [activeFilterId] : selectableHorseIds),
+    [activeFilterId, selectableHorseIds]
+  );
+  const horseSessions = useMemo(
+    () =>
+      sessions.filter((s) =>
+        activeFilterId ? s.horseId === activeFilterId : s.horseId !== null && selectableHorseIds.includes(s.horseId)
+      ),
+    [sessions, activeFilterId, selectableHorseIds]
+  );
+  // Formulaire de séance partagé avec l'Accueil (cf. sessions/useSessionForm.ts).
+  const {
+    showForm,
+    editingId,
+    openCreateForm,
+    openEditForm,
+    close: closeSessionForm,
+    cardProps: sessionCardProps,
+  } = useSessionForm({
+    selectableHorses,
+    defaultHorseIds,
+    visibleHorseIds,
+    targetHorse: targetHorse ?? null,
+    onEditStart: () => setExpandedId(null),
+  });
   // Même pattern que syncedFilterParam ci-dessus, pour Quick Add "Séance"
   // depuis Accueil/Horse Hub (cf. today.tsx et horse/[id]/index.tsx, qui
   // renvoient ici avec ?openForm=session) : ouvre directement le formulaire
@@ -320,46 +329,6 @@ function PlanningScreen() {
       setPendingOpenForm(requested);
     }
   }
-  // Une nouvelle soumission redevient légitime dès que le formulaire
-  // s'ouvre — quel que soit le chemin d'ouverture (appui, ou arrivée de
-  // ?openForm=session traitée pendant le rendu). Un effet est le seul endroit
-  // où toucher la ref sans enfreindre les règles de React.
-  useEffect(() => {
-    if (showForm) sessionSubmitLock.current = false;
-  }, [showForm]);
-
-  const [viewMode, setViewMode] = useState<"list" | "month">("list");
-  const [monthCursor, setMonthCursor] = useState(() => startOfMonth(new Date()));
-  const [selectedDay, setSelectedDay] = useState(() => new Date());
-  const [showStats, setShowStats] = useState(false);
-  const [showPast, setShowPast] = useState(false);
-  const [statsPeriod, setStatsPeriod] = useState<"month" | "all">("month");
-  const [quickAddVisible, setQuickAddVisible] = useState(false);
-  // Seul le setter est nécessaire (cf. useAppointmentForm), Planning
-  // n'affiche pas de bannière de permission notifications contrairement à
-  // agenda.tsx.
-  const [, setNotifPermission] = useState<boolean | null>(null);
-
-  // `filterHorseId` null = « Tous les chevaux » : on garde alors tout ce qui
-  // appartient à un cheval proposable (possédé, non verrouillé — cf.
-  // horses/selectableHorses.ts), et pas la liste brute : une entrée d'un
-  // cheval verrouillé par le palier gratuit n'a pas à réapparaître ici.
-  const selectableHorseIds = useMemo(() => selectableHorses.map((h) => h.id), [selectableHorses]);
-  // Chevaux dont la liste ci-dessous affiche les événements — l'écurie
-  // proposable en vue « Tous », le cheval ciblé sinon. Distinct de
-  // `defaultHorseIds` (vide en vue « Tous ») : sert à savoir si une entrée
-  // créée sera visible ici ou semblera perdue (cf. targetsOutsideView).
-  const visibleHorseIds = useMemo(
-    () => (activeFilterId ? [activeFilterId] : selectableHorseIds),
-    [activeFilterId, selectableHorseIds]
-  );
-  const horseSessions = useMemo(
-    () =>
-      sessions.filter((s) =>
-        activeFilterId ? s.horseId === activeFilterId : s.horseId !== null && selectableHorseIds.includes(s.horseId)
-      ),
-    [sessions, activeFilterId, selectableHorseIds]
-  );
   const horseAppointments = useMemo(
     () =>
       appointments.filter((a) =>
@@ -668,10 +637,7 @@ function PlanningScreen() {
       // garantit alors rien). Inutile de toute façon — ce reset ferme le
       // formulaire, et openCreateForm/openEditForm relâchent le verrou à la
       // prochaine ouverture.
-      setShowForm(false);
-      setEditingId(null);
-      setForm(emptyForm());
-      setShowSessionDetails(false);
+      closeSessionForm();
       cancelApptForm();
       cancelExpenseForm();
       cancelJournalForm();
@@ -728,172 +694,6 @@ function PlanningScreen() {
     }
   }
 
-  function openCreateForm(date?: Date, prefill?: SessionForm) {
-    setEditingId(null);
-    const base = prefill ?? emptyForm();
-    setForm(date ? { ...base, date } : base);
-    setShowSessionDetails(false);
-    setShowForm(true);
-  }
-
-  function openEditForm(session: TrainingSession) {
-    setEditingId(session.id);
-    setForm(formFromSession(session));
-    setExpandedId(null);
-    // En édition, tout ce qui a été saisi doit rester visible : replier des
-    // champs déjà renseignés les ferait passer pour perdus.
-    setShowSessionDetails(true);
-    setShowForm(true);
-  }
-
-  function handleSubmit() {
-    if (sessionSubmitLock.current) return;
-    sessionSubmitLock.current = true;
-    // Refusée (date manquante, aucun cheval visé, plafond dépassé) : rien n'a
-    // été écrit et le formulaire reste ouvert, donc le bouton doit redevenir
-    // utilisable une fois la saisie corrigée.
-    if (!submitSession()) sessionSubmitLock.current = false;
-  }
-
-  /** Corps de handleSubmit. Retourne `false` sur chacun de ses refus, pour
-   * que le verrou ci-dessus sache s'il doit être relâché. */
-  function submitSession(): boolean {
-    // Cheval de la séance créée, pour la récompense après saisie.
-    let rewardTarget: string | null = null;
-    if (!form.date) return false;
-    // `activityType` reste la valeur technique déjà choisie (jamais "Autre") ;
-    // `customActivityLabel` ne porte le texte que si "Autre" est réellement
-    // sélectionné — même règle que Goal.type/customType.
-    const customActivityLabel = form.typeSelection === OTHER_OPTION ? form.customActivityLabel.trim() || null : null;
-    let hiddenNames: string[] = [];
-    if (editingId) {
-      const existing = horseSessions.find((s) => s.id === editingId);
-      if (!existing) return false;
-      const nextRider = riderColumns(form.riderUserId, form.riderOther ? form.riderName : "");
-      if (nextRider.riderUserId && nextRider.riderUserId !== rights.me && nextRider.riderUserId !== existing.riderUserId) {
-        notifyPlanning("session", existing.id, "assigned");
-      }
-      updateSession({
-        ...existing,
-        activityType: form.activityType,
-        customActivityLabel,
-        date: form.date,
-        time: form.time,
-        durationMinutes: durationFor(form),
-        intensity: form.intensity,
-        notes: form.notes,
-        ...nextRider,
-      });
-    } else {
-      // form.recurrence "custom" : crée une séance identique à chaque date
-      // calculée (cf. src/lib/recurrence.ts) — pas de notion de "série" liée
-      // côté modèle, chaque occurrence est une TrainingSession indépendante
-      // (éditable/supprimable une par une).
-      //
-      // Chevaux × dates, comme pour les rendez-vous (cf. useAppointmentForm) :
-      // une séance complète et indépendante par cheval visé. Sans choix
-      // explicite, la cible par défaut de la vue s'applique — TOUS les chevaux
-      // en vue « Tous », le cheval ciblé sinon (jamais le seul cheval actif
-      // quand « Tous » est posé, bug du 2026-09-20).
-      const sessionHorseIds = shouldOfferHorseChoice(selectableHorses, defaultHorseIds)
-        ? resolveTargetHorseIds(form.horseIds, selectableHorses, defaultHorseIds)
-        : defaultHorseIds;
-      // Ceinture du bouton désactivé (cf. missingHorseChoice) : en vue
-      // « Tous », aucun cheval n'est visé tant que rien n'est coché.
-      if (missingHorseChoice) {
-        Alert.alert(t("Pour quel cheval ?"), t("Choisis au moins un cheval avant d'enregistrer cette séance."));
-        return false;
-      }
-      const sessionTargets = sessionHorseIds.length > 0 ? sessionHorseIds : [targetHorse?.id ?? null];
-      rewardTarget = sessionTargets[0] ?? null;
-      // Une séance déjà faite décrit un fait passé : la répéter dans le futur
-      // n'a pas de sens, et le champ est masqué dans ce cas (cf. le JSX) —
-      // ignoré ici aussi, au cas où une valeur resterait d'avant la bascule.
-      const occurrenceDates = computeRecurrenceDates(form.date, form.completed ? NEVER_RECURRENCE : form.recurrence);
-      // Même garde-fou que pour les rendez-vous (cf. MAX_ENTRIES_PER_SUBMIT).
-      // La récurrence plafonne à 52 occurrences PAR cheval (cf.
-      // lib/recurrence.ts) : sans cette borne, 5 chevaux en vue « Tous »
-      // faisaient 260 séances en un seul appui — autant d'écritures locales et
-      // de push cloud simultanés, best-effort et sans reprise (cf.
-      // sessions/store.tsx). Le bouton est déjà désactivé au-delà, ceci n'est
-      // qu'une ceinture.
-      if (sessionTargets.length * occurrenceDates.length > MAX_ENTRIES_PER_SUBMIT) {
-        Alert.alert(
-          t("Trop de séances d'un coup"),
-          t("Une création est limitée à {MAX_ENTRIES_PER_SUBMIT} séances (chevaux × répétitions). Réduis la répétition ou le nombre de chevaux.", { MAX_ENTRIES_PER_SUBMIT: MAX_ENTRIES_PER_SUBMIT })
-        );
-        return false;
-      }
-      // Chevaux AFFICHÉS, et non cible par défaut : en vue « Tous » celle-ci
-      // est vide alors que la vue montre toute l'écurie (cf. targetsOutsideView).
-      hiddenNames = targetsOutsideView(sessionHorseIds, visibleHorseIds).map(
-        (id) => selectableHorses.find((h) => h.id === id)?.name ?? t("un autre cheval")
-      );
-      // Cavalier : celui choisi pour un cheval seul ; une demi-pension ou un
-      // cavalier qui planifie sans choisir planifie pour lui-même.
-      const rider =
-        sessionTargets.length === 1
-          ? riderColumns(form.riderUserId, form.riderOther ? form.riderName : "")
-          : { riderUserId: null, riderName: null };
-      if (!rider.riderUserId && !rider.riderName && !canAssignOthers && rights.me) rider.riderUserId = rights.me;
-      const assignsSomeoneElse = !!rider.riderUserId && rider.riderUserId !== rights.me;
-      if (rider.riderName || assignsSomeoneElse) {
-        track("session_assigned", { account: !!rider.riderUserId, count: occurrenceDates.length });
-      }
-      const created: string[] = [];
-      for (const sessionHorseId of sessionTargets) {
-        for (const date of occurrenceDates) {
-          created.push(
-            addSession({
-              ...rider,
-              horseId: sessionHorseId,
-              activityType: form.activityType,
-              customActivityLabel,
-              date,
-              time: form.time,
-              durationMinutes: durationFor(form),
-              intensity: form.intensity,
-              notes: form.notes,
-              completed: form.completed,
-            })
-          );
-        }
-      }
-      // Le cavalier est prévenu de la première séance seulement : une série
-      // répétée ne doit pas envoyer une notification par semaine d'un coup.
-      if (assignsSomeoneElse && created[0]) notifyPlanning("session", created[0], "assigned");
-    }
-    const createdCount = editingId ? 0 : sessionCreateCount;
-    markFormSaved();
-    setShowForm(false);
-    setEditingId(null);
-    setForm(emptyForm());
-    setShowSessionDetails(false);
-    // Une séance faite, une seule, visible ici : la récompense après saisie
-    // (cf. today/saveReward.ts) remplace le message.
-    const rewardHorseId = !editingId && createdCount === 1 && form.completed && hiddenNames.length === 0 ? rewardTarget : null;
-    if (rewardHorseId) {
-      celebrateSave("session", rewardHorseId);
-      return true;
-    }
-    // Confirmation en toast, en bas : le bandeau en haut de l'écran restait
-    // hors de vue quand on remplissait le formulaire plus bas.
-    toast.show(
-      editingId
-        ? t("Séance modifiée.")
-        : createdCount > 1
-          ? t("{createdCount} séances enregistrées.", { createdCount: createdCount })
-          : form.completed
-            ? t("Séance enregistrée comme faite.")
-            : t("Séance planifiée.")
-    );
-    // Une séance créée pour un cheval que la vue n'affiche pas semblerait
-    // perdue : on le dit (cf. hiddenTargetsMessage). L'alerte prime sur la
-    // confirmation discrète ci-dessus, elle demande un accusé de réception.
-    if (hiddenNames.length > 0) Alert.alert(t("Séance enregistrée"), hiddenTargetsMessage(hiddenNames));
-    return true;
-  }
-
   function handleDuplicate(session: TrainingSession) {
     const date = new Date(session.date);
     date.setDate(date.getDate() + 7);
@@ -938,60 +738,6 @@ function PlanningScreen() {
     });
   }
 
-  // Nombre de séances que la soumission va créer : occurrences × chevaux
-  // visés. Même calcul que handleSubmit, sinon le bouton mentirait.
-  const sessionOccurrenceCount =
-    form.recurrence.mode === "custom" && form.date ? computeRecurrenceDates(form.date, form.recurrence).length : 1;
-  const sessionHorseCount =
-    editingId || !shouldOfferHorseChoice(selectableHorses, defaultHorseIds)
-      ? 1
-      : Math.max(1, resolveTargetHorseIds(form.horseIds, selectableHorses, defaultHorseIds).length);
-  const sessionCreateCount = sessionOccurrenceCount * sessionHorseCount;
-  /** Ce que contiennent les détails repliés, résumé sur la ligne qui les
-   * déplie. Les replier ne doit pas rendre invisible ce qui sera enregistré :
-   * l'intensité est préremplie (« Modérée »), et une séance partirait avec
-   * cette valeur sans que rien à l'écran ne l'ait montrée. */
-  const sessionDetailsSummary = [
-    form.time.trim() ? form.time.trim() : t("sans heure"),
-    t("intensité {v}", { v: INTENSITY_META[form.intensity].label.toLowerCase() }),
-    form.notes.trim() ? t("avec note") : t("sans note"),
-    !editingId && !form.completed && form.recurrence.mode === "custom" ? t("répétée") : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  // Vue « Tous » sans aucune case cochée : rien n'est visé, le bouton reste
-  // désactivé (même règle que les formulaires rendez-vous/dépense).
-  const missingHorseChoice = !editingId && needsExplicitHorseChoice(form.horseIds, selectableHorses, defaultHorseIds);
-  // « Qui monte ? » (cf. planning/riders.ts) : seulement quand la séance vise
-  // un seul cheval — l'équipe dépend du cheval.
-  const riderHorseId: string | null = editingId
-    ? (horseSessions.find((s) => s.id === editingId)?.horseId ?? null)
-    : (() => {
-        const ids = shouldOfferHorseChoice(selectableHorses, defaultHorseIds)
-          ? resolveTargetHorseIds(form.horseIds, selectableHorses, defaultHorseIds)
-          : defaultHorseIds;
-        if (ids.length > 1) return null;
-        return ids[0] ?? targetHorse?.id ?? null;
-      })();
-  const riderTeam = useHorseTeam(riderHorseId);
-  const riderRole = rights.roleFor(riderHorseId);
-  const riderMembers = assignableRiders(riderRole, riderTeam, rights.me);
-  const canAssignOthers = rights.can(riderHorseId, "manage_sessions");
-  /** Séance déjà planifiée que cette saisie ferait doublonner (cf.
-   * findPlannedSessionToComplete pour la règle et ses garde-fous) — cherchée
-   * dans TOUTES les séances et pas seulement celles de la vue : la séance
-   * prévue existe indépendamment du filtre affiché. Jamais en édition. */
-  const plannedSessionToComplete = useMemo(() => {
-    if (editingId) return null;
-    const targetIds = shouldOfferHorseChoice(selectableHorses, defaultHorseIds)
-      ? resolveTargetHorseIds(form.horseIds, selectableHorses, defaultHorseIds)
-      : defaultHorseIds;
-    return findPlannedSessionToComplete(sessions, targetIds, form.date, form.completed);
-  }, [editingId, form.completed, form.date, form.horseIds, selectableHorses, defaultHorseIds, sessions]);
-  // Cf. handleSubmit : au-delà, la soumission refuse. Le bouton le dit avant,
-  // plutôt que de laisser l'utilisateur buter sur une alerte (même traitement
-  // que le formulaire de rendez-vous, cf. AppointmentForm `overLimit`).
-  const sessionOverLimit = !editingId && sessionCreateCount > MAX_ENTRIES_PER_SUBMIT;
 
   const anyFormOpen = showForm || showApptForm || showExpenseForm || showJournalForm;
   const formSheetTitle = showForm
@@ -1218,49 +964,7 @@ function PlanningScreen() {
         })}
       >
         {showForm ? (
-          <SessionFormCard
-            form={form}
-            setForm={setForm}
-            editing={!!editingId}
-            selectableHorses={selectableHorses}
-            defaultHorseIds={defaultHorseIds}
-            offerHorseChoice={shouldOfferHorseChoice(selectableHorses, defaultHorseIds)}
-            onCompletePlanned={
-              plannedSessionToComplete
-                ? () => {
-                    toggleCompleted(plannedSessionToComplete.id);
-                    setShowForm(false);
-                    setEditingId(null);
-                    setForm(emptyForm());
-                    setShowSessionDetails(false);
-                    toast.show(t("Séance planifiée marquée comme faite."));
-                  }
-                : null
-            }
-            showDetails={showSessionDetails}
-            onToggleDetails={() => setShowSessionDetails((v) => !v)}
-            detailsSummary={sessionDetailsSummary}
-            overLimit={sessionOverLimit}
-            createCount={sessionCreateCount}
-            missingHorseChoice={missingHorseChoice}
-            riders={
-              riderHorseId && riderMembers.length > 0
-                ? {
-                    members: riderMembers,
-                    me: rights.me,
-                    allowOther: canAssignOthers,
-                    prominent: riderTeam.length > 1,
-                  }
-                : null
-            }
-            onCancel={() => {
-              setShowForm(false);
-              setEditingId(null);
-              setForm(emptyForm());
-              setShowSessionDetails(false);
-            }}
-            onSubmit={handleSubmit}
-          />
+          <SessionFormCard {...sessionCardProps} />
         ) : showApptForm ? (
           <AppointmentForm
             show={showApptForm}
