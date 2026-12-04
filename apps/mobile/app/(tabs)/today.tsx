@@ -158,11 +158,23 @@ function TodayScreen() {
   }, [notifPermission]);
   const horse = selectedHorse;
 
-  // Une seule fois par montage, pas à chaque render (cf. audit perf du
-  // 2026-09-09) : "aujourd'hui" ne change de toute façon pas au sein d'une
-  // même session d'app, un `new Date()` frais à chaque render ne ferait que
-  // casser toute mémoïsation en aval sans rien apporter.
-  const today = useMemo(() => new Date(), []);
+  // Pas un `new Date()` à chaque render (cf. audit perf du 2026-09-09 : il
+  // casserait toute mémoïsation en aval), mais pas figé au montage non plus :
+  // une séance notée « aujourd'hui » après l'ouverture de l'Accueil tombait
+  // après ce « maintenant » et comptait comme à venir (« Bouger 0 jour »,
+  // badge non avancé, vu en recette le 2026-12-04). Rafraîchi quand les
+  // données changent et au retour au premier plan.
+  const [foregroundTick, setForegroundTick] = useState(0);
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") setForegroundTick((n) => n + 1);
+    });
+    return () => sub.remove();
+  }, []);
+  // Les dépendances ne sont pas lues : ce sont les moments où « maintenant »
+  // doit être relu.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const today = useMemo(() => new Date(), [sessions, appointments, journal, foregroundTick]);
 
   // Tirer pour rafraîchir : relit le serveur (rendez-vous ajoutés par la
   // demi-pension, modifications faites sur un autre appareil).
@@ -391,7 +403,7 @@ function TodayScreen() {
         // rouvrait pas le formulaire si Planning était déjà resté monté avec
         // ce paramètre depuis la visite précédente (cf. audit crash du
         // 2026-09-05, Bug 1).
-        router.push({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } });
+        router.push({ pathname: "/(tabs)/planning", params: { openForm: "session", done: "1", ts: String(Date.now()) } });
         return;
       case "soin":
         setApptForm((f) => withAppointmentType(f, "veto"));
