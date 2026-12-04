@@ -135,6 +135,9 @@ export type AnalyticsEvent =
   // « Planifier ma semaine » (notification du dimanche)
   | "week_plan_viewed"
   | "week_planned"
+  // Carnet de santé « à jour »
+  | "care_book_viewed"
+  | "care_book_action"
   | "memory_opened"
   | "memory_dismissed"
   | "todo_reordered"

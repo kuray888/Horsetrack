@@ -3011,4 +3011,13 @@ export const EN: Record<string, string> = {
   "1 jour actif cette semaine.": "1 active day this week.",
   "{n} jours actifs cette semaine.": "{n} active days this week.",
   "Prépare la suivante en un toucher.": "Plan the next one in one tap.",
+  // Carnet de santé « à jour » (1.4.0)
+  "Prévu le {date}": "Planned on {date}",
+  "À jour · prochain le {date}": "Up to date · next on {date}",
+  "Échéance du {date} à reprogrammer": "Due {date}, to reschedule",
+  "Dernier le {date}": "Last on {date}",
+  "Pas encore noté": "Not logged yet",
+  "Carnet de {name} à jour": "{name}'s health book is up to date",
+  "Carnet de santé de {name}": "{name}'s health book",
+  "Prévoir": "Plan",
 };

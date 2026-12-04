@@ -9,6 +9,7 @@ import { LivingHorseView } from "@/horses/components/LivingHorseCard";
 import { EmptyIllustration } from "@/components/EmptyIllustration";
 import { DraggableTodoList } from "@/todos/components/DraggableTodoList";
 import { WeekCard } from "@/today/components/WeekCard";
+import { CareBookCard } from "@/horses/components/CareBookCard";
 import { ActivityFeed } from "@/agenda/components/ActivityFeed";
 import { weekStampEntries } from "@/today/weekStamps";
 import type { Horse } from "@/horses/store";
@@ -47,6 +48,21 @@ export default function DevPreview() {
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         {/* « La semaine de … » (test A/B home_week_card) : rien, 2 besoins, les 3. */}
+        {/* Carnet de santé « à jour » : prévu, à jour, à reprogrammer, rien. */}
+        <CareBookCard
+          horseId="demo-care"
+          horseName="Floy"
+          now={now}
+          canAdd
+          onAdd={() => {}}
+          appointments={
+            [
+              { id: "c1", horseId: "demo-care", type: "marechal", date: new Date(now.getTime() + 5 * 86_400_000), nextDueDate: null },
+              { id: "c2", horseId: "demo-care", type: "vermifuge", date: new Date(now.getTime() - 120 * 86_400_000), nextDueDate: new Date(now.getTime() - 10 * 86_400_000) },
+              { id: "c3", horseId: "demo-care", type: "vaccination", date: new Date(now.getTime() - 60 * 86_400_000), nextDueDate: new Date(now.getTime() + 300 * 86_400_000) },
+            ] as unknown as Appointment[]
+          }
+        />
         {/* Tampon « Semaine complète » du Carnet de vie. */}
         <ActivityFeed entries={weekStampEntries([{ weekKey: "2026-11-23", target: 3 }], now)} emptyMessage="" />
         {weekDemo(now).map((d) => (

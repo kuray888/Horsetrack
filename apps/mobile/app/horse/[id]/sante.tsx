@@ -16,6 +16,8 @@ import { useHorses } from "@/horses/store";
 import { useHorseRights } from "@/horses/useHorseRights";
 import { useWeight } from "@/horses/weightStore";
 import { exportHealthRecord } from "@/horses/exportHealthRecord";
+import { CareBookCard } from "@/horses/components/CareBookCard";
+import type { CareStatusType } from "@/horses/careStatus";
 import { useSubscription } from "@/subscription/store";
 import { useAgenda, daysFromNow, type Appointment } from "@/agenda/store";
 import { APPT_META, HEALTH_APPT_TYPES, capitalize, daysUntilLabel } from "@/agenda/meta";
@@ -179,6 +181,12 @@ export default function HorseSanteScreen() {
     });
   }
 
+  /** Depuis le carnet « à jour » : le formulaire, type du soin prérempli. */
+  function startAddCare(type: CareStatusType) {
+    setApptForm((f) => withAppointmentType(f, type));
+    setShowApptForm(true);
+  }
+
   function startAddAppt() {
     // Pré-sélectionne un type de soin (cf. HEALTH_APPT_TYPES) plutôt que le
     // premier type de l'énumération complète (qui inclut concours/autre, hors
@@ -303,6 +311,20 @@ export default function HorseSanteScreen() {
         {/* Ce qui arrive d'abord, puis l'historique (cf. healthListLogic.ts),
             puis les antécédents et l'export : on vient surtout vérifier la
             prochaine échéance. Tout est masqué pendant la saisie. */}
+        {/* Carnet « à jour » : où en est chaque soin courant (1.4.0). */}
+        {!showApptForm ? (
+          <FadeInView delay={50}>
+            <CareBookCard
+              horseId={horse.id}
+              horseName={horse.name}
+              appointments={appointments}
+              now={today}
+              canAdd={rights.can(horse.id, "add_care")}
+              onAdd={startAddCare}
+            />
+          </FadeInView>
+        ) : null}
+
         {!showApptForm && history.length === 0 ? (
           <FadeInView delay={60}>
             <View className={`${CARD} items-center gap-3`}>
