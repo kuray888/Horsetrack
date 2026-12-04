@@ -1,4 +1,4 @@
-import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -12,14 +12,11 @@ import { ChipSelect } from "@/components/FormChips";
 import { HorseMultiSelect } from "@/horses/components/HorseMultiSelect";
 import { MAX_ENTRIES_PER_SUBMIT } from "@/horses/selectableHorses";
 import { OTHER_OPTION } from "@/onboarding/options";
-import { ACTIVITY_META } from "@/agenda/store";
-import { useSessions } from "@/sessions/store";
-import { activityChoices } from "@/planning/activityChoices";
-import { animateNextLayout } from "@/lib/motion";
+import { ActivityChoiceChips } from "@/agenda/components/ActivityChoiceChips";
 import type { SessionIntensity } from "@/sessions/store";
 import { INTENSITY_META } from "@/sessions/components/SessionCard";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { DURATION_OPTIONS, allowsFullDay, isFullDay, type SessionForm, type SessionTypeSelection } from "@/planning/sessionForm";
+import { DURATION_OPTIONS, allowsFullDay, isFullDay, type SessionForm } from "@/planning/sessionForm";
 import { RiderField } from "@/planning/components/RiderField";
 import type { TeamMember } from "@/planning/riders";
 import { t } from "@/i18n";
@@ -27,8 +24,6 @@ import { DateShortcuts } from "@/components/DateShortcuts";
 import { sessionDateChoices } from "@/agenda/formDefaults";
 
 const FULL_DAY = "full_day";
-/** Puce « Plus de types » : déplie les autres types, ne choisit rien. */
-const MORE = "__more";
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
@@ -78,16 +73,6 @@ export function SessionFormCard({
   onSubmit: () => void;
 }) {
   const colors = useThemeColors();
-  // Les types les plus notés d'abord, le reste à un toucher (cf.
-  // planning/activityChoices.ts) ; « Autre » choisi : tout est déplié.
-  const { sessions } = useSessions();
-  const choices = useMemo(
-    () => activityChoices({ sessions, selected: form.typeSelection === OTHER_OPTION ? null : form.typeSelection, now: new Date() }),
-    // Calculé à l'ouverture : la liste ne bouge pas sous le doigt pendant la saisie.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sessions]
-  );
-  const [moreTypes, setMoreTypes] = useState(form.typeSelection === OTHER_OPTION);
   return (
     <View className={`${CARD} gap-3`}>
       <Text className="text-subhead font-bold uppercase tracking-wide text-link">
@@ -110,34 +95,16 @@ export function SessionFormCard({
         </Field>
       ) : null}
       <Field label={t("Type de séance")}>
-        <ChipSelect
-          options={[
-            ...(moreTypes ? [...choices.shown, ...choices.hidden] : choices.shown).map((value) => ({
-              value: value as SessionTypeSelection | typeof MORE,
-              label: ACTIVITY_META[value].label,
-              icon: { name: ACTIVITY_META[value].icon, color: ACTIVITY_META[value].tint },
-            })),
-            moreTypes
-              ? { value: OTHER_OPTION, label: t("Autre"), icon: { name: "shape-outline" as const, color: colors.textMuted } }
-              : { value: MORE, label: t("Plus de types"), icon: { name: "dots-horizontal" as const, color: colors.textMuted } },
-          ]}
-          value={form.typeSelection}
-          onChange={(typeSelection) => {
-            if (typeSelection === MORE) {
-              animateNextLayout();
-              setMoreTypes(true);
-              return;
-            }
-            setForm((f) => ({
-              ...f,
-              typeSelection,
-              // Standard → Autre : garde activityType tel quel (fallback
-              // technique, cf. son commentaire sur TrainingSession).
-              // Autre → standard : le type choisi devient activityType et
-              // efface le texte personnalisé.
-              activityType: typeSelection === OTHER_OPTION ? f.activityType : typeSelection,
-              customActivityLabel: typeSelection === OTHER_OPTION ? f.customActivityLabel : "",
-            }));
+        <ActivityChoiceChips
+          value={form.typeSelection === OTHER_OPTION ? null : form.typeSelection}
+          // Autre → standard : le type choisi devient activityType et efface
+          // le texte personnalisé.
+          onPick={(type) => setForm((f) => ({ ...f, typeSelection: type, activityType: type, customActivityLabel: "" }))}
+          // Standard → Autre : garde activityType tel quel (fallback
+          // technique, cf. son commentaire sur TrainingSession).
+          other={{
+            selected: form.typeSelection === OTHER_OPTION,
+            onPick: () => setForm((f) => ({ ...f, typeSelection: OTHER_OPTION })),
           }}
         />
       </Field>

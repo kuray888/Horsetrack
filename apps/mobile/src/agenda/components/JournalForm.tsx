@@ -10,9 +10,9 @@ import { FormDetails } from "@/components/FormDetails";
 import { DatePickerField } from "@/components/DatePickerField";
 import { TimePickerField } from "@/components/TimePickerField";
 import { PrimaryButton } from "@/components/onboarding";
-import { ChipSelect, AddToggle } from "@/components/FormChips";
+import { AddToggle } from "@/components/FormChips";
 import { Locked } from "@/components/Locked";
-import { ACTIVITY_META, type ActivityType } from "@/agenda/store";
+import { ActivityChoiceChips } from "@/agenda/components/ActivityChoiceChips";
 import type { JournalFormValue } from "@/agenda/hooks/useJournalForm";
 import { animateNextLayout } from "@/lib/motion";
 import { t } from "@/i18n";
@@ -82,15 +82,7 @@ export function JournalForm({
       </Text>
       <HorseTargetNotice horseName={targetHorseName} />
       <Field label={t("Activité")}>
-        <ChipSelect
-          options={Object.entries(ACTIVITY_META).map(([value, meta]) => ({
-            value: value as ActivityType,
-            label: meta.label,
-            icon: { name: meta.icon, color: meta.tint },
-          }))}
-          value={form.activityType}
-          onChange={(activityType) => setForm((f) => ({ ...f, activityType }))}
-        />
+        <ActivityChoiceChips value={form.activityType} onPick={(activityType) => setForm((f) => ({ ...f, activityType }))} />
       </Field>
       <Field label={t("Ressenti")}>
         <MoodPicker value={form.mood} onChange={(mood) => setForm((f) => ({ ...f, mood }))} />
