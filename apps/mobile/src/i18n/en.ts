@@ -550,6 +550,7 @@ export const EN: Record<string, string> = {
   "Ce lien n'est plus valide — demande-en un nouveau.": "This link is no longer valid — request a new one.",
   "Ce lien n'est plus valide. Demande un nouveau lien depuis l'écran de connexion.": "This link is no longer valid. Request a new link from the sign-in screen.",
   "Ce mois": "This month",
+  "Le service de compte ne répond pas pour le moment. Réessaie dans quelques minutes.": "The account service isn't responding right now. Try again in a few minutes.",
   "Ce mois-ci": "This month",
   "Ce montant est…": "This amount is…",
   "Ce n'est pas ton adresse ? Ferme cet écran et déconnecte-toi.": "Not your address? Close this screen and sign out.",

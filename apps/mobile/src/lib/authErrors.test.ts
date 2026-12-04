@@ -82,3 +82,13 @@ describe("translateAuthError : connexion Apple interrompue", () => {
     expect(msg).toContain("Apple");
   });
 });
+
+describe("translateAuthError : panne du serveur d'authentification", () => {
+  it("ne montre jamais la réponse brute d'un 500 (envoi de l'e-mail de confirmation en échec)", () => {
+    const raw = '{"status":500,"statusText":"internal server error","redirected":false,"url":"https://x.supabase.co/auth/v1/signup"}';
+    const msg = translateAuthError(raw);
+    expect(msg).not.toContain("{");
+    expect(msg).not.toContain("supabase");
+    expect(translateAuthError("Error sending confirmation email")).toBe(msg);
+  });
+});

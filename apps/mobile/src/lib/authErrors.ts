@@ -85,6 +85,17 @@ export function translateAuthError(message: string): string {
   if (m.includes("token has expired") || m.includes("invalid or expired") || m.includes("token is invalid")) {
     return t("Ce lien n'est plus valide — demande-en un nouveau.");
   }
+  // Panne côté serveur (erreur 5xx, e-mail de confirmation qui ne part pas) :
+  // supabase-js renvoie alors la réponse HTTP sérialisée en JSON, qui
+  // s'affichait telle quelle dans l'alerte (vu en recette le 2026-12-04).
+  if (
+    m.includes("error sending") ||
+    m.includes("internal server error") ||
+    /"status"\s*:\s*5\d\d/.test(m) ||
+    m.trimStart().startsWith("{")
+  ) {
+    return t("Le service de compte ne répond pas pour le moment. Réessaie dans quelques minutes.");
+  }
 
   return message;
 }
