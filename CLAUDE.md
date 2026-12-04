@@ -266,6 +266,13 @@ ajouter une sans la placer dans ce tableau :
 
 - Une action fréquente se fait en 2 touchers au plus depuis l'Accueil
   (« + » partagé, `QuickAddSheet`).
+- Fluidité (1.4.0) : la séance s'ouvre par-dessus l'Accueil comme le soin
+  et le souvenir (`sessions/useSessionForm.ts`, même hook que le Planning) ;
+  un soin noté est daté d'aujourd'hui (`recordedCareForm`) ; types de séance
+  et de souvenir : les 4 plus notés + repos, le reste derrière « Plus de
+  types » (`ActivityChoiceChips`) ; le « + » trie chaque section selon
+  l'usage, par paliers de 3 choix, ordre figé pour le lancement
+  (`quickAddOrder.ts`), « Séance en direct » ne bouge jamais.
 - Une fonctionnalité vit là où on la cherche : ce qui concerne un cheval
   dans sa fiche (`HorseHub`), le quotidien sur l'Accueil, les réglages dans
   le Profil. Un même formulaire n'existe qu'une fois (réutiliser).
