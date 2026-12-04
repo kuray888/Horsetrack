@@ -2682,7 +2682,6 @@ export const EN: Record<string, string> = {
   "Le bilan de {month} de {horseName} est prêt": "{horseName}'s {month} summary is ready",
   "Séances, soins et pesées du mois, en un coup d'œil.": "The month's sessions, care and weigh-ins at a glance.",
   "Galop : +{pct} % par rapport au mois dernier": "Canter: +{pct}% vs last month",
-  "Galop : {pct} % par rapport au mois dernier": "Canter: {pct}% vs last month",
   "Vois tes kilomètres du mois, tes allures comparées et tes records": "See your monthly distance, gaits compared and records",
   "sorties": "rides",
   "sortie": "ride",
@@ -2990,4 +2989,7 @@ export const EN: Record<string, string> = {
   "Semaine complète": "Full week",
   "Bouger 1 jour, soigner, un moment à deux": "Moved 1 day, care, time together",
   "Bouger {n} jours, soigner, un moment à deux": "Moved {n} days, care, time together",
+  "demi-pension": "part-loaner",
+  "coach": "coach",
+  "groom": "groom",
 };

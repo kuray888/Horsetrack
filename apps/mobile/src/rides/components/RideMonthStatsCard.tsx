@@ -10,6 +10,7 @@ import { rideMonthStats, type RideLike } from "@/rides/monthStats";
 import { formatDistance } from "@/rides/rideMath";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
+import { canterComparison } from "@/rides/canterText";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 const MASK = "—";
@@ -37,12 +38,7 @@ export function RideMonthStatsCard({ current, source }: { current: RideLike; sou
   }, [source, premium]);
 
   const show = (v: string) => (premium ? v : MASK);
-  const canter =
-    stats.canterChangePct === null
-      ? null
-      : stats.canterChangePct >= 0
-        ? t("Galop : +{pct} % par rapport au mois dernier", { pct: stats.canterChangePct })
-        : t("Galop : {pct} % par rapport au mois dernier", { pct: stats.canterChangePct });
+  const canter = canterComparison(stats.canterChangePct);
 
   return (
     <Locked message={t("Vois tes kilomètres du mois, tes allures comparées et tes records")} placement="live_ride" feature={`ride_stats_${source}`}>

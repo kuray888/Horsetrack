@@ -35,7 +35,7 @@ export type CollaboratorStatus = "PENDING" | "ACCEPTED";
  * vocabulaire entre écrans indépendants (cf. audit du 2026-09-09 : les 4
  * copies avaient déjà divergé). */
 export const ROLE_LABEL: Record<CollaboratorRole, string> = {
-  DEMI_PENSION: "Demi-pension",
+  DEMI_PENSION: t("Demi-pension"),
   COACH: t("Coach / enseignant"),
   RIDER: t("Cavalière / cavalier"),
   GROOM: t("Groom / palefrenier"),
@@ -46,10 +46,10 @@ export const ROLE_LABEL: Record<CollaboratorRole, string> = {
 };
 
 export const ROLE_LABEL_SHORT: Record<CollaboratorRole, string> = {
-  DEMI_PENSION: "demi-pension",
-  COACH: "coach",
+  DEMI_PENSION: t("demi-pension"),
+  COACH: t("coach"),
   RIDER: t("cavalière/cavalier"),
-  GROOM: "groom",
+  GROOM: t("groom"),
   MANAGER: t("gérant·e"),
   VET: t("vétérinaire"),
   FARRIER: t("maréchal-ferrant"),
