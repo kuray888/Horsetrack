@@ -131,6 +131,16 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   interrupteurs : `SCAN_ENABLED=1` sur Vercel (éteint tant que la
   confidentialité et les étiquettes des stores ne citent pas les photos) et
   `SCAN_ENABLED` dans `lib/features.ts` (retire le bouton du build).
+- **Évolution en photos (1.4.0, fiche du cheval)** : les « photos du jour »
+  du journal, par mois, et une comparaison avant / maintenant
+  (`horses/photoTimeline.ts`, `app/horse/[id]/photos.tsx`). Voir ses photos
+  est gratuit ; en ajouter reste Premium (paywall `journal_photo`), via le
+  même formulaire de souvenir. Gratuit resserré : 90 jours comme le Carnet
+  de vie.
+- **Changer d'adresse e-mail (1.4.0, Profil > Compte)** :
+  `change-email-modal` ; mot de passe retapé, lien envoyé à la nouvelle
+  adresse, rien ne change avant son ouverture. L'API écrit toujours à
+  l'adresse de connexion (`getAuthEmail`), jamais à `public.users.email`.
 - **Rétrocompatibilité des droits (règle absolue)** : un abonné existant ne
   perd jamais une fonctionnalité. Les partages existants gardent leurs droits
   d'avant (`horse_collaborators.fullAccess`, rôle `LEGACY` dans rls.sql) ; les

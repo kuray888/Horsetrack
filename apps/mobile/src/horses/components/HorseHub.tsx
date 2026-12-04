@@ -332,6 +332,8 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
     streakWeeks: streakSummary({ horseId: horse.id, sessions, appointments, journal }).current,
     weightKg: horse.weightKg,
   });
+  // Évolution en photos : les photos du jour du journal de ce cheval.
+  const photoCount = journal.filter((e) => e.horseId === horse.id && !!e.photoUri).length;
   const weightValue = horse.weightKg
     ? t("{weightKg} kg{v}", { weightKg: horse.weightKg, v: weightTrend ? ` · ${weightTrend > 0 ? "+" : ""}${weightTrend} kg` : "" })
     : t("Aucune mesure");
@@ -641,6 +643,13 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             title={t("Progression")}
             value={t("Régularité, temps de travail, poids")}
             onPress={() => router.push(`/horse/${horse.id}/progression`)}
+          />
+          <HorseModuleRow
+            icon="image-multiple-outline"
+            iconColor={colors.accent}
+            title={t("Évolution en photos")}
+            value={photoCount > 0 ? t("{n} photos, avant et maintenant", { n: photoCount }) : t("Une photo par mois pour voir ses progrès")}
+            onPress={() => router.push(`/horse/${horse.id}/photos`)}
           />
           <HorseModuleRow
             icon="scale-bathroom"
