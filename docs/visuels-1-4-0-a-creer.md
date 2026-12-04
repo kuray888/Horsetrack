@@ -10,7 +10,27 @@
 - Je réduis ensuite en 192 × 192 px, comme les badges actuels (`apps/mobile/assets/badges`).
 - Vérifie la transparence avant de m'envoyer une image. Beaucoup de générateurs rendent un faux damier ou un fond blanc : il faut alors la détourer.
 
-## 1. Badges sans dessin aujourd'hui (priorité haute)
+## 0. Le cheval mascotte : ses 3 humeurs par robe (priorité 1)
+
+Depuis le 04/12, le cheval de l'utilisatrice est la mascotte de l'app : sur « La semaine de … », dans la récompense après saisie et sur la carte « Nouveau badge ». Il change de pose selon la semaine :
+
+| Humeur | Quand | Pose |
+|---|---|---|
+| `calme` | rien ou peu de fait cette semaine | couché, tranquille, l'œil doux (jamais triste) |
+| `content` | une partie de la semaine remplie | debout, oreilles en avant, l'air content |
+| `rayonnant` | semaine complète, nouveau badge | qui piaffe, tête haute, fier |
+
+**Le modèle existe déjà : le bai.** Ses 3 images sont dans `apps/mobile/assets/living/neo` (`calme_bai.jpg`, `content_bai.jpg`, `rayonnant_bai.jpg`). Il faut les **mêmes 3 poses pour les 12 autres robes** : bai brun, alezan, alezan crins lavés, gris, gris pommelé, noir, isabelle, palomino, pie, appaloosa, rouan. Ça fait **36 images**.
+
+Règles, différentes de celles des badges :
+- **Même style, même cadrage et même taille de cheval que les 3 images du bai** : copie-les dans ta demande comme référence.
+- Fond **bleu nuit uni**, comme celles du bai (pas de transparence ici : le dessin est rogné en rond).
+- Carré **640 × 640 px**, JPG.
+- Nom du fichier : `<humeur>_<robe>.jpg`, par exemple `content_alezan.jpg` ou `rayonnant_gris_pommele.jpg`.
+
+Commence par **une seule robe** (l'alezan, par exemple) : je la branche et tu valides sur le simulateur avant de lancer les 33 autres. Sans ces images, l'app garde la pose unique de la robe, qui sert pour les 3 humeurs : rien n'est bloquant.
+
+## 1. Badges sans dessin aujourd'hui (priorité 2)
 
 Ces badges existent déjà dans l'app, mais s'affichent avec une icône générique. Nom du fichier → sujet à dessiner :
 
