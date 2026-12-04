@@ -25,10 +25,16 @@ async function authed(path: string, init: RequestInit = {}): Promise<Response | 
   }
 }
 
+const UNAVAILABLE: ScanStatus = { available: false, consent: false, premium: false, scansLeft: 0, free: false };
+
+/** null = pas de réponse (hors ligne) ; un serveur qui répond une erreur
+ * (route absente d'une API pas encore déployée, panne) = indisponible : le
+ * message « il faut une connexion » serait faux (vu en recette le 04/12). */
 export async function getScanStatus(): Promise<ScanStatus | null> {
   const res = await authed("/status");
-  if (!res?.ok) return null;
-  return (await res.json().catch(() => null)) as ScanStatus | null;
+  if (!res) return null;
+  if (!res.ok) return UNAVAILABLE;
+  return ((await res.json().catch(() => null)) as ScanStatus | null) ?? UNAVAILABLE;
 }
 
 export async function sendScanConsent(granted: boolean): Promise<boolean> {
