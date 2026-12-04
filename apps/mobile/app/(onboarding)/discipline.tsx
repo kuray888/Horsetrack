@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { router } from "expo-router";
 import { OnboardingShell, SingleSelect } from "@/components/onboarding";
+import { useOnboardingSteps } from "@/onboarding/useOnboardingSteps";
 import { useOnboarding, type Discipline } from "@/onboarding/store";
-import { DISCIPLINES, TOTAL_STEPS } from "@/onboarding/options";
+import { DISCIPLINES } from "@/onboarding/options";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
 import { hapticSelection } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -15,6 +16,7 @@ const ADVANCE_DELAY_MS = 250;
 /** Discipline principale, en un toucher. Elle personnalise le coach, les
  * conseils du jour et la séance proposée juste après (cf. firstAction.ts). */
 export default function DisciplineStep() {
+  const steps = useOnboardingSteps();
   const { rider, setRider } = useOnboarding();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const guard = useAdvanceGuard();
@@ -41,7 +43,7 @@ export default function DisciplineStep() {
     <OnboardingShell
       stepId="discipline"
       step={1}
-      total={TOTAL_STEPS}
+      total={steps.total}
       overline={t("Toi")}
       title={t("Ta discipline principale ?")}
       subtitle={t("Celle que tu pratiques le plus souvent.")}

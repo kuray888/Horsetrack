@@ -1,9 +1,10 @@
 import { View } from "react-native";
 import { router } from "expo-router";
 import { OnboardingShell, OptionCard } from "@/components/onboarding";
+import { useOnboardingSteps } from "@/onboarding/useOnboardingSteps";
 import { useOnboarding } from "@/onboarding/store";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
-import { NEED_OPTIONS, STEP_AFTER_HORSE, TOTAL_STEPS } from "@/onboarding/options";
+import { NEED_OPTIONS } from "@/onboarding/options";
 import { toggleNeed } from "@/onboarding/needs";
 import { track } from "@/lib/analytics";
 import { hapticSelection } from "@/lib/haptics";
@@ -14,6 +15,7 @@ import { t } from "@/i18n";
  * bonne première action, compose l'écran de résultat et l'ordre des
  * bénéfices du paywall (cf. onboarding/needs.ts). Facultatif : « Passer ». */
 export default function NeedsStep() {
+  const steps = useOnboardingSteps();
   const { horses, needs, setNeeds } = useOnboarding();
   const primary = horses.find((h) => h.isPrimary) ?? horses[0];
   const name = primary?.name.trim() || t("ton cheval");
@@ -29,8 +31,8 @@ export default function NeedsStep() {
   return (
     <OnboardingShell
       stepId="needs"
-      step={STEP_AFTER_HORSE}
-      total={TOTAL_STEPS}
+      step={steps.needs}
+      total={steps.total}
       overline={t("Ton suivi")}
       title={t("Qu'est-ce que tu veux suivre pour {name} ?", { name })}
       titleAccent={name}

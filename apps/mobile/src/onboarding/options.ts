@@ -1,5 +1,4 @@
 import type { MaterialCommunityIcons } from "@expo/vector-icons";
-import { LIVING_HORSE_ENABLED } from "@/lib/features";
 import { colors } from "@/theme/colors";
 import type {
   RiderLevel,
@@ -15,19 +14,8 @@ import type {
 import type { OnboardingNeed } from "./needs";
 import { t } from "@/i18n";
 
-/** Nombre d'étapes affichant la barre de progression (welcome, résultat,
- * compte et paywall exclus) : discipline, cheval, besoins (1.4.0), première
- * action. Parcours
- * resserré le 2026-11-14 (1.3.0) : le niveau du cavalier et la liste des
- * chevaux ne sont plus demandés (le niveau se règle dans le Profil, les
- * chevaux suivants s'ajoutent depuis l'app) ; la fiche du cheval se limite au
- * nom et à la photo ; une première action (soin ou séance) fait vivre la
- * valeur avant le compte. */
-/** L'écran « la robe » n'existe qu'avec le cheval vivant (il le dessine). */
-export const TOTAL_STEPS = LIVING_HORSE_ENABLED ? 5 : 4;
-/** Numéro d'étape après le nom du cheval (robe facultative). */
-export const STEP_AFTER_HORSE = LIVING_HORSE_ENABLED ? 4 : 3;
-
+/** Numéros des étapes : cf. onboarding/steps.ts (dépend du test A/B
+ * `onboarding_rhythm` et du cheval vivant). */
 /** Identifiants stables des étapes d'onboarding, envoyés dans
  * `onboarding_step_viewed.step` (cf. lib/analytics.ts). Ne jamais en
  * renommer un : le tunnel PostHog s'appuie dessus. */
@@ -48,7 +36,9 @@ export type OnboardingStepId =
   /** Besoins cochés (soins, entraînement, concours, budget, équipe), 1.4.0. */
   | "needs"
   /** « Voici le suivi de … », résultat personnalisé avant le compte, 1.4.0. */
-  | "result";
+  | "result"
+  /** Rythme de la semaine du cheval (objectif « Bouger »), test A/B 1.4.0. */
+  | "horse_rhythm";
 
 /** Valeur sentinelle UI pour "option non listée" (race, type de blessure...) — jamais persistée telle quelle. */
 export const OTHER_OPTION = "__OTHER__";

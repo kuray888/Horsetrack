@@ -3,9 +3,9 @@ import { Text } from "@/components/AppText";
 import { Image } from "@/components/AppImage";
 import { router } from "expo-router";
 import { OnboardingShell } from "@/components/onboarding";
+import { useOnboardingSteps } from "@/onboarding/useOnboardingSteps";
 import { useOnboarding } from "@/onboarding/store";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
-import { TOTAL_STEPS } from "@/onboarding/options";
 import { ONBOARDING_COATS, onboardingCoatArt } from "@/onboarding/coats";
 import { neoArt } from "@/horses/livingArt";
 import { LivingHorseArt, type LivingHorseArtHandle } from "@/horses/components/LivingHorseArt";
@@ -22,6 +22,7 @@ const ART_HEIGHT = 168;
  * Facultative : « Je ne sais pas » garde le bai, modifiable depuis la fiche.
  */
 export default function HorseCoat() {
+  const steps = useOnboardingSteps();
   const { editingHorse, updateEditingHorse } = useOnboarding();
   const guard = useAdvanceGuard();
   const artRef = useRef<LivingHorseArtHandle>(null);
@@ -33,14 +34,14 @@ export default function HorseCoat() {
     if (!guard.tryAdvance()) return;
     if (skipped) updateEditingHorse({ coat: null });
     track("living_horse_coat_set", { coat: skipped ? "skipped" : onboardingCoatArt(coat), onboarding: true });
-    router.push("/(onboarding)/needs");
+    router.push(steps.withRhythm ? "/(onboarding)/horse-rhythm" : "/(onboarding)/needs");
   }
 
   return (
     <OnboardingShell
       stepId="horse_coat"
-      step={3}
-      total={TOTAL_STEPS}
+      step={steps.coat ?? 3}
+      total={steps.total}
       overline={t("Ton cheval")}
       title={t("Quelle est la robe de {name} ?", { name })}
       titleAccent={name}

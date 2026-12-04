@@ -3071,4 +3071,7 @@ export const EN: Record<string, string> = {
   "Rosette d'argent": "Silver rosette",
   "Rosette d'or": "Gold rosette",
   "Belle régularité : {n} séances de {label} cette semaine.": "Nice consistency: {n} {label} sessions this week.",
+  "Sa semaine": "Their week",
+  "À quel rythme bouge {name} ?": "How often does {name} move?",
+  "C'est son objectif de la semaine. Un jour de repos compte aussi.": "It's their weekly goal. A rest day counts too.",
 };

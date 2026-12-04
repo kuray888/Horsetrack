@@ -225,6 +225,10 @@ ajouter une sans la placer dans ce tableau :
 - On mesure avant de couper : chaque écran d'onboarding envoie
   `onboarding_step_viewed` avec un `stepId` stable (`OnboardingStepId`,
   `onboarding/options.ts`) — ne jamais renommer un identifiant existant.
+- Onboarding 1.4.0 : test A/B `onboarding_rhythm` (allumé, 50/50) — écran
+  « À quel rythme bouge … ? » après le nom du cheval (charge de travail =
+  objectif « Bouger »). Numéros d'étapes dans `onboarding/steps.ts`
+  (`useOnboardingSteps`), jamais en dur.
 - Premier lancement = premier succès : après l'onboarding, l'Accueil montre
   le cheval créé et une action immédiate (première séance, premier rappel).
 - Rétention J1/J7/J30 : calculée sur `app_opened` dans PostHog ; les rappels

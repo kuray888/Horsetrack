@@ -59,6 +59,13 @@ export const EXPERIMENTS = {
    * déjà autorisées. Témoin : aucune. À juger sur la rétention J7/J30
    * (app_opened) et le défi du mois atteint, par variante. */
   near_goal_nudge: { variants: ["control", "nudge"], enabled: true },
+
+  /** Onboarding (1.4.0) : un écran « À quel rythme bouge {cheval} ? » juste
+   * après son nom, un toucher (charge de travail du cheval = objectif
+   * « Bouger » de « La semaine de … »). Effet IKEA : un peu plus
+   * d'investissement, sans friction (« Passer »). Témoin : le parcours
+   * actuel. À juger sur onboarding_completed et la rétention J7/J30. */
+  onboarding_rhythm: { variants: ["control", "rhythm"], enabled: true },
 } as const satisfies Record<string, ExperimentDef>;
 
 export type ExperimentKey = keyof typeof EXPERIMENTS;

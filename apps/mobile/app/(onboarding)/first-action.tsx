@@ -8,9 +8,9 @@ import { OnboardingShell } from "@/components/onboarding";
 import { FadeInView } from "@/components/FadeInView";
 import { usePressScale } from "@/hooks/usePressScale";
 import { useThemeColors } from "@/theme/ThemeProvider";
+import { useOnboardingSteps } from "@/onboarding/useOnboardingSteps";
 import { useOnboarding } from "@/onboarding/store";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
-import { TOTAL_STEPS, STEP_AFTER_HORSE } from "@/onboarding/options";
 import { firstActionKindFor } from "@/onboarding/needs";
 import {
   CARE_DATE_PRESETS,
@@ -165,6 +165,7 @@ function CustomDate({ value, onChange, label }: { value: Date | null; onChange: 
  * facultative : « Plus tard » mène au même écran, sans rien noter.
  */
 export default function FirstAction() {
+  const steps = useOnboardingSteps();
   const { rider, horses, firstAction, setFirstAction, needs } = useOnboarding();
   const primary = horses.find((h) => h.isPrimary) ?? horses[0];
   const name = primary?.name.trim() || t("ton cheval");
@@ -228,8 +229,8 @@ export default function FirstAction() {
   return (
     <OnboardingShell
       stepId="first_action"
-      step={STEP_AFTER_HORSE + 1}
-      total={TOTAL_STEPS}
+      step={steps.firstAction}
+      total={steps.total}
       overline={t("Première action")}
       title={t("Que veux-tu noter pour {name} ?", { name })}
       titleAccent={name}

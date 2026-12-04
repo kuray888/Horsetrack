@@ -6,9 +6,9 @@ import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { OnboardingShell } from "@/components/onboarding";
 import { Field } from "@/components/Field";
+import { useOnboardingSteps } from "@/onboarding/useOnboardingSteps";
 import { useOnboarding } from "@/onboarding/store";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
-import { TOTAL_STEPS } from "@/onboarding/options";
 import { chooseAndPersistImage } from "@/lib/imagePicker";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { t } from "@/i18n";
@@ -21,6 +21,7 @@ const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-
  * paywall. La robe vient juste après (cf. horse-coat.tsx) ; race, âge, taille
  * et poids se complètent depuis sa fiche. */
 export default function HorseBasics() {
+  const steps = useOnboardingSteps();
   const colors = useThemeColors();
   const { editingHorse, updateEditingHorse } = useOnboarding();
   const canContinue = editingHorse.name.trim().length > 0;
@@ -33,14 +34,14 @@ export default function HorseBasics() {
 
   function next() {
     // Touche « Suivant » du clavier ET bouton : une seule ouverture.
-    if (canContinue && guard.tryAdvance()) router.push(LIVING_HORSE_ENABLED ? "/(onboarding)/horse-coat" : "/(onboarding)/needs");
+    if (canContinue && guard.tryAdvance()) router.push(LIVING_HORSE_ENABLED ? "/(onboarding)/horse-coat" : steps.withRhythm ? "/(onboarding)/horse-rhythm" : "/(onboarding)/needs");
   }
 
   return (
     <OnboardingShell
       stepId="horse_basics"
       step={2}
-      total={TOTAL_STEPS}
+      total={steps.total}
       overline={t("Ton cheval")}
       title={t("Comment s'appelle ton cheval ?")}
       subtitle={t("Le reste de sa fiche se complète quand tu veux.")}
