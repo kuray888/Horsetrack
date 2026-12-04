@@ -457,7 +457,7 @@ export const EN: Record<string, string> = {
   "Autorise la position « pendant l'utilisation » pour suivre ton parcours, ou démarre sans GPS.": "Allow location “While using the app” to track your route, or start without GPS.",
   "Autre": "Other",
   "Évolution en photos": "Photo progress",
-  "photos": "progress",
+  "photoEvolutionAccent|photos": "progress",
   "{name}, mois après mois": "{name}, month after month",
   "Avant": "Before",
   "Maintenant": "Now",

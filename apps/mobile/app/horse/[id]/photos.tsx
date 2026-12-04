@@ -28,7 +28,7 @@ import { hapticSelection } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { LOCALE, t } from "@/i18n";
+import { LOCALE, t, tc } from "@/i18n";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -97,7 +97,7 @@ export default function HorsePhotosScreen() {
       <FadeInView>
         <SubScreenHeader
           title={t("Évolution en photos")}
-          titleAccent={t("photos")}
+          titleAccent={tc("photoEvolutionAccent", "photos")}
           subtitle={t("{name}, mois après mois", { name })}
         />
       </FadeInView>
