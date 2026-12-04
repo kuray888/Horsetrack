@@ -21,4 +21,4 @@
 
 1. Valider ou corriger ce texte. Je l'intègre ensuite dans `/confidentialite` (FR et EN).
 2. App Store Connect, section *Confidentialité de l'app* : déclarer **Photos ou vidéos** (fonctionnalité de l'app, non liée au suivi publicitaire, non associée à l'identité si tu le confirmes). Sur Google Play (*Sécurité des données*), faire la même déclaration : photos traitées de façon éphémère.
-3. Variable Vercel : le scan utilise le même interrupteur (`COACH_ENABLED=1`) et le même plafond mensuel (`COACH_MONTHLY_BUDGET_USD`) que le coach.
+3. Variable Vercel : le scan a son propre interrupteur, `SCAN_ENABLED=1`, éteint par défaut. Ne l'allumer qu'une fois ce texte publié et les étiquettes des stores à jour. Il partage le plafond mensuel du coach (`COACH_MONTHLY_BUDGET_USD`).
