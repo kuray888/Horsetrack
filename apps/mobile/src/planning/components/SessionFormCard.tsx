@@ -265,7 +265,9 @@ export function SessionFormCard({
                 : createCount > 1
                   ? t("Ajouter (×{createCount})", { createCount: createCount })
                   : form.completed
-                    ? t("Enregistrer la séance")
+                    ? // Demi-largeur : « Enregistrer la séance » passait sur
+                      // deux lignes, coupées (le titre dit déjà « séance faite »).
+                      t("Enregistrer")
                     : t("Planifier")
             }
             disabled={!form.date || overLimit || missingHorseChoice}

@@ -46,7 +46,7 @@ import {
 } from "@/sessions/stats";
 import { AddToggle } from "@/components/FormChips";
 import { addMonths, dayHeaderLabel, groupByDay, startOfMonth } from "@/planning/calendar";
-import { durationFor, emptyForm, formFromSession, nextFormFrom, type SessionForm } from "@/planning/sessionForm";
+import { durationFor, emptyForm, formFromSession, nextFormFrom, requestedSessionForm, type SessionForm } from "@/planning/sessionForm";
 import { MonthGrid } from "@/planning/components/MonthGrid";
 import { SessionFormCard } from "@/planning/components/SessionFormCard";
 import { assignableRiders, riderColumns } from "@/planning/riders";
@@ -236,10 +236,13 @@ function PlanningScreen() {
     horse: focusHorseParam,
     from: nextFromParam,
     date: nextDateParam,
+    done: doneParam,
   } = useLocalSearchParams<{
     filter?: string;
     openForm?: string;
     ts?: string;
+    /** "1" : séance déjà faite (cf. requestedSessionForm). */
+    done?: string;
     /** Événement à montrer (`session-<id>` ou `appt-<id>`, cf. unifiedEvents) :
      * toucher une ligne de l'Accueil ou un résultat de recherche ouvre CET
      * événement, déplié, au lieu de la liste entière. */
@@ -310,7 +313,7 @@ function PlanningScreen() {
         if (from.horseId) setFilterHorseId(from.horseId);
         openCreateForm(next.date ?? undefined, next);
       } else {
-        openCreateForm();
+        openCreateForm(undefined, requestedSessionForm(doneParam));
       }
     } else if (requested) {
       setFilterHorseId(selectedHorse?.id ?? null);

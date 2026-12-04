@@ -92,6 +92,15 @@ export function emptyForm(): SessionForm {
   };
 }
 
+/**
+ * Formulaire demandé par `?openForm=session&done=1` : « Séance · Déjà
+ * montée » du « + » et « Noter » de Bouger (« La semaine de … ») notent une
+ * séance FAITE ; sans `done`, une séance à planifier (comportement d'avant).
+ */
+export function requestedSessionForm(done: string | undefined): SessionForm | undefined {
+  return done === "1" ? { ...emptyForm(), completed: true } : undefined;
+}
+
 export function formFromSession(session: TrainingSession): SessionForm {
   return {
     activityType: session.activityType,

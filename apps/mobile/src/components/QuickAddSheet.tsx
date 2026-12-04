@@ -303,5 +303,6 @@ export function openQuickAddFromTab(option: QuickAddOption): void {
     return;
   }
   const form = openFormForQuickAdd(option);
-  if (form) router.push({ pathname: "/(tabs)/planning", params: { openForm: form, ts: String(Date.now()) } });
+  // « Séance · Déjà montée » : une séance faite (cf. requestedSessionForm).
+  if (form) router.push({ pathname: "/(tabs)/planning", params: { openForm: form, ...(option === "seance" ? { done: "1" } : {}), ts: String(Date.now()) } });
 }

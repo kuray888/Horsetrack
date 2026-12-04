@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { OTHER_OPTION } from "@/onboarding/options";
-import { allowsFullDay, durationFor, emptyForm, formFromSession, nextFormFrom } from "@/planning/sessionForm";
+import { allowsFullDay, durationFor, emptyForm, formFromSession, nextFormFrom, requestedSessionForm } from "@/planning/sessionForm";
 import type { TrainingSession } from "@/sessions/store";
 
 describe("durationFor", () => {
@@ -67,5 +67,13 @@ describe("nextFormFrom", () => {
 
   it("une date illisible donne aujourd'hui, jamais la date de la séance faite", () => {
     expect(nextFormFrom(done, "n'importe quoi").date?.getTime()).not.toBe(done.date.getTime());
+  });
+});
+
+describe("formulaire demandé depuis l'Accueil", () => {
+  it("« Déjà montée » et « Noter » de Bouger ouvrent une séance faite, le reste une séance à planifier", () => {
+    expect(requestedSessionForm("1")?.completed).toBe(true);
+    expect(requestedSessionForm(undefined)).toBeUndefined();
+    expect(requestedSessionForm("0")).toBeUndefined();
   });
 });
