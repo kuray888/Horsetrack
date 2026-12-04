@@ -72,3 +72,28 @@ export function repeatLastWeek({ horseId, sessions, now }: { horseId: string; se
       ];
     });
 }
+
+/**
+ * Pourquoi `repeatLastWeek` ne propose rien, pour le dire juste : semaine
+ * passée sans séance à reprendre (compte neuf) ; tout déjà repris ; ou
+ * seulement des jours déjà passés (planifier un vendredi).
+ */
+export function emptyPlanReason({
+  horseId,
+  sessions,
+  now,
+}: {
+  horseId: string;
+  sessions: readonly RepeatableSession[];
+  now: Date;
+}): "nothing" | "planned" | "past" {
+  const target = targetWeekStart(now);
+  const source = new Date(target.getFullYear(), target.getMonth(), target.getDate() - 7);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const last = sessions.filter(
+    (s) => s.horseId === horseId && !s.cancelledAt && s.date >= source && s.date < target && s.activityType !== "repos" && !s.slotId
+  );
+  if (last.length === 0) return "nothing";
+  const stillAhead = last.some((s) => new Date(s.date.getFullYear(), s.date.getMonth(), s.date.getDate() + 7) >= today);
+  return stillAhead ? "planned" : "past";
+}

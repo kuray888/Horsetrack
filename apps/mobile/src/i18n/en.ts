@@ -3002,6 +3002,7 @@ export const EN: Record<string, string> = {
   "Seuls le propriétaire et l'équipe autorisée peuvent planifier les séances de ce cheval.": "Only the owner and allowed team members can plan this horse's sessions.",
   "Comme la semaine passée": "Like last week",
   "Tout est déjà prévu comme la semaine passée.": "Everything from last week is already planned.",
+  "Plus rien à reprendre de la semaine passée pour les jours qui restent.": "Nothing left to repeat from last week for the days ahead.",
   "Rien à reprendre de la semaine passée.": "Nothing to repeat from last week.",
   "Déjà prévu": "Already planned",
   "Planifier 1 séance": "Plan 1 session",

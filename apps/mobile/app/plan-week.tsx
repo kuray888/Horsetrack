@@ -17,7 +17,7 @@ import { useHorses } from "@/horses/store";
 import { useHorseRights } from "@/horses/useHorseRights";
 import { useSessions, type TrainingSession } from "@/sessions/store";
 import { ACTIVITY_META } from "@/agenda/store";
-import { repeatLastWeek, targetWeekStart, type WeekProposal } from "@/planning/repeatWeek";
+import { emptyPlanReason, repeatLastWeek, targetWeekStart, type WeekProposal } from "@/planning/repeatWeek";
 import { formatDuration } from "@/lib/dateFormat";
 import { hapticSelection, hapticSuccess } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
@@ -110,6 +110,7 @@ export function PlanWeekView({
   const end = useMemo(() => new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7), [start]);
 
   const proposals = useMemo(() => repeatLastWeek({ horseId: horse.id, sessions, now }), [horse.id, sessions, now]);
+  const emptyReason = useMemo(() => emptyPlanReason({ horseId: horse.id, sessions, now }), [horse.id, sessions, now]);
   const planned = useMemo(
     () =>
       sessions
@@ -168,7 +169,11 @@ export function PlanWeekView({
           <View className={`${CARD} items-center`}>
             <IconChip name="calendar-week" color={cat.planning} size={44} />
             <Text className="text-center text-subhead text-text">
-              {planned.length > 0 ? t("Tout est déjà prévu comme la semaine passée.") : t("Rien à reprendre de la semaine passée.")}
+              {emptyReason === "planned"
+                ? t("Tout est déjà prévu comme la semaine passée.")
+                : emptyReason === "past"
+                  ? t("Plus rien à reprendre de la semaine passée pour les jours qui restent.")
+                  : t("Rien à reprendre de la semaine passée.")}
             </Text>
             <EmptyStateButton label={t("Planifier une séance")} onPress={onAddOne} />
           </View>

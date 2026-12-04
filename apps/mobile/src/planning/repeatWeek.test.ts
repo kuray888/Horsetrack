@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { repeatLastWeek, targetWeekStart, type RepeatableSession } from "./repeatWeek";
+import { emptyPlanReason, repeatLastWeek, targetWeekStart, type RepeatableSession } from "./repeatWeek";
 
 const H = "h1";
 const s = (id: string, date: Date, patch: Partial<RepeatableSession> = {}): RepeatableSession => ({
@@ -72,5 +72,18 @@ describe("reprendre la semaine passée", () => {
       now: new Date(2026, 11, 3, 9),
     });
     expect(r.map((p) => p.date.getDate())).toEqual([3, 5]);
+  });
+});
+
+describe("rien à proposer : pourquoi", () => {
+  it("semaine passée vide (compte neuf) : rien à reprendre, jamais « tout est déjà prévu »", () => {
+    expect(emptyPlanReason({ horseId: H, sessions: [s("x", new Date(2026, 11, 4))], now: new Date(2026, 11, 4, 17) })).toBe("nothing");
+  });
+  it("séances de la semaine passée déjà reprises : tout est prévu", () => {
+    const sessions = [s("a", new Date(2026, 11, 1)), s("a2", new Date(2026, 11, 8))];
+    expect(emptyPlanReason({ horseId: H, sessions, now: SUNDAY })).toBe("planned");
+  });
+  it("leurs jours sont passés (vendredi, séances du lundi) : plus rien pour les jours qui restent", () => {
+    expect(emptyPlanReason({ horseId: H, sessions: [s("a", new Date(2026, 10, 23))], now: new Date(2026, 11, 4, 17) })).toBe("past");
   });
 });
