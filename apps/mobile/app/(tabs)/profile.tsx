@@ -763,6 +763,8 @@ function ProfileScreen() {
       {/* Compte */}
       <FadeInView delay={540}>
         <View className={CARD}>
+          <LinkRow icon="email-edit-outline" label={tr("Changer d'adresse e-mail")} onPress={() => router.push("/change-email-modal")} />
+          <View className="border-t border-border" />
           <LinkRow icon="lock-reset" label={tr("Changer le mot de passe")} onPress={() => router.push("/change-password-modal")} />
           <View className="border-t border-border" />
           <LinkRow icon="logout" label={tr("Se déconnecter")} chevron={false} onPress={() => void confirmSignOut()} />
@@ -1068,7 +1070,7 @@ function ProfileScreen() {
                 { id: "reglages", icon: "bell-outline", label: tr("Réglages"), sub: tr("Notifications, verrouillage, langue"), value: "" },
                 { id: "donnees", icon: "database-outline", label: tr("Mes données"), sub: tr("Contacts, export Excel"), value: "" },
                 { id: "aide", icon: "lifebuoy", label: tr("Aide et mentions légales"), sub: tr("Support, achats, conditions"), value: "" },
-                { id: "compte", icon: "account-cog-outline", label: tr("Compte"), sub: tr("Mot de passe, déconnexion"), value: "" },
+                { id: "compte", icon: "account-cog-outline", label: tr("Compte"), sub: tr("Adresse e-mail, mot de passe, déconnexion"), value: "" },
               ] as const
             ).map((row, i) => (
               <View key={row.id}>

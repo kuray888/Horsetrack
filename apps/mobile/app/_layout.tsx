@@ -275,6 +275,7 @@ function AppStack() {
       <Stack.Screen name="pro" options={{ presentation: "modal" }} />
       <Stack.Screen name="ecurie" options={{ presentation: "modal" }} />
       <Stack.Screen name="change-password-modal" options={{ presentation: "modal" }} />
+      <Stack.Screen name="change-email-modal" options={{ presentation: "modal" }} />
       <Stack.Screen name="reset-password" />
       <Stack.Screen name="auth-callback" options={{ animation: "none" }} />
     </Stack>

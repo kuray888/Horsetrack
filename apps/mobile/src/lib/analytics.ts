@@ -222,6 +222,11 @@ export type AnalyticsEvent =
   | "horse_progress_viewed"
   // Carnet de vie : l'historique d'un cheval en frise (1.4.0).
   | "life_book_viewed"
+  // Évolution en photos d'un cheval (1.4.0).
+  | "photo_evolution_viewed"
+  | "photo_evolution_compared"
+  // Profil > Compte > Changer d'adresse e-mail (1.4.0) : lien envoyé.
+  | "email_change_requested"
   | "referral_nudge_viewed"
   | "referral_nudge_opened"
   | "referral_nudge_dismissed"
