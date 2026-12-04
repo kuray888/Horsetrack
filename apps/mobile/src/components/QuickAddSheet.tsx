@@ -19,6 +19,8 @@ import { formatDuration } from "@/lib/dateFormat";
 import { celebrateSave } from "@/today/saveRewardStore";
 import { track } from "@/lib/analytics";
 import { prefersReducedMotion } from "@/lib/motion";
+import { orderByUsage } from "@/components/quickAddOrder";
+import { recordQuickAddPick, useQuickAddUsage } from "@/components/quickAddUsageStore";
 
 export type QuickAddOption = "cheval" | "direct" | "seance" | "soin" | "rendezvous" | "concours" | "depense" | "journal" | "tache" | "scan";
 
@@ -70,8 +72,11 @@ export function QuickAddSheet({
   const role = roleOf(selectedHorse?.sharedRole, selectedHorse?.sharedFullAccess);
   const allowed = (list: Option[]) => list.filter((opt) => quickAddAllowed(role, opt.value));
   const live = allowed([LIVE])[0];
-  const record = allowed(RECORD);
-  const plan = allowed(PLAN);
+  // Ce qu'on choisit le plus passe devant, dans chaque section (cf.
+  // quickAddOrder.ts : nette avance seulement, ordre figé pour le lancement).
+  const usage = useQuickAddUsage();
+  const record = orderByUsage(allowed(RECORD), usage, (o) => o.value);
+  const plan = orderByUsage(allowed(PLAN), usage, (o) => o.value);
   const horse = withHorse ? allowed([HORSE_OPTION])[0] : undefined;
   const { scheme } = useTheme();
   const cat = categoryColorsFor(scheme);
@@ -107,11 +112,13 @@ export function QuickAddSheet({
       completed: true,
     });
     track("session_quick_logged", { activity: usual.activityType });
+    recordQuickAddPick("seance");
     onClose();
     celebrateSave("session", selectedHorse.id);
   }
   const pick = (value: QuickAddOption) => {
     hapticSelection();
+    recordQuickAddPick(value);
     onSelect(value);
   };
   // Fond en fondu, feuille qui glisse : avec animationType="slide", le voile
