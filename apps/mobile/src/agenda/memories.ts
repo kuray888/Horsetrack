@@ -1,5 +1,5 @@
 /**
- * Souvenirs sur l'Accueil (cheval vivant, 1.5.0) : « Il y a un an, … » —
+ * Souvenirs sur l'Accueil : « Il y a un an, … » —
  * le rituel des photos de l'iPhone, avec les souvenirs du journal. Logique
  * pure, testée (memories.test.ts).
  *

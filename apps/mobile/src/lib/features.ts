@@ -13,8 +13,7 @@ export const PRO_ENABLED = false;
 /**
  * Cheval vivant (cf. horses/livingHorse.ts) : ÉTEINT (décision du 2026-12-02 :
  * pas assez abouti pour sortir, la refonte part sans lui). Éteint aussi les
- * bravos, les souvenirs, l'écran « Le coin de … » et l'écran « la robe » de
- * l'onboarding. En développement, `EXPO_PUBLIC_DEV_LIVING_HORSE=1` l'affiche.
+ * bravos, l'écran « Le coin de … » et l'écran « la robe » de l'onboarding. En développement, `EXPO_PUBLIC_DEV_LIVING_HORSE=1` l'affiche.
  */
 export const LIVING_HORSE_ENABLED: boolean =
   false || (typeof __DEV__ !== "undefined" && __DEV__ && process.env.EXPO_PUBLIC_DEV_LIVING_HORSE === "1");
@@ -25,5 +24,5 @@ export const LIVING_HORSE_ENABLED: boolean =
 export const TEAM_BRAVO_ENABLED = LIVING_HORSE_ENABLED;
 
 /** Souvenirs « Il y a un an… » sur l'Accueil (cf. agenda/memories.ts) :
- * allumés avec le cheval vivant. */
-export const MEMORIES_ENABLED = LIVING_HORSE_ENABLED;
+ * allumés seuls en 1.4.0, indépendamment du cheval vivant. */
+export const MEMORIES_ENABLED = true;

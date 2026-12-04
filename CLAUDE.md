@@ -174,11 +174,11 @@ ajouter une sans la placer dans ce tableau :
   série, ni badges, ni stats), aucune notification. Fer porte-bonheur : dit
   sur la carte quand il tient la série (`jokerHolding`), jamais de « série
   perdue ».
-- Souvenirs « Il y a un an… » (`agenda/memories.ts`, `MemoryCard`, même
-  interrupteur) : carte de l'Accueil (créneau `memory`), 1 à 5 ans jour pour
+- Souvenirs « Il y a un an… » (`agenda/memories.ts`, `MemoryCard`, leur
+  propre interrupteur `MEMORIES_ENABLED`, allumé en 1.4.0) : carte de l'Accueil (créneau `memory`), 1 à 5 ans jour pour
   jour, ou un mois avec photo ; 3 jours par souvenir, plus jamais une fois
   fermé ; respecte l'historique du gratuit resserré ; aucune notification.
-- Bravo (`community/bravo.ts`, même interrupteur) : applaudissement du fil
+- Bravo (`community/bravo.ts`, interrupteur du cheval vivant) : applaudissement du fil
   sur une séance ou un souvenir d'un cheval partagé ; le dernier reçu
   (7 jours) s'affiche une fois sur la carte du cheval, aucune notification.
 - Planifier la prochaine (`sessions/nextSession.ts`) : dans le bandeau de la
