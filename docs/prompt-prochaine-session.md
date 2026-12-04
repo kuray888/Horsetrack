@@ -1,50 +1,39 @@
 # Prompt de la prochaine session (à coller tel quel)
 
-Projet Horsetrack (monorepo ~/Developer/Horsetrack-reconcile : apps/mobile Expo, apps/api Next.js, apps/web site vitrine, packages/db Prisma/Supabase). Objectif de la session : **finir la 1.3.0 complète, prête à soumettre**, sur la branche `release/1.3.0`. Lis d'abord CLAUDE.md, docs/checklist-avant-soumission.md, docs/etat-des-lieux-2026-11-11.md, docs/audit-final-2026-11.md, docs/audit-premium-2026-11-11.md, les cahiers docs/seance-gps-relue.md, docs/meteo-repensee.md, docs/progression-cheval.md, docs/annuaire-professionnels.md, puis la mémoire du projet et `git log --oneline main..release/1.3.0`.
+Projet Horsetrack (monorepo ~/Developer/Horsetrack-reconcile : apps/mobile Expo, apps/api Next.js, apps/web site vitrine, packages/db Prisma/Supabase). Objectif de la session : **préparer la 1.4.0, centrée sur la rétention**. Lis d'abord CLAUDE.md, la mémoire du projet (MEMORY.md et les fichiers liés : refonte-indigo-lin, cheval-vivant-direction-neo, wrapped-et-cheval-vivant, paywall-v2-1-3-2), docs/plan-retention-revenus-2027.md, Design/prompt-ecran-bilan-semaine.md, puis `git log --oneline -15` sur `refonte/indigo-lin`.
 
-Je travaille en autonomie : avance sans me redemander, prends les meilleurs choix par défaut, teste toi-même tout ce qui se teste, et ne m'interromps que pour une décision vraiment à moi (prix, juridique, données personnelles, actions dans Apple / Supabase / Vercel / RevenueCat). Dis-moi quand tu as fini et ce que je dois faire à la main.
+Je travaille en autonomie : avance sans me redemander, prends les meilleurs choix par défaut, teste toi-même (vitest, tsc, eslint, simulateur iOS), et ne m'interromps que pour une décision vraiment à moi (prix, juridique, données personnelles, actions dans Apple / Google / Supabase / Vercel / RevenueCat). Ne pousse et ne fusionne rien sur `main` sans ma demande.
 
-## Décisions déjà appliquées (ne pas les rouvrir)
+## Où on en est (04/12/2026)
 
-- **La séance en direct (GPS) reste GRATUITE pour tous** : le verrou Premium du 2026-11-13 est annulé (code, base, docs, site). Seule la sécurité en balade (alerte à un proche) reste Premium. Ne jamais la verrouiller.
-- **Gratuit resserré (2026-11-16, 1.3.0)** : pour les comptes gratuits créés à partir du 2026-11-20 (`FREE_TIER_V2_SINCE`, `rider_free_tier_restricted`) : 90 jours d'historique et de journal affichés, « Mon année » Premium, 1 objectif à la fois. Pour tous : bilan du mois des sorties Premium, rapport du mois en aperçu gratuit. SQL `palier-gratuit-2026-11-16.sql` déjà exécuté en production. Détail : CLAUDE.md § Formules et la mémoire `gratuit-resserre-1-3-0`.
-- Premier travail de la session : mesurer l'effet (PostHog : `history_limit_reached`, `goal_limit_reached`, `ride_stats_viewed`, `monthly_report_previewed`, puis `paywall_viewed` par placement `history`, `goals`, `live_ride`) avant de resserrer davantage.
+- **iOS 1.3.2 (build 55) envoyée en examen App Store le 03/12**, depuis `refonte/indigo-lin` (refonte Indigo Lin, paywall v2, Wrapped, promo de Noël). Ne rien changer à ce build ni aux métadonnées tant qu'Apple n'a pas répondu. Si Apple refuse : je te colle le message, tu corriges la cause, build 56.
+- **Android 1.3.2 en cours de publication** (compte Play d'ORGANISATION, donc pas de test fermé obligatoire). App créée (`com.horsetrack.app`), fiche FR et sécurité des données remplies (prompt : docs/prompt-chrome-play-console.md). Build EAS versionCode 4 terminé (`.aab` : https://expo.dev/artifacts/eas/dwKpkQHc-F6h8dMaDxvkJqYYUuh2gAUrAJRRD6aw6yU.aab), avec la clé RevenueCat de TEST : aucun achat possible. Reste : je dépose ce .aab en test interne, je crée les abonnements Play, je relie RevenueCat et te donne la clé `goog_…` ; toi : la mettre dans `eas.json` (3 profils), refaire le build, préparer icône 512, bannière 1024×500 et captures Android (cadre neutre, sans widget ni carte ni Apple). AD_ID bloqué (commit 20b72bd).
+- Après l'approbation iOS : Sentry (DSN à me demander), suivi PostHog `paywall_viewed` → `purchase_completed` avec `paywall_version: "v2"`, en janvier retirer la capture Wrapped et le texte promo de Noël (fin de l'événement le 15/01).
 
-## Règles de travail (non négociables)
-- Commits en français : effet pour l'utilisateur + cause d'un bug, avec la ligne d'attribution du système. Petits lots sûrs sur `release/1.3.0`. Pousser `release/1.3.0` est autorisé ; jamais de merge dans `main` ni de build sans mon accord.
-- RÈGLE ABSOLUE : un abonné ou un utilisateur existant ne perd AUCUNE fonctionnalité. Toute évolution de droits ou de RLS se rejoue sur l'ancien état de la prod et se couvre par un test `test:rls`.
-- Cause racine d'abord, test qui échoue d'abord, puis correction. Logique pure séparée des écrans, testée avec vitest.
-- Conformité App Store (CLAUDE.md § Conformité) vérifiée AVANT toute modification du paywall, de l'achat, du compte, de la localisation ou de toute donnée envoyée à un tiers.
-- Chaque texte passe par `t()` avec sa traduction anglaise ; relis chaque écran modifié en anglais. Toute fonctionnalité envoie au moins un événement d'usage typé, sans donnée personnelle. Aucune relance hors du tableau de CLAUDE.md.
-- Vérifie ce qui est EN LIGNE, pas seulement le code : `tools/check-prod.sh` au début et avant de dire « prêt ».
+## La 1.4.0 : ce qu'on a décidé de construire (dans cet ordre)
 
-## Mission 0 — État des lieux (court)
-1. Statut de la 1.2.0 (build n° 30) dans App Store Connect : demande-le-moi si tu ne peux pas le voir.
-2. `tools/check-prod.sh`, `git status`, liste des commits de `release/1.3.0` et ce qu'il reste dans les cahiers des quatre chantiers.
-3. Une page claire « contenu de la 1.3.0 » : ce qui est fini, à finir, à reporter.
+Base : créer `release/1.4.0` à partir de `refonte/indigo-lin` (ce qui est parti en 1.3.2). L'ancienne branche `release/1.4.0` et `feature/retention-1-4-0` sont plus anciennes : compare avant d'en reprendre quoi que ce soit, ne les fusionne pas à l'aveugle.
 
-## Mission 1 — Annuler le verrou de la séance en direct (ci-dessus), en premier.
+1. **Souvenirs « Il y a un an… » rallumés seuls** : aujourd'hui derrière `LIVING_HORSE_ENABLED` (éteint) avec le cheval vivant et les bravos. Leur donner leur propre interrupteur, allumé. Petit, sans risque.
+2. **« La semaine de {cheval} »**, qui remplace la jauge « Ta journée avec … » (retirée en 1.3.2) ET la carte du cheval vivant. Pourquoi les deux ont échoué : la jauge repartait à 0 % chaque matin (une jauge qui baisse, contraire à nos règles), elle était quotidienne alors que la série est hebdomadaire, et sa formule était cachée (40/30/30) ; le cheval vivant n'avait qu'une pose par robe et une humeur en texte, liée à des règles invisibles.
+   - Une carte sur l'Accueil, du lundi au dimanche, **sans pourcentage** : 3 besoins concrets, chacun avec son bouton quand il est vide. **Bouger** (séances ou repos atteignant l'objectif hebdo réglé par l'utilisateur, ex. 3), **Soigner** (rien d'en retard dans les soins, ou un soin prévu), **Un moment à deux** (un souvenir ou une photo dans la semaine).
+   - Le cheval réagit : calme → content → rayonnant quand les 3 sont remplis. Rien ne baisse pendant la semaine ; le lundi, la semaine finie devient un tampon dans le Carnet de vie (alimente série et badges). Repos = séance, jamais culpabilisant.
+   - Visuel : **ma recommandation était la vraie photo du cheval** (pastilles autour), le dessin bleu nuit seulement sans photo et pour le widget. **Décision encore à me demander** en début de session si je ne l'ai pas donnée.
+   - Livrée en test A/B (`EXPERIMENTS`, témoin = Accueil actuel, livré `enabled: false`), avec ses événements PostHog. Logique pure testée dans `today/` (réutiliser `wellbeingToday`, `weekDays`, `horses/livingHorse.ts`).
+3. **Planifier la semaine le dimanche soir** (notification + écran qui reprend les créneaux de la semaine passée en un toucher) et **cocher depuis la notification** (« Faite » / « Repos » sur le rappel de séance) ; widget interactif ensuite. Toute nouvelle relance entre dans le tableau de CLAUDE.md avec son plafond.
+4. **Carnet de santé « à jour »** : statut et prochaine échéance par soin (maréchal, vermifuge, vaccins, dentiste), rappel proposé ; alimente le besoin « Soigner ».
+5. Ensuite si le temps le permet : écran bilan de la semaine (consigne dans Design/prompt-ecran-bilan-semaine.md), notification à l'équipe d'un cheval partagé (« Léa a noté une séance », regroupée, désactivable), et les analyses PostHog « quelle action de la 1re semaine annonce un retour à J30 ».
 
-## Mission 2 — Finir les chantiers de la 1.3.0, par ordre d'impact
-Pour chacun, reprends son cahier dans docs/, termine les jalons prévus pour la 1.3.0 et reporte explicitement le reste.
-1. **Séance GPS relue** (gratuite) : carte du tracé, vitesse, allures, dénivelé lissé, relecture 2D, partage de la carte en story (déjà commencé : `8228b5f`), export GPX. Traces supprimées avec le compte. Hors ligne et séance interrompue gérés.
-2. **Météo repensée** : finir l'écran (bonne tenue, créneau pour monter en Premium, alertes gratuites), attribution du fournisseur, états hors ligne et données manquantes.
-3. **Progression du cheval** : la logique J1 existe (`06bd6e8`) ; écran lisible, graphiques SVG légers et accessibles, carte partageable.
-4. **Annuaire / Mes contacts** : appel, itinéraire, rappel de prochaine visite depuis un contact (phase 1 du cahier uniquement).
-5. **Partage gratuit en lecture seule** : déjà livré (`9c06e5d`, `7681857`) ; vérifie-le de bout en bout sur deux comptes et corrige le texte d'introduction de l'écran de partage, qui promet encore « lire et écrire sur […] les concours, le journal et le budget » alors que les droits dépendent du rôle (la description par rôle, elle, est juste).
+Écartés : série quotidienne, points ou niveaux, tristesse du cheval, classement.
 
-## Mission 3 — Qualité avant soumission
-- Matrice des pires moments sur les écrans touchés : hors ligne, chargement, vide, erreur serveur, refus de permission (localisation, photos, notifications), séance interrompue, gratuit / essai / Premium / Premium offert, 1 vs N chevaux, cheval partagé, palettes sombres, anglais, VoiceOver, « Réduire les animations ».
-- Synchronisation : un correctif est déjà poussé (`2ddb3e6`, profil serveur recréé s'il manque). Contexte : une cliente inscrite en septembre avec un Premium offert a perdu des chevaux et des documents en changeant de téléphone, parce que le serveur ne reconnaissait pas son Premium avant le 30/09. Vérifie qu'aucun autre chemin ne peut laisser une donnée uniquement sur le téléphone sans l'indiquer à l'utilisateur (bannière « non synchronisé », lisible et avec une issue).
-- Revue sur simulateur des parcours Maestro (`apps/mobile/.maestro`), captures avant/après des écrans modifiés.
+## Petits bugs vus pendant les captures 1.3.2 (à corriger en 1.4.0)
 
-## Données de démonstration
-Compte lealilou@icloud.com : c'est aussi le vrai compte de ma compagne. Mot de passe : demande-le-moi, jamais dans un fichier ni un commit. Son Premium est un « Premium offert » RevenueCat (le Profil affiche « Premium offert » après connexion ; quelques secondes peuvent être nécessaires). Ne jamais modifier ni supprimer ses vraies données ; tout ajout porte un identifiant `demo_*` et est retiré à la fin, avec une comparaison ligne à ligne avant/après. Scripts : tools/store-screenshots/demo-data/. Le compte contient encore 11 dépenses et 3 souvenirs `demo_store_*` du 11/11 : demande-moi avant de les retirer.
+- Budget : le libellé du mois se coupe au milieu du mot (« Décembr/e 2026 »).
+- En anglais : la réponse du coach dit « Santé » ; le rôle « Demi-pension » n'est pas traduit dans la fenêtre de partage.
+- Résumé de sortie : « Galop : -100 % vs le mois dernier » (statistique négative, à reformuler ou masquer).
 
-## Livrables
-1. Le verrou de la séance en direct retiré (app, serveur, tests, docs, site), commité et poussé sur `release/1.3.0`.
-2. Les chantiers de la 1.3.0 finis par petits lots testés, et la page « contenu de la 1.3.0 ».
-3. docs/checklist-avant-soumission.md passée en entier, et la liste exacte de ce que je dois faire à la main (SQL Supabase dans l'ordre, déploiement de l'API, App Store Connect, site), pour pouvoir lancer le build de la 1.3.0.
+## Règles de la session
 
-## Vérifications avant « fini »
-apps/mobile : `npx tsc --noEmit`, `pnpm --filter @cheval/mobile test`, eslint des fichiers modifiés. apps/api et apps/web : `npx tsc --noEmit`, `npx vitest run`, `npx next build`. `pnpm --filter @cheval/db test:rls` (Postgres local : PATH=/opt/homebrew/opt/postgresql@16/bin, `pg_ctl -D /opt/homebrew/var/postgresql@16 -o "-k /tmp" -l /tmp/pg16.log start`, PGHOST=/tmp). `tools/check-prod.sh`. Maestro : `JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home`.
+- Chaque lot : test qui échoue d'abord, puis le code ; `pnpm --filter @cheval/mobile test`, `npx tsc --noEmit`, `npx eslint <fichiers>` dans apps/mobile ; vérification sur simulateur iOS (cf. mémoire tests-simulateur-ios-recette) ; commit en français.
+- Le compte démo est le vrai compte de ma compagne : ne rien y modifier hors données `demo_store_*`, jamais son mot de passe dans un fichier.
+- Dis-moi à la fin ce qui est fait, ce qui reste, et ce que je dois faire à la main.
