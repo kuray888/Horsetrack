@@ -48,7 +48,7 @@ export default function DevPreview() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
-        {/* « La semaine de … » (test A/B home_week_card) : rien, 2 besoins, les 3. */}
+        {/* « La semaine de … » : rien, 2 besoins, les 3. */}
         {/* « Planifier ma semaine » : à reprendre (et déjà prévu), puis rien. */}
         <PlanWeekView horse={{ id: "demo-plan", name: "Floy" }} sessions={planDemo(now)} now={now} canPlan onPlan={() => {}} onAddOne={() => {}} />
         <PlanWeekView horse={{ id: "demo-plan-0", name: "Câline" }} sessions={[]} now={now} canPlan onPlan={() => {}} onAddOne={() => {}} />

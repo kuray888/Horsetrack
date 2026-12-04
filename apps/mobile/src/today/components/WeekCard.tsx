@@ -34,7 +34,7 @@ const NEED_ICON: Record<WeekNeed, keyof typeof MaterialCommunityIcons.glyphMap> 
 };
 
 /**
- * « La semaine de {cheval} » (1.4.0, test A/B `home_week_card`) : la photo
+ * « La semaine de {cheval} » (1.4.0, pour tout le monde) : la photo
  * du cheval (le dessin de sa robe sans photo), son humeur de la semaine et
  * 3 besoins concrets, chacun avec son bouton quand il est vide. Pas de
  * pourcentage ; rien ne baisse avant dimanche soir (cf. today/weekNeeds.ts).

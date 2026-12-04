@@ -126,7 +126,7 @@ export type AnalyticsEvent =
   | "bravo_sent"
   | "bravo_received_opened"
   | "memory_viewed"
-  // « La semaine de {cheval} » (test A/B home_week_card)
+  // « La semaine de {cheval} »
   | "week_card_viewed"
   | "week_need_tapped"
   | "week_need_filled"

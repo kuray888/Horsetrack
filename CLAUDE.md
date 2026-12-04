@@ -96,8 +96,9 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   levier de rétention quotidien, pas un argument payant. Jamais visible de
   l'équipe d'un cheval partagé. Pas de rappel par notification en 1.3.0 (à
   placer dans le tableau des relances le jour où il existe).
-- **« La semaine de {cheval} » (1.4.0, test A/B `home_week_card`, livré
-  éteint)** : carte de l'Accueil qui remplace celle de la série (photo du
+- **« La semaine de {cheval} » (1.4.0, pour tout le monde, décision du
+  2026-12-04 ; les Premiers pas quittent l'Accueil)** : carte de l'Accueil
+  qui remplace celle de la série (photo du
   cheval, dessin de sa robe sans photo), 3 besoins de la semaine : Bouger
   (jours avec séance ou repos, objectif réglable par cheval), Soigner (soin
   fait ou prévu, échéances à jour), Un moment à deux (souvenir). GRATUITE.

@@ -1,7 +1,5 @@
 import { useMemo } from "react";
-import { challengeLine } from "@/progress/challengeText";
 import { computeMilestones, nextMilestone, remainingFor, type Milestone } from "@/horses/milestones";
-import { monthChallenge, type MonthChallenge } from "@/progress/monthChallenge";
 import { TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import { Text } from "@/components/AppText";
@@ -13,10 +11,10 @@ import { categoryColorsFor } from "@/theme/palettes";
 import { ACTIVITY_META, type Appointment, type JournalEntry } from "@/agenda/store";
 import { APPT_META } from "@/agenda/meta";
 import type { TrainingSession } from "@/sessions/store";
-import { DAY_LABELS, formatDuration } from "@/lib/dateFormat";
+import { formatDuration } from "@/lib/dateFormat";
 import { formatDistance } from "@/rides/rideMath";
 import { formatWhen } from "@/today/todayFormat";
-import { lastSession, nextCare, weekDays } from "@/today/homeDashboard";
+import { lastSession, nextCare } from "@/today/homeDashboard";
 import { t } from "@/i18n";
 import type { Horse } from "@/horses/store";
 import { WeekCard } from "@/today/components/WeekCard";
@@ -28,14 +26,13 @@ function useCategoryColors() {
 }
 
 /**
- * Haut de l'Accueil de la charte Indigo Lin : série de la semaine (la jauge
- * « Ta journée avec … » est retirée en 1.3.2, mal comprise ; à retravailler), tuiles « Prochain soin » et « Dernière séance ».
+ * Haut de l'Accueil de la charte Indigo Lin : « La semaine de … » (1.4.0,
+ * cf. WeekCard), prochain badge, tuiles « Prochain soin » et « Dernière séance ».
  * Calculs dans today/homeDashboard.ts.
  */
 export function HomeDashboard({
   horseId,
   horse,
-  weekCard,
   onWeekAction,
   sessions,
   appointments,
@@ -46,10 +43,8 @@ export function HomeDashboard({
 }: {
   horseId: string;
   horseName: string;
-  /** Pour « La semaine de … » (test A/B `home_week_card`). */
+  /** Pour « La semaine de … ». */
   horse: Horse;
-  /** Variante « week » du test (cf. useWeekCardVariant). */
-  weekCard: boolean;
   onWeekAction: (need: WeekNeed) => void;
   sessions: TrainingSession[];
   appointments: Appointment[];
@@ -58,7 +53,6 @@ export function HomeDashboard({
   jokers: number;
   now: Date;
 }) {
-  const week = useMemo(() => weekDays({ horseId, sessions, appointments, journal, now }), [horseId, sessions, appointments, journal, now]);
   const care = useMemo(() => nextCare({ horseId, appointments, now }), [horseId, appointments, now]);
   const last = useMemo(() => lastSession({ horseId, sessions, now }), [horseId, sessions, now]);
   // Prochain badge, montré avec ce qu'il reste à faire : la fin en vue.
@@ -66,29 +60,21 @@ export function HomeDashboard({
     () => nextMilestone(computeMilestones({ horseId, sessions, appointments, journal, now })),
     [horseId, sessions, appointments, journal, now]
   );
-  // Défi du mois montré ici : il n'était visible que dans Progression, à trois touchers.
-  const challenge = useMemo(() => monthChallenge({ horseId, sessions, appointments, journal, now }), [horseId, sessions, appointments, journal, now]);
-
-  // Test A/B : la semaine du cheval remplace la carte de la série (la série
-  // et le défi passent dans son pied). Chaque variante a sa propre clé
-  // (cf. CLAUDE.md, NativeWind et shadow-card).
+  // 1.4.0 : « La semaine de … » remplace la carte de la série (la série et le
+  // défi du mois passent dans son pied), pour tout le monde (décision du
+  // 2026-12-04).
   return (
     <View className="gap-3">
-      {weekCard ? (
-        <WeekCard
-          key="week-card"
-          horse={horse}
-          sessions={sessions}
-          appointments={appointments}
-          journal={journal}
-          streak={streak}
-          jokers={jokers}
-          now={now}
-          onAction={onWeekAction}
-        />
-      ) : (
-        <StreakWeekCard key="streak-card" horseId={horseId} streak={streak} jokers={jokers} week={week} challenge={challenge} />
-      )}
+      <WeekCard
+        horse={horse}
+        sessions={sessions}
+        appointments={appointments}
+        journal={journal}
+        streak={streak}
+        jokers={jokers}
+        now={now}
+        onAction={onWeekAction}
+      />
       {nextBadge ? <NextBadgeCard horseId={horseId} badge={nextBadge} /> : null}
       {care || last ? (
         <View className="flex-row gap-3">
@@ -97,69 +83,6 @@ export function HomeDashboard({
         </View>
       ) : null}
     </View>
-  );
-}
-
-function StreakWeekCard({
-  horseId,
-  streak,
-  jokers,
-  week,
-  challenge,
-}: {
-  horseId: string;
-  streak: number;
-  jokers: number;
-  week: ReturnType<typeof weekDays>;
-  challenge: MonthChallenge;
-}) {
-  const colors = useThemeColors();
-  const cat = useCategoryColors();
-  const title =
-    streak === 0
-      ? t("Ta série commence cette semaine")
-      : streak === 1
-        ? t("1 semaine de suite")
-        : t("{n} semaines de suite", { n: streak });
-  const challengeText = challengeLine(challenge);
-  const label = jokers > 0 ? t("{title}, {n} fer(s) porte-bonheur", { title, n: jokers }) : title;
-  return (
-    <TouchableOpacity
-      activeOpacity={0.85}
-      onPress={() => router.push(`/horse/${horseId}/progression`)}
-      className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
-      accessibilityRole="button"
-      accessibilityLabel={`${label}. ${challengeText}`}
-      accessibilityHint={t("Ouvre la progression du cheval")}
-    >
-      <IconChip name="fire" color={colors.accent} size={44} />
-      <View className="flex-1 gap-2">
-        <Text className="text-subhead font-bold text-text">{title}</Text>
-        <View className="flex-row gap-1">
-          {week.map((state, i) => {
-            const bg = state === "active" ? colors.accent : state === "rest" ? `${cat.repos}66` : undefined;
-            return (
-              <View
-                key={i}
-                className={`h-6 w-6 items-center justify-center rounded-full ${bg ? "" : "bg-highlight"}`}
-                style={bg ? { backgroundColor: bg } : undefined}
-              >
-                <Text className={`text-caption font-bold ${state === "active" ? "text-on-primary" : state === "rest" ? "text-text" : "text-muted"}`}>{DAY_LABELS[i]}</Text>
-              </View>
-            );
-          })}
-        </View>
-        <Text className={`text-footnote font-semibold ${challenge.tier > 0 ? "text-success" : "text-muted"}`}>{challengeText}</Text>
-      </View>
-      {jokers > 0 ? (
-        <View className="items-center gap-1">
-          <MaterialCommunityIcons name="horseshoe" size={20} color={colors.primary} />
-          <Text className="text-center text-caption font-bold text-muted">
-            {jokers === 1 ? t("1 fer\nporte-bonheur") : t("{n} fers\nporte-bonheur", { n: jokers })}
-          </Text>
-        </View>
-      ) : null}
-    </TouchableOpacity>
   );
 }
 
