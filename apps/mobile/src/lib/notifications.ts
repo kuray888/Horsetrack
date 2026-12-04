@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { runNativeInteraction } from "@/lib/nativeInteraction";
 import { WEEKLY_SUMMARY_URL } from "@/lib/notificationLinks";
+import { weeklySummaryMessage, weeklySummaryUrl } from "@/lib/weeklySummaryLogic";
 import { comebackMessage, comebackTriggers } from "@/lib/comebackReminderLogic";
 import { monthlyReportMessage, monthlyReportUrl, nextMonthlyReportTrigger } from "@/lib/monthlyReportReminderLogic";
 import { wrappedReminderMessage, wrappedReminderTrigger, wrappedSeasonYear, wrappedUrl } from "@/review/wrappedReminderLogic";
@@ -179,7 +180,7 @@ function currentWeekStart(): string {
 /**
  * Programme le bilan hebdomadaire du dimanche soir.
  *
- * Reprogrammé dès que les chiffres de la semaine changent : le texte d'une
+ * Reprogrammé dès que les jours actifs de la semaine changent : le texte d'une
  * notification locale est figé au moment où on la programme. L'ancienne
  * version ne la programmait qu'une fois par semaine, avec les chiffres du
  * premier affichage de l'Accueil — le dimanche, on lisait « 0/4 séances »
@@ -195,48 +196,29 @@ function currentWeekStart(): string {
  * SecureStore du 2026-09-08) : appelée en fire-and-forget sans catch depuis
  * (tabs)/today.tsx à chaque affichage de l'écran, une exception ici ne doit
  * jamais devenir un rejet de promesse non intercepté. */
-export async function scheduleWeeklySummary(
-  horseName: string,
-  done: number,
-  total: number
-): Promise<void> {
+export async function scheduleWeeklySummary(horseId: string, horseName: string, activeDays: number): Promise<void> {
   try {
     if (!(await getNotificationStatus())) return;
 
     const weekStart = currentWeekStart();
 
-    // Déjà programmée pour cette semaine avec ces mêmes chiffres : rien à faire.
+    // Déjà programmée pour cette semaine avec ce même texte : rien à faire.
     const raw = await SecureStore.getItemAsync(WEEKLY_SUMMARY_KEY);
     if (raw) {
-      const saved = JSON.parse(raw) as { id: string; weekStart: string; done?: number; total?: number; horseName?: string };
-      if (saved.weekStart === weekStart && saved.done === done && saved.total === total && saved.horseName === horseName) {
+      const saved = JSON.parse(raw) as { id: string; weekStart: string; activeDays?: number; horseId?: string; horseName?: string };
+      if (saved.weekStart === weekStart && saved.activeDays === activeDays && saved.horseId === horseId && saved.horseName === horseName) {
         return;
       }
       await cancelReminder(saved.id);
     }
 
-    const trigger = nextSunday19h();
-
-    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-    let suffix: string;
-    if (total === 0) {
-      suffix = t("Pas de séance prévue cette semaine.");
-    } else if (done === total) {
-      suffix = t("Semaine parfaite — exceptionnel !");
-    } else if (pct >= 60) {
-      suffix = t("Super semaine, continue comme ça ! ⭐");
-    } else if (done > 0) {
-      suffix = t("Tu peux encore finir en beauté 💪");
-    } else {
-      suffix = t("La semaine n'est pas finie, à toi de jouer ! 🏇");
-    }
-
-    const body = total > 0 ? `${done}/${total} séances — ${suffix}` : suffix;
-
-    const id = await scheduleReminder(t("Bilan de la semaine avec {horseName}", { horseName: horseName }), body, trigger, WEEKLY_SUMMARY_URL);
+    // 1.4.0 : elle invite à planifier la semaine qui vient (cf.
+    // lib/weeklySummaryLogic.ts), sans pourcentage ni reproche.
+    const { title, body } = weeklySummaryMessage(horseName, activeDays);
+    const id = await scheduleReminder(title, body, nextSunday19h(), weeklySummaryUrl(horseId));
 
     if (id) {
-      await SecureStore.setItemAsync(WEEKLY_SUMMARY_KEY, JSON.stringify({ id, weekStart, done, total, horseName }));
+      await SecureStore.setItemAsync(WEEKLY_SUMMARY_KEY, JSON.stringify({ id, weekStart, activeDays, horseId, horseName }));
     }
   } catch {
     // Best-effort : voir commentaire ci-dessus.

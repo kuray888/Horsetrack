@@ -151,6 +151,12 @@ ajouter une sans la placer dans ce tableau :
   du palier argent »), jamais une menace ; une par semaine au plus, demain
   18 h, reprogrammée à chaque ouverture, jamais un dimanche, seulement si les
   notifications sont déjà autorisées ; témoin : aucune.
+- Dimanche 19 h « Ta semaine avec … » (`lib/weeklySummaryLogic.ts`,
+  `scheduleWeeklySummary`) : une par semaine, cheval actif, seulement si les
+  notifications sont déjà autorisées ; ouvre « Planifier ma semaine »
+  (`app/plan-week.tsx`, reprend la semaine passée en un toucher). Jamais de
+  pourcentage ni de reproche. Le rappel de séance propose « C'est fait »,
+  « Jour de repos » et « Reporter à demain » (pas une relance de plus).
 - Bilan du mois (`monthlyReportReminderLogic.ts`) : notification le 1er à
   10 h, une par mois, cheval possédé, seulement si les notifications sont
   déjà autorisées ; ouvre le rapport (aperçu en gratuit).

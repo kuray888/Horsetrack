@@ -210,10 +210,15 @@ function TodayScreen() {
   // Programme (ou met à jour) le bilan du dimanche soir — seulement si les
   // notifications sont déjà autorisées, d'où `notifPermission` dans les
   // dépendances : le bilan se programme dès l'autorisation donnée.
+  // Jours actifs (séance faite ou repos) : le texte en tient compte.
+  const weekActiveDays = useMemo(
+    () => new Set(weekSessions.filter((s) => s.completed).map((s) => s.date.toDateString())).size,
+    [weekSessions]
+  );
   useEffect(() => {
     if (!horse || !notifPermission) return;
-    scheduleWeeklySummary(horse.name, weekDoneCount, weekSessions.length);
-  }, [horse?.id, horse?.name, weekDoneCount, weekSessions.length, notifPermission]);
+    scheduleWeeklySummary(horse.id, horse.name, weekActiveDays);
+  }, [horse?.id, horse?.name, weekActiveDays, notifPermission]);
 
   // Bilan du mois, le 1er à 10 h (cf. lib/monthlyReportReminderLogic.ts) :
   // seulement pour un cheval dont on est propriétaire.

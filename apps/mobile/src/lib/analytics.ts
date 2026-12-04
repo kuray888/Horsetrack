@@ -132,6 +132,9 @@ export type AnalyticsEvent =
   | "week_need_filled"
   | "week_completed"
   | "week_target_changed"
+  // « Planifier ma semaine » (notification du dimanche)
+  | "week_plan_viewed"
+  | "week_planned"
   | "memory_opened"
   | "memory_dismissed"
   | "todo_reordered"
