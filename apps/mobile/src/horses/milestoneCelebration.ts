@@ -19,3 +19,17 @@ export function pendingCelebrations(
   const next = new Set([...celebrated, ...fresh]);
   return { toCelebrate: fresh.length <= MAX_CELEBRATED_AT_ONCE ? fresh : [], next };
 }
+
+/** Familles de badges ajoutées par une version (ex. « rosette- », 1.4.0) :
+ * ceux déjà mérités au premier calcul après la mise à jour sont notés sans
+ * fête — une saison passée ne doit pas s'annoncer comme « nouveau badge ».
+ * À appeler une seule fois par famille (cf. MilestoneWatcher). */
+export function seedIntroducedBadges(
+  unlocked: readonly string[],
+  celebrated: ReadonlySet<string> | null,
+  prefixes: readonly string[]
+): Set<string> | null {
+  if (!celebrated) return null;
+  const introduced = unlocked.filter((k) => prefixes.some((p) => k.split(":")[1]?.startsWith(p)));
+  return new Set([...celebrated, ...introduced]);
+}

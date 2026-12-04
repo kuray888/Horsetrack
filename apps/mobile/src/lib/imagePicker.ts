@@ -420,3 +420,14 @@ export async function pickDocumentForScan(): Promise<{ uri: string; base64: stri
     return null;
   }
 }
+
+/** Efface la copie locale d'une photo de scan qui ne sert pas (scan annulé,
+ * illisible, ou dépense d'un compte gratuit, sans coffre-fort). */
+export function discardScanPhoto(uri: string | null | undefined): void {
+  if (!uri || !uri.includes("/scan-")) return;
+  try {
+    new File(uri).delete();
+  } catch {
+    // Déjà effacée : rien à faire.
+  }
+}

@@ -35,6 +35,11 @@ const subscribe = (l: () => void) => {
 };
 const get = () => pending;
 
+/** Lecture immédiate (hors rendu) : une récompense est-elle à l'écran ? */
+export function getPendingReward(): PendingReward | null {
+  return pending;
+}
+
 export function usePendingReward(): PendingReward | null {
   return useSyncExternalStore(subscribe, get, get);
 }

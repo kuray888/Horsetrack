@@ -20,3 +20,18 @@ describe("badges à fêter", () => {
     expect(r.next.size).toBe(4);
   });
 });
+
+describe("badges ajoutés par une mise à jour (rosette, 1.4.0)", () => {
+  it("ceux déjà mérités au premier calcul sont notés sans fête, une seule fois", async () => {
+    const { seedIntroducedBadges } = await import("./milestoneCelebration");
+    const celebrated = new Set(["h1:sessions-10"]);
+    const unlocked = ["h1:sessions-10", "h1:rosette-4", "h1:rosette-8", "h2:rosette-4"];
+    const seeded = seedIntroducedBadges(unlocked, celebrated, ["rosette-"]);
+    expect([...(seeded ?? [])].sort()).toEqual(["h1:rosette-4", "h1:rosette-8", "h1:sessions-10", "h2:rosette-4"]);
+  });
+
+  it("sans historique (premier lancement), rien à faire : tout est déjà noté sans fête", async () => {
+    const { seedIntroducedBadges } = await import("./milestoneCelebration");
+    expect(seedIntroducedBadges(["h1:rosette-4"], null, ["rosette-"])).toBeNull();
+  });
+});

@@ -4,7 +4,8 @@ import { useSessions } from "@/sessions/store";
 import { useAgenda } from "@/agenda/store";
 import { computeMilestones, nextAfter } from "@/horses/milestones";
 import { nextGoalText } from "@/horses/nextGoalText";
-import { pendingCelebrations } from "@/horses/milestoneCelebration";
+import { pendingCelebrations, seedIntroducedBadges } from "@/horses/milestoneCelebration";
+import { getPendingReward } from "@/today/saveRewardStore";
 import { readJson, writeJson } from "@/lib/localStore";
 import { useToast } from "@/components/Toast";
 import { hapticSuccess } from "@/lib/haptics";
@@ -12,16 +13,21 @@ import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
 
 const KEY = "celebratedMilestones";
+/** Badges de la rosette (1.4.0) déjà notés sans fête après la mise à jour. */
+const SEEDED_KEY = "celebratedMilestones_seeded_v1";
+const INTRODUCED_1_4_0 = ["rosette-"];
 /** Laisse le bandeau de la séance cochée annoncer d'abord son badge (cf.
  * useSessionDonePrompt, qui appelle markMilestoneCelebrated). */
 const SETTLE_MS = 1500;
 
 let celebrated: Set<string> | null = null;
+let seeded = true;
 let loaded: Promise<void> | null = null;
 
 function load(): Promise<void> {
-  loaded ??= readJson<string[] | null>(KEY, null).then((v) => {
+  loaded ??= Promise.all([readJson<string[] | null>(KEY, null), readJson<boolean>(SEEDED_KEY, false)]).then(([v, s]) => {
     celebrated = v ? new Set(v) : null;
+    seeded = s;
   });
   return loaded;
 }
@@ -46,7 +52,13 @@ export function MilestoneWatcher() {
 
   useEffect(() => {
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
+    const run = () => {
+      // Une récompense après saisie est à l'écran, au même endroit : le
+      // badge attend qu'elle s'efface (jamais deux cartes empilées).
+      if (getPendingReward()) {
+        timer.current = setTimeout(run, 800);
+        return;
+      }
       void load().then(() => {
         const titles = new Map<string, { title: string; horse: string; id: string; next: string | null }>();
         const unlocked: string[] = [];
@@ -60,6 +72,13 @@ export function MilestoneWatcher() {
             titles.set(key, { title: m.title, horse: h.name, id: m.id, next: next ? nextGoalText(next) : null });
           }
         }
+        // Badges ajoutés par la 1.4.0 (rosette) : ce qui est déjà mérité au
+        // premier calcul n'est pas « nouveau » (cf. seedIntroducedBadges).
+        if (!seeded) {
+          celebrated = seedIntroducedBadges(unlocked, celebrated, INTRODUCED_1_4_0) ?? celebrated;
+          seeded = true;
+          void writeJson(SEEDED_KEY, true);
+        }
         const { toCelebrate, next } = pendingCelebrations(unlocked, celebrated);
         const changed = !celebrated || next.size !== celebrated.size;
         celebrated = next;
@@ -72,7 +91,8 @@ export function MilestoneWatcher() {
           t("Nouveau badge avec {name} : {title}", { name: first.horse, title: first.title.toLowerCase() }) + (first.next ? ` · ${first.next}` : "")
         );
       });
-    }, SETTLE_MS);
+    };
+    timer.current = setTimeout(run, SETTLE_MS);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };

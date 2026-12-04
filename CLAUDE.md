@@ -115,7 +115,10 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   Premium ; quota, accord et plafond de dépense côté serveur
   (`lib/scan/`, journal `coach_calls` kind « scan » / « scan_consent »).
   Politique de confidentialité : texte proposé dans
-  docs/scan-ia-confidentialite-proposition.md, à valider.
+  docs/scan-ia-confidentialite-proposition.md, à valider. Deux
+  interrupteurs : `SCAN_ENABLED=1` sur Vercel (éteint tant que la
+  confidentialité et les étiquettes des stores ne citent pas les photos) et
+  `SCAN_ENABLED` dans `lib/features.ts` (retire le bouton du build).
 - **Rétrocompatibilité des droits (règle absolue)** : un abonné existant ne
   perd jamais une fonctionnalité. Les partages existants gardent leurs droits
   d'avant (`horse_collaborators.fullAccess`, rôle `LEGACY` dans rls.sql) ; les

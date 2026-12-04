@@ -46,7 +46,7 @@ import { TrialRecapCard } from "@/subscription/TrialRecapCard";
 import { MemoryCard } from "@/agenda/components/MemoryCard";
 import { BillingIssueBanner } from "@/subscription/BillingIssueBanner";
 import { LivingHorseCard } from "@/horses/components/LivingHorseCard";
-import { LIVING_HORSE_ENABLED } from "@/lib/features";
+import { LIVING_HORSE_ENABLED, SCAN_ENABLED } from "@/lib/features";
 import { weekHighlight } from "@/lib/weeklySummaryLogic";
 import { useHorseRights } from "@/horses/useHorseRights";
 import { useCloudRefresh } from "@/lib/cloudRefresh";
@@ -339,6 +339,7 @@ function TodayScreen() {
   // Scan IA d'un document : préremplit le formulaire de soin ou de dépense
   // ci-dessus, que l'utilisateur vérifie (cf. scan/useScanFlow.tsx).
   const scanFlow = useScanFlow({
+    keepPhoto: isActiveOrTrialing,
     onAppointment: (v) => {
       setApptForm((f) => ({ ...f, ...v }));
       setShowApptForm(true);
@@ -629,7 +630,7 @@ function TodayScreen() {
           tableau de bord (jours de la semaine, série), en haut de l'écran. */}
 
     </Screen>
-    <QuickAddSheet visible={quickAddVisible} onClose={() => setQuickAddVisible(false)} onSelect={handleQuickAdd} withScan />
+    <QuickAddSheet visible={quickAddVisible} onClose={() => setQuickAddVisible(false)} onSelect={handleQuickAdd} withScan={SCAN_ENABLED} />
     {scanFlow.overlay}
     <PickerOverlaySlot />
     </EngagementSlotProvider>

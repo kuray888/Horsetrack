@@ -4,7 +4,7 @@ import { getUserIdFromRequest } from "@/lib/supabaseAdmin";
 import { coachAvailable } from "@/lib/coach/store";
 import { scanRequestSchema } from "@/lib/scan/schemas";
 import { runScan } from "@/lib/scan/engine";
-import { hasScanConsent, reserveScan, settleScan } from "@/lib/scan/store";
+import { hasScanConsent, reserveScan, scanEnabled, settleScan } from "@/lib/scan/store";
 import { isPremiumUser } from "@/lib/coach/store";
 
 /**
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
 
   if (!(await hasScanConsent(userId))) return NextResponse.json({ status: "consent" }, { status: 428 });
-  if (!(await coachAvailable())) return NextResponse.json({ status: "unavailable" });
+  if (!scanEnabled() || !(await coachAvailable())) return NextResponse.json({ status: "unavailable" });
 
   const premium = await isPremiumUser(userId);
   const reservation = await reserveScan(userId, premium);

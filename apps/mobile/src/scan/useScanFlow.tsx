@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ActivityIndicator, Alert, Modal, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { pickDocumentForScan } from "@/lib/imagePicker";
+import { discardScanPhoto, pickDocumentForScan } from "@/lib/imagePicker";
 import { getScanStatus, scanDocument, sendScanConsent } from "@/scan/scanApi";
 import { scanDraftToForms, scanSummary } from "@/scan/scanDraft";
 import { openPaywall } from "@/subscription/paywall";
@@ -33,7 +33,16 @@ function ask(title: string, message: string, ok: string): Promise<boolean> {
  * existant de soin ou de dépense prérempli — rien n'est enregistré sans que
  * l'utilisateur le valide. 3 scans offerts, puis Premium (paywall « scan »).
  */
-export function useScanFlow({ onAppointment, onExpense }: { onAppointment: (v: NonNullable<Forms["appointment"]>) => void; onExpense: (v: NonNullable<Forms["expense"]> & { fileUri: string }) => void }) {
+export function useScanFlow({
+  onAppointment,
+  onExpense,
+  keepPhoto,
+}: {
+  onAppointment: (v: NonNullable<Forms["appointment"]>) => void;
+  onExpense: (v: NonNullable<Forms["expense"]> & { fileUri: string | null }) => void;
+  /** Premium (coffre-fort) : la photo est jointe à la dépense comme facture. */
+  keepPhoto: boolean;
+}) {
   const [busy, setBusy] = useState(false);
 
   async function start() {
@@ -64,6 +73,7 @@ export function useScanFlow({ onAppointment, onExpense }: { onAppointment: (v: N
     const result = await scanDocument({ base64: photo.base64, lang: LANG === "fr" ? "fr" : "en", today: isoToday() }).finally(() => setBusy(false));
     track("scan_result", { status: result.status, care: result.status === "ok" ? (result.draft.careType ?? "") : "", amount: result.status === "ok" && result.draft.amountEur !== null });
 
+    if (result.status !== "ok") discardScanPhoto(photo.uri);
     if (result.status === "premium") return openPaywall("scan", { feature: "scan" });
     if (result.status !== "ok") {
       hapticError();
@@ -79,6 +89,7 @@ export function useScanFlow({ onAppointment, onExpense }: { onAppointment: (v: N
 
     const forms = scanDraftToForms(result.draft);
     if (!forms.appointment && !forms.expense) {
+      discardScanPhoto(photo.uri);
       hapticError();
       Alert.alert(t("Scan"), t("J'ai lu le document mais je n'y trouve ni soin ni montant à noter."));
       return;
@@ -88,13 +99,34 @@ export function useScanFlow({ onAppointment, onExpense }: { onAppointment: (v: N
     const buttons: { text: string; style?: "cancel"; onPress: () => void }[] = [];
     if (forms.appointment) {
       const appt = forms.appointment;
-      buttons.push({ text: t("Noter le soin"), onPress: () => (track("scan_applied", { target: "care" }), onAppointment(appt)) });
+      buttons.push({
+        text: t("Noter le soin"),
+        onPress: () => {
+          track("scan_applied", { target: "care" });
+          discardScanPhoto(photo.uri);
+          onAppointment(appt);
+        },
+      });
     }
     if (forms.expense) {
       const exp = forms.expense;
-      buttons.push({ text: t("Noter la dépense"), onPress: () => (track("scan_applied", { target: "expense" }), onExpense({ ...exp, fileUri: photo.uri })) });
+      buttons.push({
+        text: t("Noter la dépense"),
+        onPress: () => {
+          track("scan_applied", { target: "expense" });
+          if (!keepPhoto) discardScanPhoto(photo.uri);
+          onExpense({ ...exp, fileUri: keepPhoto ? photo.uri : null });
+        },
+      });
     }
-    buttons.push({ text: t("Annuler"), style: "cancel", onPress: () => track("scan_applied", { target: "none" }) });
+    buttons.push({
+      text: t("Annuler"),
+      style: "cancel",
+      onPress: () => {
+        track("scan_applied", { target: "none" });
+        discardScanPhoto(photo.uri);
+      },
+    });
     Alert.alert(t("Voici ce que j'ai lu"), [scanSummary(result.draft), t("Tu pourras tout vérifier avant d'enregistrer."), left].filter(Boolean).join("\n\n"), buttons);
   }
 

@@ -14,6 +14,14 @@ import { scanAllowance } from "./allowance";
  * la dernière fait foi. Pas de colonne de plus dans la base.
  */
 const COUNTED = ["ok", "refusal"];
+
+/** Interrupteur propre au scan (en plus de celui du coach) : il reste
+ * éteint tant que la Politique de confidentialité et les étiquettes des
+ * stores ne mentionnent pas l'envoi de photos (cf.
+ * docs/scan-ia-confidentialite-proposition.md). SCAN_ENABLED=1 sur Vercel. */
+export function scanEnabled(): boolean {
+  return process.env.SCAN_ENABLED === "1";
+}
 const PENDING_TTL_MS = 3 * 60_000;
 
 export async function hasScanConsent(userId: string): Promise<boolean> {

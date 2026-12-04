@@ -27,3 +27,9 @@ export const TEAM_BRAVO_ENABLED = LIVING_HORSE_ENABLED;
  * allumés seuls en 1.4.0, indépendamment du cheval vivant. */
 export const MEMORIES_ENABLED = true;
 
+/** « Scanner un document » dans « + » de l'Accueil (1.4.0, cf.
+ * scan/useScanFlow.tsx). Le serveur a son propre interrupteur
+ * (SCAN_ENABLED), éteint tant que la confidentialité n'est pas à jour :
+ * passer ceci à false retire le bouton du build si la partie juridique n'est
+ * pas prête à la soumission. */
+export const SCAN_ENABLED = true;
