@@ -26,3 +26,8 @@ export const TEAM_BRAVO_ENABLED = LIVING_HORSE_ENABLED;
 /** Souvenirs « Il y a un an… » sur l'Accueil (cf. agenda/memories.ts) :
  * allumés seuls en 1.4.0, indépendamment du cheval vivant. */
 export const MEMORIES_ENABLED = true;
+
+/** Développement seulement : force « La semaine de {cheval} » sur l'Accueil
+ * (test A/B `home_week_card` livré éteint, cf. lib/experiments.ts). */
+export const DEV_WEEK_CARD: boolean =
+  typeof __DEV__ !== "undefined" && __DEV__ && process.env.EXPO_PUBLIC_DEV_WEEK_CARD === "1";

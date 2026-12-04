@@ -24,7 +24,7 @@ export function findNextDue(appointments: Appointment[], horseId: string, today:
   );
 }
 
-type DueLike = Pick<Appointment, "id" | "horseId" | "type" | "date">;
+type DueLike = Pick<Appointment, "id" | "horseId" | "date"> & { type: string };
 
 /**
  * Échéance déjà « couverte » : un rendez-vous du même type est prévu ou fait

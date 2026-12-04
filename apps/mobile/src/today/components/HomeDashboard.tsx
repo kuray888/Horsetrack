@@ -18,6 +18,9 @@ import { formatDistance } from "@/rides/rideMath";
 import { formatWhen } from "@/today/todayFormat";
 import { lastSession, nextCare, weekDays } from "@/today/homeDashboard";
 import { t } from "@/i18n";
+import type { Horse } from "@/horses/store";
+import { WeekCard } from "@/today/components/WeekCard";
+import type { WeekNeed } from "@/today/weekNeeds";
 
 function useCategoryColors() {
   const { scheme } = useTheme();
@@ -31,6 +34,9 @@ function useCategoryColors() {
  */
 export function HomeDashboard({
   horseId,
+  horse,
+  weekCard,
+  onWeekAction,
   sessions,
   appointments,
   journal,
@@ -40,6 +46,11 @@ export function HomeDashboard({
 }: {
   horseId: string;
   horseName: string;
+  /** Pour « La semaine de … » (test A/B `home_week_card`). */
+  horse: Horse;
+  /** Variante « week » du test (cf. useWeekCardVariant). */
+  weekCard: boolean;
+  onWeekAction: (need: WeekNeed) => void;
   sessions: TrainingSession[];
   appointments: Appointment[];
   journal: JournalEntry[];
@@ -58,9 +69,26 @@ export function HomeDashboard({
   // Défi du mois montré ici : il n'était visible que dans Progression, à trois touchers.
   const challenge = useMemo(() => monthChallenge({ horseId, sessions, appointments, journal, now }), [horseId, sessions, appointments, journal, now]);
 
+  // Test A/B : la semaine du cheval remplace la carte de la série (la série
+  // et le défi passent dans son pied). Chaque variante a sa propre clé
+  // (cf. CLAUDE.md, NativeWind et shadow-card).
   return (
     <View className="gap-3">
-      <StreakWeekCard horseId={horseId} streak={streak} jokers={jokers} week={week} challenge={challenge} />
+      {weekCard ? (
+        <WeekCard
+          key="week-card"
+          horse={horse}
+          sessions={sessions}
+          appointments={appointments}
+          journal={journal}
+          streak={streak}
+          jokers={jokers}
+          now={now}
+          onAction={onWeekAction}
+        />
+      ) : (
+        <StreakWeekCard key="streak-card" horseId={horseId} streak={streak} jokers={jokers} week={week} challenge={challenge} />
+      )}
       {nextBadge ? <NextBadgeCard horseId={horseId} badge={nextBadge} /> : null}
       {care || last ? (
         <View className="flex-row gap-3">

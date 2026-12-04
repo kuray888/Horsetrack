@@ -46,7 +46,8 @@ import { TrialRecapCard } from "@/subscription/TrialRecapCard";
 import { MemoryCard } from "@/agenda/components/MemoryCard";
 import { BillingIssueBanner } from "@/subscription/BillingIssueBanner";
 import { LivingHorseCard } from "@/horses/components/LivingHorseCard";
-import { LIVING_HORSE_ENABLED } from "@/lib/features";
+import { DEV_WEEK_CARD, LIVING_HORSE_ENABLED } from "@/lib/features";
+import { variant } from "@/lib/experiments";
 import { useCloudRefresh } from "@/lib/cloudRefresh";
 import { useAppointmentForm } from "@/agenda/hooks/useAppointmentForm";
 import { AppointmentForm } from "@/agenda/components/AppointmentForm";
@@ -87,6 +88,8 @@ import {
 
 function TodayScreen() {
   const colors = useThemeColors();
+  // Test A/B « La semaine de {cheval} » (cf. lib/experiments.ts).
+  const weekCard = DEV_WEEK_CARD || variant("home_week_card") === "week";
   const { horses, selectedHorse } = useHorses();
   const { sessions } = useSessions();
   // Cocher une séance propose d'en dire un mot (cf. useSessionDonePrompt) —
@@ -392,8 +395,11 @@ function TodayScreen() {
   // chercher en bas de l'écran —, et après les alertes de santé sinon : une
   // alerte passe avant tout message d'engagement. Un seul des deux
   // emplacements est rendu à la fois (cf. engagementSlotLogic.ts).
+  // Variante « La semaine de … » : ses boutons (séance, soin) et son portrait
+  // (photo) font déjà ce que proposent les Premiers pas : un seul appel à
+  // l'action à la fois.
   const firstSteps =
-    horse && !horse.sharedRole ? (
+    horse && !horse.sharedRole && !weekCard ? (
       <FirstStepsCard
         horseName={horse.name}
         hasPhoto={!!horse.photoUrl}
@@ -455,6 +461,9 @@ function TodayScreen() {
           <HomeDashboard
             horseId={horse.id}
             horseName={horse.name}
+            horse={horse}
+            weekCard={weekCard}
+            onWeekAction={(need) => handleQuickAdd(need === "bouger" ? "seance" : need === "soigner" ? "soin" : "journal")}
             sessions={sessions}
             appointments={appointments}
             journal={journal}

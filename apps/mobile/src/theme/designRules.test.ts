@@ -146,6 +146,8 @@ describe("système de design", () => {
       "app/(onboarding)/welcome.tsx": 1,
       // Aperçu de la palette (Profil > Apparence) : titre à mot en italique.
       "app/(tabs)/profile.tsx": 1,
+      // « La semaine de *Floy* » : le nom du cheval en italique.
+      "src/today/components/WeekCard.tsx": 1,
     });
   });
 

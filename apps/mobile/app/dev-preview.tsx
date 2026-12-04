@@ -8,6 +8,10 @@ import { WeekRecapCard } from "@/today/components/TodayCards";
 import { LivingHorseView } from "@/horses/components/LivingHorseCard";
 import { EmptyIllustration } from "@/components/EmptyIllustration";
 import { DraggableTodoList } from "@/todos/components/DraggableTodoList";
+import { WeekCard } from "@/today/components/WeekCard";
+import type { Horse } from "@/horses/store";
+import type { Appointment, JournalEntry } from "@/agenda/store";
+import type { TrainingSession } from "@/sessions/store";
 
 /**
  * Aperçu de composants avec des données de démonstration, pour les vérifier
@@ -40,6 +44,10 @@ export default function DevPreview() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+        {/* « La semaine de … » (test A/B home_week_card) : rien, 2 besoins, les 3. */}
+        {weekDemo(now).map((d) => (
+          <WeekCard key={d.horse.id} {...d} streak={d.streak} jokers={0} now={now} onAction={() => {}} />
+        ))}
         {/* « À faire » à glisser (données factices, absentes du store :
             déplacer ne change rien d'enregistré). */}
         <View style={{ borderRadius: 20, backgroundColor: "white", paddingHorizontal: 16, paddingVertical: 8 }}>
@@ -92,4 +100,28 @@ export default function DevPreview() {
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+/** Trois semaines de démonstration (données absentes du store). */
+function weekDemo(now: Date) {
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7), 9);
+  const at = (horseId: string, offset: number) => new Date(Math.min(now.getTime() - 60_000, monday.getTime() + offset * 86_400_000));
+  const horse = (id: string, name: string, photoUrl: string | null, coat: string) =>
+    ({ id, name, photoUrl, coat, workload: "THREE_TO_FOUR", sharedRole: null }) as unknown as Horse;
+  const s = (horseId: string, offset: number, activityType = "dressage") =>
+    ({ id: `${horseId}-s${offset}`, horseId, date: at(horseId, offset), completed: true, activityType, durationMinutes: 45 }) as unknown as TrainingSession;
+  const a = (horseId: string, offset: number) =>
+    ({ id: `${horseId}-a`, horseId, date: new Date(now.getTime() + offset * 86_400_000), type: "marechal", nextDueDate: null }) as unknown as Appointment;
+  const j = (horseId: string) => ({ id: `${horseId}-j`, horseId, date: at(horseId, 0), notes: "", photoUri: null }) as unknown as JournalEntry;
+  return [
+    { horse: horse("demo-w0", "Câline", null, "noir"), sessions: [], appointments: [], journal: [], streak: 0 },
+    { horse: horse("demo-w1", "Tornado", null, "alezan"), sessions: [s("demo-w1", 0)], appointments: [a("demo-w1", 9)], journal: [j("demo-w1")], streak: 3 },
+    {
+      horse: horse("demo-w2", "Floy De Tus", "https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=300", "bai"),
+      sessions: [s("demo-w2", 0), s("demo-w2", 1, "repos"), s("demo-w2", 2)],
+      appointments: [a("demo-w2", 5)],
+      journal: [j("demo-w2")],
+      streak: 12,
+    },
+  ];
 }

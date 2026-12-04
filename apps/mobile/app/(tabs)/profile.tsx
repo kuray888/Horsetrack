@@ -53,6 +53,7 @@ import { clearSyncQueue, ensureSyncQueueLoaded, pendingSyncCount } from "@/lib/s
 import { unsentCountBeforeSignOut } from "@/lib/signOutGuard";
 import { clearHorseTeams } from "@/horses/team";
 import { clearGestures } from "@/horses/gestureStore";
+import { clearWeekNeeds } from "@/today/weekNeedsStore";
 import { clearSlots } from "@/planning/slotsStore";
 import { clearFees } from "@/fees/feesStore";
 import { clearTasks } from "@/tasks/tasksStore";
@@ -372,6 +373,7 @@ function ProfileScreen() {
       // Noms des équipes des chevaux partagés : données d'autres personnes.
       clearHorseTeams(),
       clearGestures(),
+      clearWeekNeeds(),
       clearSlots(),
       clearFees(),
       clearTasks(),

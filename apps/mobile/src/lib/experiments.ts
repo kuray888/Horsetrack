@@ -59,6 +59,14 @@ export const EXPERIMENTS = {
    * déjà autorisées. Témoin : aucune. À juger sur la rétention J7/J30
    * (app_opened) et le défi du mois atteint, par variante. */
   near_goal_nudge: { variants: ["control", "nudge"], enabled: true },
+
+  /** « La semaine de {cheval} » (1.4.0, cf. today/weekNeeds.ts) : la carte
+   * de la série en haut de l'Accueil est remplacée par la semaine du cheval
+   * (photo, 3 besoins : Bouger, Soigner, Un moment à deux, chacun avec son
+   * bouton). Témoin : l'Accueil actuel. À juger sur la rétention J7/J30
+   * (app_opened), les séances, soins et souvenirs notés par semaine, et
+   * week_completed. En dev : EXPO_PUBLIC_DEV_WEEK_CARD=1 force la carte. */
+  home_week_card: { variants: ["control", "week"], enabled: false },
 } as const satisfies Record<string, ExperimentDef>;
 
 export type ExperimentKey = keyof typeof EXPERIMENTS;

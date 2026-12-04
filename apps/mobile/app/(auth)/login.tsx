@@ -29,6 +29,7 @@ import { clearSyncQueue } from "@/lib/syncQueue";
 import { purgeAccountMediaFiles } from "@/lib/localMedia";
 import { clearHorseTeams } from "@/horses/team";
 import { clearGestures } from "@/horses/gestureStore";
+import { clearWeekNeeds } from "@/today/weekNeedsStore";
 import { clearSlots } from "@/planning/slotsStore";
 import { clearFees } from "@/fees/feesStore";
 import { clearTasks } from "@/tasks/tasksStore";
@@ -161,6 +162,7 @@ export default function LoginScreen() {
           // Équipes des chevaux partagés de l'ancien compte.
           clearHorseTeams(),
           clearGestures(),
+          clearWeekNeeds(),
           clearSlots(),
           clearFees(),
           clearTasks(),
