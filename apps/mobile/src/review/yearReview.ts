@@ -104,3 +104,18 @@ export function featuredReviewYear(now: Date): number | null {
   if (m === 0 && now.getDate() <= 15) return now.getFullYear() - 1;
   return null;
 }
+
+/**
+ * Année du bilan à annoncer sur l'Accueil (« Ton année … est prête ») :
+ * dans la période de featuredReviewYear ET seulement si l'année a de quoi
+ * faire un bilan (hasYearReview), comme la notification — un compte créé
+ * en décembre lisait « est prête » devant un bilan vide (recette du 04/12).
+ */
+export function featuredReviewFor(
+  input: { horseId: string; sessions: SessionLike[]; appointments: AppointmentLike[]; journal: JournalLike[] },
+  now: Date
+): number | null {
+  const year = featuredReviewYear(now);
+  if (year === null) return null;
+  return hasYearReview(computeYearReview(input, year, now)) ? year : null;
+}

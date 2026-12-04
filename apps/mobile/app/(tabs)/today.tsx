@@ -59,7 +59,7 @@ import { useJournalForm } from "@/agenda/hooks/useJournalForm";
 import { JournalForm } from "@/agenda/components/JournalForm";
 import { lazyTab } from "@/components/LazyTab";
 import { WinbackCard } from "@/subscription/WinbackCard";
-import { computeYearReview, featuredReviewYear, hasYearReview } from "@/review/yearReview";
+import { computeYearReview, featuredReviewFor, hasYearReview } from "@/review/yearReview";
 import { wrappedSeasonYear } from "@/review/wrappedReminderLogic";
 import { useHorseDetails } from "@/extras/store";
 import { isPartnerDay } from "@/extras/model";
@@ -196,7 +196,10 @@ function TodayScreen() {
     nextEvent,
     alerts,
   } = useTodayOverview({ horse: horse ?? null, horses, sessions, appointments, journal, today });
-  const reviewYear = featuredReviewYear(today);
+  const reviewYear = useMemo(
+    () => (horse ? featuredReviewFor({ horseId: horse.id, sessions, appointments, journal }, today) : null),
+    [horse, sessions, appointments, journal, today]
+  );
   // Jour de la demi-pension (cf. horse/[id]/demi-pension.tsx).
   const partnership = useHorseDetails(horse?.id)?.partnership ?? null;
   const partnerToday = partnership && isPartnerDay(partnership, today) ? partnership.riderName.trim() : null;

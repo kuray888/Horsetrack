@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeYearReview, featuredReviewYear, hasYearReview } from "@/review/yearReview";
+import { computeYearReview, featuredReviewYear, featuredReviewFor, hasYearReview } from "@/review/yearReview";
 import type { ActivityType } from "@/agenda/activityKinds";
 
 const d = (y: number, m: number, day: number) => new Date(y, m, day, 10);
@@ -81,5 +81,18 @@ describe("featuredReviewYear", () => {
     expect(featuredReviewYear(d(2027, 0, 15))).toBe(2026);
     expect(featuredReviewYear(d(2027, 0, 16))).toBeNull();
     expect(featuredReviewYear(d(2026, 6, 1))).toBeNull();
+  });
+});
+
+describe("bannière du bilan sur l'Accueil", () => {
+  const dec = new Date(2026, 11, 4, 17);
+  const sess = (d: Date) => ({ horseId: "h", date: d, completed: true, activityType: "dressage" as ActivityType, durationMinutes: 45 });
+  it("jamais pour annoncer un bilan vide (compte créé dans la saison)", () => {
+    expect(featuredReviewFor({ horseId: "h", sessions: [sess(new Date(2026, 11, 4, 9))], appointments: [], journal: [] }, dec)).toBeNull();
+  });
+  it("l'année qui se termine quand elle a de quoi faire un bilan", () => {
+    const sessions = [sess(new Date(2026, 3, 1)), sess(new Date(2026, 5, 1)), sess(new Date(2026, 8, 1))];
+    expect(featuredReviewFor({ horseId: "h", sessions, appointments: [], journal: [] }, dec)).toBe(2026);
+    expect(featuredReviewFor({ horseId: "h", sessions, appointments: [], journal: [] }, new Date(2026, 9, 1))).toBeNull();
   });
 });
