@@ -38,6 +38,11 @@ function subscribe(listener: () => void): () => void {
 const get = () => state;
 const getLoaded = () => loaded;
 
+/** Lecture immédiate (hors rendu), pour figer l'état avant une saisie. */
+export function getWeekNeedsState(): WeekNeedsState {
+  return state;
+}
+
 export function useWeekNeedsState(): WeekNeedsState {
   return useSyncExternalStore(subscribe, get, get);
 }

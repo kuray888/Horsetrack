@@ -9,6 +9,7 @@ import { LivingHorseView } from "@/horses/components/LivingHorseCard";
 import { EmptyIllustration } from "@/components/EmptyIllustration";
 import { DraggableTodoList } from "@/todos/components/DraggableTodoList";
 import { WeekCard } from "@/today/components/WeekCard";
+import { RewardCardView } from "@/today/components/SaveRewardHost";
 import { PlanWeekView } from "./plan-week";
 import { CareBookCard } from "@/horses/components/CareBookCard";
 import { ActivityFeed } from "@/agenda/components/ActivityFeed";
@@ -49,6 +50,21 @@ export default function DevPreview() {
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         {/* « La semaine de … » : rien, 2 besoins, les 3. */}
+        {/* Récompense après saisie (normalement en bas de l'écran). */}
+        <View style={{ height: 300 }}>
+          <RewardCardView
+            kind="session"
+            onDone={() => {}}
+            content={{
+              title: "Séance notée",
+              line: "Bouger : c'est fait pour cette semaine",
+              fact: "7 séances avec Floy ce mois-ci, 5 h 30 en selle",
+              filled: { bouger: true, soigner: true, moment: false },
+              justFilled: "bouger",
+              celebrate: true,
+            }}
+          />
+        </View>
         {/* « Planifier ma semaine » : à reprendre (et déjà prévu), puis rien. */}
         <PlanWeekView horse={{ id: "demo-plan", name: "Floy" }} sessions={planDemo(now)} now={now} canPlan onPlan={() => {}} onAddOne={() => {}} />
         <PlanWeekView horse={{ id: "demo-plan-0", name: "Câline" }} sessions={[]} now={now} canPlan onPlan={() => {}} onAddOne={() => {}} />

@@ -36,6 +36,8 @@ import { cleanCompetitionEntry } from "@/agenda/competitionEntry";
 import { appointmentReminderContent, nextDueReminderContent } from "@/agenda/reminderContent";
 import { appointmentReminderUrl, nextDueReminderUrl } from "@/lib/notificationLinks";
 import { track } from "@/lib/analytics";
+import { HEALTH_APPOINTMENT_TYPES } from "@/lib/progress";
+import { celebrateSave } from "@/today/saveRewardStore";
 import { markPremiumActivated } from "@/subscription/trialLifecycle";
 import { hasFreeReminderSlot } from "@/subscription/paywallLogic";
 import { t, localDecimal } from "@/i18n";
@@ -299,6 +301,8 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
         ? apptForm.endDate
         : null;
     let hiddenNames: string[] = [];
+    // Récompense après saisie (cf. today/saveReward.ts) : un soin créé.
+    let rewardHorseId: string | null = null;
 
     try {
       const editing = editingApptId ? appointments.find((a) => a.id === editingApptId) : null;
@@ -478,6 +482,7 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
             });
           }
         }
+        if (HEALTH_APPOINTMENT_TYPES.has(apptForm.type)) rewardHorseId = targetHorseIds[0] ?? null;
         // Un rendez-vous créé pour un cheval que la liste de cet écran
         // n'affiche pas semblerait perdu : on le dit (cf. hiddenTargetsMessage).
         hiddenNames = targetsOutsideView(targetHorseIds, visibleHorseIds ?? fallbackIds).map(
@@ -500,6 +505,7 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
       setSubmittingAppt(false);
     }
     if (hiddenNames.length > 0) Alert.alert(t("Rendez-vous enregistré"), hiddenTargetsMessage(hiddenNames));
+    else if (rewardHorseId) celebrateSave("care", rewardHorseId);
   }
 
   function addApptFormEntry() {

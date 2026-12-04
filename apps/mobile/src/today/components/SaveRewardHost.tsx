@@ -1,0 +1,231 @@
+import { useEffect, useMemo, useState } from "react";
+import { Animated, Easing, TouchableOpacity, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text } from "@/components/AppText";
+import { IconChip } from "@/components/IconChip";
+import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
+import { categoryColorsFor } from "@/theme/palettes";
+import { useHorses } from "@/horses/store";
+import { useSessions } from "@/sessions/store";
+import { useAgenda } from "@/agenda/store";
+import { defaultWeeklyTarget, WEEK_NEEDS, weekNeeds, type WeekNeed } from "@/today/weekNeeds";
+import { targetFor } from "@/today/weekNeedsState";
+import { useWeekNeedsState } from "@/today/weekNeedsStore";
+import { clearPendingReward, usePendingReward, type PendingReward } from "@/today/saveRewardStore";
+import { saveRewardContent, type RewardFacts, type SaveKind, type SaveRewardContent } from "@/today/saveReward";
+import { hapticSuccess } from "@/lib/haptics";
+import { prefersReducedMotion } from "@/lib/motion";
+import { track } from "@/lib/analytics";
+import { t } from "@/i18n";
+
+/** Le temps de laisser le formulaire se fermer et les listes se mettre à jour. */
+const SETTLE_MS = 450;
+const SHOW_MS = 3800;
+
+const KIND_ICON: Record<SaveKind, keyof typeof MaterialCommunityIcons.glyphMap> = {
+  session: "horse-variant",
+  care: "medical-bag",
+  memory: "camera-outline",
+  expense: "cash",
+};
+const NEED_LABEL: Record<WeekNeed, () => string> = { bouger: () => t("Bouger"), soigner: () => t("Soigner"), moment: () => t("À deux") };
+
+/**
+ * Récompense juste après une saisie (cf. today/saveReward.ts) : une carte en
+ * bas de l'écran, 4 secondes, avec ce que la saisie a changé et les 3
+ * besoins de la semaine (celui qui vient d'être rempli s'anime). Vibration de
+ * réussite ; confettis pour une semaine complète seulement, jamais avec
+ * « Réduire les animations ». Monté une fois, à la racine.
+ */
+export function SaveRewardHost() {
+  const pending = usePendingReward();
+  const [ready, setReady] = useState<PendingReward | null>(null);
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => setReady(pending), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [pending]);
+  if (!ready || pending?.id !== ready.id) return null;
+  return <RewardCard key={ready.id} reward={ready} onDone={() => clearPendingReward(ready.id)} />;
+}
+
+function RewardCard({ reward, onDone }: { reward: PendingReward; onDone: () => void }) {
+  const { horses } = useHorses();
+  const { sessions } = useSessions();
+  const { appointments, journal } = useAgenda();
+  const weekState = useWeekNeedsState();
+  const horse = horses.find((h) => h.id === reward.horseId);
+
+  // Calculé une fois, à l'affichage : la carte dit ce que CETTE saisie a changé.
+  const [content] = useState<SaveRewardContent | null>(() => {
+    if (!horse) return null;
+    const now = new Date();
+    const week = weekNeeds({
+      horseId: horse.id,
+      sessions,
+      appointments,
+      journal,
+      now,
+      target: targetFor(weekState, horse.id, defaultWeeklyTarget(horse.workload)),
+      latched: reward.latched,
+    });
+    return saveRewardContent({ kind: reward.kind, horseName: horse.name, week, facts: monthFacts(horse.id, sessions, journal, now) });
+  });
+
+  return <RewardCardView content={content} kind={reward.kind} onDone={onDone} />;
+}
+
+/** Carte seule, sans store : montrée aussi dans horsetrack://dev-preview. */
+export function RewardCardView({ content, kind, onDone }: { content: SaveRewardContent | null; kind: SaveKind; onDone: () => void }) {
+  const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const cat = categoryColorsFor(useTheme().scheme);
+  const reduced = prefersReducedMotion();
+  const [progress] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  const [pop] = useState(() => new Animated.Value(reduced ? 1 : 0.4));
+
+  useEffect(() => {
+    if (!content) {
+      onDone();
+      return;
+    }
+    hapticSuccess();
+    track("save_reward_shown", { kind: kind, need: content.justFilled ?? "none", complete: content.celebrate, fact: !!content.fact });
+    if (!reduced) {
+      Animated.timing(progress, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+      Animated.spring(pop, { toValue: 1, friction: 4, tension: 120, delay: 180, useNativeDriver: true }).start();
+    }
+    const timer = setTimeout(onDone, content.celebrate ? SHOW_MS + 1200 : SHOW_MS);
+    return () => clearTimeout(timer);
+    // Une fois par récompense.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!content) return null;
+  const needColor: Record<WeekNeed, string> = { bouger: cat.seance, soigner: cat.soin, moment: cat.journal };
+  const kindColor: Record<SaveKind, string> = { session: cat.seance, care: cat.soin, memory: cat.journal, expense: cat.planning };
+  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [24, 0] });
+  const label = [content.title, content.line, content.fact].filter(Boolean).join(". ");
+
+  return (
+    <View pointerEvents="box-none" className="absolute inset-0">
+      {content.celebrate && !reduced ? <Confetti colors={[cat.seance, cat.soin, cat.journal, colors.accent, colors.primary]} /> : null}
+      <View pointerEvents="box-none" className="absolute inset-x-0 px-4" style={{ bottom: insets.bottom + 64 }}>
+        <Animated.View style={{ opacity: progress, transform: [{ translateY }] }}>
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={onDone}
+            className="gap-3 rounded-card border border-border bg-surface p-4"
+            style={{ shadowColor: colors.primary, shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            accessibilityHint={t("Ferme ce message")}
+            accessibilityLiveRegion="polite"
+          >
+            <View className="flex-row items-center gap-3">
+              <IconChip name={KIND_ICON[kind]} color={kindColor[kind]} size={40} />
+              <View className="flex-1">
+                <Text className="text-subhead font-semibold text-text">{content.title}</Text>
+                <Text className="text-footnote text-muted" numberOfLines={2}>
+                  {content.line}
+                </Text>
+              </View>
+            </View>
+            <View className="flex-row gap-2" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              {WEEK_NEEDS.map((n) => {
+                const on = content.filled[n];
+                const isNew = content.justFilled === n || (content.celebrate && on);
+                const dot = (
+                  <View
+                    className={`flex-1 flex-row items-center justify-center gap-1 rounded-full px-2 py-1 ${on ? "" : "bg-highlight"}`}
+                    style={on ? { backgroundColor: `${needColor[n]}26` } : undefined}
+                  >
+                    <MaterialCommunityIcons name={on ? "check-circle" : "circle-outline"} size={16} color={on ? needColor[n] : colors.textMuted} />
+                    <Text className={`text-caption font-semibold ${on ? "text-text" : "text-muted"}`} numberOfLines={1}>
+                      {NEED_LABEL[n]()}
+                    </Text>
+                  </View>
+                );
+                return isNew ? (
+                  <Animated.View key={n} style={{ flex: 1, transform: [{ scale: pop }] }}>
+                    {dot}
+                  </Animated.View>
+                ) : (
+                  <View key={n} style={{ flex: 1 }}>
+                    {dot}
+                  </View>
+                );
+              })}
+            </View>
+            {content.fact ? (
+              <View className="flex-row items-center gap-2">
+                <MaterialCommunityIcons name="star-four-points" size={16} color={colors.accent} accessibilityElementsHidden />
+                <Text className="flex-1 text-footnote text-text">{content.fact}</Text>
+              </View>
+            ) : null}
+          </TouchableOpacity>
+        </Animated.View>
+      </View>
+    </View>
+  );
+}
+
+function monthFacts(
+  horseId: string,
+  sessions: { horseId: string | null; date: Date; completed: boolean; activityType: string; durationMinutes: number | null }[],
+  journal: { horseId: string | null; date: Date }[],
+  now: Date
+): RewardFacts {
+  const inMonth = (d: Date) => d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d <= now;
+  const done = sessions.filter((s) => s.horseId === horseId && s.completed && s.activityType !== "repos" && inMonth(s.date));
+  return {
+    monthSessions: done.length,
+    monthMinutes: done.reduce((n, s) => n + (s.durationMinutes ?? 0), 0),
+    monthMemories: journal.filter((j) => j.horseId === horseId && inMonth(j.date)).length,
+  };
+}
+
+/** Quelques confettis aux couleurs des catégories, 1,6 s, pilote natif. */
+function Confetti({ colors }: { colors: string[] }) {
+  const [pieces] = useState(() =>
+    Array.from({ length: 28 }, (_, i) => ({
+      x: (i * 37) % 100,
+      drift: ((i * 53) % 60) - 30,
+      delay: (i * 29) % 300,
+      color: colors[i % colors.length],
+      size: 6 + ((i * 7) % 5),
+      v: new Animated.Value(0),
+    }))
+  );
+  useEffect(() => {
+    Animated.parallel(
+      pieces.map((p) => Animated.timing(p.v, { toValue: 1, duration: 1600, delay: p.delay, easing: Easing.out(Easing.quad), useNativeDriver: true }))
+    ).start();
+  }, [pieces]);
+  const height = useMemo(() => 520, []);
+  return (
+    <View pointerEvents="none" className="absolute inset-x-0 top-0" style={{ height }}>
+      {pieces.map((p, i) => (
+        <Animated.View
+          key={i}
+          style={{
+            position: "absolute",
+            left: `${p.x}%`,
+            top: -12,
+            width: p.size,
+            height: p.size * 1.6,
+            borderRadius: 2,
+            backgroundColor: p.color,
+            opacity: p.v.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }),
+            transform: [
+              { translateY: p.v.interpolate({ inputRange: [0, 1], outputRange: [0, height] }) },
+              { translateX: p.v.interpolate({ inputRange: [0, 1], outputRange: [0, p.drift] }) },
+              { rotate: p.v.interpolate({ inputRange: [0, 1], outputRange: ["0deg", `${p.drift * 12}deg`] }) },
+            ],
+          }}
+        />
+      ))}
+    </View>
+  );
+}

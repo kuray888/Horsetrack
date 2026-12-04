@@ -59,6 +59,7 @@ import { GlossaryProvider } from "@/glossary/GlossaryProvider";
 import { PickerOverlayProvider } from "@/components/PickerOverlay";
 import { ToastProvider } from "@/components/Toast";
 import { MilestoneWatcher } from "@/horses/components/MilestoneWatcher";
+import { SaveRewardHost } from "@/today/components/SaveRewardHost";
 import { markReferralFirstSeen } from "@/lib/referralNudge";
 import { CrashFallback } from "@/components/CrashFallback";
 import { retryPendingWrites } from "@/lib/cloudSync";
@@ -210,6 +211,8 @@ function RootLayout() {
                     <SessionReminders />
                     {/* Badge obtenu par un soin, un souvenir ou un repos : fêté aussi. */}
                     <MilestoneWatcher />
+                    {/* Récompense juste après une saisie (séance, soin, souvenir). */}
+                    <SaveRewardHost />
                     <BiometricGate />
                     <LastCrashNotice />
                   </CloudRefreshProvider>

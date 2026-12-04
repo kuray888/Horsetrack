@@ -303,6 +303,11 @@ ajouter une sans la placer dans ce tableau :
   - apparition : `FadeInView` (délais plafonnés) ; repli/dépli :
     `animateNextLayout()` ; écrans : animations natives d'expo-router
     (`slide_from_right`, `modal`) ;
+  - récompense après saisie (1.4.0, `today/saveReward.ts`, `SaveRewardHost`) :
+    après un soin, un souvenir ou une séance faite créés, `celebrateSave()`
+    montre 4 s ce que la saisie a changé (besoin de la semaine rempli, jours
+    actifs, parfois un fait réel du mois) ; confettis pour une semaine
+    complète seulement, jamais avec « Réduire les animations » ;
   - attente : squelette ou libellé d'état (« Un instant… ») et bouton
     désactivé ; validation : `hapticSuccess` + message ou écran de réussite.
 - API `Animated` native avec `useNativeDriver: true` (pas de reanimated dans

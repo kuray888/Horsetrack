@@ -1,3 +1,4 @@
+import { celebrateSave } from "@/today/saveRewardStore";
 import { useState } from "react";
 import { markFormSaved } from "@/lib/formSession";
 import { fetchWeatherSnapshot } from "@/lib/weather";
@@ -101,6 +102,7 @@ export function useJournalForm({
           photoUri: journalForm.photoUri,
           videoUri: journalForm.videoUri,
         });
+        celebrateSave("memory", horse?.id);
       }
       markFormSaved();
       cancelJournalForm();

@@ -5,7 +5,6 @@ import type { TrainingSession } from "@/sessions/store";
 import { defaultWeeklyTarget, weekKey, weekNeeds } from "@/today/weekNeeds";
 import { latchedFor, targetFor } from "@/today/weekNeedsState";
 import { latchWeekNeeds, useWeekNeedsLoaded, useWeekNeedsState } from "@/today/weekNeedsStore";
-import { hapticSuccess } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 
 /**
@@ -43,10 +42,8 @@ export function useWeekNeeds({
     if (!result || result.newlyFilled.length === 0) return;
     for (const need of result.newlyFilled) track("week_need_filled", { need, target: result.bouger.target });
     latchWeekNeeds(horse.id, result.weekKey, result.newlyFilled, result.bouger.target);
-    if (result.complete) {
-      track("week_completed", { target: result.bouger.target });
-      hapticSuccess();
-    }
+    // La vibration est celle de la récompense après saisie (SaveRewardHost).
+    if (result.complete) track("week_completed", { target: result.bouger.target });
     // Une fois par nouveau besoin rempli.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [horse.id, newly]);

@@ -1,3 +1,4 @@
+import { celebrateSave } from "@/today/saveRewardStore";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { markFormSaved, sheetKind } from "@/lib/formSession";
 import { withAppointmentType } from "@/agenda/formDefaults";
@@ -754,6 +755,8 @@ function PlanningScreen() {
   /** Corps de handleSubmit. Retourne `false` sur chacun de ses refus, pour
    * que le verrou ci-dessus sache s'il doit être relâché. */
   function submitSession(): boolean {
+    // Cheval de la séance créée, pour la récompense après saisie.
+    let rewardTarget: string | null = null;
     if (!form.date) return false;
     // `activityType` reste la valeur technique déjà choisie (jamais "Autre") ;
     // `customActivityLabel` ne porte le texte que si "Autre" est réellement
@@ -799,6 +802,7 @@ function PlanningScreen() {
         return false;
       }
       const sessionTargets = sessionHorseIds.length > 0 ? sessionHorseIds : [targetHorse?.id ?? null];
+      rewardTarget = sessionTargets[0] ?? null;
       // Une séance déjà faite décrit un fait passé : la répéter dans le futur
       // n'a pas de sens, et le champ est masqué dans ce cas (cf. le JSX) —
       // ignoré ici aussi, au cas où une valeur resterait d'avant la bascule.
@@ -862,6 +866,13 @@ function PlanningScreen() {
     setEditingId(null);
     setForm(emptyForm());
     setShowSessionDetails(false);
+    // Une séance faite, une seule, visible ici : la récompense après saisie
+    // (cf. today/saveReward.ts) remplace le message.
+    const rewardHorseId = !editingId && createdCount === 1 && form.completed && hiddenNames.length === 0 ? rewardTarget : null;
+    if (rewardHorseId) {
+      celebrateSave("session", rewardHorseId);
+      return true;
+    }
     // Confirmation en toast, en bas : le bandeau en haut de l'écran restait
     // hors de vue quand on remplissait le formulaire plus bas.
     toast.show(
