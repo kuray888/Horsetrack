@@ -456,6 +456,7 @@ export const EN: Record<string, string> = {
   "Autorise Horsetrack à utiliser l'appareil photo dans les réglages de ton téléphone.": "Allow Horsetrack to use the camera in your phone's settings.",
   "Autorise la position « pendant l'utilisation » pour suivre ton parcours, ou démarre sans GPS.": "Allow location “While using the app” to track your route, or start without GPS.",
   "Autre": "Other",
+  "Plus de types": "More types",
   "Autre (préciser)…": "Other (specify)…",
   "Autre / je ne sais pas": "Other / not sure",
   "Autres": "Others",

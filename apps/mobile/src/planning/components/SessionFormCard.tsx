@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction } from "react";
+import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -13,6 +13,9 @@ import { HorseMultiSelect } from "@/horses/components/HorseMultiSelect";
 import { MAX_ENTRIES_PER_SUBMIT } from "@/horses/selectableHorses";
 import { OTHER_OPTION } from "@/onboarding/options";
 import { ACTIVITY_META } from "@/agenda/store";
+import { useSessions } from "@/sessions/store";
+import { activityChoices } from "@/planning/activityChoices";
+import { animateNextLayout } from "@/lib/motion";
 import type { SessionIntensity } from "@/sessions/store";
 import { INTENSITY_META } from "@/sessions/components/SessionCard";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -24,6 +27,8 @@ import { DateShortcuts } from "@/components/DateShortcuts";
 import { sessionDateChoices } from "@/agenda/formDefaults";
 
 const FULL_DAY = "full_day";
+/** Puce « Plus de types » : déplie les autres types, ne choisit rien. */
+const MORE = "__more";
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
@@ -73,6 +78,16 @@ export function SessionFormCard({
   onSubmit: () => void;
 }) {
   const colors = useThemeColors();
+  // Les types les plus notés d'abord, le reste à un toucher (cf.
+  // planning/activityChoices.ts) ; « Autre » choisi : tout est déplié.
+  const { sessions } = useSessions();
+  const choices = useMemo(
+    () => activityChoices({ sessions, selected: form.typeSelection === OTHER_OPTION ? null : form.typeSelection, now: new Date() }),
+    // Calculé à l'ouverture : la liste ne bouge pas sous le doigt pendant la saisie.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sessions]
+  );
+  const [moreTypes, setMoreTypes] = useState(form.typeSelection === OTHER_OPTION);
   return (
     <View className={`${CARD} gap-3`}>
       <Text className="text-subhead font-bold uppercase tracking-wide text-link">
@@ -97,15 +112,22 @@ export function SessionFormCard({
       <Field label={t("Type de séance")}>
         <ChipSelect
           options={[
-            ...Object.entries(ACTIVITY_META).map(([value, meta]) => ({
-              value: value as SessionTypeSelection,
-              label: meta.label,
-              icon: { name: meta.icon, color: meta.tint },
+            ...(moreTypes ? [...choices.shown, ...choices.hidden] : choices.shown).map((value) => ({
+              value: value as SessionTypeSelection | typeof MORE,
+              label: ACTIVITY_META[value].label,
+              icon: { name: ACTIVITY_META[value].icon, color: ACTIVITY_META[value].tint },
             })),
-            { value: OTHER_OPTION, label: t("Autre"), icon: { name: "shape-outline" as const, color: colors.textMuted } },
+            moreTypes
+              ? { value: OTHER_OPTION, label: t("Autre"), icon: { name: "shape-outline" as const, color: colors.textMuted } }
+              : { value: MORE, label: t("Plus de types"), icon: { name: "dots-horizontal" as const, color: colors.textMuted } },
           ]}
           value={form.typeSelection}
-          onChange={(typeSelection) =>
+          onChange={(typeSelection) => {
+            if (typeSelection === MORE) {
+              animateNextLayout();
+              setMoreTypes(true);
+              return;
+            }
             setForm((f) => ({
               ...f,
               typeSelection,
@@ -115,8 +137,8 @@ export function SessionFormCard({
               // efface le texte personnalisé.
               activityType: typeSelection === OTHER_OPTION ? f.activityType : typeSelection,
               customActivityLabel: typeSelection === OTHER_OPTION ? f.customActivityLabel : "",
-            }))
-          }
+            }));
+          }}
         />
       </Field>
       {form.typeSelection === OTHER_OPTION ? (
