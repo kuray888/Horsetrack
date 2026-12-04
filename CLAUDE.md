@@ -106,6 +106,16 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   (verrou et objectif sur l'appareil, `today/weekNeedsStore.ts`) ; semaine
   complète = tampon du Carnet de vie (`today/weekStamps.ts`), acquis pour de
   bon. Logique dans `today/weekNeeds.ts` ; aperçu `horsetrack://dev-preview`.
+- **Scan IA d'un document (décision du 2026-12-04, 1.4.0)** : « Scanner un
+  document » dans « + » de l'Accueil (facture, ordonnance, carnet de
+  vaccins) ; la photo passe par `apps/api /api/scan` (Claude Haiku 5.5,
+  jamais stockée) et revient en brouillon qui PRÉREMPLIT les formulaires
+  existants de soin ou de dépense — jamais d'enregistrement automatique.
+  3 scans offerts à un compte gratuit, puis Premium ; 40 par mois en
+  Premium ; quota, accord et plafond de dépense côté serveur
+  (`lib/scan/`, journal `coach_calls` kind « scan » / « scan_consent »).
+  Politique de confidentialité : texte proposé dans
+  docs/scan-ia-confidentialite-proposition.md, à valider.
 - **Rétrocompatibilité des droits (règle absolue)** : un abonné existant ne
   perd jamais une fonctionnalité. Les partages existants gardent leurs droits
   d'avant (`horse_collaborators.fullAccess`, rôle `LEGACY` dans rls.sql) ; les

@@ -21,6 +21,7 @@ export type PaywallPlacement =
   | "trial_ending"
   | "ride_safety"
   | "coach"
+  | "scan"
   /** Relance périodique d'un compte gratuit actif (cf. premiumNudgeLogic.ts). */
   | "reminder"
   /** Abonné mensuel invité à passer à l'annuel (carte Premium du Profil). */

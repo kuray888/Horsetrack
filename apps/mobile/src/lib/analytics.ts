@@ -136,6 +136,11 @@ export type AnalyticsEvent =
   | "session_quick_logged"
   | "rosette_viewed"
   | "onboarding_rhythm_chosen"
+  // Scan IA d'un document
+  | "scan_started"
+  | "scan_consent"
+  | "scan_result"
+  | "scan_applied"
   // « Planifier ma semaine » (notification du dimanche)
   | "week_plan_viewed"
   | "week_planned"

@@ -131,6 +131,8 @@ export const QUICK_ADD_CAPABILITY = {
   journal: "add_journal",
   // Tâches « À faire » : personnelles, jamais soumises au rôle sur un cheval.
   tache: null,
+  // Scan IA (Accueil) : il prépare un soin ou une dépense, validés ensuite.
+  scan: "add_care",
 } as const satisfies Record<string, Capability | null>;
 
 export function quickAddAllowed(role: HorseRole | null | undefined, option: keyof typeof QUICK_ADD_CAPABILITY): boolean {

@@ -20,7 +20,7 @@ import { celebrateSave } from "@/today/saveRewardStore";
 import { track } from "@/lib/analytics";
 import { prefersReducedMotion } from "@/lib/motion";
 
-export type QuickAddOption = "cheval" | "direct" | "seance" | "soin" | "rendezvous" | "concours" | "depense" | "journal" | "tache";
+export type QuickAddOption = "cheval" | "direct" | "seance" | "soin" | "rendezvous" | "concours" | "depense" | "journal" | "tache" | "scan";
 
 /** Proposé en tête seulement depuis l'onglet Chevaux (`withHorse`). */
 const HORSE_OPTION: Option = { value: "cheval", label: t("Un cheval"), hint: "", icon: "horse-variant-fast" };
@@ -53,11 +53,15 @@ export function QuickAddSheet({
   onClose,
   onSelect,
   withHorse = false,
+  withScan = false,
 }: {
   visible: boolean;
   onClose: () => void;
   onSelect: (option: QuickAddOption) => void;
   withHorse?: boolean;
+  /** « Scanner un document » (1.4.0) : seulement là où l'écran sait
+   * préremplir ses formulaires de soin et de dépense (Accueil). */
+  withScan?: boolean;
 }) {
   const colors = useThemeColors();
   // Cheval actif partagé : seulement ce que son rôle permet (cf.
@@ -221,6 +225,24 @@ export function QuickAddSheet({
                 ))}
               </View>
             </>
+          ) : null}
+          {withScan && quickAddAllowed(role, "soin") ? (
+            <TouchableOpacity
+              onPress={() => pick("scan")}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={t("Scanner un document : facture, ordonnance, carnet de vaccins, lu par l'IA")}
+              testID="quick-add-scan"
+              className="mt-2 flex-row items-center gap-3 rounded-2xl border border-border bg-background p-3"
+            >
+              <IconChip name="line-scan" color={colors.accent} size={36} />
+              <View className="flex-1">
+                <Text className="text-subhead font-bold text-text">{t("Scanner un document")}</Text>
+                <Text className="text-caption text-muted" numberOfLines={1}>
+                  {t("Facture, ordonnance… lu par l'IA")}
+                </Text>
+              </View>
+            </TouchableOpacity>
           ) : null}
           {plan.length ? (
             <>

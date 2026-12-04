@@ -88,6 +88,8 @@ describe("système de design", () => {
       "src/agenda/components/JournalVideo.tsx": 1,
       "src/components/PickerOverlay.tsx": 1,
       "src/components/FormSheet.tsx": 1,
+      // Voile de l'attente du scan IA, comme celui des feuilles.
+      "src/scan/useScanFlow.tsx": 1,
       "src/components/QuickAddSheet.tsx": 1,
       "src/glossary/GlossaryProvider.tsx": 1,
       "src/horses/components/HorseBanner.tsx": 6,

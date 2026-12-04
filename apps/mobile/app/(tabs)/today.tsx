@@ -53,6 +53,7 @@ import { useCloudRefresh } from "@/lib/cloudRefresh";
 import { useAppointmentForm } from "@/agenda/hooks/useAppointmentForm";
 import { AppointmentForm } from "@/agenda/components/AppointmentForm";
 import { useExpenseForm } from "@/agenda/hooks/useExpenseForm";
+import { useScanFlow } from "@/scan/useScanFlow";
 import { ExpenseForm } from "@/agenda/components/ExpenseForm";
 import { useJournalForm } from "@/agenda/hooks/useJournalForm";
 import { JournalForm } from "@/agenda/components/JournalForm";
@@ -335,6 +336,19 @@ function TodayScreen() {
     horse: horse ?? null,
   });
 
+  // Scan IA d'un document : préremplit le formulaire de soin ou de dépense
+  // ci-dessus, que l'utilisateur vérifie (cf. scan/useScanFlow.tsx).
+  const scanFlow = useScanFlow({
+    onAppointment: (v) => {
+      setApptForm((f) => ({ ...f, ...v }));
+      setShowApptForm(true);
+    },
+    onExpense: (v) => {
+      setExpenseForm((f) => ({ ...f, ...v }));
+      setShowExpenseForm(true);
+    },
+  });
+
   const {
     showJournalForm,
     setShowJournalForm,
@@ -398,6 +412,9 @@ function TodayScreen() {
         return;
       case "tache":
         router.push("/todo-modal");
+        return;
+      case "scan":
+        void scanFlow.start();
         return;
     }
   }
@@ -612,7 +629,8 @@ function TodayScreen() {
           tableau de bord (jours de la semaine, série), en haut de l'écran. */}
 
     </Screen>
-    <QuickAddSheet visible={quickAddVisible} onClose={() => setQuickAddVisible(false)} onSelect={handleQuickAdd} />
+    <QuickAddSheet visible={quickAddVisible} onClose={() => setQuickAddVisible(false)} onSelect={handleQuickAdd} withScan />
+    {scanFlow.overlay}
     <PickerOverlaySlot />
     </EngagementSlotProvider>
   );
