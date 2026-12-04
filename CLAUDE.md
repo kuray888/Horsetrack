@@ -156,7 +156,9 @@ ajouter une sans la placer dans ce tableau :
   `scheduleWeeklySummary`) : une par semaine, cheval actif, seulement si les
   notifications sont déjà autorisées ; ouvre « Planifier ma semaine »
   (`app/plan-week.tsx`, reprend la semaine passée en un toucher). Jamais de
-  pourcentage ni de reproche. Le rappel de séance propose « C'est fait »,
+  pourcentage ni de reproche ; elle salue l'activité la plus régulière de
+  la semaine (« Belle régularité : 3 séances de plat »), sans notification
+  de plus. Le rappel de séance propose « C'est fait »,
   « Jour de repos » et « Reporter à demain » (pas une relance de plus).
 - Bilan du mois (`monthlyReportReminderLogic.ts`) : notification le 1er à
   10 h, une par mois, cheval possédé, seulement si les notifications sont

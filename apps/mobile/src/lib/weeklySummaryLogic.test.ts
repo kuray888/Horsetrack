@@ -26,3 +26,30 @@ describe("notification du dimanche soir", () => {
     expect(weeklySummaryUrl("h1")).toBe("/plan-week?horse=h1");
   });
 });
+
+describe("régularité dans la notification du dimanche (1.4.0)", () => {
+  it("salue l'activité la plus régulière à partir de 2 séances, sans notification de plus", async () => {
+    const { weeklySummaryMessage, weekHighlight } = await import("./weeklySummaryLogic");
+    const h = weekHighlight([
+      { activityType: "plat", customActivityLabel: null, label: "Plat", completed: true },
+      { activityType: "plat", customActivityLabel: null, label: "Plat", completed: true },
+      { activityType: "plat", customActivityLabel: null, label: "Plat", completed: true },
+      { activityType: "balade", customActivityLabel: null, label: "Balade", completed: true },
+      { activityType: "repos", customActivityLabel: null, label: "Repos", completed: true },
+      { activityType: "cso", customActivityLabel: null, label: "CSO", completed: false },
+    ]);
+    expect(h).toEqual({ label: "plat", count: 3 });
+    expect(weeklySummaryMessage("Floy", 4, h).body).toBe("Belle régularité : 3 séances de plat cette semaine. Prépare la suivante en un toucher.");
+  });
+
+  it("rien à saluer sous 2 séances d'une même activité ; un sigle garde ses majuscules", async () => {
+    const { weekHighlight } = await import("./weeklySummaryLogic");
+    expect(weekHighlight([{ activityType: "plat", customActivityLabel: null, label: "Plat", completed: true }])).toBeNull();
+    expect(
+      weekHighlight([
+        { activityType: "cso", customActivityLabel: null, label: "CSO", completed: true },
+        { activityType: "cso", customActivityLabel: null, label: "CSO", completed: true },
+      ])
+    ).toEqual({ label: "CSO", count: 2 });
+  });
+});

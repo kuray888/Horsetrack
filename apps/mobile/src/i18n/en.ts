@@ -3070,4 +3070,5 @@ export const EN: Record<string, string> = {
   "Rosette de bronze": "Bronze rosette",
   "Rosette d'argent": "Silver rosette",
   "Rosette d'or": "Gold rosette",
+  "Belle régularité : {n} séances de {label} cette semaine.": "Nice consistency: {n} {label} sessions this week.",
 };

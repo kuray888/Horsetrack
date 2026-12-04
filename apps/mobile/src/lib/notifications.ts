@@ -3,7 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { runNativeInteraction } from "@/lib/nativeInteraction";
 import { WEEKLY_SUMMARY_URL } from "@/lib/notificationLinks";
-import { weeklySummaryMessage, weeklySummaryUrl } from "@/lib/weeklySummaryLogic";
+import { weeklySummaryMessage, weeklySummaryUrl, type WeekHighlight } from "@/lib/weeklySummaryLogic";
 import { comebackMessage, comebackTriggers } from "@/lib/comebackReminderLogic";
 import { monthlyReportMessage, monthlyReportUrl, nextMonthlyReportTrigger } from "@/lib/monthlyReportReminderLogic";
 import { wrappedReminderMessage, wrappedReminderTrigger, wrappedSeasonYear, wrappedUrl } from "@/review/wrappedReminderLogic";
@@ -196,7 +196,7 @@ function currentWeekStart(): string {
  * SecureStore du 2026-09-08) : appelée en fire-and-forget sans catch depuis
  * (tabs)/today.tsx à chaque affichage de l'écran, une exception ici ne doit
  * jamais devenir un rejet de promesse non intercepté. */
-export async function scheduleWeeklySummary(horseId: string, horseName: string, activeDays: number): Promise<void> {
+export async function scheduleWeeklySummary(horseId: string, horseName: string, activeDays: number, highlight: WeekHighlight | null = null): Promise<void> {
   try {
     if (!(await getNotificationStatus())) return;
 
@@ -205,8 +205,9 @@ export async function scheduleWeeklySummary(horseId: string, horseName: string, 
     // Déjà programmée pour cette semaine avec ce même texte : rien à faire.
     const raw = await SecureStore.getItemAsync(WEEKLY_SUMMARY_KEY);
     if (raw) {
-      const saved = JSON.parse(raw) as { id: string; weekStart: string; activeDays?: number; horseId?: string; horseName?: string };
-      if (saved.weekStart === weekStart && saved.activeDays === activeDays && saved.horseId === horseId && saved.horseName === horseName) {
+      const saved = JSON.parse(raw) as { id: string; weekStart: string; activeDays?: number; horseId?: string; horseName?: string; highlight?: string };
+      const highlightKey = highlight ? `${highlight.label}:${highlight.count}` : "";
+      if (saved.weekStart === weekStart && saved.activeDays === activeDays && saved.horseId === horseId && saved.horseName === horseName && (saved.highlight ?? "") === highlightKey) {
         return;
       }
       await cancelReminder(saved.id);
@@ -214,11 +215,11 @@ export async function scheduleWeeklySummary(horseId: string, horseName: string, 
 
     // 1.4.0 : elle invite à planifier la semaine qui vient (cf.
     // lib/weeklySummaryLogic.ts), sans pourcentage ni reproche.
-    const { title, body } = weeklySummaryMessage(horseName, activeDays);
+    const { title, body } = weeklySummaryMessage(horseName, activeDays, highlight);
     const id = await scheduleReminder(title, body, nextSunday19h(), weeklySummaryUrl(horseId));
 
     if (id) {
-      await SecureStore.setItemAsync(WEEKLY_SUMMARY_KEY, JSON.stringify({ id, weekStart, activeDays, horseId, horseName }));
+      await SecureStore.setItemAsync(WEEKLY_SUMMARY_KEY, JSON.stringify({ id, weekStart, activeDays, horseId, horseName, highlight: highlight ? `${highlight.label}:${highlight.count}` : "" }));
     }
   } catch {
     // Best-effort : voir commentaire ci-dessus.
