@@ -9,6 +9,7 @@ import { LivingHorseView } from "@/horses/components/LivingHorseCard";
 import { EmptyIllustration } from "@/components/EmptyIllustration";
 import { DraggableTodoList } from "@/todos/components/DraggableTodoList";
 import { WeekCard } from "@/today/components/WeekCard";
+import { RosetteCard } from "@/progress/components/RosetteCard";
 import { RewardCardView } from "@/today/components/SaveRewardHost";
 import { PlanWeekView } from "./plan-week";
 import { CareBookCard } from "@/horses/components/CareBookCard";
@@ -50,6 +51,9 @@ export default function DevPreview() {
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         {/* « La semaine de … » : rien, 2 besoins, les 3. */}
+        {/* Rosette de la saison : argent (9 rubans), vitrine, carnet ; puis vide. */}
+        <RosetteCard horseId="demo" horseName="Ulysse" sessions={sessions} appointments={appointments} journal={journal} />
+        <RosetteCard horseId="demo-vide" horseName="Câline" sessions={[]} appointments={[]} journal={[]} />
         {/* Récompense après saisie (normalement en bas de l'écran). */}
         <View style={{ height: 300 }}>
           <RewardCardView

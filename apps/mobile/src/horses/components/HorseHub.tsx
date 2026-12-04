@@ -43,6 +43,7 @@ import { InvitePartnerCard } from "@/horses/components/InvitePartnerCard";
 import { HorseModuleGrid, HorseModuleGroup, HorseModuleRow, HorseModuleTile } from "@/horses/components/HorseModuleCard";
 import { HorseBanner } from "@/horses/components/HorseBanner";
 import { HorseMilestonesCard } from "@/horses/components/HorseMilestonesCard";
+import { RosetteCard } from "@/progress/components/RosetteCard";
 import { FormSheet } from "@/components/FormSheet";
 import { QuickAddSheet, type QuickAddOption } from "@/components/QuickAddSheet";
 import { TodoCard } from "@/todos/components/TodoCard";
@@ -458,6 +459,12 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           isOwner={isOwner}
           onEdit={() => router.push(`/edit-horse-modal?id=${horse.id}`)}
         />
+      </FadeInView>
+
+      {/* La rosette de la saison, au centre de la fiche (1.4.0) : elle
+          s'enrichit avec la régularité (cf. progress/seasonRosette.ts). */}
+      <FadeInView delay={10}>
+        <RosetteCard horseId={horse.id} horseName={horse.name} sessions={sessions} appointments={appointments} journal={journal} />
       </FadeInView>
 
       {/* Les chiffres d'abord, le détail ensuite (charte Indigo Lin). */}

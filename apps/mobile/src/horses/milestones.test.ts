@@ -132,3 +132,16 @@ describe("objectif suivant (goal gradient)", () => {
   });
 });
 
+
+describe("badges de la rosette (1.4.0)", () => {
+  it("bronze, argent, or selon la meilleure saison, jamais perdus", async () => {
+    const { computeMilestones } = await import("./milestones");
+    // 8 semaines actives à l'été 2026, rien depuis.
+    const sessions = Array.from({ length: 8 }, (_, i) => ({ horseId: "h", date: new Date(2026, 6, 6 + i * 7), completed: true, durationMinutes: 30 }));
+    const ms = computeMilestones({ horseId: "h", sessions, now: new Date(2026, 11, 4) });
+    const byId = Object.fromEntries(ms.map((m) => [m.id, m]));
+    expect(byId["rosette-4"].unlocked).toBe(true);
+    expect(byId["rosette-8"].unlocked).toBe(true);
+    expect(byId["rosette-12"]).toMatchObject({ unlocked: false, current: 8, target: 12 });
+  });
+});

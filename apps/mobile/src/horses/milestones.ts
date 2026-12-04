@@ -1,6 +1,7 @@
 import { streakSummary, type StreakInput } from "@/lib/progress";
 import { isRestActivity, type ActivityType } from "@/agenda/activityKinds";
 import { t as tr } from "@/i18n";
+import { seasonRosette } from "@/progress/seasonRosette";
 
 /**
  * Badges du couple cavalier-cheval — logique pure, testable.
@@ -97,6 +98,17 @@ export function computeMilestones({ horseId, sessions, appointments = [], journa
   const rain = ownJournal.some((j) => !!j.weather && RAIN.has(j.weather.code));
   const dawn = done.some((s) => !!s.time && !(s.activityType && isRestActivity(s.activityType)) && s.time < "07:00" && s.time >= "04:00");
 
+  // Rosette de la saison (cf. progress/seasonRosette.ts) : la meilleure
+  // saison compte, en cours ou passée — un palier atteint reste acquis.
+  const rosette = seasonRosette({
+    horseId,
+    sessions: sessions.map((s) => ({ ...s, activityType: s.activityType ?? "dressage" })),
+    appointments,
+    journal: journal.filter((j): j is JournalLike & { date: Date } => !!j.date),
+    now,
+  });
+  const bestSeason = Math.max(rosette.ribbons.length, ...rosette.past.map((p) => p.ribbons));
+
   const m = (id: string, title: string, emoji: string, icon: string, current: number, target: number, art: BadgeArt | null = null, secret = false): Milestone => ({
     id,
     title,
@@ -124,6 +136,9 @@ export function computeMilestones({ horseId, sessions, appointments = [], journa
     m("streak-8", tr("8 semaines d'affilée"), "🔥", "fire", streak, 8, "streak_4"),
     m("streak-12", tr("12 semaines d'affilée"), "🔥", "fire", streak, 12, "streak_12"),
     m("streak-52", tr("Un an sans interruption"), "🔥", "fire", streak, 52, "streak_52"),
+    m("rosette-4", tr("Rosette de bronze"), "🎗️", "medal-outline", bestSeason, 4),
+    m("rosette-8", tr("Rosette d'argent"), "🎗️", "medal-outline", bestSeason, 8),
+    m("rosette-12", tr("Rosette d'or"), "🎗️", "medal", bestSeason, 12),
     m("rest-3", tr("3 jours de repos"), "🌙", "weather-night", restDays, 3, "rest"),
     m("rest-10", tr("10 jours de repos"), "🌙", "weather-night", restDays, 10, "rest"),
     m("competition-1", tr("Premier concours"), "🎖️", "medal", competitions, 1, "competition"),

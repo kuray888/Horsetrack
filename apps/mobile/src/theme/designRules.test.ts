@@ -123,7 +123,7 @@ describe("système de design", () => {
       "src/agenda/meta.ts": 4,
       "src/community/model.ts": 4,
       // Textes envoyés hors de l'app (partage, notifications) : gardés volontairement.
-      "src/horses/milestones.ts": 23,
+      "src/horses/milestones.ts": 26,
       "src/horses/shareHorseText.ts": 6,
       "src/lib/notifications.ts": 2,
       "src/lib/progress.ts": 1,
