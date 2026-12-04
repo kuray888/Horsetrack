@@ -270,6 +270,13 @@ ajouter une sans la placer dans ce tableau :
   badge sur l'Accueil avec ce qu'il reste, et l'objectif suivant annoncé
   juste après chaque badge. La progression de départ est toujours réelle
   (jamais de faux tampons) ; un palier atteint reste acquis.
+  Rosette de la saison (1.4.0, `progress/seasonRosette.ts`, `RosetteCard`
+  en tête de la fiche du cheval, dessinée en SVG) : saison = trimestre
+  civil, un ruban par semaine active (mêmes règles que la série), rayé des
+  catégories de la semaine ; bronze 4, argent 8, or 12 ; vitrine des saisons
+  passées ; calculée des données synchronisées (jamais locale), aucun trou
+  pour une semaine vide. Badges « Rosette de bronze/d'argent/d'or » sur la
+  meilleure saison.
 - **Typo** : titres et chiffres clés en `font-display` (Fraunces SemiBold) ;
   le mot mis en avant d'un titre en `font-display-italic` + `text-accent` ;
   jamais `font-display` avec `font-bold`. Corps en DM Sans : toujours
