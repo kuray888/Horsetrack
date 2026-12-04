@@ -2992,4 +2992,5 @@ export const EN: Record<string, string> = {
   "demi-pension": "part-loaner",
   "coach": "coach",
   "groom": "groom",
+  "Jour de repos": "Rest day",
 };

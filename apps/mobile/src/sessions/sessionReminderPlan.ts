@@ -48,6 +48,9 @@ const NO_TIME_HOUR = 9;
 export const SESSION_REMINDER_CATEGORY = "session_reminder";
 export const SESSION_ACTION_DONE = "session_done";
 export const SESSION_ACTION_TOMORROW = "session_tomorrow";
+/** « Repos » (1.4.0) : la séance prévue devient un jour de repos déclaré,
+ * qui compte autant qu'une séance (série, « La semaine de … »). */
+export const SESSION_ACTION_REST = "session_rest";
 
 /** Heure saisie librement (« 18h », « 18h30 ») ; null si absente ou illisible. */
 export function parseSessionTime(time: string): { hour: number; minute: number } | null {
@@ -128,4 +131,12 @@ export function diffSessionReminders(
  * (pas le lendemain de la date d'origine, si la séance était déjà passée). */
 export function postponedDate(now: Date): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+}
+
+type RestableSession = { activityType: string; customActivityLabel: string | null; durationMinutes: number | null; intensity: unknown; completed: boolean };
+
+/** Séance prévue changée en jour de repos fait, au même jour (bouton
+ * « Repos » du rappel). Le reste (notes, heure, cheval) est gardé. */
+export function restedSession<S extends RestableSession>(s: S): S {
+  return { ...s, activityType: "repos", customActivityLabel: null, durationMinutes: null, intensity: null, completed: true };
 }
