@@ -7,7 +7,7 @@ import { LegalPage } from "@/components/LegalPage";
  * cf. /legal/politique-confidentialite.md). */
 export default function ConfidentialitePage() {
   return (
-    <LegalPage title="Politique de Confidentialité — Horsetrack" updated="17 novembre 2026">
+    <LegalPage title="Politique de Confidentialité — Horsetrack" updated="4 décembre 2026">
       <h2>1. Qui sommes-nous</h2>
       <p>
         Léa Lilou VERCASSON, Entrepreneur individuel (micro-entreprise), 14 Rue Robert Esnault-Pelterie, 78117
@@ -112,6 +112,22 @@ export default function ConfidentialitePage() {
             <td>Carte « Ton coach », écran du coach</td>
           </tr>
           <tr>
+            <td>Scan d&apos;un document (3 scans offerts aux comptes gratuits, puis Premium)</td>
+            <td>
+              La photo d&apos;une facture, d&apos;une ordonnance, d&apos;un carnet de vaccination ou d&apos;un ticket que
+              vous choisissez de scanner. Elle est envoyée à nos serveurs, lue par le modèle d&apos;intelligence
+              artificielle, puis <strong>effacée aussitôt</strong> : nous ne la gardons pas, et seuls des compteurs
+              techniques (taille, coût, issue) restent pour chaque scan. Ce qui a été lu (date, type de soin,
+              praticien, montant, prochaine échéance écrite) vous est proposé dans le formulaire de l&apos;Application,
+              et <strong>rien n&apos;est enregistré tant que vous ne l&apos;avez pas validé</strong>. Une photo peut
+              montrer des informations personnelles écrites sur le document (votre nom, votre adresse, celle du
+              praticien) : ne scannez que ce que vous acceptez de transmettre.{" "}
+              <strong>Rien n&apos;est envoyé sans votre accord</strong> : l&apos;Application vous le demande au premier
+              scan (écran « Autoriser le scan IA ? »), et vous pouvez le retirer à tout moment depuis cet écran
+            </td>
+            <td>Bouton « Scanner un document » (« + »)</td>
+          </tr>
+          <tr>
             <td>Fil d&apos;un cheval</td>
             <td>
               Commentaires et réactions sur une séance ou un souvenir, visibles par le propriétaire et les personnes
@@ -201,6 +217,10 @@ export default function ConfidentialitePage() {
           Faire fonctionner le coach (Premium, et 3 questions offertes aux comptes gratuits) : proposer la prochaine séance, répondre à vos questions sur le carnet
           du cheval, résumer chaque mois. Le coach ne donne aucun avis vétérinaire.
         </li>
+        <li>
+          Lire un document que vous scannez (3 scans offerts aux comptes gratuits, puis Premium) pour préremplir le
+          formulaire de soin ou de dépense, que vous vérifiez avant d&apos;enregistrer.
+        </li>
         <li>Gérer votre abonnement et votre période d&apos;essai.</li>
         <li>Assurer la sécurité du service (authentification, limitation d&apos;usage abusif).</li>
         <li>
@@ -263,10 +283,13 @@ export default function ConfidentialitePage() {
           </tr>
           <tr>
             <td><strong>Anthropic</strong></td>
-            <td>Modèle d&apos;intelligence artificielle du coach (Claude), appelé uniquement par nos serveurs</td>
             <td>
-              Les faits sur le cheval décrits en section 2 (rubrique « Coach ») et le texte de vos questions — sans nom,
-              email ni numéro d&apos;identification. Anthropic n&apos;utilise pas ces données pour entraîner ses modèles
+              Modèle d&apos;intelligence artificielle du coach et du scan de documents (Claude), appelé uniquement par
+              nos serveurs
+            </td>
+            <td>
+              Les faits sur le cheval décrits en section 2 (rubrique « Coach »), le texte de vos questions, et la photo
+              des documents que vous choisissez de scanner. Anthropic n&apos;utilise pas ces données pour entraîner ses modèles
               et ne les conserve que pour une durée limitée prévue par ses conditions commerciales
             </td>
           </tr>
@@ -293,7 +316,7 @@ export default function ConfidentialitePage() {
         </tbody>
       </table>
       <p>
-        Resend, Anthropic et Expo étant basés aux États-Unis, l&apos;envoi d&apos;emails, les appels au coach et
+        Resend, Anthropic et Expo étant basés aux États-Unis, l&apos;envoi d&apos;emails, les appels au coach, le scan de documents et
         l&apos;acheminement des notifications constituent des transferts de données hors Union Européenne, encadrés par
         les clauses contractuelles types (CCT) prévues par la réglementation européenne.
       </p>

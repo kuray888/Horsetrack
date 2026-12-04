@@ -2,7 +2,7 @@
 
 > **Brouillon de travail — pas une validation juridique.** Rédigé à partir du fonctionnement réel de l'app (vérifié dans le code : ce qui est collecté, où c'est stocké, à qui c'est transmis), pas d'un modèle générique. À faire relire par un professionnel du droit avant publication, et à tenir à jour si de nouvelles fonctionnalités changent les traitements décrits ici. Remplace les passages entre crochets `[...]` avant publication.
 
-**Dernière mise à jour : 28 octobre 2026 (coach, fil, notifications)**
+**Dernière mise à jour : 4 décembre 2026 (scan de documents)**
 
 ## 1. Qui sommes-nous
 
@@ -28,6 +28,7 @@ Contact pour toute question relative à vos données : horsetrack.app@gmail.com.
 | Vidéos du journal | Vidéo d'une minute au plus que vous choisissez d'ajouter à un souvenir (Premium) | Ajout d'une vidéo |
 | Parrainage | Votre code de parrainage, et le lien entre votre compte et celui de l'ami qui vous a parrainé | Partage ou saisie d'un code |
 | Coach (Premium) | Les questions que vous posez au coach. Pour y répondre, l'Application envoie des faits calculés sur votre cheval (âge, niveau, discipline, conditions de santé, blessures en cours, séances des dernières semaines, soins et échéances, concours, dépenses par catégorie, poids, ressenti du journal, météo prévue) — **jamais** son nom, le vôtre, votre email, ni ses numéros SIRE, de transpondeur ou d'assurance, ni vos notes libres. Nous gardons la suggestion du jour et le résumé du mois ; pour chaque appel, seulement des compteurs techniques (taille, coût, issue), jamais le contenu des questions | Carte « Ton coach », écran du coach |
+| Scan d'un document (3 scans offerts aux comptes gratuits, puis Premium) | La photo d'une facture, d'une ordonnance, d'un carnet de vaccination ou d'un ticket que vous choisissez de scanner. Elle est envoyée à nos serveurs, lue par le modèle d'intelligence artificielle, puis **effacée aussitôt** : nous ne la gardons pas, et seuls des compteurs techniques (taille, coût, issue) restent pour chaque scan. Ce qui a été lu (date, type de soin, praticien, montant, prochaine échéance écrite) vous est proposé dans le formulaire de l'Application, et **rien n'est enregistré tant que vous ne l'avez pas validé**. Une photo peut montrer des informations personnelles écrites sur le document (votre nom, votre adresse, celle du praticien) : ne scannez que ce que vous acceptez de transmettre. **Rien n'est envoyé sans votre accord** : l'Application vous le demande au premier scan (écran « Autoriser le scan IA ? »), et vous pouvez le retirer à tout moment depuis cet écran | Bouton « Scanner un document » (« + ») |
 | Fil d'un cheval | Commentaires et réactions sur une séance ou un souvenir, visibles par le propriétaire et les personnes avec qui le cheval est partagé ; signalements d'un commentaire | Commentaires, réactions, signalement |
 | Notifications push | Jeton de notification de votre téléphone et langue de l'app, pour vous prévenir d'un nouveau commentaire | Notifications déjà autorisées |
 | Sécurité en balade (facultative) | Votre prénom, le nom et l'adresse email des proches (3 au plus) que vous choisissez, et votre dernière position pendant la balade. Ces proches reçoivent un lien de suivi et, si besoin, une alerte. Seule la dernière position est conservée ; elle est supprimée 7 jours après la fin de la balade | Séance en direct avec « Prévenir mes proches » activé |
@@ -43,6 +44,7 @@ Contact pour toute question relative à vos données : horsetrack.app@gmail.com.
 - Envoyer les rappels et notifications que vous avez programmés (push et email), et les emails liés à un partage de cheval que vous initiez.
 - Permettre le partage d'un cheval avec une demi-pension ou un coach que vous invitez, et les échanges dans le fil de ce cheval (avec notification des participants, et traitement des signalements sous 24 h).
 - Faire fonctionner le coach (Premium) : proposer la prochaine séance, répondre à vos questions sur le carnet du cheval, résumer chaque mois. Le coach ne donne aucun avis vétérinaire.
+- Lire un document que vous scannez (3 scans offerts aux comptes gratuits, puis Premium) pour préremplir le formulaire de soin ou de dépense, que vous vérifiez avant d'enregistrer.
 - Gérer votre abonnement et votre période d'essai.
 - Assurer la sécurité du service (authentification, limitation d'usage abusif).
 - Comprendre comment l'Application est utilisée (écrans qui posent problème, fonctions utiles ou ignorées) pour l'améliorer.
@@ -64,10 +66,10 @@ Nous faisons appel à des prestataires techniques tiers, strictement nécessaire
 | **RevenueCat** | Gestion des abonnements et synchronisation avec Apple/Google | Statut d'abonnement, identifiant utilisateur |
 | **Apple (App Store) / Google (Play Store)** | Traitement des paiements d'abonnement | Moyens de paiement (nous n'y avons jamais accès) |
 | **PostHog** | Mesure d'usage de l'Application (serveurs situés en Union Européenne) | Mesure d'usage décrite en section 2, identifiant utilisateur |
-| **Anthropic** | Modèle d'intelligence artificielle du coach (Claude), appelé uniquement par nos serveurs | Les faits sur le cheval décrits en section 2 (rubrique « Coach ») et le texte de vos questions — sans nom, email ni numéro d'identification. Anthropic n'utilise pas ces données pour entraîner ses modèles et ne les conserve que pour une durée limitée prévue par ses conditions commerciales |
+| **Anthropic** | Modèle d'intelligence artificielle du coach et du scan de documents (Claude), appelé uniquement par nos serveurs | Les faits sur le cheval décrits en section 2 (rubrique « Coach »), le texte de vos questions, et la photo des documents que vous choisissez de scanner. Anthropic n'utilise pas ces données pour entraîner ses modèles et ne les conserve que pour une durée limitée prévue par ses conditions commerciales |
 | **Expo (Expo Push)** | Acheminement des notifications push vers Apple et Google | Jeton de notification, titre et début du commentaire notifié, nom du cheval |
 
-Resend, Anthropic et Expo étant basés aux États-Unis, l'envoi d'emails, les appels au coach et l'acheminement des notifications constituent des transferts de données hors Union Européenne, encadrés par les clauses contractuelles types (CCT) prévues par la réglementation européenne.
+Resend, Anthropic et Expo étant basés aux États-Unis, l'envoi d'emails, les appels au coach, le scan de documents et l'acheminement des notifications constituent des transferts de données hors Union Européenne, encadrés par les clauses contractuelles types (CCT) prévues par la réglementation européenne.
 
 ## 6. Durée de conservation
 
