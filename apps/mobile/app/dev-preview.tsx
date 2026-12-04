@@ -9,6 +9,8 @@ import { LivingHorseView } from "@/horses/components/LivingHorseCard";
 import { EmptyIllustration } from "@/components/EmptyIllustration";
 import { DraggableTodoList } from "@/todos/components/DraggableTodoList";
 import { WeekCard } from "@/today/components/WeekCard";
+import { ActivityFeed } from "@/agenda/components/ActivityFeed";
+import { weekStampEntries } from "@/today/weekStamps";
 import type { Horse } from "@/horses/store";
 import type { Appointment, JournalEntry } from "@/agenda/store";
 import type { TrainingSession } from "@/sessions/store";
@@ -45,6 +47,8 @@ export default function DevPreview() {
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         {/* « La semaine de … » (test A/B home_week_card) : rien, 2 besoins, les 3. */}
+        {/* Tampon « Semaine complète » du Carnet de vie. */}
+        <ActivityFeed entries={weekStampEntries([{ weekKey: "2026-11-23", target: 3 }], now)} emptyMessage="" />
         {weekDemo(now).map((d) => (
           <WeekCard key={d.horse.id} {...d} streak={d.streak} jokers={0} now={now} onAction={() => {}} />
         ))}

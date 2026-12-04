@@ -35,6 +35,8 @@ import {
 } from "@/agenda/meta";
 import { findNextDue, findNextCompetition } from "@/agenda/upcoming";
 import { buildActivityEntries } from "@/agenda/activity";
+import { useWeekNeedsState } from "@/today/weekNeedsStore";
+import { completedWeeks } from "@/today/weekNeedsState";
 import { ActivityFeed } from "@/agenda/components/ActivityFeed";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { InvitePartnerCard } from "@/horses/components/InvitePartnerCard";
@@ -91,6 +93,8 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
   const colors = useThemeColors();
   const cat = categoryColorsFor(useTheme().scheme);
   const id = horseId;
+  // Tampons « Semaine complète » du Carnet de vie (cf. today/weekStamps.ts).
+  const weekState = useWeekNeedsState();
   // Identité et alimentation (cf. extras/store.ts), avant tout retour anticipé.
   const details = useHorseDetails(horseId);
   const { horses, selectHorse, syncFailed, retrySync, dropSharedHorse } = useHorses();
@@ -357,7 +361,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
   const reviewInSeason = featuredYear !== null;
   const reviewYear = featuredYear ?? new Date().getFullYear();
 
-  const activityEntries = buildActivityEntries(horse.id, { sessions, appointments, journal, expenses });
+  const activityEntries = buildActivityEntries(horse.id, { sessions, appointments, journal, expenses, weekStamps: completedWeeks(weekState, horse.id) });
 
   const thisHorseId = horse.id;
 

@@ -96,6 +96,15 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   levier de rétention quotidien, pas un argument payant. Jamais visible de
   l'équipe d'un cheval partagé. Pas de rappel par notification en 1.3.0 (à
   placer dans le tableau des relances le jour où il existe).
+- **« La semaine de {cheval} » (1.4.0, test A/B `home_week_card`, livré
+  éteint)** : carte de l'Accueil qui remplace celle de la série (photo du
+  cheval, dessin de sa robe sans photo), 3 besoins de la semaine : Bouger
+  (jours avec séance ou repos, objectif réglable par cheval), Soigner (soin
+  fait ou prévu, échéances à jour), Un moment à deux (souvenir). GRATUITE.
+  Jamais de pourcentage ; un besoin rempli reste rempli jusqu'au dimanche
+  (verrou et objectif sur l'appareil, `today/weekNeedsStore.ts`) ; semaine
+  complète = tampon du Carnet de vie (`today/weekStamps.ts`), acquis pour de
+  bon. Logique dans `today/weekNeeds.ts` ; aperçu `horsetrack://dev-preview`.
 - **Rétrocompatibilité des droits (règle absolue)** : un abonné existant ne
   perd jamais une fonctionnalité. Les partages existants gardent leurs droits
   d'avant (`horse_collaborators.fullAccess`, rôle `LEGACY` dans rls.sql) ; les

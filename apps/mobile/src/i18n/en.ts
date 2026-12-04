@@ -2987,4 +2987,7 @@ export const EN: Record<string, string> = {
   "{name} profite de sa semaine": "{name} is enjoying the week",
   "La semaine commence pour {name}": "The week begins for {name}",
   "{name} est calme": "{name} is calm",
+  "Semaine complète": "Full week",
+  "Bouger 1 jour, soigner, un moment à deux": "Moved 1 day, care, time together",
+  "Bouger {n} jours, soigner, un moment à deux": "Moved {n} days, care, time together",
 };

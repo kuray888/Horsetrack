@@ -13,6 +13,8 @@ import { splitHistory } from "@/subscription/freeTier";
 import { OlderHistoryCard } from "@/subscription/OlderHistoryCard";
 import { t } from "@/i18n";
 import { track } from "@/lib/analytics";
+import { useWeekNeedsState } from "@/today/weekNeedsStore";
+import { completedWeeks } from "@/today/weekNeedsState";
 
 /**
  * Historique complet du cheval — version non modale de horse-history-modal.tsx,
@@ -27,13 +29,15 @@ export default function HorseHistoriqueScreen() {
   const { horses } = useHorses();
   const { appointments, journal, expenses } = useAgenda();
   const { sessions } = useSessions();
+  const weekState = useWeekNeedsState();
+  const weekStamps = useMemo(() => (id ? completedWeeks(weekState, id) : []), [weekState, id]);
 
   const horse = horses.find((h) => h.id === id);
   const freeTier = useFreeTier();
   // Recalculé seulement quand les données changent, pas à chaque rendu.
   const allEntries = useMemo(
-    () => (id ? buildActivityEntries(id, { sessions, appointments, journal, expenses }) : []),
-    [id, sessions, appointments, journal, expenses]
+    () => (id ? buildActivityEntries(id, { sessions, appointments, journal, expenses, weekStamps }) : []),
+    [id, sessions, appointments, journal, expenses, weekStamps]
   );
   // Gratuit resserré : 90 jours affichés, le reste gardé (cf. freeTier.ts).
   // Jamais sur un cheval partagé : son historique est celui du propriétaire.
