@@ -133,6 +133,7 @@ export type AnalyticsEvent =
   | "week_completed"
   | "week_target_changed"
   | "save_reward_shown"
+  | "session_quick_logged"
   // « Planifier ma semaine » (notification du dimanche)
   | "week_plan_viewed"
   | "week_planned"

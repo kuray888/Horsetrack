@@ -12,6 +12,12 @@ import { useHorses } from "@/horses/store";
 import { quickAddAllowed, roleOf } from "@/lib/permissions";
 import { t } from "@/i18n";
 import { hapticSelection } from "@/lib/haptics";
+import { useSessions, type TrainingSession } from "@/sessions/store";
+import { ACTIVITY_META } from "@/agenda/store";
+import { usualSession } from "@/sessions/usualSession";
+import { formatDuration } from "@/lib/dateFormat";
+import { celebrateSave } from "@/today/saveRewardStore";
+import { track } from "@/lib/analytics";
 import { prefersReducedMotion } from "@/lib/motion";
 
 export type QuickAddOption = "cheval" | "direct" | "seance" | "soin" | "rendezvous" | "concours" | "depense" | "journal" | "tache";
@@ -75,6 +81,31 @@ export function QuickAddSheet({
     concours: colors.accent,
     tache: colors.primary,
   };
+  // « Séance faite, comme d'habitude » : 2 touchers depuis l'Accueil (cf.
+  // sessions/usualSession.ts). Seulement après une première séance faite.
+  const { sessions, addSession } = useSessions();
+  const usual =
+    visible && selectedHorse && quickAddAllowed(role, "seance") ? usualSession(selectedHorse.id, sessions, new Date()) : null;
+  const usualLabel = usual ? usual.customActivityLabel || ACTIVITY_META[usual.activityType as TrainingSession["activityType"]]?.label || "" : "";
+  const usualHint = usual ? [usualLabel, usual.durationMinutes ? formatDuration(usual.durationMinutes) : null].filter(Boolean).join(" · ") : "";
+  function logUsual() {
+    if (!usual || !selectedHorse) return;
+    const now = new Date();
+    addSession({
+      horseId: selectedHorse.id,
+      activityType: usual.activityType as TrainingSession["activityType"],
+      customActivityLabel: usual.customActivityLabel,
+      date: new Date(now.getFullYear(), now.getMonth(), now.getDate()),
+      time: "",
+      durationMinutes: usual.durationMinutes,
+      intensity: usual.intensity as TrainingSession["intensity"],
+      notes: "",
+      completed: true,
+    });
+    track("session_quick_logged", { activity: usual.activityType });
+    onClose();
+    celebrateSave("session", selectedHorse.id);
+  }
   const pick = (value: QuickAddOption) => {
     hapticSelection();
     onSelect(value);
@@ -135,6 +166,24 @@ export function QuickAddSheet({
                 <Text className="text-footnote text-on-primary" style={{ opacity: 0.8 }}>{live.hint}</Text>
               </View>
               <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textOnPrimary} />
+            </TouchableOpacity>
+          ) : null}
+          {usual ? (
+            <TouchableOpacity
+              onPress={logUsual}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={t("Séance faite aujourd'hui, comme d'habitude : {what}", { what: usualHint })}
+              testID="quick-add-usual"
+              className="mt-2 flex-row items-center gap-3 rounded-card border border-border bg-background p-3"
+            >
+              <IconChip name="check-circle-outline" color={cat.seance} size={36} />
+              <View className="flex-1">
+                <Text className="text-subhead font-bold text-text">{t("Séance faite aujourd'hui")}</Text>
+                <Text className="text-caption text-muted" numberOfLines={1}>
+                  {t("Comme d'habitude : {what}", { what: usualHint })}
+                </Text>
+              </View>
             </TouchableOpacity>
           ) : null}
           {horse ? (

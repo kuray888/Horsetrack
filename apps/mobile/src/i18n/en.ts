@@ -3037,4 +3037,7 @@ export const EN: Record<string, string> = {
   "{n} jour actif sur {target} cette semaine": "{n} active day of {target} this week",
   "{n} jours actifs sur {target} cette semaine": "{n} active days of {target} this week",
   "À deux": "Together",
+  "Séance faite aujourd'hui, comme d'habitude : {what}": "Session done today, as usual: {what}",
+  "Séance faite aujourd'hui": "Session done today",
+  "Comme d'habitude : {what}": "As usual: {what}",
 };
