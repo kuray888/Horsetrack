@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { challengeLine, challengeNext, challengeTierName } from "@/progress/challengeText";
 import { streakSummary } from "@/lib/progress";
 import { View } from "react-native";
 import { Text } from "@/components/AppText";
@@ -8,16 +7,15 @@ import Svg, { Polyline, Rect, Circle } from "react-native-svg";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
-import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
+import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { useWeight } from "@/horses/weightStore";
 import { useSessions } from "@/sessions/store";
 import { useAgenda } from "@/agenda/store";
-import { categoryColorsFor } from "@/theme/palettes";
-import { monthChallenge } from "@/progress/monthChallenge";
+import { RosetteCard } from "@/progress/components/RosetteCard";
 import { barHeights, comparePeriods, linePoints, regularity, weeklySeries, weightTrend } from "@/progress/series";
 import { track } from "@/lib/analytics";
-import { t, LOCALE } from "@/i18n";
+import { t } from "@/i18n";
 import { SubScreenHeader } from "@/components/SubScreenHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
@@ -41,8 +39,6 @@ export default function HorseProgressionScreen() {
   const { horses } = useHorses();
   const { sessions } = useSessions();
   const { appointments, journal } = useAgenda();
-  const { scheme } = useTheme();
-  const cat = categoryColorsFor(scheme);
   const { measurements } = useWeight();
   const horse = horses.find((h) => h.id === id);
   const [width, setWidth] = useState(0);
@@ -65,10 +61,6 @@ export default function HorseProgressionScreen() {
   const weights = useMemo(
     () => (horse ? measurements.filter((m) => m.horseId === horse.id).map((m) => ({ date: m.date, weightKg: m.weightKg })) : []),
     [measurements, horse]
-  );
-  const challenge = useMemo(
-    () => (horse ? monthChallenge({ horseId: horse.id, sessions, appointments, journal, now }) : null),
-    [horse, sessions, appointments, journal, now]
   );
   const trend = useMemo(() => weightTrend(weights, now, 3), [weights, now]);
 
@@ -109,67 +101,19 @@ export default function HorseProgressionScreen() {
         />
       </FadeInView>
 
-      {challenge ? (
-        <FadeInView delay={20}>
-          <View
-            className={`${CARD} gap-4`}
-            accessible
-            accessibilityLabel={`${t("Défi du mois : {n} jours actifs sur {m}", { n: challenge.count, m: challenge.target })}. ${challengeLine(challenge)}`}
-          >
-            <View className="flex-row items-center gap-4">
-              <View style={{ width: 84, height: 84 }} className="items-center justify-center">
-                <Svg width={84} height={84} viewBox="0 0 84 84" style={{ position: "absolute" }}>
-                  <Circle cx={42} cy={42} r={34} stroke={colors.highlight} strokeWidth={9} fill="none" />
-                  {challenge.count > 0 ? (
-                  <Circle
-                      cx={42}
-                      cy={42}
-                      r={34}
-                      stroke={cat.seance}
-                      strokeWidth={9}
-                      strokeLinecap="round"
-                      fill="none"
-                      strokeDasharray={`${(2 * Math.PI * 34 * Math.min(challenge.count, challenge.target)) / challenge.target} ${2 * Math.PI * 34}`}
-                      transform="rotate(-90 42 42)"
-                    />
-                  ) : null}
-                </Svg>
-                <Text className="font-display text-title3 text-text">
-                  {challenge.count}/{challenge.target}
-                </Text>
-              </View>
-              <View className="flex-1 gap-1">
-                <Text className="font-display text-title3 text-text">
-                  {t("Défi de {month}", { month: now.toLocaleDateString(LOCALE, { month: "long" }) })}
-                </Text>
-                <Text className="text-subhead text-muted">
-                  {challenge.done
-                    ? t("Palier or atteint, bravo à vous deux.")
-                    : challenge.tier > 0
-                      ? t("Palier {tier} atteint ! {line}", {
-                          tier: challengeTierName(challenge.tier - 1),
-                          line: challengeNext(challenge),
-                        })
-                      : t("Bronze à 4 jours, argent à 8, or à 12 avec {name}. Une séance, un soin, un souvenir ou un jour de repos comptent.", {
-                          name: horse.name,
-                        })}
-                </Text>
-              </View>
-            </View>
-            <View className="flex-row flex-wrap gap-1" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              {challenge.days.map((d, i) => (
-                <View
-                  key={i}
-                  className={`h-8 w-8 items-center justify-center rounded-xl ${d === "active" || d === "rest" ? "" : "bg-highlight"}`}
-                  style={d === "active" ? { backgroundColor: `${cat.seance}66` } : d === "rest" ? { backgroundColor: `${cat.repos}66` } : undefined}
-                >
-                  <Text className={`text-caption font-bold ${d === "active" || d === "rest" ? "text-text" : "text-muted"}`}>{i + 1}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        </FadeInView>
-      ) : null}
+      {/* Rosette de la saison (1.4.0) : elle remplace le défi du mois, qui
+          faisait doublon avec elle (décision du 2026-12-04). */}
+      <FadeInView delay={20}>
+        <RosetteCard
+          horseId={horse.id}
+          horseName={horse.name}
+          sessions={sessions}
+          appointments={appointments}
+          journal={journal}
+          now={now}
+          linkToProgression={false}
+        />
+      </FadeInView>
 
       {totalSessions === 0 && !trend ? (
         <FadeInView delay={40}>

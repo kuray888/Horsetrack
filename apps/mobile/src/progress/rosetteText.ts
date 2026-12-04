@@ -16,6 +16,11 @@ export function seasonShort(quarter: number, year: number): string {
 
 const TIER_NAMES = () => [t("le bronze"), t("l'argent"), t("l'or")];
 
+/** « la rosette de bronze / d'argent / d'or » : palier visé (0, 1, 2). */
+export function rosetteTierOf(tier: number): string {
+  return [t("de bronze"), t("d'argent"), t("d'or")][Math.min(Math.max(tier, 0), 2)];
+}
+
 export function rosetteProgressLine(ribbons: number, tier: number, nextTierAt: number | null): string {
   if (ribbons === 0) return t("Chaque semaine active ajoute un ruban");
   const count = ribbons === 1 ? t("1 ruban") : t("{n} rubans", { n: ribbons });

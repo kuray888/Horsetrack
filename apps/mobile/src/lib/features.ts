@@ -12,16 +12,23 @@ export const PRO_ENABLED = false;
 
 /**
  * Cheval vivant (cf. horses/livingHorse.ts) : ÉTEINT (décision du 2026-12-02 :
- * pas assez abouti pour sortir, la refonte part sans lui). Éteint aussi les
- * bravos, l'écran « Le coin de … » et l'écran « la robe » de l'onboarding. En développement, `EXPO_PUBLIC_DEV_LIVING_HORSE=1` l'affiche.
+ * pas assez abouti pour sortir, la refonte part sans lui). Éteint aussi
+ * l'écran « Le coin de … ». Le cheval reste la mascotte, dans « La semaine
+ * de … » (today/components/WeekHorsePortrait.tsx). En développement, `EXPO_PUBLIC_DEV_LIVING_HORSE=1` l'affiche.
  */
 export const LIVING_HORSE_ENABLED: boolean =
   false || (typeof __DEV__ !== "undefined" && __DEV__ && process.env.EXPO_PUBLIC_DEV_LIVING_HORSE === "1");
 
-/** « Bravo » sur les séances et souvenirs d'un cheval partagé, et bravos
- * reçus sur la carte du cheval (cf. community/bravo.ts) : allumés avec le
- * cheval vivant. */
-export const TEAM_BRAVO_ENABLED = LIVING_HORSE_ENABLED;
+/** « Bravo » sur les séances et souvenirs d'un cheval partagé, et dernier
+ * bravo reçu sur « La semaine de … » (cf. community/bravo.ts) : allumés seuls
+ * en 1.4.0 (décision du 2026-12-04), indépendamment du cheval vivant. Table
+ * horse_reactions du fil, déjà en production. */
+export const TEAM_BRAVO_ENABLED = true;
+
+/** Écran « la robe » de l'onboarding (app/(onboarding)/horse-coat.tsx) :
+ * allumé en 1.4.0 (décision du 2026-12-04) pour que le cheval dessiné de
+ * « La semaine de … » ait la robe du vrai cheval. Un toucher, facultatif. */
+export const COAT_STEP_ENABLED = true;
 
 /** Souvenirs « Il y a un an… » sur l'Accueil (cf. agenda/memories.ts) :
  * allumés seuls en 1.4.0, indépendamment du cheval vivant. */

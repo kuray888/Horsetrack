@@ -5,12 +5,10 @@ import { useAgenda } from "@/agenda/store";
 import { computeMilestones, nextAfter } from "@/horses/milestones";
 import { nextGoalText } from "@/horses/nextGoalText";
 import { pendingCelebrations, seedIntroducedBadges } from "@/horses/milestoneCelebration";
-import { getPendingReward } from "@/today/saveRewardStore";
+import { celebrateBadge, getPendingReward } from "@/today/saveRewardStore";
 import { readJson, writeJson } from "@/lib/localStore";
-import { useToast } from "@/components/Toast";
 import { hapticSuccess } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
-import { t } from "@/i18n";
 
 const KEY = "celebratedMilestones";
 /** Badges de la rosette (1.4.0) déjà notés sans fête après la mise à jour. */
@@ -41,13 +39,13 @@ export function markMilestoneCelebrated(horseId: string, milestoneId: string): v
 
 /**
  * Fête un badge obtenu par un soin, un souvenir ou un repos (une séance cochée
- * l'annonce déjà dans son bandeau) : message bref et vibration de réussite.
+ * l'annonce déjà dans son bandeau) : la carte du nouveau badge, avec le cheval
+ * fier (SaveRewardHost), et vibration de réussite.
  */
 export function MilestoneWatcher() {
   const { horses } = useHorses();
   const { sessions } = useSessions();
   const { appointments, journal } = useAgenda();
-  const toast = useToast();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -60,7 +58,7 @@ export function MilestoneWatcher() {
         return;
       }
       void load().then(() => {
-        const titles = new Map<string, { title: string; horse: string; id: string; next: string | null }>();
+        const titles = new Map<string, { title: string; horseId: string; id: string; next: string | null }>();
         const unlocked: string[] = [];
         for (const h of horses) {
           const all = computeMilestones({ horseId: h.id, sessions, appointments, journal });
@@ -69,7 +67,7 @@ export function MilestoneWatcher() {
             const key = `${h.id}:${m.id}`;
             unlocked.push(key);
             const next = nextAfter(all, m);
-            titles.set(key, { title: m.title, horse: h.name, id: m.id, next: next ? nextGoalText(next) : null });
+            titles.set(key, { title: m.title, horseId: h.id, id: m.id, next: next ? nextGoalText(next) : null });
           }
         }
         // Badges ajoutés par la 1.4.0 (rosette) : ce qui est déjà mérité au
@@ -87,16 +85,15 @@ export function MilestoneWatcher() {
         if (!first) return;
         hapticSuccess();
         track("milestone_unlocked", { milestone: first.id, source: "watcher" });
-        toast.show(
-          t("Nouveau badge avec {name} : {title}", { name: first.horse, title: first.title.toLowerCase() }) + (first.next ? ` · ${first.next}` : "")
-        );
+        // Même carte que la récompense après saisie, avec le cheval fier (1.4.0).
+        celebrateBadge({ horseId: first.horseId, title: first.title, next: first.next });
       });
     };
     timer.current = setTimeout(run, SETTLE_MS);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [horses, sessions, appointments, journal, toast]);
+  }, [horses, sessions, appointments, journal]);
 
   return null;
 }

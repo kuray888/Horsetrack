@@ -36,16 +36,12 @@ export async function refreshNearGoalNudge(horseId: string, input: Omit<NearGoal
     }
     const v = plan.vars;
     const title =
-      plan.kind === "challenge"
-        ? Number(v.n) === 1
-          ? t("{name} est à un jour du palier {tier}", v)
-          : t("{name} est à {n} jours du palier {tier}", v)
-        : t("Plus qu'un pas pour « {title} »", v);
+      plan.kind === "rosette" ? t("{name} est à une semaine de la rosette {tier}", v) : t("Plus qu'un pas pour « {title} »", v);
     const body =
-      plan.kind === "challenge"
-        ? t("Une séance, un soin, un souvenir ou un jour de repos comptent.")
+      plan.kind === "rosette"
+        ? t("Une séance, un soin, un souvenir ou un jour de repos cette semaine suffisent.")
         : t("Avec {name}, le prochain badge est tout proche.", v);
-    const id = await scheduleReminder(title, body, plan.at, `/horse/${horseId}/progression`);
+    const id = await scheduleReminder(title, body, plan.at, plan.kind === "rosette" ? `/horse/${horseId}` : `/horse/${horseId}/progression`);
     await save(id, id ? plan.at : null);
     if (id) track("near_goal_nudge_scheduled", { kind: plan.kind });
   } catch {

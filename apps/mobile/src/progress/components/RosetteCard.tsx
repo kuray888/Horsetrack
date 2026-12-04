@@ -30,6 +30,7 @@ export function RosetteCard({
   appointments,
   journal,
   now = new Date(),
+  linkToProgression = true,
 }: {
   horseId: string;
   horseName: string;
@@ -37,6 +38,8 @@ export function RosetteCard({
   appointments: AppointmentLike[];
   journal: JournalLike[];
   now?: Date;
+  /** Faux sur l'écran Progression lui-même (le lien y ramènerait). */
+  linkToProgression?: boolean;
 }) {
   const colors = useThemeColors();
   const r = useMemo(() => seasonRosette({ horseId, sessions, appointments, journal, now }), [horseId, sessions, appointments, journal, now]);
@@ -62,11 +65,12 @@ export function RosetteCard({
     <View className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card">
       <TouchableOpacity
         activeOpacity={0.85}
+        disabled={!linkToProgression}
         onPress={() => router.push(`/horse/${horseId}/progression`)}
         className="flex-row items-center gap-4"
-        accessibilityRole="button"
+        accessibilityRole={linkToProgression ? "button" : undefined}
         accessibilityLabel={`${title}, ${horseName}. ${progress}`}
-        accessibilityHint={t("Ouvre la progression du cheval")}
+        accessibilityHint={linkToProgression ? t("Ouvre la progression du cheval") : undefined}
       >
         <RosetteArt ribbons={r.ribbons} tier={r.tier} size={120} />
         <View className="flex-1 gap-1">

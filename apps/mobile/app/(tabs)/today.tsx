@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { preloadPaywallOffer } from "@/subscription/paywall";
 import { refreshNearGoalNudge } from "@/progress/nearGoalNudge";
-import { monthChallenge } from "@/progress/monthChallenge";
-import { challengeTierName } from "@/progress/challengeText";
+import { seasonRosette } from "@/progress/seasonRosette";
+import { rosetteTierOf } from "@/progress/rosetteText";
+import { weekKey } from "@/today/weekNeeds";
 import { computeMilestones, nextMilestone, remainingFor } from "@/horses/milestones";
 import { sheetKind } from "@/lib/formSession";
 import { withAppointmentType } from "@/agenda/formDefaults";
@@ -290,11 +291,19 @@ function TodayScreen() {
   useEffect(() => {
     if (!nudgeHorseId || !horseName || !notifPermission) return;
     const now = new Date();
-    const c = monthChallenge({ horseId: nudgeHorseId, sessions, appointments, journal, now });
+    const r = seasonRosette({ horseId: nudgeHorseId, sessions, appointments, journal, now });
     const badge = nextMilestone(computeMilestones({ horseId: nudgeHorseId, sessions, appointments, journal, now }));
     void refreshNearGoalNudge(nudgeHorseId, {
       horseName,
-      challenge: { remaining: c.remaining, tierName: challengeTierName(c.tier), daysLeft: c.daysLeft, done: c.done },
+      rosette:
+        r.nextTierAt === null
+          ? null
+          : {
+              remaining: r.nextTierAt - r.ribbons.length,
+              tierName: rosetteTierOf(r.tier),
+              weekCounted: r.ribbons.some((x) => x.weekKey === weekKey(now)),
+              seasonEnd: r.season.end,
+            },
       badge: badge ? { title: badge.title, remaining: remainingFor(badge) } : null,
     });
   }, [nudgeHorseId, horseName, notifPermission, sessions, appointments, journal]);

@@ -106,6 +106,18 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   (verrou et objectif sur l'appareil, `today/weekNeedsStore.ts`) ; semaine
   complète = tampon du Carnet de vie (`today/weekStamps.ts`), acquis pour de
   bon. Logique dans `today/weekNeeds.ts` ; aperçu `horsetrack://dev-preview`.
+- **Un seul système de progression (décision du 2026-12-04, 1.4.0)** :
+  noter en 2 touchers → le cheval réagit (récompense) → la semaine se
+  remplit → la rosette de la saison et les badges → l'équipe applaudit.
+  Le cheval de l'utilisateur est la MASCOTTE (pas de personnage inventé) :
+  `WeekHorsePortrait` (respire, scintille selon l'humeur, sautille quand un
+  besoin se remplit), aussi dans la récompense et la carte du nouveau badge
+  (`celebrateBadge`, même file que la récompense : jamais deux cartes).
+  Poses par humeur : `neoArt(humeur, robe)` (calme, content, rayonnant ;
+  repli sur la pose de la robe), images dans `assets/living/neo`. Écran
+  « la robe » de l'onboarding allumé (`COAT_STEP_ENABLED`). Accueil = la
+  semaine + le prochain soin ; prochain badge, rosette et badges sur la
+  fiche du cheval ; le défi du mois est RETIRÉ (doublon de la rosette).
 - **Scan IA d'un document (décision du 2026-12-04, 1.4.0)** : « Scanner un
   document » dans « + » de l'Accueil (facture, ordonnance, carnet de
   vaccins) ; la photo passe par `apps/api /api/scan` (Claude Haiku 5.5,
@@ -161,8 +173,10 @@ ajouter une sans la placer dans ce tableau :
 - Retour d'inactivité (`comebackReminderLogic.ts`) : J+4 et J+11, repoussés
   à chaque ouverture, seulement si les notifications sont déjà autorisées.
 - « Presque au palier » (`progress/nearGoalNudgeLogic.ts`, test A/B
-  `near_goal_nudge`, décision du 2026-12-01) : positive (« Floy est à un jour
-  du palier argent »), jamais une menace ; une par semaine au plus, demain
+  `near_goal_nudge`, décision du 2026-12-01 ; suit la rosette depuis le
+  2026-12-04) : positive (« Floy est à une semaine de la rosette
+  d'argent », ou un badge à un pas), jamais une menace ; un seul ruban
+  manquant, semaine pas encore comptée ; une par semaine au plus, demain
   18 h, reprogrammée à chaque ouverture, jamais un dimanche, seulement si les
   notifications sont déjà autorisées ; témoin : aucune.
 - Dimanche 19 h « Ta semaine avec … » (`lib/weeklySummaryLogic.ts`,
@@ -209,9 +223,9 @@ ajouter une sans la placer dans ce tableau :
   propre interrupteur `MEMORIES_ENABLED`, allumé en 1.4.0) : carte de l'Accueil (créneau `memory`), 1 à 5 ans jour pour
   jour, ou un mois avec photo ; 3 jours par souvenir, plus jamais une fois
   fermé ; respecte l'historique du gratuit resserré ; aucune notification.
-- Bravo (`community/bravo.ts`, interrupteur du cheval vivant) : applaudissement du fil
+- Bravo (`community/bravo.ts`, `TEAM_BRAVO_ENABLED`, allumé en 1.4.0) : applaudissement du fil
   sur une séance ou un souvenir d'un cheval partagé ; le dernier reçu
-  (7 jours) s'affiche une fois sur la carte du cheval, aucune notification.
+  (7 jours) s'affiche une fois sur « La semaine de … », aucune notification.
 - Planifier la prochaine (`sessions/nextSession.ts`) : dans le bandeau de la
   séance cochée seulement, et seulement si rien n'est prévu pour ce cheval.
 - Échec de paiement (`BillingIssueBanner`, webhook BILLING_ISSUE) : bandeau
@@ -279,14 +293,14 @@ ajouter une sans la placer dans ce tableau :
   gardée. Carte du cheval vivant : reste bleu nuit (« carte forte », dessins
   à fond incrusté). Accueil : jauge « Ta journée avec … » retirée en 1.3.2
   (décision du 2026-12-02 : on ne comprenait pas comment gagner des %, à
-  retravailler ; calcul gardé dans `wellbeingToday`), série de la semaine et défi du mois
-  calculés dans `today/homeDashboard.ts` et `progress/` (jamais
+  retravailler ; calcul gardé dans `wellbeingToday`), série de la semaine
+  calculée dans `today/homeDashboard.ts` et `progress/` (jamais
   culpabilisants, un repos vaut une séance). Une seule série partout
   (`streakSummary`, lib/progress.ts). Tout badge obtenu est fêté
   (`MilestoneWatcher`), pas seulement après une séance. Effet « goal
-  gradient » (1.4.0) : défi du mois en paliers (bronze 4, argent 8, or 12
-  jours), badges à paliers rapprochés et premiers paliers faciles, prochain
-  badge sur l'Accueil avec ce qu'il reste, et l'objectif suivant annoncé
+  gradient » (1.4.0) : rosette en paliers (le défi du mois est retiré le
+  2026-12-04), badges à paliers rapprochés et premiers paliers faciles,
+  prochain badge sur la fiche du cheval avec ce qu'il reste, et l'objectif suivant annoncé
   juste après chaque badge. La progression de départ est toujours réelle
   (jamais de faux tampons) ; un palier atteint reste acquis.
   Rosette de la saison (1.4.0, `progress/seasonRosette.ts`, `RosetteCard`

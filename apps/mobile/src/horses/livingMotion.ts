@@ -42,3 +42,21 @@ export function burstFor(kind: BurstKind): { icon: IconName; x: number; y: numbe
     return { icon, x: 0.3 + spread * 0.55, y: 0.3 + (i % 2) * 0.12, drift: i % 2 === 0 ? -1 : 1 };
   });
 }
+
+/**
+ * Courbe d'opacité d'une étincelle sur un cycle (0 → 1) : éteinte, s'allume
+ * à sa phase (0 à 1), s'éteint, éteinte. Points strictement croissants (exigé
+ * par Animated.interpolate), même tout en fin de cycle.
+ */
+export function twinkleCurve(phase: number): { inputRange: number[]; outputRange: number[] } {
+  const p = Math.min(Math.max(phase, 0), 0.9);
+  const points: [number, number][] = [
+    [0, 0.15],
+    [p, 0.15],
+    [p + 0.05, 1],
+    [p + 0.1, 0.15],
+    [1, 0.15],
+  ];
+  const kept = points.filter(([x], i) => i === 0 || x > points[i - 1][0]);
+  return { inputRange: kept.map(([x]) => x), outputRange: kept.map(([, y]) => y) };
+}

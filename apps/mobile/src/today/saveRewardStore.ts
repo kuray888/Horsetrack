@@ -10,7 +10,10 @@ import type { SaveKind } from "@/today/saveReward";
  * la semaine ne verrouille le besoin rempli : on fige ici les besoins déjà
  * remplis, pour dire ensuite lequel la saisie vient de remplir.
  */
-export type PendingReward = { id: number; kind: SaveKind; horseId: string; latched: ReadonlySet<WeekNeed>; at: Date };
+export type PendingSave = { id: number; kind: SaveKind; horseId: string; latched: ReadonlySet<WeekNeed>; at: Date };
+/** Nouveau badge (MilestoneWatcher) : même carte, le cheval fier (1.4.0). */
+export type PendingBadge = { id: number; kind: "badge"; horseId: string; title: string; next: string | null; at: Date };
+export type PendingReward = PendingSave | PendingBadge;
 
 let pending: PendingReward | null = null;
 let seq = 0;
@@ -20,6 +23,11 @@ export function celebrateSave(kind: SaveKind, horseId: string | null | undefined
   if (!horseId) return;
   const at = new Date();
   pending = { id: ++seq, kind, horseId, latched: latchedFor(getWeekNeedsState(), horseId, weekKey(at)), at };
+  listeners.forEach((l) => l());
+}
+
+export function celebrateBadge(badge: { horseId: string; title: string; next: string | null }): void {
+  pending = { id: ++seq, kind: "badge", ...badge, at: new Date() };
   listeners.forEach((l) => l());
 }
 

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { ActionSheetIOS, Platform, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import { Text } from "@/components/AppText";
-import { Image } from "@/components/AppImage";
 import { IconChip } from "@/components/IconChip";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
@@ -10,11 +9,11 @@ import { categoryColorsFor } from "@/theme/palettes";
 import type { Horse } from "@/horses/store";
 import type { Appointment, JournalEntry } from "@/agenda/store";
 import { useSessions, type TrainingSession } from "@/sessions/store";
-import { neoArt } from "@/horses/livingArt";
-import { neoCoatArt } from "@/horses/livingHorse";
 import { useHorseRights } from "@/horses/useHorseRights";
-import { monthChallenge } from "@/progress/monthChallenge";
-import { challengeLine } from "@/progress/challengeText";
+import { seasonRosette } from "@/progress/seasonRosette";
+import { rosetteProgressLine } from "@/progress/rosetteText";
+import { useReceivedBravo, type ReceivedBravoView } from "@/community/useReceivedBravo";
+import { WeekHorsePortrait } from "@/today/components/WeekHorsePortrait";
 import { useWeekNeeds } from "@/today/useWeekNeeds";
 import { weekMoodLine, weekNeedLines, type WeekNeedLine } from "@/today/weekNeedsText";
 import { MAX_WEEKLY_TARGET, MIN_WEEKLY_TARGET, type WeekNeed } from "@/today/weekNeeds";
@@ -38,7 +37,10 @@ const NEED_ICON: Record<WeekNeed, keyof typeof MaterialCommunityIcons.glyphMap> 
  * du cheval (le dessin de sa robe sans photo), son humeur de la semaine et
  * 3 besoins concrets, chacun avec son bouton quand il est vide. Pas de
  * pourcentage ; rien ne baisse avant dimanche soir (cf. today/weekNeeds.ts).
- * Remplace la carte de la série : la série et le défi du mois passent en pied.
+ * Le cheval y est la mascotte (WeekHorsePortrait) : il réagit à chaque
+ * besoin rempli. En pied, la série et la rosette de la saison (le défi du
+ * mois, qui faisait doublon avec elle, est retiré le 04/12) ; le dernier
+ * bravo de l'équipe s'affiche sous le titre.
  */
 export function WeekCard({
   horse,
@@ -65,7 +67,8 @@ export function WeekCard({
   const cat = categoryColorsFor(scheme);
   const rights = useHorseRights();
   const result = useWeekNeeds({ horse, sessions, appointments, journal, now });
-  const challenge = useMemo(() => monthChallenge({ horseId: horse.id, sessions, appointments, journal, now }), [horse.id, sessions, appointments, journal, now]);
+  const rosette = useMemo(() => seasonRosette({ horseId: horse.id, sessions, appointments, journal, now }), [horse.id, sessions, appointments, journal, now]);
+  const bravo = useReceivedBravo(horse);
   const [editingTarget, setEditingTarget] = useState(false);
 
   // Après la lecture des séances seulement : sinon « filled: 0 » fausserait
@@ -93,6 +96,7 @@ export function WeekCard({
   const streakText =
     streak === 0 ? t("Ta série commence cette semaine") : streak === 1 ? t("1 semaine de suite") : t("{n} semaines de suite", { n: streak });
   const target = result.bouger.target;
+  const rosetteLine = t("Rosette : {line}", { line: rosetteProgressLine(rosette.ribbons.length, rosette.tier, rosette.nextTierAt) });
   // « La semaine de *Floy* » / « *Floy*'s week » : le nom en italique, où
   // que la traduction le place.
   const title = t("La semaine de {name}", { name: horse.name });
@@ -131,9 +135,11 @@ export function WeekCard({
   return (
     <View className={CARD_CLASS}>
       <View className="flex-row items-center gap-4" accessible accessibilityLabel={`${title}. ${mood}`}>
-        <HorsePortrait
+        <WeekHorsePortrait
           horse={horse}
           mood={result.mood}
+          filledCount={result.filledCount}
+          size={PHOTO}
           onAddPhoto={!horse.photoUrl && rights.can(horse.id, "edit_details") ? () => router.push(`/edit-horse-modal?id=${horse.id}`) : undefined}
         />
         <View className="flex-1 gap-1">
@@ -148,6 +154,8 @@ export function WeekCard({
           </Text>
         </View>
       </View>
+
+      {bravo ? <BravoLine bravo={bravo} /> : null}
 
       <View className="gap-3">
         {lines.map((line) => (
@@ -190,19 +198,19 @@ export function WeekCard({
 
       <TouchableOpacity
         activeOpacity={0.85}
-        onPress={() => router.push(`/horse/${horse.id}/progression`)}
+        onPress={() => router.push(`/horse/${horse.id}`)}
         className="flex-row items-center gap-2 border-t border-border pt-3"
         accessibilityRole="button"
-        accessibilityLabel={`${jokers > 0 ? t("{title}, {n} fer(s) porte-bonheur", { title: streakText, n: jokers }) : streakText}. ${challengeLine(challenge)}`}
-        accessibilityHint={t("Ouvre la progression du cheval")}
+        accessibilityLabel={`${jokers > 0 ? t("{title}, {n} fer(s) porte-bonheur", { title: streakText, n: jokers }) : streakText}. ${rosetteLine}`}
+        accessibilityHint={t("Ouvre la fiche du cheval")}
       >
         <MaterialCommunityIcons name="fire" size={20} color={colors.accent} />
         <View className="flex-1">
           <Text className="text-footnote font-semibold text-text" numberOfLines={1}>
             {streakText}
           </Text>
-          <Text className={`text-caption ${challenge.tier > 0 ? "text-success" : "text-muted"}`} numberOfLines={1}>
-            {challengeLine(challenge)}
+          <Text className={`text-caption ${rosette.tier > 0 ? "text-success" : "text-muted"}`} numberOfLines={1}>
+            {rosetteLine}
           </Text>
         </View>
         {jokers > 0 ? <MaterialCommunityIcons name="horseshoe" size={20} color={colors.primary} accessibilityElementsHidden /> : null}
@@ -271,60 +279,32 @@ function NeedRow({
   );
 }
 
-/** Photo du cheval ; sans photo, le dessin de sa robe. L'anneau suit
- * l'humeur : discret au calme, en accent quand il est content, et une
- * étoile quand la semaine est complète. */
-function HorsePortrait({
-  horse,
-  mood,
-  onAddPhoto,
-}: {
-  horse: Horse;
-  mood: "calme" | "content" | "rayonnant";
-  /** Sans photo (propriétaire) : le portrait propose d'en ajouter une. */
-  onAddPhoto?: () => void;
-}) {
+/** Dernier bravo reçu de l'équipe (cf. community/useReceivedBravo.ts),
+ * montré une fois : le toucher ouvre le fil de la séance ou du souvenir. */
+function BravoLine({ bravo }: { bravo: ReceivedBravoView }) {
   const colors = useThemeColors();
-  const drawing = horse.photoUrl ? null : neoArt(mood, neoCoatArt(horse.coat));
-  const ring = mood === "calme" ? colors.border : colors.accent;
-  const Wrapper = onAddPhoto ? TouchableOpacity : View;
+  const what = bravo.targetType === "journal" ? t("ton souvenir") : t("ta séance");
+  const text =
+    bravo.others > 0
+      ? t("{name} et {n} autre{s} t'ont dit bravo pour {what}", { name: bravo.name, n: bravo.others, s: bravo.others > 1 ? "s" : "", what })
+      : t("{name} t'a dit bravo pour {what}", { name: bravo.name, what });
   return (
-    <Wrapper
-      {...(onAddPhoto
-        ? {
-            onPress: () => {
-              hapticTap();
-              onAddPhoto();
-            },
-            accessibilityRole: "button" as const,
-            accessibilityLabel: t("Ajoute une photo de {horseName}", { horseName: horse.name }),
-          }
-        : { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const })}
+    <TouchableOpacity
+      onPress={() => {
+        hapticTap();
+        track("bravo_received_opened", { target: bravo.targetType });
+        bravo.dismiss();
+        router.push({ pathname: "/comments", params: { horseId: bravo.horseId, targetType: bravo.targetType, targetId: bravo.targetId } });
+      }}
+      accessibilityRole="button"
+      accessibilityHint={t("Ouvre le fil")}
+      className="flex-row items-center gap-2 rounded-field bg-highlight px-3 py-2"
     >
-      <View
-        className="items-center justify-center rounded-full"
-        style={{ width: PHOTO + 8, height: PHOTO + 8, borderWidth: 3, borderColor: ring }}
-      >
-        {horse.photoUrl ? (
-          <Image source={{ uri: horse.photoUrl }} style={{ width: PHOTO, height: PHOTO, borderRadius: PHOTO / 2 }} contentFit="cover" />
-        ) : drawing ? (
-          <Image source={drawing.art} style={{ width: PHOTO, height: PHOTO, borderRadius: PHOTO / 2 }} contentFit="cover" />
-        ) : (
-          <View className="items-center justify-center rounded-full bg-highlight" style={{ width: PHOTO, height: PHOTO }}>
-            <MaterialCommunityIcons name="horse-variant" size={28} color={colors.primary} />
-          </View>
-        )}
-      </View>
-      {mood === "rayonnant" ? (
-        <View className="absolute -right-1 -top-1 h-7 w-7 items-center justify-center rounded-full bg-accent">
-          <MaterialCommunityIcons name="star-four-points" size={16} color={colors.textOnPrimary} />
-        </View>
-      ) : null}
-      {onAddPhoto ? (
-        <View className="absolute -bottom-1 -right-1 h-7 w-7 items-center justify-center rounded-full border-2 border-surface bg-primary">
-          <MaterialCommunityIcons name="camera-plus-outline" size={16} color={colors.textOnPrimary} />
-        </View>
-      ) : null}
-    </Wrapper>
+      <MaterialCommunityIcons name="hand-clap" size={20} color={colors.accent} accessibilityElementsHidden />
+      <Text className="flex-1 text-footnote font-semibold text-text" numberOfLines={2}>
+        {text}
+      </Text>
+      <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} accessibilityElementsHidden />
+    </TouchableOpacity>
   );
 }

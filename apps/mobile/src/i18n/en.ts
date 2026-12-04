@@ -3100,4 +3100,13 @@ export const EN: Record<string, string> = {
   "Voici ce que j'ai lu": "Here's what I read",
   "Tu pourras tout vérifier avant d'enregistrer.": "You can check everything before saving.",
   "Lecture du document…": "Reading the document…",
+  "Ouvre le fil": "Opens the thread",
+  "Ouvre la fiche du cheval": "Opens the horse's page",
+  "Rosette : {line}": "Rosette: {line}",
+  "de bronze": "bronze",
+  "d'argent": "silver",
+  "d'or": "gold",
+  "{name} est à une semaine de la rosette {tier}": "{name} is one week away from the {tier} rosette",
+  "Une séance, un soin, un souvenir ou un jour de repos cette semaine suffisent.": "A session, a care, a memory or a rest day this week is enough.",
+  "Nouveau badge avec {name}": "New badge with {name}",
 };

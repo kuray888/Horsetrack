@@ -6,13 +6,17 @@ import { IconChip } from "@/components/IconChip";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
 import { categoryColorsFor } from "@/theme/palettes";
-import { useHorses } from "@/horses/store";
+import { useHorses, type Horse } from "@/horses/store";
+import { Image } from "@/components/AppImage";
+import { neoArt } from "@/horses/livingArt";
+import { neoCoatArt } from "@/horses/livingHorse";
 import { useSessions } from "@/sessions/store";
 import { useAgenda } from "@/agenda/store";
 import { defaultWeeklyTarget, WEEK_NEEDS, weekNeeds, type WeekNeed } from "@/today/weekNeeds";
 import { targetFor } from "@/today/weekNeedsState";
 import { useWeekNeedsState } from "@/today/weekNeedsStore";
-import { clearPendingReward, usePendingReward, type PendingReward } from "@/today/saveRewardStore";
+import { clearPendingReward, usePendingReward, type PendingBadge, type PendingReward, type PendingSave } from "@/today/saveRewardStore";
+import { router } from "expo-router";
 import { saveRewardContent, type RewardFacts, type SaveKind, type SaveRewardContent } from "@/today/saveReward";
 import { hapticSuccess } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -47,10 +51,91 @@ export function SaveRewardHost() {
     return () => clearTimeout(timer);
   }, [pending]);
   if (!ready || pending?.id !== ready.id) return null;
-  return <RewardCard key={ready.id} reward={ready} onDone={() => clearPendingReward(ready.id)} />;
+  const done = () => clearPendingReward(ready.id);
+  return ready.kind === "badge" ? <BadgeCard key={ready.id} badge={ready} onDone={done} /> : <RewardCard key={ready.id} reward={ready} onDone={done} />;
 }
 
-function RewardCard({ reward, onDone }: { reward: PendingReward; onDone: () => void }) {
+/** Nouveau badge : le cheval, fier, et l'objectif suivant (cf. MilestoneWatcher). */
+function BadgeCard({ badge, onDone }: { badge: PendingBadge; onDone: () => void }) {
+  const { horses } = useHorses();
+  const horse = horses.find((h) => h.id === badge.horseId);
+  return <BadgeCardView title={badge.title} next={badge.next} horseId={badge.horseId} horse={horse} onDone={onDone} />;
+}
+
+/** Carte du nouveau badge, sans store : aussi dans horsetrack://dev-preview. */
+export function BadgeCardView({
+  title,
+  next,
+  horseId,
+  horse,
+  onDone,
+}: {
+  title: string;
+  next: string | null;
+  horseId: string;
+  horse?: Pick<Horse, "photoUrl" | "coat" | "name">;
+  onDone: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const reduced = prefersReducedMotion();
+  const [progress] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  const [pop] = useState(() => new Animated.Value(reduced ? 1 : 0.4));
+  useEffect(() => {
+    hapticSuccess();
+    if (!reduced) {
+      Animated.timing(progress, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+      Animated.spring(pop, { toValue: 1, friction: 4, tension: 120, delay: 180, useNativeDriver: true }).start();
+    }
+    const timer = setTimeout(onDone, SHOW_MS);
+    return () => clearTimeout(timer);
+    // Une fois par badge.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [24, 0] });
+  const heading = horse ? t("Nouveau badge avec {name}", { name: horse.name }) : t("Nouveau badge");
+  return (
+    <View pointerEvents="box-none" className="absolute inset-0">
+      <View pointerEvents="box-none" className="absolute inset-x-0 px-4" style={{ bottom: insets.bottom + 64 }}>
+        <Animated.View style={{ opacity: progress, transform: [{ translateY }] }}>
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={() => {
+              onDone();
+              router.push(`/horse/${horseId}`);
+            }}
+            className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
+            style={{ shadowColor: colors.primary, shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}
+            accessibilityRole="button"
+            accessibilityLabel={[heading, title, next].filter(Boolean).join(". ")}
+            accessibilityHint={t("Ouvre la fiche du cheval")}
+            accessibilityLiveRegion="polite"
+          >
+            <Animated.View style={{ transform: [{ scale: pop }] }}>
+              {horse ? (
+                <RewardHorse horse={horse} mood="rayonnant" ring={colors.accent} />
+              ) : (
+                <IconChip name="medal-outline" color={colors.accent} size={40} />
+              )}
+            </Animated.View>
+            <View className="flex-1">
+              <Text className="text-caption font-bold uppercase tracking-wide text-muted">{heading}</Text>
+              <Text className="text-subhead font-semibold text-text">{title}</Text>
+              {next ? (
+                <Text className="text-footnote text-muted" numberOfLines={2}>
+                  {next}
+                </Text>
+              ) : null}
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} accessibilityElementsHidden />
+          </TouchableOpacity>
+        </Animated.View>
+      </View>
+    </View>
+  );
+}
+
+function RewardCard({ reward, onDone }: { reward: PendingSave; onDone: () => void }) {
   const { horses } = useHorses();
   const { sessions } = useSessions();
   const { appointments, journal } = useAgenda();
@@ -58,7 +143,7 @@ function RewardCard({ reward, onDone }: { reward: PendingReward; onDone: () => v
   const horse = horses.find((h) => h.id === reward.horseId);
 
   // Calculé une fois, à l'affichage : la carte dit ce que CETTE saisie a changé.
-  const [content] = useState<SaveRewardContent | null>(() => {
+  const [computed] = useState<{ content: SaveRewardContent; mood: RewardMood } | null>(() => {
     if (!horse) return null;
     const now = new Date();
     const week = weekNeeds({
@@ -70,14 +155,33 @@ function RewardCard({ reward, onDone }: { reward: PendingReward; onDone: () => v
       target: targetFor(weekState, horse.id, defaultWeeklyTarget(horse.workload)),
       latched: reward.latched,
     });
-    return saveRewardContent({ kind: reward.kind, horseName: horse.name, week, facts: monthFacts(horse.id, sessions, journal, now) });
+    return {
+      content: saveRewardContent({ kind: reward.kind, horseName: horse.name, week, facts: monthFacts(horse.id, sessions, journal, now) }),
+      mood: week.mood,
+    };
   });
 
-  return <RewardCardView content={content} kind={reward.kind} onDone={onDone} />;
+  return <RewardCardView content={computed?.content ?? null} kind={reward.kind} onDone={onDone} horse={horse} mood={computed?.mood} />;
 }
 
-/** Carte seule, sans store : montrée aussi dans horsetrack://dev-preview. */
-export function RewardCardView({ content, kind, onDone }: { content: SaveRewardContent | null; kind: SaveKind; onDone: () => void }) {
+type RewardMood = "calme" | "content" | "rayonnant";
+
+/** Carte seule, sans store : montrée aussi dans horsetrack://dev-preview.
+ * Avec `horse`, c'est lui qui réagit (photo, ou dessin de sa robe dans
+ * l'humeur de la semaine), avec un petit saut. */
+export function RewardCardView({
+  content,
+  kind,
+  onDone,
+  horse,
+  mood = "content",
+}: {
+  content: SaveRewardContent | null;
+  kind: SaveKind;
+  onDone: () => void;
+  horse?: Pick<Horse, "photoUrl" | "coat">;
+  mood?: RewardMood;
+}) {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const cat = categoryColorsFor(useTheme().scheme);
@@ -124,7 +228,13 @@ export function RewardCardView({ content, kind, onDone }: { content: SaveRewardC
             accessibilityLiveRegion="polite"
           >
             <View className="flex-row items-center gap-3">
-              <IconChip name={KIND_ICON[kind]} color={kindColor[kind]} size={40} />
+              {horse ? (
+                <Animated.View style={{ transform: [{ scale: pop }] }}>
+                  <RewardHorse horse={horse} mood={mood} ring={kindColor[kind]} />
+                </Animated.View>
+              ) : (
+                <IconChip name={KIND_ICON[kind]} color={kindColor[kind]} size={40} />
+              )}
               <View className="flex-1">
                 <Text className="text-subhead font-semibold text-text">{content.title}</Text>
                 <Text className="text-footnote text-muted" numberOfLines={2}>
@@ -226,6 +336,19 @@ function Confetti({ colors }: { colors: string[] }) {
           }}
         />
       ))}
+    </View>
+  );
+}
+
+/** Le cheval dans la récompense : photo, sinon le dessin de sa robe. */
+function RewardHorse({ horse, mood, ring }: { horse: Pick<Horse, "photoUrl" | "coat">; mood: RewardMood; ring: string }) {
+  const SIZE = 44;
+  const drawing = horse.photoUrl ? null : neoArt(mood, neoCoatArt(horse.coat));
+  const source = horse.photoUrl ? { uri: horse.photoUrl } : drawing?.art;
+  if (!source) return null;
+  return (
+    <View className="items-center justify-center rounded-full" style={{ width: SIZE + 6, height: SIZE + 6, borderWidth: 2, borderColor: ring }}>
+      <Image source={source} style={{ width: SIZE, height: SIZE, borderRadius: SIZE / 2 }} contentFit="cover" />
     </View>
   );
 }

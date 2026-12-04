@@ -1,7 +1,7 @@
 /**
  * Numéros des étapes affichant la barre de progression (welcome, résultat,
  * compte et paywall exclus) : discipline (1), nom du cheval (2), puis la robe
- * (cheval vivant seulement), le rythme de la semaine (test A/B
+ * (COAT_STEP_ENABLED, 1.4.0), le rythme de la semaine (test A/B
  * `onboarding_rhythm`, 1.4.0), les besoins et la première action. Pur, testé.
  */
 export type OnboardingSteps = { total: number; coat: number | null; rhythm: number | null; needs: number; firstAction: number };
