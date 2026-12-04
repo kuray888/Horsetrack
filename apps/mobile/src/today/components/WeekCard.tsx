@@ -9,7 +9,7 @@ import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
 import { categoryColorsFor } from "@/theme/palettes";
 import type { Horse } from "@/horses/store";
 import type { Appointment, JournalEntry } from "@/agenda/store";
-import type { TrainingSession } from "@/sessions/store";
+import { useSessions, type TrainingSession } from "@/sessions/store";
 import { neoArt } from "@/horses/livingArt";
 import { neoCoatArt } from "@/horses/livingHorse";
 import { useHorseRights } from "@/horses/useHorseRights";
@@ -68,9 +68,12 @@ export function WeekCard({
   const challenge = useMemo(() => monthChallenge({ horseId: horse.id, sessions, appointments, journal, now }), [horse.id, sessions, appointments, journal, now]);
   const [editingTarget, setEditingTarget] = useState(false);
 
-  const viewedWeek = result?.weekKey;
+  // Après la lecture des séances seulement : sinon « filled: 0 » fausserait
+  // les chiffres du test A/B.
+  const { loading: sessionsLoading } = useSessions();
+  const viewedWeek = result && !sessionsLoading ? result.weekKey : null;
   useEffect(() => {
-    if (result) track("week_card_viewed", { filled: result.filledCount, target: result.bouger.target, photo: !!horse.photoUrl });
+    if (result && viewedWeek) track("week_card_viewed", { filled: result.filledCount, target: result.bouger.target, photo: !!horse.photoUrl });
     // Une fois par semaine affichée et par cheval.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewedWeek, horse.id]);

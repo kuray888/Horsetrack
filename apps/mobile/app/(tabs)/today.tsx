@@ -47,6 +47,7 @@ import { MemoryCard } from "@/agenda/components/MemoryCard";
 import { BillingIssueBanner } from "@/subscription/BillingIssueBanner";
 import { LivingHorseCard } from "@/horses/components/LivingHorseCard";
 import { DEV_WEEK_CARD, LIVING_HORSE_ENABLED } from "@/lib/features";
+import { useHorseRights } from "@/horses/useHorseRights";
 import { variant } from "@/lib/experiments";
 import { useCloudRefresh } from "@/lib/cloudRefresh";
 import { useAppointmentForm } from "@/agenda/hooks/useAppointmentForm";
@@ -177,7 +178,6 @@ function TodayScreen() {
     horseSessions,
     horseAppointments,
     weekSessions,
-    weekDoneCount,
     streak,
     streakJokers,
     hasHealthAppointment,
@@ -215,10 +215,14 @@ function TodayScreen() {
     () => new Set(weekSessions.filter((s) => s.completed).map((s) => s.date.toDateString())).size,
     [weekSessions]
   );
+  // Seulement pour un cheval dont on peut planifier les séances : un invité en
+  // lecture seule n'a rien à préparer.
+  const rights = useHorseRights();
+  const canPlanWeek = !!horse && (rights.can(horse.id, "manage_sessions") || rights.can(horse.id, "own_sessions"));
   useEffect(() => {
-    if (!horse || !notifPermission) return;
+    if (!horse || !notifPermission || !canPlanWeek) return;
     scheduleWeeklySummary(horse.id, horse.name, weekActiveDays);
-  }, [horse?.id, horse?.name, weekActiveDays, notifPermission]);
+  }, [horse?.id, horse?.name, weekActiveDays, notifPermission, canPlanWeek]);
 
   // Bilan du mois, le 1er à 10 h (cf. lib/monthlyReportReminderLogic.ts) :
   // seulement pour un cheval dont on est propriétaire.

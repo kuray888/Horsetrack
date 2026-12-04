@@ -9,6 +9,7 @@ import { LivingHorseView } from "@/horses/components/LivingHorseCard";
 import { EmptyIllustration } from "@/components/EmptyIllustration";
 import { DraggableTodoList } from "@/todos/components/DraggableTodoList";
 import { WeekCard } from "@/today/components/WeekCard";
+import { PlanWeekView } from "./plan-week";
 import { CareBookCard } from "@/horses/components/CareBookCard";
 import { ActivityFeed } from "@/agenda/components/ActivityFeed";
 import { weekStampEntries } from "@/today/weekStamps";
@@ -48,6 +49,9 @@ export default function DevPreview() {
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
         {/* « La semaine de … » (test A/B home_week_card) : rien, 2 besoins, les 3. */}
+        {/* « Planifier ma semaine » : à reprendre (et déjà prévu), puis rien. */}
+        <PlanWeekView horse={{ id: "demo-plan", name: "Floy" }} sessions={planDemo(now)} now={now} canPlan onPlan={() => {}} onAddOne={() => {}} />
+        <PlanWeekView horse={{ id: "demo-plan-0", name: "Câline" }} sessions={[]} now={now} canPlan onPlan={() => {}} onAddOne={() => {}} />
         {/* Carnet de santé « à jour » : prévu, à jour, à reprogrammer, rien. */}
         <CareBookCard
           horseId="demo-care"
@@ -144,4 +148,12 @@ function weekDemo(now: Date) {
       streak: 12,
     },
   ];
+}
+
+/** Semaine passée de démonstration, pour « Planifier ma semaine ». */
+function planDemo(now: Date): TrainingSession[] {
+  const d = (offset: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+  const s = (id: string, offset: number, activityType: string, time: string, completed = true) =>
+    ({ id, horseId: "demo-plan", activityType, customActivityLabel: null, date: d(offset), time, durationMinutes: 45, intensity: "MEDIUM", completed, notes: "" }) as unknown as TrainingSession;
+  return [s("p1", -7, "dressage", "18:00"), s("p2", -6, "cso", "10:00"), s("p3", -5, "balade", "14:30"), s("p4", 1, "longe", "17:00", false)];
 }

@@ -39,30 +39,86 @@ const dayLabel = (d: Date) => {
  */
 export default function PlanWeekScreen() {
   const params = useLocalSearchParams<{ horse?: string }>();
-  const colors = useThemeColors();
-  const cat = categoryColorsFor(useTheme().scheme);
   const toast = useToast();
   const { horses, selectedHorse } = useHorses();
   const { sessions, addSession } = useSessions();
   const rights = useHorseRights();
   const horse = horses.find((h) => h.id === params.horse) ?? selectedHorse ?? horses[0] ?? null;
   const [now] = useState(() => new Date());
+  const canPlan = !!horse && (rights.can(horse.id, "manage_sessions") || rights.can(horse.id, "own_sessions"));
+
+  function plan(chosen: WeekProposal[]) {
+    if (!horse || chosen.length === 0) return;
+    // addSession met la liste à jour par fonction : un appel par séance est sûr,
+    // et l'écriture locale se fait une fois, après coup (cf. sessions/store.tsx).
+    for (const p of chosen) {
+      addSession({
+        horseId: horse.id,
+        activityType: p.activityType as TrainingSession["activityType"],
+        customActivityLabel: p.customActivityLabel,
+        date: p.date,
+        time: p.time,
+        durationMinutes: p.durationMinutes,
+        intensity: p.intensity as TrainingSession["intensity"],
+        notes: "",
+      });
+    }
+    hapticSuccess();
+    toast.show(chosen.length === 1 ? t("1 séance planifiée") : t("{n} séances planifiées", { n: chosen.length }));
+    // Ouvert depuis la notification, l'écran peut n'avoir rien derrière lui.
+    if (router.canGoBack()) router.back();
+    else router.replace("/(tabs)/planning");
+  }
+
+  function addOne() {
+    router.replace({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } });
+  }
+
+  if (!horse) {
+    return (
+      <Screen>
+        <SubScreenHeader title={t("Planifier ma semaine")} titleAccent={t("semaine")} />
+      </Screen>
+    );
+  }
+  return (
+    <Screen>
+      <PlanWeekView horse={horse} sessions={sessions} now={now} canPlan={canPlan} onPlan={plan} onAddOne={addOne} />
+    </Screen>
+  );
+}
+
+/** Contenu de l'écran, sans store : montré aussi dans horsetrack://dev-preview. */
+export function PlanWeekView({
+  horse,
+  sessions,
+  now,
+  canPlan,
+  onPlan,
+  onAddOne,
+}: {
+  horse: { id: string; name: string };
+  sessions: TrainingSession[];
+  now: Date;
+  canPlan: boolean;
+  onPlan: (chosen: WeekProposal[]) => void;
+  onAddOne: () => void;
+}) {
+  const colors = useThemeColors();
+  const cat = categoryColorsFor(useTheme().scheme);
   const start = useMemo(() => targetWeekStart(now), [now]);
   const end = useMemo(() => new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7), [start]);
 
-  const proposals = useMemo(() => (horse ? repeatLastWeek({ horseId: horse.id, sessions, now }) : []), [horse, sessions, now]);
+  const proposals = useMemo(() => repeatLastWeek({ horseId: horse.id, sessions, now }), [horse.id, sessions, now]);
   const planned = useMemo(
     () =>
-      horse
-        ? sessions
-            .filter((s) => s.horseId === horse.id && !s.cancelledAt && s.date >= start && s.date < end && s.activityType !== "repos")
-            .sort((a, b) => a.date.getTime() - b.date.getTime())
-        : [],
-    [horse, sessions, start, end]
+      sessions
+        .filter((s) => s.horseId === horse.id && !s.cancelledAt && s.date >= start && s.date < end && s.activityType !== "repos")
+        .sort((a, b) => a.date.getTime() - b.date.getTime()),
+    [horse.id, sessions, start, end]
   );
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
   const chosen = proposals.filter((p) => !unchecked.has(p.sourceId));
-  const canPlan = !!horse && (rights.can(horse.id, "manage_sessions") || rights.can(horse.id, "own_sessions"));
 
   useEffect(() => {
     track("week_plan_viewed", { proposals: proposals.length, planned: planned.length });
@@ -84,39 +140,13 @@ export default function PlanWeekScreen() {
   }
 
   function planAll() {
-    if (!horse || chosen.length === 0) return;
-    for (const p of chosen) {
-      addSession({
-        horseId: horse.id,
-        activityType: p.activityType as TrainingSession["activityType"],
-        customActivityLabel: p.customActivityLabel,
-        date: p.date,
-        time: p.time,
-        durationMinutes: p.durationMinutes,
-        intensity: p.intensity as TrainingSession["intensity"],
-        notes: "",
-      });
-    }
-    hapticSuccess();
+    if (chosen.length === 0) return;
     track("week_planned", { count: chosen.length, proposals: proposals.length });
-    toast.show(chosen.length === 1 ? t("1 séance planifiée") : t("{n} séances planifiées", { n: chosen.length }));
-    router.back();
-  }
-
-  function addOne() {
-    router.replace({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } });
-  }
-
-  if (!horse) {
-    return (
-      <Screen>
-        <SubScreenHeader title={t("Planifier ma semaine")} titleAccent={t("semaine")} />
-      </Screen>
-    );
+    onPlan(chosen);
   }
 
   return (
-    <Screen>
+    <>
       <FadeInView>
         <SubScreenHeader title={t("Planifier ma semaine")} titleAccent={t("semaine")} subtitle={`${horse.name} · ${range}`} />
       </FadeInView>
@@ -124,7 +154,8 @@ export default function PlanWeekScreen() {
       {!canPlan ? (
         <ReadOnlyNote text={t("Seuls le propriétaire et l'équipe autorisée peuvent planifier les séances de ce cheval.")} />
       ) : proposals.length > 0 ? (
-        <FadeInView delay={40}>
+        // Clés différentes : les deux cartes portent shadow-card (cf. CLAUDE.md).
+        <FadeInView key="proposals" delay={40}>
           <View className={CARD}>
             <Text className="text-caption font-bold uppercase tracking-wide text-muted">{t("Comme la semaine passée")}</Text>
             {proposals.map((p) => (
@@ -133,13 +164,13 @@ export default function PlanWeekScreen() {
           </View>
         </FadeInView>
       ) : (
-        <FadeInView delay={40}>
+        <FadeInView key="empty" delay={40}>
           <View className={`${CARD} items-center`}>
             <IconChip name="calendar-week" color={cat.planning} size={44} />
             <Text className="text-center text-subhead text-text">
               {planned.length > 0 ? t("Tout est déjà prévu comme la semaine passée.") : t("Rien à reprendre de la semaine passée.")}
             </Text>
-            <EmptyStateButton label={t("Planifier une séance")} onPress={addOne} />
+            <EmptyStateButton label={t("Planifier une séance")} onPress={onAddOne} />
           </View>
         </FadeInView>
       )}
@@ -169,13 +200,13 @@ export default function PlanWeekScreen() {
               onPress={planAll}
               disabled={chosen.length === 0}
             />
-            <TouchableOpacity onPress={addOne} className="min-h-11 items-center justify-center" accessibilityRole="button">
+            <TouchableOpacity onPress={onAddOne} className="min-h-11 items-center justify-center" accessibilityRole="button">
               <Text className="text-subhead font-semibold text-link">{t("Ajouter une autre séance")}</Text>
             </TouchableOpacity>
           </View>
         </FadeInView>
       ) : null}
-    </Screen>
+    </>
   );
 }
 
