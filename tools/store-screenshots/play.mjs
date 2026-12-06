@@ -9,7 +9,8 @@
  * - aucune note, aucun avis, aucune mention de prix ou de gratuité ;
  * - pas la séance GPS (pas de carte sur Android pour l'instant).
  */
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { deflateSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -102,14 +103,13 @@ p{color:#d5e5f3;font-weight:500;font-size:28px;margin-top:18px}
 }
 
 const ICON = join(HERE, "../../apps/mobile/assets/icon.png");
-const iconHtml = () => `<!doctype html><html><body style="margin:0;width:512px;height:512px" data-ready="1"><img src="${b64(ICON)}" style="width:512px;height:512px;display:block"></body></html>`;
 
 const browser = await chromium.launch();
 async function shoot(html, w, h, file) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   await page.setContent(html);
   await page.waitForSelector("body[data-ready]");
-  await page.screenshot({ path: file, omitBackground: false });
+  await page.screenshot({ path: file });
   await page.close();
 }
 for (const locale of LOCALES) {
@@ -120,6 +120,25 @@ for (const locale of LOCALES) {
   }
   await shoot(featureHtml(locale), 1024, 500, join(dir, "banniere-1024x500.png"));
 }
-await shoot(iconHtml(), 512, 512, join(OUT, "icone-512.png"));
+/** Chromium écrit un PNG RGB quand l'image est opaque ; Google Play veut un
+ * PNG 32 bits : on lit les pixels de l'icône et on l'écrit nous-mêmes en RGBA. */
+async function writeRgbaPng(file) {
+  const page = await browser.newPage();
+  const px = await page.evaluate(async (src) => {
+    const i = new Image(); i.src = src; await i.decode();
+    const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+    const x = c.getContext("2d"); x.drawImage(i, 0, 0, 512, 512);
+    return Array.from(x.getImageData(0, 0, 512, 512).data);
+  }, b64(ICON));
+  await page.close();
+  const raw = Buffer.alloc(512 * (512 * 4 + 1));
+  for (let y = 0; y < 512; y++) for (let k = 0; k < 512 * 4; k++) raw[y * (512 * 4 + 1) + 1 + k] = px[y * 512 * 4 + k];
+  const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (buf) => { let c = 0xffffffff; for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const cr = Buffer.alloc(4); cr.writeUInt32BE(crc(td)); return Buffer.concat([len, td, cr]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(512, 0); ihdr.writeUInt32BE(512, 4); ihdr[8] = 8; ihdr[9] = 6;
+  writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]));
+}
+await writeRgbaPng(join(OUT, "icone-512.png"));
 await browser.close();
 console.log(`Visuels Play dans ${OUT}`);
