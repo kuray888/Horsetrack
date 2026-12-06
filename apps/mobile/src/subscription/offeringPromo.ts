@@ -21,6 +21,10 @@
  *   référence affiché est le texte du store, et `reference_price` doit être
  *   le prix le plus bas des 30 jours précédents (art. L112-1-1 du Code de la
  *   consommation) ;
+ * - iOS seulement par défaut : le code est un code d'offre App Store, qui
+ *   n'existe pas sur Google Play (vu le 07/12 : « Obtenir l'offre » échouait
+ *   sur Android). Android ne voit la promo que si les métadonnées portent
+ *   `"platforms": ["ios", "android"]` avec un code créé aussi chez Google ;
  * - `trial_first: true` seulement si le code d'offre a été créé dans App
  *   Store Connect avec « l'offre d'introduction d'abord » (réglage figé à la
  *   création, que l'app ne peut pas lire) : sans lui, aucun essai n'est
@@ -58,9 +62,13 @@ function finiteNumber(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null;
 }
 
-export function parseOfferingPromo(metadata: unknown): OfferingPromo | null {
+export type PromoPlatform = "ios" | "android";
+
+export function parseOfferingPromo(metadata: unknown, platform: PromoPlatform = "ios"): OfferingPromo | null {
   if (!metadata || typeof metadata !== "object") return null;
   const m = metadata as Record<string, unknown>;
+  const platforms = Array.isArray(m.platforms) ? m.platforms : ["ios"];
+  if (!platforms.includes(platform)) return null;
   const code = typeof m.promo_code === "string" ? m.promo_code.trim().toUpperCase() : "";
   if (!CODE_PATTERN.test(code)) return null;
   if (typeof m.ends_at !== "string") return null;

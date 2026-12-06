@@ -31,3 +31,9 @@ export function formatRating(average: number, lang: "fr" | "en"): string {
   return lang === "fr" ? s.replace(".", ",") : s;
 }
 
+
+/** La note vient de l'App Store : l'afficher dans l'app Android serait hors
+ * sujet (et Google n'en a pas encore). */
+export function showsStoreRating(platform: string): boolean {
+  return platform === "ios";
+}

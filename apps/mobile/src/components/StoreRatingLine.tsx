@@ -1,8 +1,9 @@
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { formatRating, useStoreRating } from "@/lib/storeRating";
+import { showsStoreRating } from "@/lib/storeRatingLogic";
 import { LANG, t } from "@/i18n";
 
 /**
@@ -13,7 +14,7 @@ import { LANG, t } from "@/i18n";
 export function StoreRatingLine({ center = false }: { center?: boolean }) {
   const colors = useThemeColors();
   const rating = useStoreRating();
-  if (!rating) return null;
+  if (!rating || !showsStoreRating(Platform.OS)) return null;
   const label = t("{rating} · {count} notes sur l'App Store", { rating: formatRating(rating.average, LANG), count: rating.count });
   return (
     <View className={`flex-row items-center gap-2 ${center ? "self-center" : ""}`} accessible accessibilityLabel={label}>
