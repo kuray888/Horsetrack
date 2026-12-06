@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, AppState, AppStateStatus, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, AppState, AppStateStatus, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { supabase } from "@/lib/supabase";
 import { unregisterPushToken } from "@/lib/pushRegistration";
-import { authenticateWithBiometrics, isBiometricLockEnabled, setBiometricLockEnabled } from "@/lib/biometrics";
+import { resolveGateStatus } from "@/components/biometricGateLogic";
+import { authenticateWithBiometrics, readBiometricLock, setBiometricLockEnabled } from "@/lib/biometrics";
 import { isNativeInteractionActive } from "@/lib/nativeInteraction";
 import { colors } from "@/theme/colors";
 import { t } from "@/i18n";
@@ -38,24 +40,44 @@ export function BiometricGate() {
   // indéfiniment sur le spinner "checking" après le tout premier passage en
   // arrière-plan, pour tous les utilisateurs (cf. audit du 2026-09-08).
   const pendingReEval = useRef(false);
+  // Verrou actif ? Sert à masquer le contenu dans le sélecteur d'applications.
+  const lockEnabledRef = useRef(false);
+  const [covered, setCovered] = useState(false);
 
   async function evaluate() {
+    // Chaque lecture est isolée : une erreur de l'une ne doit jamais ouvrir
+    // l'app quand le verrou est actif (cf. biometricGateLogic.ts).
+    // isBiometricLockEnabled() avalait l'erreur et répondait « pas de verrou » :
+    // l'app s'ouvrait sans Face ID quand le trousseau était encore fermé.
+    const read = await readBiometricLock();
+    const lockEnabled: boolean | "unknown" = read === null ? "unknown" : read;
+    let session: "present" | "absent" | "unknown" = "unknown";
     try {
-      const [lockEnabled, { data }] = await Promise.all([isBiometricLockEnabled(), supabase.auth.getSession()]);
-      setStatus(lockEnabled && data.session ? "locked" : "unlocked");
+      const { data } = await supabase.auth.getSession();
+      session = data.session ? "present" : "absent";
     } catch (e) {
-      console.warn("[biometric-gate] évaluation échouée, déverrouillé par défaut", e);
-      setStatus("unlocked");
+      console.warn("[biometric-gate] lecture de la session échouée", e);
+    }
+    lockEnabledRef.current = lockEnabled !== false;
+    const next = resolveGateStatus({ lockEnabled, session });
+    setStatus(next);
+    if (next === "checking") {
+      // Relire au prochain retour au premier plan, ou dans un instant si
+      // l'app y est déjà (trousseau qui se rouvre au déverrouillage).
+      pendingReEval.current = true;
+      if (AppState.currentState === "active") setTimeout(() => void evaluate(), 1500);
     }
   }
 
   useEffect(() => {
     // evaluate() est async et ne fait setStatus qu'après ses deux awaits :
     // pas un setState synchrone dans l'effet, juste un lancement de vérification.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     evaluate();
 
     const sub = AppState.addEventListener("change", (next: AppStateStatus) => {
+      // Le sélecteur d'applications d'iOS photographie l'écran à l'état
+      // « inactive » : avec le verrou actif, on le recouvre avant la capture.
+      setCovered(next !== "active" && lockEnabledRef.current && !isNativeInteractionActive());
       if (next === "background") {
         // Sur Android, ouvrir le sélecteur de photos, la feuille de partage,
         // une demande de permission ou l'écran de paiement met notre activité
@@ -78,6 +100,8 @@ export function BiometricGate() {
     });
 
     return () => sub.remove();
+    // Au montage seulement : evaluate ne lit que des refs et des setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function tryUnlock() {
@@ -134,7 +158,9 @@ export function BiometricGate() {
     if (status === "locked") tryUnlock();
   }, [status]);
 
-  if (status === "unlocked") return null;
+  if (status === "unlocked") {
+    return covered ? <View className="absolute inset-0 z-50 bg-background" pointerEvents="none" accessibilityElementsHidden /> : null;
+  }
 
   if (status === "checking") {
     return (
@@ -147,19 +173,19 @@ export function BiometricGate() {
   return (
     <View className="absolute inset-0 z-50 items-center justify-center gap-4 bg-background px-8">
       <View className="h-16 w-16 items-center justify-center rounded-full bg-highlight">
-        <MaterialCommunityIcons name="shield-lock-outline" size={30} color={colors.primary} />
+        <MaterialCommunityIcons name="shield-lock-outline" size={28} color={colors.primary} />
       </View>
-      <Text className="text-center text-lg font-bold text-text">{t("Authentification requise")}</Text>
-      <Text className="text-center text-sm text-muted">{t("Confirme ton identité pour accéder à Horsetrack.")}</Text>
-      <TouchableOpacity
+      <Text className="text-center text-body font-bold text-text">{t("Authentification requise")}</Text>
+      <Text className="text-center text-subhead text-muted">{t("Confirme ton identité pour accéder à Horsetrack.")}</Text>
+      <TouchableOpacity accessibilityRole="button"
         onPress={tryUnlock}
         activeOpacity={0.85}
         className="rounded-card bg-primary px-6 py-3"
       >
-        <Text className="text-base font-bold text-on-primary">{t("Déverrouiller")}</Text>
+        <Text className="text-body font-bold text-on-primary">{t("Déverrouiller")}</Text>
       </TouchableOpacity>
-      <TouchableOpacity onPress={offerFallback} hitSlop={12}>
-        <Text className="text-sm font-semibold text-muted">{t("Ça ne fonctionne pas ?")}</Text>
+      <TouchableOpacity accessibilityRole="button" onPress={offerFallback} hitSlop={12}>
+        <Text className="text-subhead font-semibold text-muted">{t("Ça ne fonctionne pas ?")}</Text>
       </TouchableOpacity>
     </View>
   );

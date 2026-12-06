@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { animateNextLayout } from "@/lib/motion";
@@ -48,15 +49,15 @@ export function FormDetails({
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         accessibilityLabel={open ? t("Masquer les détails") : t("Afficher les détails : {summary}", { summary: summary })}
-        className="flex-row items-center gap-1.5 py-1"
+        className="flex-row items-center gap-2 py-1"
       >
         <MaterialCommunityIcons
           name={open ? "chevron-down" : "chevron-right"}
-          size={18}
+          size={20}
           color={colors.textMuted}
           accessibilityElementsHidden
         />
-        <Text className="flex-1 text-sm font-semibold text-muted" numberOfLines={1}>
+        <Text className="flex-1 text-subhead font-semibold text-muted" numberOfLines={1}>
           {open ? t("Masquer les détails") : summary}
         </Text>
       </TouchableOpacity>

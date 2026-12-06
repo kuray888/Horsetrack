@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { PRO_ENABLED } from "@/lib/features";
-import { Alert, ScrollView, Share, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, Share, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -28,9 +29,10 @@ import {
 } from "@/lib/sharing";
 import { t } from "@/i18n";
 import { defaultInviteRole, inviteRoleAvailable } from "@/lib/shareRoles";
+import { ModalHeader } from "@/components/ModalHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 const ROLE_ICON: Record<CollaboratorRole, keyof typeof MaterialCommunityIcons.glyphMap> = {
   DEMI_PENSION: "handshake-outline",
@@ -99,7 +101,7 @@ export default function ShareHorseModal() {
   if (!horse) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-background">
-        <Text className="text-base text-muted">{t("Cheval introuvable.")}</Text>
+        <Text className="text-body text-muted">{t("Cheval introuvable.")}</Text>
       </SafeAreaView>
     );
   }
@@ -188,36 +190,32 @@ export default function ShareHorseModal() {
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <ScrollView
+        automaticallyAdjustKeyboardInsets
         contentContainerClassName="gap-5 px-5 pt-4 pb-8"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View className="flex-row items-center justify-between">
-          <Text className="text-2xl font-display tracking-tight text-text">{t("Partager ")}{horse.name}</Text>
-          <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} accessibilityElementsHidden />
-          </TouchableOpacity>
-        </View>
-        <Text className="text-sm text-muted">
+        <ModalHeader title={t("Partager {name}", { name: horse.name })} />
+        <Text className="text-subhead text-muted">
           {t("Invite une personne à suivre ce cheval. Gratuitement, elle lit le planning, les soins et le journal. Avec Premium, choisis son rôle : ses droits en dépendent (voir ci-dessous). Le coffre-fort de documents reste réservé au propriétaire.")}
         </Text>
 
         {!loaded ? null : loadError ? (
           <View className={`${CARD} items-center gap-2`}>
             <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-              <MaterialCommunityIcons name="wifi-off" size={22} color={colors.textMuted} />
+              <MaterialCommunityIcons name="wifi-off" size={24} color={colors.textMuted} />
             </View>
-            <Text className="text-sm text-muted">{t("Impossible de charger les personnes partagées. Vérifie ta connexion.")}</Text>
-            <TouchableOpacity onPress={refresh} hitSlop={8}>
-              <Text className="text-sm font-semibold text-accent">{t("Réessayer")}</Text>
+            <Text className="text-subhead text-muted">{t("Impossible de charger les personnes partagées. Vérifie ta connexion.")}</Text>
+            <TouchableOpacity accessibilityRole="button" onPress={refresh} hitSlop={8}>
+              <Text className="text-subhead font-semibold text-link">{t("Réessayer")}</Text>
             </TouchableOpacity>
           </View>
         ) : collaborators.length === 0 ? (
           <View className={`${CARD} items-center gap-2`}>
             <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-              <MaterialCommunityIcons name="handshake-outline" size={22} color={colors.textMuted} />
+              <MaterialCommunityIcons name="handshake-outline" size={24} color={colors.textMuted} />
             </View>
-            <Text className="text-sm text-muted">{t("Personne n'est encore connecté à ce cheval.")}</Text>
+            <Text className="text-subhead text-muted">{t("Personne n'est encore connecté à ce cheval.")}</Text>
           </View>
         ) : (
           <View className="gap-2">
@@ -225,13 +223,13 @@ export default function ShareHorseModal() {
               <View key={c.id} className={`${CARD} flex-row items-center gap-3`}>
                 <MaterialCommunityIcons name={ROLE_META[c.role].icon} size={20} color={colors.accent} />
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-sm font-bold text-text">{c.invitedEmail}</Text>
-                  <Text className="text-xs text-muted">
+                  <Text className="text-subhead font-bold text-text">{c.invitedEmail}</Text>
+                  <Text className="text-footnote text-muted">
                     {ROLE_META[c.role].label} · {STATUS_META[c.status]}
                   </Text>
                 </View>
-                <TouchableOpacity onPress={() => handleRevoke(c)} hitSlop={8}>
-                  <Text className="text-sm font-semibold text-danger">{t("Révoquer")}</Text>
+                <TouchableOpacity accessibilityRole="button" onPress={() => handleRevoke(c)} hitSlop={8}>
+                  <Text className="text-subhead font-semibold text-danger">{t("Révoquer")}</Text>
                 </TouchableOpacity>
               </View>
             ))}
@@ -245,17 +243,17 @@ export default function ShareHorseModal() {
             onPress={() => router.push("/equipe")}
             activeOpacity={0.85}
             accessibilityRole="button"
-            className="flex-row items-center gap-3 rounded-card bg-surface p-4"
+            className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
           >
             <MaterialCommunityIcons name="account-group-outline" size={20} color={colors.primary} />
-            <Text className="flex-1 text-sm font-semibold text-text">{t("Gérer l'équipe de tous tes chevaux")}</Text>
+            <Text className="flex-1 text-subhead font-semibold text-text">{t("Gérer l'équipe de tous tes chevaux")}</Text>
             <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
           </TouchableOpacity>
         ) : null}
 
         {loadError ? null : atLimit ? (
           <View className={`${CARD} items-center gap-3`}>
-            <Text className="text-center text-sm text-muted">
+            <Text className="text-center text-subhead text-muted">
               {isPro
                 ? t("Limite de 5 personnes par cheval atteinte — révoque un accès pour en inviter une autre.")
                 : t("Limite d'un·e collaborateur·rice par cheval atteinte — révoque l'accès actuel pour en inviter un·e autre.")}
@@ -271,13 +269,13 @@ export default function ShareHorseModal() {
                 testID="share-pro"
                 className="w-full items-center rounded-card bg-primary p-3"
               >
-                <Text className="text-sm font-bold text-on-primary">{t("Jusqu'à 5 personnes avec Écurie Pro")}</Text>
+                <Text className="text-subhead font-bold text-on-primary">{t("Jusqu'à 5 personnes avec Écurie Pro")}</Text>
               </TouchableOpacity>
             )}
           </View>
         ) : (
           <View className={`${CARD} gap-3`}>
-            <Text className="text-sm font-bold uppercase tracking-wide text-accent">{t("Inviter")}</Text>
+            <Text className="text-subhead font-bold uppercase tracking-wide text-link">{t("Inviter")}</Text>
             <Field label={t("Email")}>
               <TextInput
                 className={INPUT}
@@ -312,16 +310,16 @@ export default function ShareHorseModal() {
                         selected ? "border-primary bg-highlight" : "border-border bg-surface"
                       }`}
                     >
-                      <MaterialCommunityIcons name={meta.icon} size={15} color={selected ? colors.primary : colors.textMuted} />
-                      <Text className={`text-sm font-semibold ${selected ? "text-primary" : locked ? "text-muted" : "text-text"}`}>{meta.label}</Text>
+                      <MaterialCommunityIcons name={meta.icon} size={16} color={selected ? colors.primary : colors.textMuted} />
+                      <Text className={`text-subhead font-semibold ${selected ? "text-primary" : locked ? "text-muted" : "text-text"}`}>{meta.label}</Text>
                       {locked ? <MaterialCommunityIcons name="lock-outline" size={13} color={colors.textMuted} accessibilityElementsHidden /> : null}
                     </TouchableOpacity>
                   );
                 })}
               </View>
-              <Text className="mt-2 text-sm text-muted">{ROLE_RIGHTS[role]}</Text>
+              <Text className="mt-2 text-subhead text-muted">{ROLE_RIGHTS[role]}</Text>
               {!isActiveOrTrialing ? (
-                <Text className="mt-2 text-sm text-text">
+                <Text className="mt-2 text-subhead text-text">
                   {t("Gratuit : une personne en lecture seule. Avec Premium, choisis son rôle : elle pourra noter ses séances, ajouter des soins…")}
                 </Text>
               ) : null}

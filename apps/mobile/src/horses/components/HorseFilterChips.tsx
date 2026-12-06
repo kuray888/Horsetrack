@@ -1,4 +1,5 @@
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { t } from "@/i18n";
@@ -53,11 +54,11 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
-      className={`rounded-full border px-3.5 py-2 ${
+      className={`rounded-full border px-4 py-2 ${
         selected ? "border-primary bg-highlight" : "border-border bg-surface"
       }`}
     >
-      <Text className={`text-sm font-semibold ${selected ? "text-primary" : "text-text"}`}>{label}</Text>
+      <Text className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -70,9 +71,9 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
 export function HorseNameBadge({ name }: { name: string }) {
   const colors = useThemeColors();
   return (
-    <View className="flex-row items-center gap-1 self-start rounded-full bg-highlight px-2.5 py-1">
+    <View className="flex-row items-center gap-1 self-start rounded-full bg-highlight px-3 py-1">
       <MaterialCommunityIcons name="horse-variant" size={11} color={colors.primary} accessibilityElementsHidden />
-      <Text className="text-xs font-semibold text-primary">{name}</Text>
+      <Text className="text-footnote font-semibold text-primary">{name}</Text>
     </View>
   );
 }

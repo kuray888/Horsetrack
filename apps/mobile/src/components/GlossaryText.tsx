@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useGlossary } from "@/glossary/GlossaryProvider";
 
 type Props = { text: string; className?: string };
@@ -33,7 +34,7 @@ export function GlossaryText({ text, className }: Props) {
       <Text className={className}>
         {segments.map((seg, i) =>
           seg.isTerm ? (
-            <Text key={i} className="font-bold text-accent">
+            <Text key={i} className="font-bold text-link">
               {seg.content}
             </Text>
           ) : (
@@ -42,15 +43,15 @@ export function GlossaryText({ text, className }: Props) {
         )}
       </Text>
       {terms.length > 0 ? (
-        <View className="mt-1.5 flex-row flex-wrap gap-1.5">
+        <View className="mt-2 flex-row flex-wrap gap-2">
           {terms.map((term) => (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={term}
               onPress={() => showTerm(term)}
               hitSlop={6}
-              className="rounded-full bg-highlight px-2.5 py-1"
+              className="rounded-full bg-highlight px-3 py-1"
             >
-              <Text className="text-xs font-semibold text-accent">ℹ️ {term}</Text>
+              <Text className="text-footnote font-semibold text-link">ℹ️ {term}</Text>
             </Pressable>
           ))}
         </View>

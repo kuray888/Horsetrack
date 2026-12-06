@@ -4,6 +4,8 @@ import {
   MAX_CHECKLIST_ITEMS,
   applyChecklistTemplate,
   buildChecklist,
+  moveChecklistItem,
+  moveChecklistItemTo,
   normalizeChecklistLabels,
 } from "./checklistTemplate";
 
@@ -89,5 +91,36 @@ describe("applyChecklistTemplate", () => {
     expect(applyChecklistTemplate(current, previous, [], counter())).toEqual([
       { id: "perso", label: "Perso", checked: false },
     ]);
+  });
+});
+
+describe("moveChecklistItem", () => {
+  const list = ["Selle", "Bottes", "Casque"];
+
+  it("monte ou descend un élément d'une place", () => {
+    expect(moveChecklistItem(list, 2, -1)).toEqual(["Selle", "Casque", "Bottes"]);
+    expect(moveChecklistItem(list, 0, 1)).toEqual(["Bottes", "Selle", "Casque"]);
+  });
+
+  it("aux extrémités, la liste ne change pas (et reste une copie)", () => {
+    expect(moveChecklistItem(list, 0, -1)).toEqual(list);
+    expect(moveChecklistItem(list, 2, 1)).toEqual(list);
+    expect(moveChecklistItem(list, 5, 1)).toEqual(list);
+    expect(moveChecklistItem(list, 0, -1)).not.toBe(list);
+  });
+});
+
+
+describe("moveChecklistItemTo", () => {
+  it("déplace un élément à sa nouvelle place, vers le bas comme vers le haut", () => {
+    expect(moveChecklistItemTo(["a", "b", "c", "d"], 0, 2)).toEqual(["b", "c", "a", "d"]);
+    expect(moveChecklistItemTo(["a", "b", "c", "d"], 3, 1)).toEqual(["a", "d", "b", "c"]);
+  });
+  it("ne change rien hors limites ou sur place, et ne modifie jamais l'original", () => {
+    const list = ["a", "b"];
+    expect(moveChecklistItemTo(list, 0, 5)).toEqual(["a", "b"]);
+    expect(moveChecklistItemTo(list, 1, 1)).toEqual(["a", "b"]);
+    moveChecklistItemTo(list, 0, 1);
+    expect(list).toEqual(["a", "b"]);
   });
 });

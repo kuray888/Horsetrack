@@ -1,9 +1,9 @@
-import { TextInput } from "react-native";
+import { TextInput } from "@/components/AppText";
 import { DropdownField } from "@/components/DropdownField";
 import { HORSE_COATS, OTHER_OPTION } from "@/onboarding/options";
 import { t } from "@/i18n";
 
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 const KNOWN_COATS = HORSE_COATS.map((c) => c.value);
 
 /** Dropdown de robes courantes + champ libre si "Autre" — même pattern que

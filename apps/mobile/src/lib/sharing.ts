@@ -35,7 +35,7 @@ export type CollaboratorStatus = "PENDING" | "ACCEPTED";
  * vocabulaire entre écrans indépendants (cf. audit du 2026-09-09 : les 4
  * copies avaient déjà divergé). */
 export const ROLE_LABEL: Record<CollaboratorRole, string> = {
-  DEMI_PENSION: "Demi-pension",
+  DEMI_PENSION: t("Demi-pension"),
   COACH: t("Coach / enseignant"),
   RIDER: t("Cavalière / cavalier"),
   GROOM: t("Groom / palefrenier"),
@@ -46,10 +46,10 @@ export const ROLE_LABEL: Record<CollaboratorRole, string> = {
 };
 
 export const ROLE_LABEL_SHORT: Record<CollaboratorRole, string> = {
-  DEMI_PENSION: "demi-pension",
-  COACH: "coach",
+  DEMI_PENSION: t("demi-pension"),
+  COACH: t("coach"),
   RIDER: t("cavalière/cavalier"),
-  GROOM: "groom",
+  GROOM: t("groom"),
   MANAGER: t("gérant·e"),
   VET: t("vétérinaire"),
   FARRIER: t("maréchal-ferrant"),
@@ -215,6 +215,27 @@ export async function revokeCollaborator(horseId: string, collaborator: Collabor
   }
   const { error } = await supabase.from("horse_collaborators").delete().eq("id", collaborator.id);
   return !error;
+}
+
+/**
+ * La personne à qui un cheval est partagé le quitte : supprime SA ligne de
+ * partage (RLS horse_collaborators_owner_delete, branche
+ * « collaboratorUserId = auth.uid() »). Le cheval, son historique et les
+ * séances de la personne restent chez le propriétaire. `.select("id")` : un
+ * refus RLS ne renvoie aucune erreur, juste 0 ligne — sans cette vérification
+ * on annoncerait « quitté » alors que rien n'a changé.
+ */
+export async function leaveSharedHorse(horseId: string): Promise<boolean> {
+  const { data: userData } = await supabase.auth.getUser();
+  const userId = userData.user?.id;
+  if (!userId) return false;
+  const { data, error } = await supabase
+    .from("horse_collaborators")
+    .delete()
+    .eq("horseId", horseId)
+    .eq("collaboratorUserId", userId)
+    .select("id");
+  return !error && !!data && data.length > 0;
 }
 
 /** Invitations en attente pour l'email du compte courant — affichées via

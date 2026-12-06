@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import * as SecureStore from "expo-secure-store";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -69,17 +70,17 @@ export function InvitePartnerCard({ horseId, horseName, partnerName }: { horseId
     <FadeInView>
       <View className="gap-3 rounded-card bg-highlight p-4">
         <View className="flex-row items-start gap-3">
-          <MaterialCommunityIcons name="account-multiple-plus-outline" size={22} color={colors.primary} />
+          <MaterialCommunityIcons name="account-multiple-plus-outline" size={24} color={colors.primary} />
           <View className="flex-1 gap-1">
-            <Text className="text-base font-bold text-text">
+            <Text className="text-body font-bold text-text">
               {t("Invite {partner} à suivre {horse}", { partner: partnerName, horse: horseName })}
             </Text>
-            <Text className="text-sm text-muted">
+            <Text className="text-subhead text-muted">
               {t("Planning, soins et rendez-vous à jour pour vous deux, et un fil privé pour échanger.")}
             </Text>
           </View>
           <TouchableOpacity onPress={dismiss} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={18} color={colors.textMuted} accessibilityElementsHidden />
+            <MaterialCommunityIcons name="close" size={20} color={colors.textMuted} accessibilityElementsHidden />
           </TouchableOpacity>
         </View>
         <TouchableOpacity
@@ -89,7 +90,7 @@ export function InvitePartnerCard({ horseId, horseName, partnerName }: { horseId
           testID="invite-partner"
           className="items-center rounded-card bg-primary p-3"
         >
-          <Text className="text-sm font-bold text-on-primary">{t("Inviter {partner}", { partner: partnerName })}</Text>
+          <Text className="text-subhead font-bold text-on-primary">{t("Inviter {partner}", { partner: partnerName })}</Text>
         </TouchableOpacity>
       </View>
     </FadeInView>

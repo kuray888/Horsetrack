@@ -1,5 +1,11 @@
-import { ReactNode, useEffect, useState } from "react";
-import { Animated, View, Text, TextInput, TouchableOpacity, ScrollView } from "react-native";
+import { ReactNode, useEffect, useRef, useState } from "react";
+import { useThemeColors } from "@/theme/ThemeProvider";
+import { IconChip } from "@/components/IconChip";
+import { AccentTitle } from "@/components/AccentTitle";
+
+export { AccentTitle };
+import { Animated, KeyboardAvoidingView, Platform, View, TouchableOpacity, ScrollView } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -9,7 +15,7 @@ import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { colors } from "@/theme/colors";
 import type { OnboardingStepId, Option } from "@/onboarding/options";
 import { track } from "@/lib/analytics";
-import { hapticTap } from "@/lib/haptics";
+import { hapticSelection, hapticTap } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
 import { t } from "@/i18n";
 
@@ -35,6 +41,29 @@ export function ProgressBar({ step, total }: { step: number; total: number }) {
   );
 }
 
+/** Progression de l'onboarding (charte Indigo Lin) : un segment par étape,
+ * les étapes faites en indigo, et « 2/5 » à droite. Au-delà de 8 étapes, la
+ * barre continue (des segments trop fins ne se lisent plus). */
+function StepProgress({ step, total }: { step: number; total: number }) {
+  if (total > 8 || total < 1) return <ProgressBar step={step} total={total} />;
+  return (
+    <View
+      className="flex-row items-center gap-3"
+      accessible
+      accessibilityLabel={t("Étape {step} sur {total}", { step, total })}
+    >
+      <View className="flex-1 flex-row gap-1">
+        {Array.from({ length: total }, (_, i) => (
+          <View key={i} className={`h-1.5 flex-1 rounded-full ${i < step ? "bg-primary" : "bg-highlight"}`} />
+        ))}
+      </View>
+      <Text className="font-display text-footnote text-muted">
+        {step}/{total}
+      </Text>
+    </View>
+  );
+}
+
 /**
  * Coque standard d'un écran d'onboarding : safe-area, bouton retour, progression,
  * titre/sous-titre, contenu défilant, et un CTA principal collé en bas.
@@ -44,12 +73,17 @@ export function OnboardingShell({
   step,
   total,
   title,
+  titleAccent,
+  overline,
   subtitle,
   children,
   ctaLabel = t("Continuer"),
   ctaDisabled = false,
   onNext,
   canGoBack = true,
+  secondaryLabel,
+  onSecondary,
+  ctaTestID,
 }: {
   /** Identifiant stable de l'étape pour le tunnel analytics — indépendant
    * de la langue et de l'ordre des écrans (contrairement au titre et à
@@ -58,13 +92,33 @@ export function OnboardingShell({
   step: number;
   total: number;
   title: string;
+  /** Mot du titre mis en avant (charte : italique terracotta), ex. le nom
+   * du cheval dans « Quelle est la robe de Gatsby ? ». */
+  titleAccent?: string | null;
+  /** Petit sur-titre en majuscules au-dessus du titre (« Ton cheval »). */
+  overline?: string;
   subtitle?: string;
   children: ReactNode;
   ctaLabel?: string;
   ctaDisabled?: boolean;
   onNext: () => void;
   canGoBack?: boolean;
+  /** Sortie douce sous le bouton (« Plus tard ») : une étape facultative ne
+   * bloque jamais le parcours. */
+  secondaryLabel?: string;
+  onSecondary?: () => void;
+  ctaTestID?: string;
 }) {
+  const tc = useThemeColors();
+  // Un double toucher sur « Retour » dépilait deux écrans d'un coup.
+  const lastBack = useRef(0);
+  function goBack() {
+    const now = Date.now();
+    if (now - lastBack.current < 600) return;
+    lastBack.current = now;
+    router.back();
+  }
+
   // Entonnoir d'onboarding : une vue par étape (cf. lib/analytics.ts).
   useEffect(() => {
     track("onboarding_step_viewed", { step: stepId, position: step, total });
@@ -75,34 +129,52 @@ export function OnboardingShell({
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <View className="flex-row items-center gap-3 px-5 pt-2">
         {canGoBack && router.canGoBack() ? (
-          <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel={t("Retour")}>
-            <MaterialCommunityIcons name="chevron-left" size={28} color={colors.textMuted} />
+          <TouchableOpacity
+            onPress={goBack}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t("Retour")}
+            className="h-10 w-10 items-center justify-center rounded-full border border-border bg-surface"
+          >
+            <MaterialCommunityIcons name="chevron-left" size={24} color={tc.text} />
           </TouchableOpacity>
         ) : null}
         <View className="flex-1">
-          <ProgressBar step={step} total={total} />
+          <StepProgress step={step} total={total} />
         </View>
       </View>
 
-      <ScrollView
-        contentContainerClassName="px-5 pt-6 pb-4 gap-5"
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        <FadeInView>
-          <View className="gap-2">
-            <Text className="text-2xl font-display tracking-tight text-text">{title}</Text>
-            {subtitle ? <Text className="text-base text-muted">{subtitle}</Text> : null}
-          </View>
-        </FadeInView>
-        <FadeInView delay={80}>
-          <View className="gap-5">{children}</View>
-        </FadeInView>
-      </ScrollView>
+      {/* Le bouton principal remonte au-dessus du clavier : sans ça, un champ
+          qui ouvre le clavier à l'arrivée (nom du cheval) le cachait. */}
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <ScrollView
+          contentContainerClassName="px-5 pt-6 pb-4 gap-5"
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          <FadeInView>
+            <View className="gap-2">
+              {overline ? (
+                <Text className="text-footnote font-bold uppercase tracking-widest text-accent">{overline}</Text>
+              ) : null}
+              <AccentTitle title={title} accent={titleAccent} />
+              {subtitle ? <Text className="text-body text-muted">{subtitle}</Text> : null}
+            </View>
+          </FadeInView>
+          <FadeInView delay={80}>
+            <View className="gap-5">{children}</View>
+          </FadeInView>
+        </ScrollView>
 
-      <View className="px-5 pb-2 pt-3">
-        <PrimaryButton label={ctaLabel} disabled={ctaDisabled} onPress={onNext} />
-      </View>
+        <View className="gap-3 px-5 pb-2 pt-3">
+          <PrimaryButton testID={ctaTestID} label={ctaLabel} disabled={ctaDisabled} onPress={onNext} />
+          {secondaryLabel && onSecondary ? (
+            <TouchableOpacity onPress={onSecondary} hitSlop={8} className="py-1" accessibilityRole="button" testID="onboarding-secondary">
+              <Text className="text-center text-subhead font-semibold text-link">{secondaryLabel}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      </KeyboardAvoidingView>
       <PickerOverlaySlot />
     </SafeAreaView>
   );
@@ -136,10 +208,10 @@ export function PrimaryButton({
         accessibilityRole="button"
         accessibilityState={{ disabled }}
         testID={testID}
-        className={`items-center rounded-card p-4 ${disabled ? "bg-border" : "bg-primary"}`}
+        className={`min-h-[54px] items-center justify-center rounded-full px-6 py-4 ${disabled ? "bg-border" : "bg-primary"}`}
       >
         <Text
-          className={`text-base font-bold ${disabled ? "text-muted" : "text-on-primary"}`}
+          className={`text-body font-bold ${disabled ? "text-muted" : "text-on-primary"}`}
         >
           {label}
         </Text>
@@ -154,12 +226,16 @@ export function OptionCard({
   icon,
   selected,
   onPress,
+  multiple = false,
 }: {
   label: string;
   icon?: { name: keyof typeof MaterialCommunityIcons.glyphMap; color: string };
   selected: boolean;
   onPress: () => void;
+  /** Choix multiple : lu par VoiceOver comme une case à cocher. */
+  multiple?: boolean;
 }) {
+  const tc = useThemeColors();
   const { scale, onPressIn, onPressOut } = usePressScale();
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
@@ -169,23 +245,25 @@ export function OptionCard({
         onPressOut={onPressOut}
         activeOpacity={0.8}
         accessibilityLabel={label}
-        accessibilityRole="button"
-        accessibilityState={{ selected }}
-        className={`flex-row items-center gap-3 rounded-card border p-4 ${
-          selected ? "border-primary bg-highlight" : "border-border bg-surface"
+        accessibilityRole={multiple ? "checkbox" : "button"}
+        accessibilityState={multiple ? { checked: selected } : { selected }}
+        className={`flex-row items-center gap-3 rounded-card p-4 ${
+          selected ? "border-2 border-primary bg-highlight" : "border border-border bg-surface"
         }`}
       >
         {icon ? (
-          <View className="h-9 w-9 items-center justify-center rounded-full bg-background" importantForAccessibility="no">
-            <MaterialCommunityIcons name={icon.name} size={18} color={icon.color} accessibilityElementsHidden />
+          <View importantForAccessibility="no-hide-descendants">
+            <IconChip name={icon.name} color={icon.color} size={36} />
           </View>
         ) : null}
-        <Text
-          className={`flex-1 text-base font-semibold ${selected ? "text-primary" : "text-text"}`}
+        <Text className="flex-1 text-body font-semibold text-text">{label}</Text>
+        <View
+          className={`h-6 w-6 items-center justify-center rounded-full border-2 ${
+            selected ? "border-primary bg-primary" : "border-border"
+          }`}
         >
-          {label}
-        </Text>
-        {selected ? <MaterialCommunityIcons name="check-circle" size={20} color={colors.primary} /> : null}
+          {selected ? <MaterialCommunityIcons name="check" size={16} color={tc.textOnPrimary} /> : null}
+        </View>
       </TouchableOpacity>
     </Animated.View>
   );
@@ -244,21 +322,26 @@ export function MultiSelectChips({
   }
 
   return (
-    <View className="gap-2.5">
+    <View className="gap-3">
       <View className="flex-row flex-wrap gap-2">
         {[...options, ...customValues].map((opt) => {
           const selected = values.includes(opt);
           return (
             <TouchableOpacity
               key={opt}
-              onPress={() => onToggle(opt)}
+              onPress={() => {
+                hapticSelection();
+                onToggle(opt);
+              }}
               activeOpacity={0.8}
-              className={`rounded-full border px-4 py-2.5 ${
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: selected }}
+              className={`rounded-full border px-4 py-3 ${
                 selected ? "border-primary bg-highlight" : "border-border bg-surface"
               }`}
             >
               <Text
-                className={`text-sm font-semibold ${selected ? "text-primary" : "text-text"}`}
+                className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}
               >
                 {/* Valeur enregistrée telle quelle, traduite à l'affichage. */}
                 {t(opt)}
@@ -271,8 +354,9 @@ export function MultiSelectChips({
       {allowCustom ? (
         <View className="flex-row items-center gap-2">
           <TextInput
-            className="flex-1 rounded-full border border-border bg-surface px-4 py-2.5 text-sm text-text"
+            className="flex-1 rounded-full border border-border bg-surface px-4 py-3 text-subhead text-text"
             placeholder={t("Autre (préciser)…")}
+            accessibilityLabel={t("Autre (préciser)…")}
             value={customInput}
             onChangeText={setCustomInput}
             onSubmitEditing={addCustom}
@@ -282,11 +366,15 @@ export function MultiSelectChips({
             onPress={addCustom}
             disabled={!customInput.trim()}
             activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={t("Ajouter")}
+            accessibilityState={{ disabled: !customInput.trim() }}
+            hitSlop={4}
             className={`h-9 w-9 items-center justify-center rounded-full ${
               customInput.trim() ? "bg-primary" : "bg-border"
             }`}
           >
-            <Text className={`text-base font-bold ${customInput.trim() ? "text-on-primary" : "text-muted"}`}>
+            <Text className={`text-body font-bold ${customInput.trim() ? "text-on-primary" : "text-muted"}`}>
               +
             </Text>
           </TouchableOpacity>

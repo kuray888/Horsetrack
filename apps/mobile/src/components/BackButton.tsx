@@ -22,12 +22,12 @@ export function BackButton({ onPress }: { onPress?: () => void }) {
   return (
     <TouchableOpacity
       onPress={onPress ?? (() => router.back())}
-      hitSlop={12}
       accessibilityLabel={t("Retour")}
       accessibilityRole="button"
-      className="-ml-2 h-9 w-9 items-center justify-center"
+      // Bouton rond à fine bordure (charte Indigo Lin), cible de 44 pt.
+      className="mr-1 h-11 w-11 items-center justify-center rounded-full border border-border bg-surface"
     >
-      <MaterialCommunityIcons name="chevron-left" size={26} color={colors.text} accessibilityElementsHidden />
+      <MaterialCommunityIcons name="chevron-left" size={24} color={colors.text} accessibilityElementsHidden />
     </TouchableOpacity>
   );
 }

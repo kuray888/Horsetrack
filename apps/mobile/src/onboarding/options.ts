@@ -11,18 +11,34 @@ import type {
   HorseWorkload,
   HorseRecoveryStatus,
 } from "./store";
+import type { OnboardingNeed } from "./needs";
 import { t } from "@/i18n";
 
-/** Nombre d'étapes affichant la barre de progression (welcome/building/paywall
- * exclus) : niveau, discipline, cheval, chevaux. Fréquence et objectif ne sont
- * plus demandés à l'inscription (ils ne personnalisaient rien, retour produit
- * du 2026-09-27) : ils restent modifiables depuis le Profil. */
-export const TOTAL_STEPS = 4;
-
+/** Numéros des étapes : cf. onboarding/steps.ts (dépend du test A/B
+ * `onboarding_rhythm` et du cheval vivant). */
 /** Identifiants stables des étapes d'onboarding, envoyés dans
  * `onboarding_step_viewed.step` (cf. lib/analytics.ts). Ne jamais en
  * renommer un : le tunnel PostHog s'appuie dessus. */
-export type OnboardingStepId = "welcome" | "account" | "rider_level" | "discipline" | "horse_basics" | "horses" | "summary";
+export type OnboardingStepId =
+  | "welcome"
+  | "account"
+  /** Retirés du parcours le 2026-11-14 : gardés pour lire l'historique. */
+  | "rider_level"
+  | "horses"
+  | "discipline"
+  | "horse_basics"
+  /** Robe du cheval, qui dessine le cheval vivant, 1.4.0. */
+  | "horse_coat"
+  /** Premier soin ou première séance (depuis le 2026-11-14). */
+  | "first_action"
+  /** Récompense de la 1.3.0, remplacée par `result` en 1.4.0. */
+  | "summary"
+  /** Besoins cochés (soins, entraînement, concours, budget, équipe), 1.4.0. */
+  | "needs"
+  /** « Voici le suivi de … », résultat personnalisé avant le compte, 1.4.0. */
+  | "result"
+  /** Rythme de la semaine du cheval (objectif « Bouger »), test A/B 1.4.0. */
+  | "horse_rhythm";
 
 /** Valeur sentinelle UI pour "option non listée" (race, type de blessure...) — jamais persistée telle quelle. */
 export const OTHER_OPTION = "__OTHER__";
@@ -72,6 +88,15 @@ export const RIDER_GOALS: Option<RiderGoal>[] = [
   { value: "FITNESS", label: t("Remettre mon cheval en forme"), icon: { name: "dumbbell", color: colors.primary } },
   { value: "EVENT_PREP", label: t("Préparer un événement précis"), icon: { name: "calendar-check-outline", color: colors.accent } },
   { value: "CONFIDENCE", label: t("Reprendre confiance"), icon: { name: "star-outline", color: colors.warning } },
+];
+
+/** Besoins proposés à l'onboarding (cf. onboarding/needs.ts). */
+export const NEED_OPTIONS: Option<OnboardingNeed>[] = [
+  { value: "care", label: t("Ne rater aucun soin"), icon: { name: "bell-ring-outline", color: colors.primary } },
+  { value: "training", label: t("Suivre son travail et ses séances"), icon: { name: "horse-variant", color: colors.accent } },
+  { value: "competition", label: t("Préparer les concours"), icon: { name: "trophy-outline", color: colors.accent } },
+  { value: "budget", label: t("Maîtriser le budget"), icon: { name: "cash-multiple", color: colors.success } },
+  { value: "team", label: t("Partager avec mon équipe"), icon: { name: "account-group-outline", color: colors.primary } },
 ];
 
 export const HORSE_SEXES: Option<HorseSex>[] = [

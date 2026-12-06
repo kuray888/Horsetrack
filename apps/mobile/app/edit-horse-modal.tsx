@@ -1,7 +1,8 @@
-import { Alert, Text } from "react-native";
+import { Alert } from "react-native";
+import { Text } from "@/components/AppText";
 import { removeHorseExtras } from "@/extras/store";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { HorseForm } from "@/components/HorseForm";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { useHorses } from "@/horses/store";
@@ -22,14 +23,14 @@ export default function EditHorseModal() {
   if (!horse || horse.sharedRole) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-background">
-        <Text className="text-base text-muted">
+        <Text className="text-body text-muted">
           {horse?.sharedRole ? t("Les chevaux partagés ne sont pas modifiables.") : t("Cheval introuvable.")}
         </Text>
       </SafeAreaView>
     );
   }
 
-  function confirmDelete() {
+  function confirmDelete(leave: (after?: () => void) => void) {
     if (ownedHorseCount <= 1) {
       Alert.alert(t("Impossible"), t("Tu dois garder au moins un cheval dans ton écurie."));
       return;
@@ -50,12 +51,16 @@ export default function EditHorseModal() {
             // nom de cheval devenu "?" (cf. audit du 2026-09-14). Le serveur,
             // lui, a déjà tout supprimé via le cascade Postgres déclenché par
             // la suppression du cheval — ceci ne fait que refléter ça en local.
-            removeAgendaHorseData(horse!.id);
-            removeSessionsHorseData(horse!.id);
-            removeWeightHorseData(horse!.id);
-            removeHorseExtras(horse!.id);
-            removeHorse(horse!.id);
-            router.back();
+            // Fermée d'abord : supprimer le cheval affiché démonterait le
+            // formulaire avant sa fermeture.
+            const id = horse!.id;
+            leave(() => {
+              removeAgendaHorseData(id);
+              removeSessionsHorseData(id);
+              removeWeightHorseData(id);
+              removeHorseExtras(id);
+              removeHorse(id);
+            });
           },
         },
       ]
@@ -70,7 +75,6 @@ export default function EditHorseModal() {
       initial={horse}
       onSubmit={(updated) => {
         updateHorse(horse.id, updated);
-        router.back();
       }}
       onDelete={confirmDelete}
     />

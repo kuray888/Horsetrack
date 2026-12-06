@@ -1315,7 +1315,7 @@ create policy "horse_collaborators_owner_insert" on public.horse_collaborators
     -- (le WITH CHECK seul ne ferme pas la course, d'où le trigger).
     and (
       select count(*) from public.horse_collaborators hc2
-      where hc2."horseId" = "horseId"
+      where hc2."horseId" = horse_collaborators."horseId"
         and (hc2.status = 'ACCEPTED' or hc2."expiresAt" is null or hc2."expiresAt" > now())
     ) < public.horse_collaborator_limit("horseId")
   );
@@ -1954,7 +1954,7 @@ create policy "horse_collaborators_owner_insert" on public.horse_collaborators
     and (public.horse_owner_is_active_or_trialing("horseId") or role::text = 'VIEWER')
     and (
       select count(*) from public.horse_collaborators hc2
-      where hc2."horseId" = "horseId"
+      where hc2."horseId" = horse_collaborators."horseId"
         and (hc2.status = 'ACCEPTED' or hc2."expiresAt" is null or hc2."expiresAt" > now())
     ) < public.horse_collaborator_limit("horseId")
   );
@@ -1983,3 +1983,98 @@ create trigger protect_viewer_upgrade
   before update on public.horse_collaborators
   for each row execute function public.protect_viewer_upgrade();
 -- <<< invitation-gratuite
+
+-- >>> objectifs-gratuits (2026-11-16)
+-- Palier gratuit resserré (1.3.0) : un compte GRATUIT créé à partir du
+-- 2026-11-20 n'a qu'un objectif à la fois. Les comptes plus anciens, Premium
+-- (actif ou essai) et les objectifs déjà présents ne sont jamais touchés :
+-- seule la création d'un nouvel objectif est refusée. La date doit rester
+-- celle de FREE_TIER_V2_SINCE (apps/mobile/src/subscription/freeTier.ts).
+create or replace function public.rider_free_tier_restricted(_rider_profile_id text)
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select coalesce(
+    (
+      select not public.rider_is_active_or_trialing(rp.id)
+        and u.created_at >= timestamptz '2026-11-20 00:00:00+00'
+      from public.rider_profiles rp
+      join auth.users u on u.id::text = rp."userId"
+      where rp.id = _rider_profile_id
+    ),
+    false
+  );
+$$;
+revoke execute on function public.rider_free_tier_restricted(text) from public, anon;
+grant execute on function public.rider_free_tier_restricted(text) to authenticated, service_role;
+
+create or replace function public.enforce_free_goal_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  -- Un upsert d'un objectif existant passe aussi par BEFORE INSERT : le
+  -- modifier reste toujours permis.
+  if exists (select 1 from public.goals g where g.id = new.id) then
+    return new;
+  end if;
+  if public.rider_free_tier_restricted(new."riderId")
+    and (select count(*) from public.goals g where g."riderId" = new."riderId") >= 1 then
+    raise exception 'free_goal_limit' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists goals_free_limit on public.goals;
+create trigger goals_free_limit
+  before insert on public.goals
+  for each row execute function public.enforce_free_goal_limit();
+-- <<< objectifs-gratuits
+
+-- >>> a-faire (1.4.0, 2026-11-19)
+-- Tâches « À faire » : personnelles. Seul leur auteur les voit, les crée, les
+-- modifie et les supprime ; rien ne passe par les chevaux (un cheval partagé
+-- n'expose pas les tâches de son propriétaire à l'équipe, et inversement).
+-- Gratuit, sans limite. Titre de 1 à 200 caractères, 50 chevaux au plus.
+alter table public.todos enable row level security;
+
+drop policy if exists "todos_select_own" on public.todos;
+create policy "todos_select_own" on public.todos
+  for select using ("userId" = auth.uid()::text);
+drop policy if exists "todos_insert_own" on public.todos;
+create policy "todos_insert_own" on public.todos
+  for insert with check ("userId" = auth.uid()::text);
+drop policy if exists "todos_update_own" on public.todos;
+create policy "todos_update_own" on public.todos
+  for update using ("userId" = auth.uid()::text) with check ("userId" = auth.uid()::text);
+drop policy if exists "todos_delete_own" on public.todos;
+create policy "todos_delete_own" on public.todos
+  for delete using ("userId" = auth.uid()::text);
+
+create or replace function public.todo_rules()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if length(trim(new.title)) = 0 or length(new.title) > 200 then
+    raise exception 'todo: title must be 1 to 200 characters';
+  end if;
+  if coalesce(array_length(new."horseIds", 1), 0) > 50 then
+    raise exception 'todo: at most 50 horses';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists todos_rules on public.todos;
+create trigger todos_rules
+  before insert or update on public.todos
+  for each row execute function public.todo_rules();
+-- <<< a-faire

@@ -1,4 +1,5 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { ACTIVITY_META } from "@/agenda/store";
 import { formatDuration } from "@/lib/dateFormat";
@@ -31,7 +32,7 @@ export function PlanningStatsCard({
                 activeOpacity={0.85}
                 className={`rounded-full px-3 py-1 ${period_ === period ? "bg-primary" : ""}`}
               >
-                <Text className={`text-xs font-semibold ${period_ === period ? "text-on-primary" : "text-muted"}`}>
+                <Text className={`text-footnote font-semibold ${period_ === period ? "text-on-primary" : "text-muted"}`}>
                   {period === "month" ? t("Ce mois") : t("Toujours")}
                 </Text>
               </TouchableOpacity>
@@ -39,37 +40,37 @@ export function PlanningStatsCard({
           </View>
 
           {stats.sessionCount === 0 && stats.restDays === 0 ? (
-            <Text className="text-sm text-muted">{t("Aucune séance faite sur cette période.")}</Text>
+            <Text className="text-subhead text-muted">{t("Aucune séance faite sur cette période.")}</Text>
           ) : (
             <>
               <View className="flex-row items-center justify-between">
                 <View className="items-center gap-0.5">
-                  <Text className="text-lg font-display text-text">{stats.sessionCount}</Text>
-                  <Text className="text-xs text-muted">{t("séance")}{stats.sessionCount > 1 ? "s" : ""}</Text>
+                  <Text className="text-body font-display text-text">{stats.sessionCount}</Text>
+                  <Text className="text-footnote text-muted">{t("séance")}{stats.sessionCount > 1 ? "s" : ""}</Text>
                 </View>
                 <View className="items-center gap-0.5">
-                  <Text className="text-lg font-display text-text">{formatDuration(stats.totalMinutes)}</Text>
-                  <Text className="text-xs text-muted">{t("de travail")}</Text>
+                  <Text className="text-body font-display text-text">{formatDuration(stats.totalMinutes)}</Text>
+                  <Text className="text-footnote text-muted">{t("de travail")}</Text>
                 </View>
                 <View className="items-center gap-0.5">
-                  <Text className="text-lg font-display text-text">{stats.perWeek}</Text>
-                  <Text className="text-xs text-muted">{t("séance")}{stats.perWeek > 1 ? "s" : ""}{t("/sem.")}</Text>
+                  <Text className="text-body font-display text-text">{stats.perWeek}</Text>
+                  <Text className="text-footnote text-muted">{stats.perWeek > 1 ? t("séances/sem.") : t("séance/sem.")}</Text>
                 </View>
                 <View className="items-center gap-0.5">
-                  <Text className="text-lg font-display text-text">{stats.restDays}</Text>
-                  <Text className="text-xs text-muted">{t("repos")}</Text>
+                  <Text className="text-body font-display text-text">{stats.restDays}</Text>
+                  <Text className="text-footnote text-muted">{t("repos")}</Text>
                 </View>
               </View>
 
               {stats.perDiscipline.length > 0 ? (
-                <View className="gap-1.5">
+                <View className="gap-2">
                   {stats.perDiscipline.map(({ activityType, count }) => {
                     const meta = ACTIVITY_META[activityType];
                     return (
-                      <View key={activityType} className="flex-row items-center gap-2.5">
-                        <MaterialCommunityIcons name={meta.icon} size={15} color={meta.tint} />
-                        <Text className="flex-1 text-sm text-text">{meta.label}</Text>
-                        <Text className="text-sm font-semibold text-text">
+                      <View key={activityType} className="flex-row items-center gap-3">
+                        <MaterialCommunityIcons name={meta.icon} size={16} color={meta.tint} />
+                        <Text className="flex-1 text-subhead text-text">{meta.label}</Text>
+                        <Text className="text-subhead font-semibold text-text">
                           {count} {t(" séance")}{count > 1 ? "s" : ""}
                         </Text>
                       </View>

@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Image } from "@/components/AppImage";
 import { colors } from "@/theme/colors";
@@ -20,7 +21,7 @@ export function AttachmentPreview({ uri, height = 160 }: { uri: string; height?:
     return (
       <View style={{ height }} className="items-center justify-center gap-1 rounded-card border border-border bg-highlight">
         <MaterialCommunityIcons name="file-pdf-box" size={34} color={colors.danger} />
-        <Text className="text-sm font-semibold text-text">{t("Document PDF joint")}</Text>
+        <Text className="text-subhead font-semibold text-text">{t("Document PDF joint")}</Text>
       </View>
     );
   }

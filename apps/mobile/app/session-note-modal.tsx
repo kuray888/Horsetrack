@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { IconChip } from "@/components/IconChip";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
@@ -88,7 +90,7 @@ export default function SessionNoteModal() {
         <FadeInView>
           <View className={`${CARD} items-center gap-2`}>
             <MaterialCommunityIcons name="notebook-outline" size={28} color={colors.textMuted} />
-            <Text className="text-sm text-muted">{t("Cette séance est introuvable.")}</Text>
+            <Text className="text-subhead text-muted">{t("Cette séance est introuvable.")}</Text>
           </View>
         </FadeInView>
       </Screen>
@@ -108,8 +110,8 @@ export default function SessionNoteModal() {
       <Screen>
         <FadeInView>
           <View className="gap-1">
-            <Text className="text-2xl font-display tracking-tight text-text">{t("Un mot sur cette séance ?")}</Text>
-            <Text className="text-sm text-muted">
+            <Text className="text-title2 font-display tracking-tight text-text">{t("Un mot sur cette séance ?")}</Text>
+            <Text className="text-subhead text-muted">
               {t("Ce que tu écris ici rejoint le journal de ")}{horse?.name ?? t("ton cheval")}.
             </Text>
           </View>
@@ -119,12 +121,10 @@ export default function SessionNoteModal() {
             un formulaire sans contexte laisserait douter de ce qu'on raconte. */}
         <FadeInView delay={40}>
           <View className={`${CARD} flex-row items-center gap-3`}>
-            <View className={`h-10 w-10 items-center justify-center rounded-full ${meta.chip}`}>
-              <MaterialCommunityIcons name={meta.icon} size={18} color={meta.tint} />
-            </View>
+            <IconChip name={meta.icon} color={meta.tint} />
             <View className="flex-1 gap-0.5">
-              <Text className="text-[15px] font-semibold text-text">{title}</Text>
-              <Text className="text-sm text-muted">
+              <Text className="text-subhead font-semibold text-text">{title}</Text>
+              <Text className="text-subhead text-muted">
                 {formatDate(session.date)}
                 {session.time ? ` · ${session.time}` : ""}
                 {session.durationMinutes ? ` · ${formatDuration(session.durationMinutes)}` : ""}

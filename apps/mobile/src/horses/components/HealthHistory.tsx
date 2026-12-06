@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Alert, Text, TouchableOpacity, View } from "react-native";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MultiSelectChips } from "@/components/onboarding";
 import { InjuryHistoryField, type InjuryEntry } from "@/components/InjuryHistoryField";
 import { HEALTH_CONDITIONS } from "@/onboarding/options";
@@ -7,6 +8,7 @@ import { useHorses, type Horse } from "@/horses/store";
 import { healthConditionsState, knownHealthConditions, toggleHealthCondition } from "@/horses/healthConditions";
 import { generateInjuryId, markInjuryRecovered, sortInjuriesRecentFirst } from "@/horses/injuries";
 import { t as tr } from "@/i18n";
+import { GroupLabel } from "@/components/SectionHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -52,11 +54,11 @@ export function HealthHistory({ horse }: { horse: Horse }) {
 
   return (
     <View className={`${CARD} gap-4`}>
-      <Text className="text-sm font-bold uppercase tracking-wide text-muted">{tr("Antécédents")}</Text>
+      <GroupLabel>{tr("Antécédents")}</GroupLabel>
 
-      <View className="gap-2.5">
+      <View className="gap-3">
         <View className="flex-row items-center justify-between">
-          <Text className="text-sm font-semibold text-muted">{tr("Problèmes de santé connus")}</Text>
+          <Text className="text-subhead font-semibold text-muted">{tr("Problèmes de santé connus")}</Text>
           {readOnly ? null : (
             <TouchableOpacity
               onPress={() => setEditingConditions((v) => !v)}
@@ -64,7 +66,7 @@ export function HealthHistory({ horse }: { horse: Horse }) {
               activeOpacity={0.7}
               accessibilityRole="button"
             >
-              <Text className="text-sm font-semibold text-accent">{editingConditions ? tr("Terminer") : tr("Modifier")}</Text>
+              <Text className="text-subhead font-semibold text-link">{editingConditions ? tr("Terminer") : tr("Modifier")}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -79,13 +81,13 @@ export function HealthHistory({ horse }: { horse: Horse }) {
         ) : state === "listed" ? (
           <View className="flex-row flex-wrap gap-2">
             {conditions.map((c) => (
-              <View key={c} className="rounded-full bg-highlight px-3 py-1.5">
-                <Text className="text-sm font-semibold text-primary">{tr(c)}</Text>
+              <View key={c} className="rounded-full bg-highlight px-3 py-2">
+                <Text className="text-subhead font-semibold text-primary">{tr(c)}</Text>
               </View>
             ))}
           </View>
         ) : (
-          <Text className="text-sm text-muted">
+          <Text className="text-subhead text-muted">
             {state === "none" ? tr("Aucun problème connu.") : tr("Non renseigné pour l'instant.")}
           </Text>
         )}

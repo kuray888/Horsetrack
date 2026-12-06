@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PRO_ENABLED } from "@/lib/features";
-import { Alert, Linking, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { router } from "expo-router";
+import { Alert, Linking, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
@@ -31,9 +31,10 @@ import { hapticError, hapticSelection, hapticSuccess } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
+import { ModalHeader } from "@/components/ModalHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
@@ -200,32 +201,26 @@ export default function TeamScreen() {
   return (
     <Screen>
       <FadeInView>
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1 gap-1">
-            <Text className="font-display text-2xl tracking-tight text-text" accessibilityRole="header">
-              {t("Équipe")}
-            </Text>
-            <Text className="text-sm text-muted">
-              {people.length === 0 ? t("Les personnes qui suivent tes chevaux") : t("{count} personne(s) autour de tes chevaux", { count: people.length })}
-            </Text>
-          </View>
-          <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
-          </TouchableOpacity>
-        </View>
+        <ModalHeader
+          title={t("Équipe")}
+          titleAccent={t("Équipe")}
+          subtitle={
+            people.length === 0 ? t("Les personnes qui suivent tes chevaux") : t("{count} personne(s) autour de tes chevaux", { count: people.length })
+          }
+        />
       </FadeInView>
 
       {notice ? (
         <View className="flex-row items-start gap-2 rounded-card bg-highlight p-4" accessibilityLiveRegion="polite">
-          <MaterialCommunityIcons name="information-outline" size={18} color={colors.primary} />
-          <Text className="flex-1 text-sm text-text">{notice}</Text>
+          <MaterialCommunityIcons name="information-outline" size={20} color={colors.primary} />
+          <Text className="flex-1 text-subhead text-text">{notice}</Text>
         </View>
       ) : null}
 
       {!isActiveOrTrialing && managed.every((h) => !h.sharedRole) ? (
         <View className={`${CARD} gap-3`}>
-          <Text className="text-base font-semibold text-text">{t("Partage tes chevaux avec ton équipe")}</Text>
-          <Text className="text-sm text-muted">
+          <Text className="text-body font-semibold text-text">{t("Partage tes chevaux avec ton équipe")}</Text>
+          <Text className="text-subhead text-muted">
             {PRO_ENABLED
               ? t("Demi-pension, coach, groom, gérant, vétérinaire : chacun avec les droits de son rôle. Avec Premium (1 personne par cheval) ou Écurie Pro (5).")
               : t("Demi-pension, coach, groom, gérant, vétérinaire : chacun avec les droits de son rôle. Avec Premium (1 personne par cheval).")}
@@ -236,7 +231,7 @@ export default function TeamScreen() {
         <FadeInView delay={40}>
           {showInvite ? (
             <View className={`${CARD} gap-4`}>
-              <Text className="text-sm font-bold uppercase tracking-wide text-accent">{t("Inviter quelqu'un")}</Text>
+              <Text className="text-subhead font-bold uppercase tracking-wide text-link">{t("Inviter quelqu'un")}</Text>
               <Field label={t("Son adresse email")}>
                 <TextInput
                   className={INPUT}
@@ -252,7 +247,7 @@ export default function TeamScreen() {
               </Field>
               <Field label={t("Pour quels chevaux ?")}>
                 {choices.length === 0 ? (
-                  <Text className="text-sm text-muted">{t("Cette personne a déjà accès à tous tes chevaux.")}</Text>
+                  <Text className="text-subhead text-muted">{t("Cette personne a déjà accès à tous tes chevaux.")}</Text>
                 ) : (
                   <View className="flex-row flex-wrap gap-2">
                     {choices.map((h) => {
@@ -270,8 +265,8 @@ export default function TeamScreen() {
                             selected ? "border-primary bg-highlight" : "border-border bg-surface"
                           }`}
                         >
-                          <MaterialCommunityIcons name={selected ? "check" : "horse-variant"} size={15} color={selected ? colors.primary : colors.textMuted} />
-                          <Text className={`text-sm font-semibold ${selected ? "text-primary" : "text-text"}`}>{h.name}</Text>
+                          <MaterialCommunityIcons name={selected ? "check" : "horse-variant"} size={16} color={selected ? colors.primary : colors.textMuted} />
+                          <Text className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}>{h.name}</Text>
                         </TouchableOpacity>
                       );
                     })}
@@ -287,7 +282,7 @@ export default function TeamScreen() {
                     setRole(r);
                   }}
                 />
-                <Text className="text-sm text-muted">{ROLE_RIGHTS[role]}</Text>
+                <Text className="text-subhead text-muted">{ROLE_RIGHTS[role]}</Text>
               </Field>
               <View className="flex-row gap-2">
                 <TouchableOpacity
@@ -296,9 +291,9 @@ export default function TeamScreen() {
                     setShowInvite(false);
                   }}
                   accessibilityRole="button"
-                  className="flex-1 items-center rounded-card border border-border p-4"
+                  className="flex-1 items-center rounded-full border border-border p-4"
                 >
-                  <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+                  <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
                 </TouchableOpacity>
                 <View className="flex-1">
                   <PrimaryButton
@@ -326,17 +321,17 @@ export default function TeamScreen() {
             ))
           ) : loadError && rows === null ? (
             <View className={`${CARD} items-center gap-2`}>
-              <Text className="text-center text-sm text-muted">{t("L'équipe n'a pas pu être chargée. Vérifie ta connexion.")}</Text>
+              <Text className="text-center text-subhead text-muted">{t("L'équipe n'a pas pu être chargée. Vérifie ta connexion.")}</Text>
               <TouchableOpacity onPress={refresh} accessibilityRole="button">
-                <Text className="text-sm font-semibold text-accent">{t("Réessayer")}</Text>
+                <Text className="text-subhead font-semibold text-link">{t("Réessayer")}</Text>
               </TouchableOpacity>
             </View>
           ) : people.length === 0 ? (
             <View className={`${CARD} items-center gap-2`}>
               <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                <MaterialCommunityIcons name="account-group-outline" size={22} color={colors.textMuted} />
+                <MaterialCommunityIcons name="account-group-outline" size={24} color={colors.textMuted} />
               </View>
-              <Text className="text-center text-sm text-muted">
+              <Text className="text-center text-subhead text-muted">
                 {t("Personne pour l'instant. Invite ta demi-pension, ton coach ou ton groom : ils retrouvent le planning et les soins.")}
               </Text>
             </View>
@@ -348,14 +343,14 @@ export default function TeamScreen() {
                 <View key={person.email} className={`${CARD} gap-3`}>
                   <View className="flex-row items-center gap-3">
                     <View className="h-11 w-11 items-center justify-center rounded-full bg-highlight">
-                      <Text className="text-base font-bold text-primary">{(person.name ?? person.email).charAt(0).toUpperCase()}</Text>
+                      <Text className="text-body font-bold text-primary">{(person.name ?? person.email).charAt(0).toUpperCase()}</Text>
                     </View>
                     <View className="flex-1 gap-1">
-                      <Text className="text-base font-bold text-text" numberOfLines={1}>
+                      <Text className="text-body font-bold text-text" numberOfLines={1}>
                         {person.name ?? person.email}
                       </Text>
                       {person.name ? (
-                        <Text className="text-sm text-muted" numberOfLines={1}>
+                        <Text className="text-subhead text-muted" numberOfLines={1}>
                           {person.email}
                         </Text>
                       ) : null}
@@ -388,14 +383,14 @@ export default function TeamScreen() {
                       accessibilityLabel={t("{horse}, {role}, modifier", { horse: share.horseName, role: ROLE_LABEL[share.role] })}
                       className="flex-row items-center justify-between rounded-card bg-background px-4 py-3"
                     >
-                      <Text className="text-sm font-semibold text-text">{share.horseName}</Text>
+                      <Text className="text-subhead font-semibold text-text">{share.horseName}</Text>
                       <View className="flex-row items-center gap-2">
-                        <Text className="text-sm text-muted">
+                        <Text className="text-subhead text-muted">
                           {ROLE_LABEL[share.role]}
                           {share.fullAccess ? ` · ${t("accès complet")}` : ""}
                           {share.status === "PENDING" ? ` · ${t("en attente")}` : ""}
                         </Text>
-                        <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textMuted} />
+                        <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
                       </View>
                     </TouchableOpacity>
                   ))}

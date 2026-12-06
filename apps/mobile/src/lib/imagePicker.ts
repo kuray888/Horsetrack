@@ -386,3 +386,48 @@ export async function chooseAndPickDocument(): Promise<string | null> {
     return null;
   }
 }
+
+/**
+ * Photo d'un document pour le scan IA (cf. scan/useScanFlow.ts) : appareil
+ * photo ou Photos, sans recadrage, en JPEG compressé (pas de
+ * redimensionnement natif, cf. pickAndPersistImage). Renvoie l'image en base64
+ * et une copie persistée (jointe à la dépense comme facture), ou null.
+ */
+export async function pickDocumentForScan(): Promise<{ uri: string; base64: string } | null> {
+  const choice = await chooseAmong(t("Scanner un document"), [t("Prendre une photo"), t("Choisir dans Photos")]);
+  if (choice === null) return null;
+  try {
+    const result = await runNativeInteraction(async () => {
+      if (choice === 0) {
+        if (!(await ensureCameraAccess())) return null;
+        return ImagePicker.launchCameraAsync({ allowsEditing: false, quality: 0.4, base64: true, exif: false });
+      }
+      if (!(await ensurePhotoLibraryAccess())) return null;
+      return ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: false,
+        quality: 0.4,
+        base64: true,
+        exif: false,
+        preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+      });
+    });
+    const asset = result && !result.canceled ? result.assets[0] : null;
+    if (!asset?.base64) return null;
+    const uri = persistPhoto(asset.uri, "scan") ?? asset.uri;
+    return { uri, base64: asset.base64 };
+  } catch {
+    return null;
+  }
+}
+
+/** Efface la copie locale d'une photo de scan qui ne sert pas (scan annulé,
+ * illisible, ou dépense d'un compte gratuit, sans coffre-fort). */
+export function discardScanPhoto(uri: string | null | undefined): void {
+  if (!uri || !uri.includes("/scan-")) return;
+  try {
+    new File(uri).delete();
+  } catch {
+    // Déjà effacée : rien à faire.
+  }
+}

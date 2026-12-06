@@ -1,4 +1,5 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons as BaseIcons } from "@expo/vector-icons";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { chipIconKind } from "@/components/chipIcon";
@@ -32,7 +33,7 @@ export function ChipSelect<T extends string>({
             accessibilityLabel={opt.label}
             accessibilityRole="button"
             accessibilityState={{ selected }}
-            className={`flex-row items-center gap-1.5 rounded-full border px-3.5 py-2 ${
+            className={`flex-row items-center gap-2 rounded-full border px-4 py-2 ${
               selected ? "border-primary bg-highlight" : "border-border bg-surface"
             }`}
           >
@@ -40,19 +41,19 @@ export function ChipSelect<T extends string>({
               chipIconKind(opt.icon, BaseIcons.glyphMap) === "glyph" ? (
                 <MaterialCommunityIcons
                   name={opt.icon as IconSpec["name"]}
-                  size={15}
+                  size={16}
                   color={colors.primary}
                   accessibilityElementsHidden
                 />
               ) : (
-                <Text className="text-sm" accessibilityElementsHidden importantForAccessibility="no">
+                <Text className="text-subhead" accessibilityElementsHidden importantForAccessibility="no">
                   {opt.icon}
                 </Text>
               )
             ) : (
-              <MaterialCommunityIcons name={opt.icon.name} size={15} color={opt.icon.color} accessibilityElementsHidden />
+              <MaterialCommunityIcons name={opt.icon.name} size={16} color={opt.icon.color} accessibilityElementsHidden />
             )}
-            <Text className={`text-sm font-semibold ${selected ? "text-primary" : "text-text"}`}>{opt.label}</Text>
+            <Text className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}>{opt.label}</Text>
           </TouchableOpacity>
         );
       })}
@@ -75,8 +76,8 @@ export function AddToggle({ label, onPress, color }: { label: string; onPress: (
       accessibilityRole="button"
       className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
     >
-      <MaterialCommunityIcons name="plus" size={18} color={color} />
-      <Text className="text-base font-semibold text-primary">{label}</Text>
+      <MaterialCommunityIcons name="plus" size={20} color={color} />
+      <Text className="text-body font-semibold text-primary">{label}</Text>
     </TouchableOpacity>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { FadeInView } from "@/components/FadeInView";
@@ -9,6 +10,7 @@ import { hapticTap } from "@/lib/haptics";
 import { closeReferralNudgeCard, readReferralNudge } from "@/lib/referralNudge";
 import { shouldShowReferralNudge } from "@/lib/referralNudgeLogic";
 import { t } from "@/i18n";
+import { useEngagementSlot } from "@/today/EngagementSlot";
 
 /**
  * « Un ami monte aussi ? » sur l'Accueil, après plusieurs moments positifs
@@ -26,14 +28,17 @@ export function ReferralNudgeCard() {
       .catch(() => {});
   }, []);
 
+  // Une seule carte d'engagement à la fois sur l'Accueil (cf. engagementSlotLogic.ts).
+  const shown = useEngagementSlot("referral", visible);
+
   useEffect(() => {
-    if (visible && !viewed.current) {
+    if (shown && !viewed.current) {
       viewed.current = true;
       track("referral_nudge_viewed");
     }
-  }, [visible]);
+  }, [shown]);
 
-  if (!visible) return null;
+  if (!shown) return null;
 
   function close(how: "dismissed" | "opened") {
     setVisible(false);
@@ -45,13 +50,13 @@ export function ReferralNudgeCard() {
     <FadeInView delay={59}>
       <View className="gap-3 rounded-card bg-highlight p-4">
         <View className="flex-row items-start gap-3">
-          <MaterialCommunityIcons name="gift-outline" size={22} color={colors.primary} accessibilityElementsHidden />
+          <MaterialCommunityIcons name="gift-outline" size={24} color={colors.primary} accessibilityElementsHidden />
           <View className="flex-1 gap-1">
-            <Text className="text-base font-bold text-text">{t("Un ami cavalier aimerait Horsetrack ?")}</Text>
-            <Text className="text-sm text-muted">{t("Partage ton code : quand il s'abonne, tu gagnes un mois de Premium.")}</Text>
+            <Text className="text-body font-bold text-text">{t("Un ami cavalier aimerait Horsetrack ?")}</Text>
+            <Text className="text-subhead text-muted">{t("Partage ton code : quand il s'abonne, tu gagnes un mois de Premium.")}</Text>
           </View>
           <TouchableOpacity onPress={() => close("dismissed")} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={18} color={colors.textMuted} accessibilityElementsHidden />
+            <MaterialCommunityIcons name="close" size={20} color={colors.textMuted} accessibilityElementsHidden />
           </TouchableOpacity>
         </View>
         <TouchableOpacity
@@ -64,7 +69,7 @@ export function ReferralNudgeCard() {
           accessibilityRole="button"
           className="self-start rounded-full bg-primary px-5 py-2"
         >
-          <Text className="text-sm font-bold text-on-primary">{t("Parrainer un ami")}</Text>
+          <Text className="text-subhead font-bold text-on-primary">{t("Parrainer un ami")}</Text>
         </TouchableOpacity>
       </View>
     </FadeInView>

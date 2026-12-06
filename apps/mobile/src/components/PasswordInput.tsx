@@ -1,10 +1,11 @@
-import { useState } from "react";
-import { TextInput, TouchableOpacity, View } from "react-native";
+import { useState, type Ref } from "react";
+import { type ReturnKeyTypeOptions, TouchableOpacity, View } from "react-native";
+import { TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { t } from "@/i18n";
 
-const INPUT = "rounded-card border border-border bg-surface p-4 pr-11 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 pr-11 text-body text-text";
 
 /**
  * Champ mot de passe avec l'œil pour afficher/masquer la saisie — commun à la
@@ -20,6 +21,9 @@ export function PasswordInput({
   visible: visibleProp,
   onToggleVisible,
   testID,
+  inputRef,
+  returnKeyType,
+  onSubmitEditing,
 }: {
   value: string;
   onChangeText: (v: string) => void;
@@ -31,6 +35,11 @@ export function PasswordInput({
   onToggleVisible?: () => void;
   /** Repère des tests de bout en bout (cf. apps/mobile/.maestro). */
   testID?: string;
+  /** Accès au champ, pour y amener le focus depuis le champ précédent. */
+  inputRef?: Ref<TextInput>;
+  /** Touche du clavier (« Envoyer », « Suivant ») et son action. */
+  returnKeyType?: ReturnKeyTypeOptions;
+  onSubmitEditing?: () => void;
 }) {
   const colors = useThemeColors();
   const [visibleState, setVisibleState] = useState(false);
@@ -50,6 +59,9 @@ export function PasswordInput({
         autoComplete={autoComplete}
         textContentType={autoComplete === "current-password" ? "password" : "newPassword"}
         testID={testID}
+        ref={inputRef}
+        returnKeyType={returnKeyType}
+        onSubmitEditing={onSubmitEditing}
       />
       <TouchableOpacity
         onPress={toggle}

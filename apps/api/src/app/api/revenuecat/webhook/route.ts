@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { billingIssueEmail } from "@/lib/billingIssue";
+import { secretMatches } from "@/lib/rateLimit";
 import { z } from "zod";
 import { db, Prisma, SubscriptionStatus, SubscriptionTier } from "@cheval/db";
 import { analyticsEventForRevenueCat, captureServerEvent } from "@/lib/analytics";
@@ -83,7 +85,7 @@ type RevenueCatEvent = z.infer<typeof eventSchema>;
 export async function POST(req: NextRequest) {
   const expected = process.env.REVENUECAT_WEBHOOK_SECRET;
   const auth = req.headers.get("authorization");
-  if (!expected || auth !== `Bearer ${expected}`) {
+  if (!secretMatches(auth, expected)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -92,7 +94,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const parsed = eventSchema.safeParse(body.event ?? {});
     if (!parsed.success) {
-      return NextResponse.json({ error: parsed.error.message }, { status: 400 });
+      return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
     }
     event = parsed.data;
   } catch {
@@ -144,7 +146,24 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const userId = event.app_user_id;
+  // Si le traitement échoue après le claim, l'événement ne doit PAS rester
+  // marqué « traité » : RevenueCat réessaierait, mais il serait ignoré, et un
+  // abonné ayant payé resterait gratuit pour le serveur. On rend le claim puis
+  // on remonte l'erreur (500 → nouvelle livraison).
+  try {
+    return await applyEvent(event, paidTier, grantFields);
+  } catch (e) {
+    if (event.id) await db.revenueCatWebhookEvent.delete({ where: { id: event.id } }).catch(() => {});
+    throw e;
+  }
+}
+
+async function applyEvent(
+  event: RevenueCatEvent,
+  paidTier: ReturnType<typeof tierFromEntitlementIds>,
+  grantFields: ReturnType<typeof grantFieldsForEvent>
+) {
+  const userId = event.app_user_id as string;
 
   // Après la déduplication ci-dessus : chaque événement n'est compté qu'une
   // fois. N'influence en rien le traitement qui suit.
@@ -218,6 +237,20 @@ export async function POST(req: NextRequest) {
         where: { userId, ...orderingWhere },
         data: { ...tierFields, lastWebhookEventAt: eventTimestamp ?? undefined },
       });
+      break;
+    }
+    case "BILLING_ISSUE": {
+      // Paiement refusé au renouvellement : e-mail tout de suite (envoyé par
+      // le cron des rappels sous 15 min, cf. cron/email-reminders), une fois
+      // par événement (déduplication ci-dessus). L'accès ne change pas ici :
+      // délai de grâce ou EXPIRATION décident.
+      if (event.store === "APP_STORE" || event.store === "PLAY_STORE") {
+        const { subject, body } = billingIssueEmail(event.store);
+        await db.emailReminder.create({ data: { userId, sendAt: new Date(), subject, body } }).catch((e) => {
+          // Compte sans ligne users (supprimé) : rien à prévenir.
+          console.warn("[revenuecat:webhook] e-mail d'échec de paiement non programmé", e);
+        });
+      }
       break;
     }
     default:

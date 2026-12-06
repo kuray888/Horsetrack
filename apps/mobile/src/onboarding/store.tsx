@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, ReactNode, useMemo, useCallback } from "react";
 import { readJsonChecked, writeJson } from "@/lib/localStore";
 import { DRAFT_KEY, reviveDraft } from "./draftPersistence";
+import type { FirstActionDraft } from "./firstAction";
+import type { OnboardingNeed } from "./needs";
 
 /**
  * Store d'onboarding (React Context, pas de dépendance externe).
@@ -86,6 +88,12 @@ type OnboardingState = {
   horses: HorseDraft[];
   editingIndex: number;
   flow: OnboardingFlow | null;
+  /** Premier soin ou première séance (cf. onboarding/firstAction.ts) ; null
+   * tant que rien n'est choisi, ou si le cavalier a passé l'étape. */
+  firstAction: FirstActionDraft | null;
+  /** Besoins cochés sur l'écran « De quoi as-tu besoin ? » (cf.
+   * onboarding/needs.ts) ; vide si la question a été passée. */
+  needs: OnboardingNeed[];
 };
 
 /** Délai avant d'écrire le brouillon : regroupe les frappes d'un nom. */
@@ -119,6 +127,8 @@ export function newHorse(isPrimary: boolean): HorseDraft {
 type OnboardingContextValue = OnboardingState & {
   setRider: (patch: Partial<RiderDraft>) => void;
   setFlow: (flow: OnboardingFlow) => void;
+  setFirstAction: (action: FirstActionDraft | null) => void;
+  setNeeds: (needs: OnboardingNeed[]) => void;
   /** Vrai une fois le brouillon sauvegardé relu (ou absent). */
   hydrated: boolean;
   /** Cheval en cours d'édition (toujours défini pendant les écrans cheval). */
@@ -145,6 +155,8 @@ const initialState: OnboardingState = {
   horses: [newHorse(true)],
   editingIndex: 0,
   flow: null,
+  firstAction: null,
+  needs: [],
 };
 
 const OnboardingContext = createContext<OnboardingContextValue | null>(null);
@@ -191,6 +203,15 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, flow }));
   }, []);
 
+  const setFirstAction = useCallback((firstAction: FirstActionDraft | null) => {
+    touched.current = true;
+    setState((s) => ({ ...s, firstAction }));
+  }, []);
+
+  const setNeeds = useCallback((needs: OnboardingNeed[]) => {
+    touched.current = true;
+    setState((s) => ({ ...s, needs }));
+  }, []);
   const updateEditingHorse = useCallback((patch: Partial<HorseDraft>) => {
     touched.current = true;
     setState((s) => {
@@ -251,6 +272,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       hydrated,
       setRider,
       setFlow,
+      setFirstAction,
+      setNeeds,
       updateEditingHorse,
       startNewHorse,
       editHorse,
@@ -259,7 +282,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       removeInjury,
       reset,
     }),
-    [state, hydrated, setRider, setFlow, updateEditingHorse, startNewHorse, editHorse, removeHorse, addInjury, removeInjury, reset]
+    [state, hydrated, setRider, setFlow, setFirstAction, setNeeds, updateEditingHorse, startNewHorse, editHorse, removeHorse, addInjury, removeInjury, reset]
   );
 
   return <OnboardingContext.Provider value={value}>{children}</OnboardingContext.Provider>;

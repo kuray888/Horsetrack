@@ -18,7 +18,9 @@ import {
   diffSessionReminders,
   planSessionReminders,
   postponedDate,
+  restedSession,
   SESSION_ACTION_DONE,
+  SESSION_ACTION_REST,
   SESSION_ACTION_TOMORROW,
   SESSION_REMINDER_CATEGORY,
   type StoredReminder,
@@ -92,6 +94,8 @@ async function runSync(sessions: TrainingSession[], horses: Horse[]): Promise<vo
  * tenus à jour à chaque changement de séance et à chaque retour dans l'app,
  * et réponse aux deux boutons de la notification.
  *
+ * Trois boutons : « C'est fait », « Jour de repos » (1.4.0 : la séance
+ * devient un repos déclaré, qui compte autant), « Reporter à demain ».
  * Les boutons rouvrent l'app (`opensAppToForeground`) : c'est le seul moyen
  * fiable d'appliquer l'action quand l'app était fermée, et cocher depuis la
  * notification amène directement à l'invite « Un mot dessus ? ».
@@ -118,6 +122,7 @@ export function SessionReminders() {
   useEffect(() => {
     Notifications.setNotificationCategoryAsync(SESSION_REMINDER_CATEGORY, [
       { identifier: SESSION_ACTION_DONE, buttonTitle: t("C'est fait ✓"), options: { opensAppToForeground: true } },
+      { identifier: SESSION_ACTION_REST, buttonTitle: t("Jour de repos"), options: { opensAppToForeground: true } },
       { identifier: SESSION_ACTION_TOMORROW, buttonTitle: t("Reporter à demain"), options: { opensAppToForeground: true } },
     ]).catch(() => {});
   }, []);
@@ -169,7 +174,7 @@ export function SessionReminders() {
     function handle(response: Notifications.NotificationResponse | null) {
       if (!response) return;
       const action = response.actionIdentifier;
-      if (action !== SESSION_ACTION_DONE && action !== SESSION_ACTION_TOMORROW) return;
+      if (action !== SESSION_ACTION_DONE && action !== SESSION_ACTION_TOMORROW && action !== SESSION_ACTION_REST) return;
       const key = `${response.notification.request.identifier}:${action}`;
       if (handledKeys.current.has(key)) return;
       handledKeys.current.add(key);
@@ -177,7 +182,7 @@ export function SessionReminders() {
       const sessionId = response.notification.request.content.data?.sessionId;
       const session = sessionsRef.current.find((s) => s.id === sessionId);
       if (!session) return;
-      track("session_reminder_action", { action: action === SESSION_ACTION_DONE ? "done" : "tomorrow" });
+      track("session_reminder_action", { action: action === SESSION_ACTION_DONE ? "done" : action === SESSION_ACTION_REST ? "rest" : "tomorrow" });
       if (action === SESSION_ACTION_DONE) {
         if (!session.completed) {
           hapticSuccess();
@@ -189,6 +194,13 @@ export function SessionReminders() {
           }
           // Cheval partagé : le propriétaire et le coach sont prévenus.
           if (horsesRef.current.find((h) => h.id === session.horseId)?.sharedRole) notifyPlanning("session", session.id, "done");
+        }
+      } else if (action === SESSION_ACTION_REST) {
+        // Un repos vaut une séance : la séance prévue devient un jour de repos
+        // fait (occurrence de créneau comprise, écrite au passage).
+        if (!session.completed) {
+          hapticSuccess();
+          updateSession(restedSession(session));
         }
       } else {
         updateSession({ ...session, date: postponedDate(new Date()) });

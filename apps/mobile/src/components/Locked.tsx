@@ -1,20 +1,23 @@
 import { ReactNode } from "react";
-import { Animated, View, Text, TouchableOpacity } from "react-native";
+import { Animated, Platform, StyleSheet, View, TouchableOpacity } from "react-native";
+import { Text } from "@/components/AppText";
+import { BlurView } from "expo-blur";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useSubscription } from "@/subscription/store";
 import { openPaywall, useTrialConfirmed } from "@/subscription/paywall";
 import type { PaywallPlacement } from "@/subscription/paywallLogic";
 import { usePressScale } from "@/hooks/usePressScale";
-import { useThemeColors } from "@/theme/ThemeProvider";
+import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
 import { t } from "@/i18n";
 
 /**
  * Gating « soft » d'un visuel premium.
  *
  * - Abonné / en essai → affiche le contenu normalement.
- * - Sinon → affiche le contenu atténué (non interactif) avec un overlay
- *   verrouillé : cadenas + message + bouton qui ouvre le paywall dans le
- *   contexte de cette fonction (`placement`, cf. subscription/paywallLogic).
+ * - Sinon → affiche le contenu FLOUTÉ (non interactif, illisible : les
+ *   chiffres ne se devinent pas) avec un overlay verrouillé : cadenas +
+ *   message + bouton qui ouvre le paywall dans le contexte de cette fonction
+ *   (`placement`, cf. subscription/paywallLogic).
  *
  * Le message décrit ce que la fonction APPORTE (« Reçois une notification
  * avant le rendez-vous »), pas ce qui est interdit. Le bouton ne promet
@@ -22,7 +25,9 @@ import { t } from "@/i18n";
  * compte — sinon « Découvrir Premium ».
  *
  * L'app reste navigable ; seul le visuel est bloqué.
- * NOTE: flou réel possible plus tard avec expo-blur ; ici on atténue via opacité.
+ * Flou : expo-blur (UIVisualEffectView sur iOS), teinte suivant le mode clair
+ * ou sombre de l'app. Un aperçu simplement atténué restait lisible derrière
+ * le message.
  */
 export function Locked({
   children,
@@ -31,6 +36,7 @@ export function Locked({
   feature,
   horseId,
   unlocked: unlockedOverride = false,
+  preview = "blur",
 }: {
   children: ReactNode;
   message: string;
@@ -41,24 +47,31 @@ export function Locked({
   horseId?: string;
   /** Ouvre le contenu malgré un compte gratuit (ex. le rappel offert). */
   unlocked?: boolean;
+  /** « blur » (défaut) : contenu illisible. « dim » : contenu reconnaissable,
+   * atténué — quand il faut savoir CE qui est verrouillé (un cheval). */
+  preview?: "blur" | "dim";
 }) {
   const { isActiveOrTrialing } = useSubscription();
   const trialConfirmed = useTrialConfirmed();
   const colors = useThemeColors();
+  const { scheme } = useTheme();
   const { scale, onPressIn, onPressOut } = usePressScale();
   const unlocked = isActiveOrTrialing || unlockedOverride;
 
   if (unlocked) return <>{children}</>;
+  // Android : expo-blur n'y floute pas sans réglage expérimental, le contenu
+  // resterait lisible derrière un voile ; on garde l'aperçu atténué d'avant.
+  const blur = preview === "blur" && Platform.OS === "ios";
 
   return (
     <View className="relative overflow-hidden rounded-card">
-      {/* Contenu réel en aperçu, atténué et non interactif */}
+      {/* Contenu réel en aperçu, flouté par-dessus et non interactif */}
       {/* Masqué à VoiceOver : un aperçu atténué que l'on ne peut pas utiliser
           ne doit pas être lu comme un contrôle ; le cadenas ci-dessous dit
           ce que la fonction apporte. */}
       <View
         pointerEvents="none"
-        className="opacity-30"
+        className={blur ? "opacity-60" : "opacity-30"}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
@@ -66,7 +79,15 @@ export function Locked({
       </View>
 
       {/* Overlay de déverrouillage */}
-      <View className="absolute inset-0 items-center justify-center gap-3 bg-surface/40 p-4" accessible={false}>
+      <View className={`absolute inset-0 items-center justify-center gap-3 p-4 ${blur ? "" : "bg-surface/40"}`} accessible={false}>
+        {blur ? (
+          <BlurView
+            intensity={45}
+            tint={scheme === "dark" ? "dark" : "light"}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+        ) : null}
         <View
           className="h-11 w-11 items-center justify-center rounded-full bg-surface"
           accessible
@@ -75,7 +96,7 @@ export function Locked({
         >
           <MaterialCommunityIcons name="lock-outline" size={20} color={colors.primary} />
         </View>
-        <Text className="text-center text-sm font-semibold text-text">{message}</Text>
+        <Text className="text-center text-subhead font-semibold text-text">{message}</Text>
         <Animated.View style={{ transform: [{ scale }] }}>
           <TouchableOpacity
             onPress={() => openPaywall(placement, { feature, horseId })}
@@ -83,9 +104,9 @@ export function Locked({
             onPressIn={onPressIn}
             onPressOut={onPressOut}
             activeOpacity={0.85}
-            className="rounded-full bg-primary px-5 py-2.5"
+            className="rounded-full bg-primary px-5 py-3"
           >
-            <Text className="text-sm font-bold text-on-primary">
+            <Text className="text-subhead font-bold text-on-primary">
               {trialConfirmed ? t("Essayer gratuitement") : t("Découvrir Premium")}
             </Text>
           </TouchableOpacity>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
-import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -26,6 +26,7 @@ import { deleteComment, fetchThread, myUserId, postComment, reportComment, toggl
 import { formatDate } from "@/lib/dateFormat";
 import { t } from "@/i18n";
 import { ListSkeleton } from "@/components/Skeleton";
+import { ModalHeader } from "@/components/ModalHeader";
 
 const CARD = "rounded-card bg-surface p-4 shadow-card";
 
@@ -93,7 +94,12 @@ export default function CommentsScreen() {
         setComments(thread.comments);
         setReactions(thread.reactions);
       }
-    });
+    })
+      // Lecture impossible (session illisible…) : l'écran « Réessayer » au
+      // lieu d'un chargement sans fin.
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -160,20 +166,40 @@ export default function CommentsScreen() {
 
   const summary = reactionSummary(reactions, me);
 
+  // Zone de saisie fixée en bas, au-dessus du clavier, comme une messagerie :
+  // elle reste à portée même au bout d'un long fil.
+  const composer = (
+    <View className={`${CARD} gap-2`}>
+      <TextInput
+        value={text}
+        onChangeText={setText}
+        placeholder={t("Écris un commentaire…")}
+        placeholderTextColor={colors.textMuted}
+        multiline
+        maxLength={COMMENT_MAX}
+        className="min-h-[44px] text-body text-text"
+        accessibilityLabel={t("Ton commentaire")}
+      />
+      <View className="flex-row items-center justify-between">
+        <Text className="text-caption text-muted">{t("Visible par les personnes qui suivent ce cheval.")}</Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          disabled={!cleanCommentBody(text) || sending}
+          onPress={() => void send()}
+          className={`rounded-full px-4 py-2 ${cleanCommentBody(text) ? "bg-primary" : "bg-border"}`}
+        >
+          <Text className={`text-subhead font-bold ${cleanCommentBody(text) ? "text-on-primary" : "text-muted"}`}>
+            {sending ? t("Envoi…") : t("Envoyer")}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
   return (
-    <Screen>
+    <Screen footer={composer}>
       <FadeInView>
-        <View className="flex-row items-start justify-between gap-3">
-          <View className="flex-1 gap-1">
-            <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-              {t("Fil de {name}", { name: horse?.name ?? t("ton cheval") })}
-            </Text>
-            {target ? <Text className="text-sm text-muted">{target}</Text> : null}
-          </View>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("Fermer")} onPress={close} hitSlop={10}>
-            <MaterialCommunityIcons name="close" size={24} color={colors.textMuted} />
-          </TouchableOpacity>
-        </View>
+        <ModalHeader title={t("Fil de {name}", { name: horse?.name ?? t("ton cheval") })} subtitle={target} onClose={close} />
       </FadeInView>
 
       <View className="flex-row flex-wrap gap-2">
@@ -184,10 +210,10 @@ export default function CommentsScreen() {
             accessibilityState={{ selected: r.mine }}
             accessibilityLabel={t("{emoji}, {n} réactions", { emoji: r.emoji, n: r.count })}
             onPress={() => void react(r.emoji)}
-            className={`flex-row items-center gap-1 rounded-full px-3 py-1.5 ${r.mine ? "bg-primary/15 border border-primary" : "bg-surface border border-border"}`}
+            className={`flex-row items-center gap-1 rounded-full px-3 py-2 ${r.mine ? "bg-primary/15 border border-primary" : "bg-surface border border-border"}`}
           >
-            <Text className="text-base">{r.emoji}</Text>
-            {r.count > 0 ? <Text className="text-xs font-semibold text-text">{r.count}</Text> : null}
+            <Text className="text-body">{r.emoji}</Text>
+            {r.count > 0 ? <Text className="text-footnote font-semibold text-text">{r.count}</Text> : null}
           </TouchableOpacity>
         ))}
       </View>
@@ -196,7 +222,7 @@ export default function CommentsScreen() {
         <ListSkeleton />
       ) : failed ? (
         <View className="gap-2">
-          <Text className="text-sm text-muted">{t("Le fil n'a pas pu être chargé. Vérifie ta connexion.")}</Text>
+          <Text className="text-subhead text-muted">{t("Le fil n'a pas pu être chargé. Vérifie ta connexion.")}</Text>
           <TouchableOpacity
             onPress={() => {
               setFailed(false);
@@ -205,56 +231,33 @@ export default function CommentsScreen() {
             accessibilityRole="button"
             className="min-h-[44px] self-start justify-center"
           >
-            <Text className="text-sm font-semibold text-accent">{t("Réessayer")}</Text>
+            <Text className="text-subhead font-semibold text-link">{t("Réessayer")}</Text>
           </TouchableOpacity>
         </View>
       ) : comments!.length === 0 ? (
-        <Text className="text-sm text-muted">{t("Pas encore de commentaire. Lance la conversation !")}</Text>
+        <Text className="text-subhead text-muted">{t("Pas encore de commentaire. Lance la conversation !")}</Text>
       ) : (
         comments!.map((c) => (
           <TouchableOpacity
             key={c.id}
             accessibilityRole="button"
             accessibilityHint={t("Appui long pour supprimer ou signaler")}
+            accessibilityActions={[{ name: "longpress", label: t("Supprimer ou signaler") }]}
+            onAccessibilityAction={() => openActions(c)}
             onLongPress={() => openActions(c)}
             delayLongPress={350}
             activeOpacity={0.9}
             className={`${CARD} gap-1 ${c.authorUserId === me ? "ml-8" : "mr-8"}`}
           >
             <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-bold text-primary">{authorLabel(c, me)}</Text>
-              <Text className="text-xs text-muted">{relativeTime(c.createdAt)}</Text>
+              <Text className="text-footnote font-bold text-primary">{authorLabel(c, me)}</Text>
+              <Text className="text-footnote text-muted">{relativeTime(c.createdAt)}</Text>
             </View>
-            <Text className="text-[15px] leading-5 text-text">{c.body}</Text>
+            <Text className="text-subhead leading-5 text-text">{c.body}</Text>
           </TouchableOpacity>
         ))
       )}
 
-      <View className={`${CARD} gap-2`}>
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder={t("Écris un commentaire…")}
-          placeholderTextColor={colors.textMuted}
-          multiline
-          maxLength={COMMENT_MAX}
-          className="min-h-[44px] text-base text-text"
-          accessibilityLabel={t("Ton commentaire")}
-        />
-        <View className="flex-row items-center justify-between">
-          <Text className="text-[11px] text-muted">{t("Visible par les personnes qui suivent ce cheval.")}</Text>
-          <TouchableOpacity
-            accessibilityRole="button"
-            disabled={!cleanCommentBody(text) || sending}
-            onPress={() => void send()}
-            className={`rounded-full px-4 py-2 ${cleanCommentBody(text) ? "bg-primary" : "bg-border"}`}
-          >
-            <Text className={`text-sm font-bold ${cleanCommentBody(text) ? "text-on-primary" : "text-muted"}`}>
-              {sending ? t("Envoi…") : t("Envoyer")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
     </Screen>
   );
 }

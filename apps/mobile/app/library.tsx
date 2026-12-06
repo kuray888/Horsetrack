@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Alert, Linking, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, Linking, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
@@ -16,9 +17,10 @@ import { formatDate } from "@/lib/dateFormat";
 import { SESSION_TYPE_INFO, exerciseNoteLine, filterLibrary, libraryExercises, splitByDiscipline, type LibraryExercise } from "@/coach/exerciseLibrary";
 import { toggleFavorite, useFavorites } from "@/coach/favorites";
 import { t } from "@/i18n";
+import { ModalHeader } from "@/components/ModalHeader";
 
 const CARD = "rounded-card bg-surface p-4 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-3.5 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 const PHASE_LABEL: Record<SessionStepPhase, string> = {
   ECHAUFFEMENT: t("Échauffement"),
@@ -30,7 +32,7 @@ const PHASE_LABEL: Record<SessionStepPhase, string> = {
 function RichText({ text }: { text: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return (
-    <Text className="text-sm leading-5 text-text">
+    <Text className="text-subhead leading-5 text-text">
       {parts.map((p, i) =>
         p.startsWith("**") ? (
           <Text key={i} className="font-semibold">
@@ -143,9 +145,9 @@ export default function LibraryScreen() {
         hapticTap();
         onPress();
       }}
-      className={`rounded-full px-3 py-1.5 ${active ? "bg-primary" : "border border-border bg-surface"}`}
+      className={`rounded-full px-3 py-2 ${active ? "bg-primary" : "border border-border bg-surface"}`}
     >
-      <Text className={`text-xs font-semibold ${active ? "text-on-primary" : "text-text"}`}>{label}</Text>
+      <Text className={`text-footnote font-semibold ${active ? "text-on-primary" : "text-text"}`}>{label}</Text>
     </TouchableOpacity>
   );
 
@@ -164,10 +166,10 @@ export default function LibraryScreen() {
                 setOpenId(open ? null : e.id);
               }}
             >
-              <Text className="text-xs font-semibold uppercase tracking-wide text-muted">
+              <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">
                 {e.sessionTitle} · {PHASE_LABEL[e.phase]}
               </Text>
-              <Text className="text-[15px] font-semibold text-text">{e.title.replace(/\*\*/g, "")}</Text>
+              <Text className="text-subhead font-semibold text-text">{e.title.replace(/\*\*/g, "")}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               accessibilityRole="button"
@@ -178,28 +180,28 @@ export default function LibraryScreen() {
                 if (toggleFavorite(e.id)) track("exercise_favorited", { type: e.type });
               }}
             >
-              <MaterialCommunityIcons name={fav ? "star" : "star-outline"} size={22} color={fav ? colors.warning : colors.textMuted} />
+              <MaterialCommunityIcons name={fav ? "star" : "star-outline"} size={24} color={fav ? colors.warning : colors.textMuted} />
             </TouchableOpacity>
           </View>
           {open ? (
             <View className="gap-2">
               <RichText text={e.description} />
-              <Text className="text-xs text-muted">
+              <Text className="text-footnote text-muted">
                 {t("Matériel : {list}", { list: e.equipment.map((x) => x.replace(/\*\*/g, "")).join(", ") })}
               </Text>
               {e.videoUrl ? (
                 <TouchableOpacity accessibilityRole="link" onPress={() => void Linking.openURL(e.videoUrl!)}>
-                  <Text className="text-sm font-semibold text-accent">{t("Voir la vidéo")}</Text>
+                  <Text className="text-subhead font-semibold text-link">{t("Voir la vidéo")}</Text>
                 </TouchableOpacity>
               ) : null}
               {selectedHorse ? (
                 <TouchableOpacity
                   accessibilityRole="button"
                   onPress={() => addTo(e)}
-                  className="flex-row items-center gap-1.5 self-start rounded-full bg-primary px-4 py-2"
+                  className="flex-row items-center gap-2 self-start rounded-full bg-primary px-4 py-2"
                 >
                   <MaterialCommunityIcons name="plus" size={16} color={colors.textOnPrimary} />
-                  <Text className="text-sm font-bold text-on-primary">{t("Ajouter à une séance")}</Text>
+                  <Text className="text-subhead font-bold text-on-primary">{t("Ajouter à une séance")}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -212,19 +214,14 @@ export default function LibraryScreen() {
     <Screen
       edges={["top", "bottom"]}
       header={
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="flex-1 gap-1">
-          <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-            {t("Bibliothèque d'exercices")}
-          </Text>
-          <Text className="text-sm text-muted">
-            {t("{n} exercices, ceux que le coach utilise pour tes séances.", { n: libraryExercises().length })}
-          </Text>
-        </View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("Fermer")} onPress={close} hitSlop={10}>
-          <MaterialCommunityIcons name="close" size={24} color={colors.textMuted} />
-        </TouchableOpacity>
-      </View>
+      <ModalHeader
+          title={t("Bibliothèque d'exercices")}
+          titleAccent={t("exercices")}
+          subtitle={
+            t("{n} exercices, ceux que le coach utilise pour tes séances.", { n: libraryExercises().length })
+          }
+          onClose={close}
+        />
       }
     >
 
@@ -246,11 +243,11 @@ export default function LibraryScreen() {
       </ScrollView>
 
       {results.length === 0 ? (
-        <Text className="text-sm text-muted">{t("Aucun exercice ne correspond.")}</Text>
+        <Text className="text-subhead text-muted">{t("Aucun exercice ne correspond.")}</Text>
       ) : (
         <>
           {discipline && specific.length === 0 ? (
-            <Text className="text-sm text-muted">
+            <Text className="text-subhead text-muted">
               {t("Aucun exercice propre à cette discipline ne correspond. Les bases communes sont juste en dessous.")}
             </Text>
           ) : null}
@@ -266,8 +263,8 @@ export default function LibraryScreen() {
               className="flex-row items-center justify-between rounded-card border border-border px-4 py-3"
             >
               <View className="flex-1">
-                <Text className="text-[15px] font-semibold text-text">{t("Bases communes à toutes les disciplines")}</Text>
-                <Text className="text-xs text-muted">
+                <Text className="text-subhead font-semibold text-text">{t("Bases communes à toutes les disciplines")}</Text>
+                <Text className="text-footnote text-muted">
                   {t("{n} exercices de plat, longe, détente…", { n: common.length })}
                 </Text>
               </View>

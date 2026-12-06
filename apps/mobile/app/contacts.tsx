@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Alert, Linking, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { router } from "expo-router";
+import { IconChip } from "@/components/IconChip";
+import { Alert, Linking, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
@@ -17,9 +18,11 @@ import { formatDate } from "@/lib/dateFormat";
 import { hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
+import { ModalHeader } from "@/components/ModalHeader";
+import { useDiscardGuard } from "@/components/useDiscardGuard";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 type Draft = { id?: string; name: string; role: ContactRole; phone: string; email: string; notes: string; address: string };
 const EMPTY: Draft = { name: "", role: "veto", phone: "", email: "", notes: "", address: "" };
@@ -35,6 +38,12 @@ export default function ContactsScreen() {
   const { appointments } = useAgenda();
   const now = new Date();
   const [draft, setDraft] = useState<Draft | null>(null);
+  // Fiche telle qu'ouverte, pour savoir si la saisie a changé (fermer la
+  // fenêtre demande alors confirmation, cf. useDiscardGuard).
+  const [draftStart, setDraftStart] = useState<string | null>(null);
+  if (draft && draftStart === null) setDraftStart(JSON.stringify(draft));
+  if (!draft && draftStart !== null) setDraftStart(null);
+  useDiscardGuard(draft !== null && draftStart !== null && JSON.stringify(draft) !== draftStart);
 
   const sorted = [...contacts].sort(
     (a, b) =>
@@ -73,23 +82,13 @@ export default function ContactsScreen() {
   return (
     <Screen>
       <FadeInView>
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1 gap-0.5">
-            <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-              {t("Mes contacts")}
-            </Text>
-            <Text className="text-sm text-muted">{t("Véto, maréchal, ostéo, coach : un toucher pour appeler.")}</Text>
-          </View>
-          <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
-          </TouchableOpacity>
-        </View>
+        <ModalHeader title={t("Mes contacts")} titleAccent={t("contacts")} subtitle={t("Véto, maréchal, ostéo, coach : un toucher pour appeler.")} />
       </FadeInView>
 
       {draft ? (
         <FadeInView>
           <View className={`${CARD} gap-4`}>
-            <Text className="text-sm font-bold uppercase tracking-wide text-accent">
+            <Text className="text-subhead font-bold uppercase tracking-wide text-link">
               {draft.id ? t("Modifier le contact") : t("Nouveau contact")}
             </Text>
             <Field label={t("Métier")}>
@@ -157,7 +156,7 @@ export default function ContactsScreen() {
             <PrimaryButton label={t("Enregistrer")} onPress={handleSave} disabled={!draft.name.trim()} />
             <View className="flex-row justify-center gap-6">
               <TouchableOpacity accessibilityRole="button" onPress={() => setDraft(null)}>
-                <Text className="text-sm font-semibold text-muted">{t("Annuler")}</Text>
+                <Text className="text-subhead font-semibold text-muted">{t("Annuler")}</Text>
               </TouchableOpacity>
               {draft.id ? (
                 <TouchableOpacity
@@ -167,7 +166,7 @@ export default function ContactsScreen() {
                     if (c) confirmDelete(c);
                   }}
                 >
-                  <Text className="text-sm font-semibold text-danger">{t("Supprimer")}</Text>
+                  <Text className="text-subhead font-semibold text-danger">{t("Supprimer")}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -180,16 +179,14 @@ export default function ContactsScreen() {
             accessibilityRole="button"
             onPress={() => setDraft(EMPTY)}
           >
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
-              <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
-            </View>
-            <Text className="text-base font-semibold text-primary">{t("Ajouter un contact")}</Text>
+            <IconChip name="plus" color={colors.primary} />
+            <Text className="text-body font-semibold text-primary">{t("Ajouter un contact")}</Text>
           </TouchableOpacity>
         </FadeInView>
       )}
 
       {sorted.length === 0 && !draft ? (
-        <Text className="text-center text-sm text-muted">
+        <Text className="text-center text-subhead text-muted">
           {t("Ajoute ton véto et ton maréchal : tes rendez-vous proposeront de les appeler d'un toucher.")}
         </Text>
       ) : null}
@@ -208,20 +205,18 @@ export default function ContactsScreen() {
                 accessibilityLabel={t("{name}, {role}. Modifier", { name: c.name, role: meta.label })}
                 onPress={() => setDraft({ id: c.id, name: c.name, role: c.role, phone: c.phone, email: c.email, notes: c.notes, address: c.address ?? "" })}
               >
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
-                  <MaterialCommunityIcons name={meta.icon} size={20} color={colors.primary} />
-                </View>
+                <IconChip name={meta.icon} color={colors.primary} />
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-base font-semibold text-text">{c.name}</Text>
-                  <Text className="text-xs text-muted">
+                  <Text className="text-body font-semibold text-text">{c.name}</Text>
+                  <Text className="text-footnote text-muted">
                     {meta.label}
                     {c.notes ? ` · ${c.notes}` : ""}
                   </Text>
                 </View>
               </TouchableOpacity>
-              {c.address ? <Text className="text-[13px] text-muted">{c.address}</Text> : null}
+              {c.address ? <Text className="text-footnote text-muted">{c.address}</Text> : null}
               {next ? (
-                <Text className={`text-[13px] ${next.overdue ? "font-semibold text-warning" : "text-muted"}`}>
+                <Text className={`text-footnote ${next.overdue ? "font-semibold text-warning" : "text-muted"}`}>
                   {next.overdue
                     ? t("Dernière visite le {d} : une visite est à prévoir.", { d: formatDate(next.last) })
                     : t("Dernière visite le {d} : la suivante est conseillée vers le {s}.", { d: formatDate(next.last), s: formatDate(next.suggested) })}
@@ -231,13 +226,13 @@ export default function ContactsScreen() {
                 <View className="flex-row gap-2">
                   {tel ? (
                     <TouchableOpacity
-                      className="flex-1 flex-row items-center justify-center gap-1.5 rounded-card bg-primary p-3"
+                      className="flex-1 flex-row items-center justify-center gap-2 rounded-card bg-primary p-3"
                       accessibilityRole="button"
                       accessibilityLabel={t("Appeler {name}", { name: c.name })}
                       onPress={() => void Linking.openURL(tel)}
                     >
                       <MaterialCommunityIcons name="phone" size={16} color={colors.textOnPrimary} />
-                      <Text className="text-sm font-bold text-on-primary">{t("Appeler")}</Text>
+                      <Text className="text-subhead font-bold text-on-primary">{t("Appeler")}</Text>
                     </TouchableOpacity>
                   ) : null}
                   {route ? (
@@ -252,18 +247,18 @@ export default function ContactsScreen() {
                       }}
                     >
                       <MaterialCommunityIcons name="map-marker-outline" size={16} color={colors.text} />
-                      <Text className="text-sm font-semibold text-text">{t("Itinéraire")}</Text>
+                      <Text className="text-subhead font-semibold text-text">{t("Itinéraire")}</Text>
                     </TouchableOpacity>
                   ) : null}
                   {c.email ? (
                     <TouchableOpacity
-                      className="flex-1 flex-row items-center justify-center gap-1.5 rounded-card border border-border p-3"
+                      className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
                       accessibilityRole="button"
                       accessibilityLabel={t("Écrire à {name}", { name: c.name })}
                       onPress={() => void Linking.openURL(`mailto:${encodeURIComponent(c.email)}`)}
                     >
                       <MaterialCommunityIcons name="email-outline" size={16} color={colors.text} />
-                      <Text className="text-sm font-semibold text-text">{t("Email")}</Text>
+                      <Text className="text-subhead font-semibold text-text">{t("Email")}</Text>
                     </TouchableOpacity>
                   ) : null}
                 </View>

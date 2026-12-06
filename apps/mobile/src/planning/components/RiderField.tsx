@@ -1,4 +1,4 @@
-import { TextInput } from "react-native";
+import { TextInput } from "@/components/AppText";
 import { Field } from "@/components/Field";
 import { ChipSelect } from "@/components/FormChips";
 import { hapticSelection } from "@/lib/haptics";
@@ -8,7 +8,7 @@ import { t } from "@/i18n";
 
 const NONE = "__none";
 const OTHER = "__other";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 export type RiderValue = { riderUserId: string | null; riderName: string; riderOther: boolean };
 

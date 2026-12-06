@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Text, TouchableOpacity, View } from "react-native";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { useHorses } from "@/horses/store";
@@ -8,7 +9,9 @@ import { useAgenda } from "@/agenda/store";
 import { useWeight } from "@/horses/weightStore";
 import { pullAndMergeHorseData } from "@/lib/cloudRefresh";
 import { acceptInvite, pullPendingInvites, pullSharedHorses, ROLE_LABEL_SHORT, type PendingInvite } from "@/lib/sharing";
+import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
+import { hapticTap } from "@/lib/haptics";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -44,6 +47,7 @@ export default function InvitesModal() {
         Alert.alert(t("Erreur"), t("Impossible d'accepter l'invitation pour l'instant. Réessaie plus tard."));
         return;
       }
+      track("invite_accepted", { source: "modal", role: invite.role, owned_count: horses.filter((h) => !h.sharedRole).length });
       // Fusionne le cheval nouvellement accepté (et tout autre déjà
       // partagé) avec l'écurie possédée actuelle, sans attendre la
       // prochaine connexion pour le voir apparaître.
@@ -88,28 +92,28 @@ export default function InvitesModal() {
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <View className="flex-1 gap-5 px-5 pt-6">
-        <Text className="text-2xl font-display tracking-tight text-text">
+        <Text className="text-title2 font-display tracking-tight text-text">
           {invites.length > 1 ? t("Invitations en attente") : t("Invitation en attente")}
         </Text>
         {invites.map((invite) => (
           <View key={invite.id} className={`${CARD} gap-3`}>
-            <Text className="text-base text-text">
+            <Text className="text-body text-text">
               {t("Tu es invité·e à accéder à la fiche de ")}<Text className="font-bold">{invite.horseName}</Text> {t(" (planning, santé, journal, budget) en tant que ")}<Text className="font-bold">{ROLE_LABEL_SHORT[invite.role]}</Text>.
             </Text>
             <View className="flex-row gap-2">
-              <TouchableOpacity
-                onPress={() => handleLater(invite.id)}
+              <TouchableOpacity accessibilityRole="button"
+                onPress={() => { hapticTap(); handleLater(invite.id); }}
                 className="flex-1 items-center rounded-card border border-border p-3"
               >
-                <Text className="text-sm font-semibold text-muted">{t("Plus tard")}</Text>
+                <Text className="text-subhead font-semibold text-muted">{t("Plus tard")}</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => handleAccept(invite)}
+              <TouchableOpacity accessibilityRole="button"
+                onPress={() => { hapticTap(); handleAccept(invite); }}
                 disabled={acceptingId === invite.id}
                 activeOpacity={0.85}
                 className="flex-1 items-center rounded-card bg-primary p-3"
               >
-                <Text className="text-sm font-bold text-on-primary">
+                <Text className="text-subhead font-bold text-on-primary">
                   {acceptingId === invite.id ? "…" : t("Accepter")}
                 </Text>
               </TouchableOpacity>

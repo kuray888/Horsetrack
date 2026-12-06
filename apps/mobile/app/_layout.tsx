@@ -5,12 +5,14 @@ import { startupTrace, formatTrace, summarizeTrace } from "@/lib/startupTrace";
 import "../global.css";
 import { useEffect, useRef } from "react";
 import { AppState, type AppStateStatus } from "react-native";
-import { Stack } from "expo-router";
+import { Stack, useNavigationContainerRef } from "expo-router";
+import { setRootNavigationRef } from "@/lib/enterApp";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import * as Sentry from "@sentry/react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useFonts, BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold } from "@expo-google-fonts/bricolage-grotesque";
+import { useFonts, Fraunces_600SemiBold, Fraunces_600SemiBold_Italic } from "@expo-google-fonts/fraunces";
+import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, DMSans_800ExtraBold } from "@expo-google-fonts/dm-sans";
 import { TrialLifecycleSync } from "@/subscription/TrialLifecycleSync";
 import { startAnalytics } from "@/lib/analytics";
 import { markFirstSeen } from "@/lib/reviewPrompt";
@@ -56,6 +58,8 @@ import { SessionReminders } from "@/sessions/SessionReminders";
 import { GlossaryProvider } from "@/glossary/GlossaryProvider";
 import { PickerOverlayProvider } from "@/components/PickerOverlay";
 import { ToastProvider } from "@/components/Toast";
+import { MilestoneWatcher } from "@/horses/components/MilestoneWatcher";
+import { SaveRewardHost } from "@/today/components/SaveRewardHost";
 import { markReferralFirstSeen } from "@/lib/referralNudge";
 import { CrashFallback } from "@/components/CrashFallback";
 import { retryPendingWrites } from "@/lib/cloudSync";
@@ -72,7 +76,18 @@ markFirstSeen();
 markReferralFirstSeen();
 
 function RootLayout() {
-  const [fontsLoaded] = useFonts({ BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold });
+  const [fontsLoaded] = useFonts({
+    Fraunces_600SemiBold,
+    Fraunces_600SemiBold_Italic,
+    // Corps de texte (charte Indigo Lin) : une graisse par fichier, toutes
+    // de la famille « DM Sans » ; le texte la nomme par sa famille et iOS
+    // choisit le fichier selon le poids (cf. components/AppText.tsx).
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
+    DMSans_700Bold,
+    DMSans_800ExtraBold,
+  });
 
   useEffect(() => {
     if (fontsLoaded) SplashScreen.hideAsync().catch(() => {});
@@ -194,6 +209,10 @@ function RootLayout() {
                     {/* Rappels de séance et leurs boutons « C'est fait » /
                         « Reporter à demain ». */}
                     <SessionReminders />
+                    {/* Badge obtenu par un soin, un souvenir ou un repos : fêté aussi. */}
+                    <MilestoneWatcher />
+                    {/* Récompense juste après une saisie (séance, soin, souvenir). */}
+                    <SaveRewardHost />
                     <BiometricGate />
                     <LastCrashNotice />
                   </CloudRefreshProvider>
@@ -221,14 +240,19 @@ export default Sentry.wrap(RootLayout);
  * visible en mode sombre. */
 function AppStack() {
   const { colors } = useTheme();
+  const navigationRef = useNavigationContainerRef();
+  setRootNavigationRef(navigationRef as unknown as Parameters<typeof setRootNavigationRef>[0]);
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(onboarding)" />
-      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="(tabs)" options={{ gestureEnabled: false }} />
       <Stack.Screen name="paywall" options={{ presentation: "modal" }} />
       <Stack.Screen name="premium-welcome" options={{ presentation: "modal" }} />
+      <Stack.Screen name="badge-unlocked" options={{ presentation: "modal" }} />
+      <Stack.Screen name="promo-offer" options={{ presentation: "modal" }} />
+      <Stack.Screen name="wrapped" options={{ presentation: "fullScreenModal", animation: "fade" }} />
       <Stack.Screen name="document-viewer" options={{ presentation: "fullScreenModal", animation: "fade" }} />
       <Stack.Screen name="add-horse-modal" options={{ presentation: "modal" }} />
       <Stack.Screen name="edit-horse-modal" options={{ presentation: "modal" }} />
@@ -236,12 +260,14 @@ function AppStack() {
       <Stack.Screen name="invites-modal" options={{ presentation: "modal" }} />
       <Stack.Screen name="edit-rider-modal" options={{ presentation: "modal" }} />
       <Stack.Screen name="goal-modal" options={{ presentation: "modal" }} />
+      <Stack.Screen name="todo-modal" options={{ presentation: "modal" }} />
       <Stack.Screen name="session-note-modal" options={{ presentation: "modal" }} />
       <Stack.Screen name="ride" options={{ presentation: "modal" }} />
       <Stack.Screen name="ride-replay" options={{ presentation: "modal" }} />
       <Stack.Screen name="ride-share" options={{ presentation: "modal" }} />
       <Stack.Screen name="contacts" options={{ presentation: "modal" }} />
       <Stack.Screen name="referral" options={{ presentation: "modal" }} />
+      <Stack.Screen name="language" options={{ presentation: "modal" }} />
       <Stack.Screen name="coach" options={{ presentation: "modal" }} />
       <Stack.Screen name="comments" options={{ presentation: "modal" }} />
       <Stack.Screen name="library" options={{ presentation: "modal" }} />
@@ -249,6 +275,7 @@ function AppStack() {
       <Stack.Screen name="pro" options={{ presentation: "modal" }} />
       <Stack.Screen name="ecurie" options={{ presentation: "modal" }} />
       <Stack.Screen name="change-password-modal" options={{ presentation: "modal" }} />
+      <Stack.Screen name="change-email-modal" options={{ presentation: "modal" }} />
       <Stack.Screen name="reset-password" />
       <Stack.Screen name="auth-callback" options={{ animation: "none" }} />
     </Stack>

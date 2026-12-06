@@ -1,14 +1,21 @@
 import { useState } from "react";
+import { sheetKind } from "@/lib/formSession";
+import { recordedCareForm, withAppointmentType } from "@/agenda/formDefaults";
+import { HorseStatsStrip } from "@/horses/components/HorseStatsStrip";
+import { horseStats } from "@/horses/horseStats";
+import { streakSummary } from "@/lib/progress";
+import { categoryColorsFor } from "@/theme/palettes";
 import { PRO_ENABLED } from "@/lib/features";
-import { Platform, Share, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Alert, Share, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { useScrollToOnOpen } from "@/components/useScrollToOnOpen";
 import { FadeInView } from "@/components/FadeInView";
 import { BackButton } from "@/components/BackButton";
-import { useThemeColors } from "@/theme/ThemeProvider";
+import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { useWeight } from "@/horses/weightStore";
 import { useGoals } from "@/goals/store";
@@ -22,18 +29,24 @@ import { formatDuration, formatDate, WEEK_DAYS_FULL } from "@/lib/dateFormat";
 import {
   APPT_META,
   daysUntilLabel,
+  dueLabel,
   formatAmount,
   suggestedAppointmentFor as findSuggestedAppointment,
 } from "@/agenda/meta";
 import { findNextDue, findNextCompetition } from "@/agenda/upcoming";
 import { buildActivityEntries } from "@/agenda/activity";
+import { useWeekNeedsState } from "@/today/weekNeedsStore";
+import { completedWeeks } from "@/today/weekNeedsState";
 import { ActivityFeed } from "@/agenda/components/ActivityFeed";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { InvitePartnerCard } from "@/horses/components/InvitePartnerCard";
-import { HorseModuleCard, HorseModuleGrid, HorseModuleGroup, HorseModuleRow, HorseModuleTile } from "@/horses/components/HorseModuleCard";
+import { HorseModuleGrid, HorseModuleGroup, HorseModuleRow, HorseModuleTile } from "@/horses/components/HorseModuleCard";
 import { HorseBanner } from "@/horses/components/HorseBanner";
 import { HorseMilestonesCard } from "@/horses/components/HorseMilestonesCard";
+import { RosetteCard } from "@/progress/components/RosetteCard";
+import { FormSheet } from "@/components/FormSheet";
 import { QuickAddSheet, type QuickAddOption } from "@/components/QuickAddSheet";
+import { TodoCard } from "@/todos/components/TodoCard";
 import { useAppointmentForm } from "@/agenda/hooks/useAppointmentForm";
 import { AppointmentForm } from "@/agenda/components/AppointmentForm";
 import { useExpenseForm } from "@/agenda/hooks/useExpenseForm";
@@ -47,11 +60,17 @@ import { useHorseRights } from "@/horses/useHorseRights";
 import { useSlots } from "@/planning/slotsStore";
 import { activeSlots } from "@/planning/slots";
 import { featuredReviewYear } from "@/review/yearReview";
+import { healthTileTone } from "@/horses/healthTileTone";
+import { SectionHeader } from "@/components/SectionHeader";
+import { withFromHorse } from "@/horses/components/withFromHorse";
+import { hapticTap, hapticSuccess, hapticError } from "@/lib/haptics";
+import { leaveSharedHorse } from "@/lib/sharing";
+import { track } from "@/lib/analytics";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
 /**
- * Fiche cheval — hub principal de HorseTrack : identité, modules (résumés
+ * Fiche cheval — hub principal de Horsetrack : identité, modules (résumés
  * réels, pas de données fictives) et activité récente. Toute création via
  * l'ajout rapide passe par les hooks déjà utilisés ailleurs
  * (useAppointmentForm/useExpenseForm/useJournalForm) — aucune logique métier
@@ -73,11 +92,13 @@ const CARD = "rounded-card bg-surface p-5 shadow-card";
  */
 export function HorseHub({ horseId, inTab = false }: { horseId: string | undefined; inTab?: boolean }) {
   const colors = useThemeColors();
-  const insets = useSafeAreaInsets();
+  const cat = categoryColorsFor(useTheme().scheme);
   const id = horseId;
+  // Tampons « Semaine complète » du Carnet de vie (cf. today/weekStamps.ts).
+  const weekState = useWeekNeedsState();
   // Identité et alimentation (cf. extras/store.ts), avant tout retour anticipé.
   const details = useHorseDetails(horseId);
-  const { horses, selectHorse, syncFailed, retrySync } = useHorses();
+  const { horses, selectHorse, syncFailed, retrySync, dropSharedHorse } = useHorses();
   const { isActiveOrTrialing, isPro } = useSubscription();
   const { sessions } = useSessions();
   const { measurements } = useWeight();
@@ -99,6 +120,41 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
 
   const horse = horses.find((h) => h.id === id);
   const isOwner = !!horse && !horse.sharedRole;
+  const [leaving, setLeaving] = useState(false);
+
+  /** Une personne à qui le cheval est partagé (DP, cavalier…) le quitte
+   * elle-même, sans attendre que le propriétaire la retire. */
+  function confirmLeave() {
+    if (!horse || !horse.sharedRole || leaving) return;
+    const { id: horseId, name } = horse;
+    Alert.alert(
+      t("Quitter {name} ?", { name }),
+      t("Tu n'auras plus accès à {name}. Tes séances restent chez son propriétaire. Il pourra te réinviter.", { name }),
+      [
+        { text: t("Annuler"), style: "cancel" },
+        {
+          text: t("Quitter"),
+          style: "destructive",
+          onPress: () => {
+            setLeaving(true);
+            leaveSharedHorse(horseId)
+              .then((ok) => {
+                if (!ok) {
+                  hapticError();
+                  Alert.alert(t("Impossible de quitter ce cheval"), t("Vérifie ta connexion et réessaie."));
+                  return;
+                }
+                hapticSuccess();
+                track("shared_horse_left", {});
+                if (!inTab) router.back();
+                dropSharedHorse(horseId);
+              })
+              .finally(() => setLeaving(false));
+          },
+        },
+      ]
+    );
+  }
   // Droits du rôle sur ce cheval (cf. lib/permissions.ts) : budget réservé au
   // propriétaire et au gérant, fiche modifiable par eux seuls.
   const rights = useHorseRights();
@@ -179,9 +235,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
     handlePickJournalPhoto,
   } = useJournalForm({ addJournalEntry, updateJournalEntry, horse: horse ?? null, onEditStart: () => {} });
 
-  const { scrollRef, onAnchorLayout: onFormLayout } = useScrollToOnOpen(
-    showApptForm || showExpenseForm || showJournalForm
-  );
+  const { scrollRef } = useScrollToOnOpen(false);
 
   if (!horse) {
     return (
@@ -190,7 +244,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
         <FadeInView>
           <View className={`${CARD} items-center gap-2`}>
             <MaterialCommunityIcons name="horse-variant" size={28} color={colors.textMuted} />
-            <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+            <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
           </View>
         </FadeInView>
       </Screen>
@@ -231,6 +285,9 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
    * `dismissTo` n'aurait pas de cible. */
   function goToTab(href: Parameters<typeof router.dismissTo>[0]) {
     if (inTab) router.navigate(href);
+    // La fiche se ferme : l'onglet affiche « ‹ Nom du cheval » pour y revenir
+    // (cf. BackToHorseChip).
+    else if (horse) router.dismissTo(withFromHorse(href as string | { pathname: string; params?: Record<string, string> }, horse.id) as typeof href);
     else router.dismissTo(href);
   }
 
@@ -242,7 +299,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
 
   // — Modules —
   const nextDue = findNextDue(appointments, horse.id, today);
-  const santeValue = nextDue ? `${APPT_META[nextDue.type].label} ${daysUntilLabel(nextDue.nextDueDate!)}` : t("Aucune échéance");
+  const santeValue = nextDue ? dueLabel(nextDue.type, nextDue.nextDueDate!) : t("Aucune échéance");
 
   const stats = computeSessionStats(horseSessions, new Date(2000, 0, 1), new Date());
   const entrainementValue =
@@ -269,6 +326,14 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
   const horseMeasurements = measurements.filter((m) => m.horseId === horse.id).sort((a, b) => b.date.getTime() - a.date.getTime());
   const previousMeasurement = horseMeasurements[1] ?? null;
   const weightTrend = previousMeasurement ? horseMeasurements[0].weightKg - previousMeasurement.weightKg : null;
+  const keyStats = horseStats({
+    horseId: horse.id,
+    sessions,
+    streakWeeks: streakSummary({ horseId: horse.id, sessions, appointments, journal }).current,
+    weightKg: horse.weightKg,
+  });
+  // Évolution en photos : les photos du jour du journal de ce cheval.
+  const photoCount = journal.filter((e) => e.horseId === horse.id && !!e.photoUri).length;
   const weightValue = horse.weightKg
     ? t("{weightKg} kg{v}", { weightKg: horse.weightKg, v: weightTrend ? ` · ${weightTrend > 0 ? "+" : ""}${weightTrend} kg` : "" })
     : t("Aucune mesure");
@@ -299,7 +364,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
   const reviewInSeason = featuredYear !== null;
   const reviewYear = featuredYear ?? new Date().getFullYear();
 
-  const activityEntries = buildActivityEntries(horse.id, { sessions, appointments, journal, expenses });
+  const activityEntries = buildActivityEntries(horse.id, { sessions, appointments, journal, expenses, weekStamps: completedWeeks(weekState, horse.id) });
 
   const thisHorseId = horse.id;
 
@@ -324,18 +389,19 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
         // Planning était resté monté avec la même valeur "session" depuis la
         // visite précédente.
         focusThisHorse();
-        goToTab({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } });
+        goToTab({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: freshToken() } });
         return;
       case "soin":
-        setApptForm((f) => ({ ...f, type: "veto" }));
+        // Un soin noté (« Enregistrer ») : daté d'aujourd'hui, cf. recordedCareForm.
+        setApptForm((f) => recordedCareForm(f, new Date()));
         setShowApptForm(true);
         return;
       case "rendezvous":
-        setApptForm((f) => ({ ...f, type: "autre" }));
+        setApptForm((f) => withAppointmentType(f, "autre"));
         setShowApptForm(true);
         return;
       case "concours":
-        setApptForm((f) => ({ ...f, type: "concours" }));
+        setApptForm((f) => withAppointmentType(f, "concours"));
         setShowApptForm(true);
         return;
       case "depense":
@@ -344,27 +410,48 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
       case "journal":
         setShowJournalForm(true);
         return;
+      case "tache":
+        router.push({ pathname: "/todo-modal", params: { horseId: thisHorseId } });
+        return;
     }
   }
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={inTab ? [] : ["bottom"]}>
     <Screen scrollRef={scrollRef}>
-      {/* Rien où revenir depuis un onglet : le bouton n'y a pas sa place. */}
-      {inTab ? null : <BackButton />}
+      {/* Barre du haut : retour (rien où revenir depuis un onglet) et « + »
+          à droite, au même endroit que sur les autres écrans — c'était un
+          bouton flottant en bas, le seul de l'app. */}
+      <View className="flex-row items-center justify-between">
+        {inTab ? <View /> : <BackButton />}
+        <TouchableOpacity
+          onPress={() => {
+            hapticTap();
+            setQuickAddVisible(true);
+          }}
+          activeOpacity={0.8}
+          hitSlop={6}
+          accessibilityLabel={t("Ajouter")}
+          accessibilityRole="button"
+          testID="hub-add"
+          className="h-11 w-11 items-center justify-center rounded-full bg-primary shadow-card"
+        >
+          <MaterialCommunityIcons name="plus" size={24} color={colors.textOnPrimary} />
+        </TouchableOpacity>
+      </View>
       {/* Bannière de synchro : elle vivait dans la liste des chevaux, que
           cet onglet n'affiche plus pour une écurie d'un seul cheval — sans
           elle, un échec de synchro redeviendrait invisible (cf. audit du
           2026-09-16). */}
       {inTab && syncFailed ? (
         <FadeInView>
-          <View className="flex-row items-center gap-2.5 rounded-card bg-warning/15 p-3.5">
-            <MaterialCommunityIcons name="cloud-off-outline" size={18} color={colors.warning} />
-            <Text className="flex-1 text-sm text-text">
+          <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
+            <MaterialCommunityIcons name="cloud-off-outline" size={20} color={colors.warning} />
+            <Text className="flex-1 text-subhead text-text">
               {t("Certaines modifications ne sont pas encore synchronisées.")}
             </Text>
             <TouchableOpacity accessibilityRole="button" onPress={() => retrySync()} hitSlop={8}>
-              <Text className="text-sm font-bold text-warning">{t("Réessayer")}</Text>
+              <Text className="text-subhead font-bold text-warning">{t("Réessayer")}</Text>
             </TouchableOpacity>
           </View>
         </FadeInView>
@@ -377,6 +464,17 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
         />
       </FadeInView>
 
+      {/* La rosette de la saison, au centre de la fiche (1.4.0) : elle
+          s'enrichit avec la régularité (cf. progress/seasonRosette.ts). */}
+      <FadeInView delay={10}>
+        <RosetteCard horseId={horse.id} horseName={horse.name} sessions={sessions} appointments={appointments} journal={journal} />
+      </FadeInView>
+
+      {/* Les chiffres d'abord, le détail ensuite (charte Indigo Lin). */}
+      <FadeInView delay={20}>
+        <HorseStatsStrip stats={keyStats} />
+      </FadeInView>
+
       {/* Actions de la fiche. « Modifier » faisait doublon avec le crayon de
           la bannière : sa place revient à l'action la plus fréquente,
           planifier une séance — utile aussi pour un cheval partagé, d'où
@@ -387,20 +485,20 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           <TouchableOpacity accessibilityRole="button"
             onPress={() => handleQuickAdd("seance")}
             activeOpacity={0.8}
-            className="flex-1 flex-row items-center justify-center gap-1.5 rounded-card bg-primary p-3"
+            className="flex-1 flex-row items-center justify-center gap-2 rounded-card bg-primary p-3"
           >
             <MaterialCommunityIcons name="calendar-plus" size={16} color={colors.textOnPrimary} />
-            <Text className="text-sm font-bold text-on-primary">{t("Planifier")}</Text>
+            <Text className="text-subhead font-bold text-on-primary">{t("Planifier")}</Text>
           </TouchableOpacity>
           {isOwner ? (
             <TouchableOpacity accessibilityRole="button"
               onPress={() => router.push(`/share-horse-modal?horseId=${horse.id}`)}
               activeOpacity={0.8}
               testID="hub-share"
-              className="flex-1 flex-row items-center justify-center gap-1.5 rounded-card border border-border p-3"
+              className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
             >
               <MaterialCommunityIcons name="account-multiple-plus-outline" size={16} color={colors.text} />
-              <Text className="text-sm font-semibold text-text">{t("Partager")}</Text>
+              <Text className="text-subhead font-semibold text-text">{t("Partager")}</Text>
             </TouchableOpacity>
           ) : null}
           {isOwner ? (
@@ -408,10 +506,10 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
               onPress={() => Share.share({ message: buildHorseShareText(horse, DOWNLOAD_URL) }).catch(() => {})}
               activeOpacity={0.8}
               accessibilityLabel={t("Envoyer la fiche du cheval")}
-              className="flex-1 flex-row items-center justify-center gap-1.5 rounded-card border border-border p-3"
+              className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border p-3"
             >
               <MaterialCommunityIcons name="export-variant" size={16} color={colors.text} />
-              <Text className="text-sm font-semibold text-text">{t("Fiche")}</Text>
+              <Text className="text-subhead font-semibold text-text">{t("Envoyer")}</Text>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -423,6 +521,11 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
         <InvitePartnerCard horseId={horse.id} horseName={horse.name} partnerName={partnership.riderName.trim()} />
       ) : null}
 
+      {/* « À faire » pour ce cheval, y compris les tâches à plusieurs chevaux. */}
+      <FadeInView delay={50}>
+        <TodoCard horseId={horse.id} horseName={horse.name} />
+      </FadeInView>
+
       {horseGoal ? (
         <FadeInView delay={60}>
           <TouchableOpacity accessibilityRole="button"
@@ -430,16 +533,16 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             onPress={() => router.push(`/goal-modal?id=${horseGoal.id}`)}
             className={`${CARD} gap-1`}
           >
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="target" size={16} color={colors.accent} />
-              <Text className="text-xs font-bold uppercase tracking-wide text-accent">{t("Objectif")}</Text>
+              <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Objectif")}</Text>
             </View>
-            <Text className="text-base font-bold text-text">{horseGoal.title}</Text>
+            <Text className="text-body font-bold text-text">{horseGoal.title}</Text>
             <View className="mt-1 flex-row items-center justify-between">
-              <Text className="text-sm text-muted">
+              <Text className="text-subhead text-muted">
                 {horseGoal.targetDate ? formatDate(horseGoal.targetDate) : t("Sans échéance")}
               </Text>
-              <Text className="text-sm font-semibold text-accent">{t("Voir l'objectif")}</Text>
+              <Text className="text-subhead font-semibold text-link">{t("Voir l'objectif")}</Text>
             </View>
           </TouchableOpacity>
         </FadeInView>
@@ -452,7 +555,8 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           <HorseModuleTile
             testID="hub-sante"
             icon="heart-pulse"
-            iconColor={colors.warning}
+            // Orange seulement si une échéance approche (cf. healthTileTone).
+            iconColor={healthTileTone(nextDue?.nextDueDate ?? null, today) === "due_soon" ? colors.warning : cat.soin}
             title={t("Santé")}
             value={santeValue}
             onPress={() => router.push(`/horse/${horse.id}/sante`)}
@@ -460,7 +564,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           <HorseModuleTile
             testID="hub-entrainement"
             icon="chart-line"
-            iconColor={colors.primary}
+            iconColor={cat.seance}
             title={t("Entraînement")}
             value={entrainementValue}
             // `goToTab` et pas push/navigate : seul router.dismissTo retrouve
@@ -476,7 +580,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           <HorseModuleTile
             testID="hub-journal"
             icon="notebook-outline"
-            iconColor={colors.primary}
+            iconColor={cat.journal}
             title={t("Journal")}
             value={journalValue}
             onPress={() => {
@@ -501,18 +605,28 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           début janvier), rangé dans la liste le reste du temps. */}
       {reviewInSeason ? (
         <FadeInView delay={100}>
-          <HorseModuleCard
-            icon="party-popper"
-            iconColor={colors.accent}
-            title={t("Bilan {year}", { year: reviewYear })}
-            value={t("Ton année avec {name}, à partager", { name: horse.name })}
-            onPress={() => router.push(`/horse/${horse.id}/annee?year=${reviewYear}`)}
-          />
+          <TouchableOpacity
+            accessibilityRole="button"
+            activeOpacity={0.85}
+            onPress={() => router.push({ pathname: "/wrapped", params: { id: horse.id, year: String(reviewYear) } })}
+            className="flex-row items-center gap-3 rounded-card bg-primary p-4 shadow-card"
+          >
+            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-on-primary/20">
+              <MaterialCommunityIcons name="party-popper" size={24} color={colors.textOnPrimary} />
+            </View>
+            <View className="flex-1">
+              <Text className="text-title3 font-display text-on-primary">{t("Bilan {year}", { year: reviewYear })}</Text>
+              <Text className="text-footnote text-on-primary/85">{t("Ton année avec {name}, à partager", { name: horse.name })}</Text>
+            </View>
+            <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textOnPrimary} />
+          </TouchableOpacity>
         </FadeInView>
       ) : null}
 
+      {/* « Toute la fiche » alignait douze lignes : rangées en deux groupes,
+          ce qu'on suit au fil des semaines et ce qu'on renseigne une fois. */}
       <FadeInView delay={120}>
-        <HorseModuleGroup title={t("Toute la fiche")}>
+        <HorseModuleGroup title={t("Suivi")}>
           <HorseModuleRow
             icon="trophy-outline"
             iconColor={colors.accent}
@@ -524,18 +638,18 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             }}
           />
           <HorseModuleRow
-            icon="folder-outline"
-            iconColor={colors.primary}
-            title={t("Documents")}
-            value={documentsValue}
-            onPress={() => router.push(`/horse/${horse.id}/documents`)}
-          />
-          <HorseModuleRow
             icon="chart-line"
             iconColor={colors.primary}
             title={t("Progression")}
             value={t("Régularité, temps de travail, poids")}
             onPress={() => router.push(`/horse/${horse.id}/progression`)}
+          />
+          <HorseModuleRow
+            icon="image-multiple-outline"
+            iconColor={colors.accent}
+            title={t("Évolution en photos")}
+            value={photoCount > 0 ? t("{n} photos, avant et maintenant", { n: photoCount }) : t("Une photo par mois pour voir ses progrès")}
+            onPress={() => router.push(`/horse/${horse.id}/photos`)}
           />
           <HorseModuleRow
             icon="scale-bathroom"
@@ -550,6 +664,60 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             title={t("Alimentation")}
             value={feedingValue}
             onPress={() => router.push(`/horse/${horse.id}/alimentation`)}
+          />
+          {/* Fil privé : échanges avec la demi-pension, le coach, le groom. */}
+          <HorseModuleRow
+            icon="message-text-outline"
+            iconColor={colors.accent}
+            title={t("Fil")}
+            value={t("Commentaires et réactions de ceux qui le suivent")}
+            onPress={() => router.push(`/horse/${horse.id}/fil`)}
+          />
+          {/* Rapport du mois en PDF (Écurie Pro v2) : pour toute l'équipe, les
+              dépenses n'y figurent que pour qui y a droit. */}
+          <HorseModuleRow
+            icon="file-chart-outline"
+            iconColor={colors.primary}
+            title={t("Rapport du mois")}
+            value={t("Séances, soins et tâches en PDF")}
+            onPress={() => router.push(`/horse/${horse.id}/rapport`)}
+          />
+          {!reviewInSeason ? (
+            <HorseModuleRow
+              icon="party-popper"
+              iconColor={colors.accent}
+              title={t("Bilan {year}", { year: reviewYear })}
+              value={t("Ton année avec {name}, à partager", { name: horse.name })}
+              onPress={() => router.push({ pathname: "/wrapped", params: { id: horse.id, year: String(reviewYear) } })}
+            />
+          ) : null}
+        </HorseModuleGroup>
+      </FadeInView>
+
+      <FadeInView delay={140}>
+        <HorseModuleGroup title={t("Administratif")}>
+          <HorseModuleRow
+            icon="folder-outline"
+            iconColor={colors.primary}
+            title={t("Documents")}
+            value={documentsValue}
+            onPress={() => router.push(`/horse/${horse.id}/documents`)}
+          />
+          <HorseModuleRow
+            icon="card-account-details-outline"
+            iconColor={colors.primary}
+            title={t("Identité")}
+            value={identityValue}
+            onPress={() => router.push(`/horse/${horse.id}/identite`)}
+          />
+          {/* Contacts de l'écurie : on les cherche là où se gèrent les soins
+              du cheval, pas seulement dans le Profil (même écran, partagé). */}
+          <HorseModuleRow
+            icon="card-account-phone-outline"
+            iconColor={colors.primary}
+            title={t("Contacts")}
+            value={t("Véto, maréchal, ostéo, coach : un toucher pour appeler.")}
+            onPress={() => router.push("/contacts")}
           />
           {rights.can(horse.id, "edit_details") ? (
             <HorseModuleRow
@@ -575,15 +743,6 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
               onPress={() => router.push(`/horse/${horse.id}/creneaux`)}
             />
           ) : null}
-          {/* Rapport du mois en PDF (Écurie Pro v2) : pour toute l'équipe, les
-              dépenses n'y figurent que pour qui y a droit. */}
-          <HorseModuleRow
-            icon="file-chart-outline"
-            iconColor={colors.primary}
-            title={t("Rapport du mois")}
-            value={t("Séances, soins et tâches en PDF")}
-            onPress={() => router.push(`/horse/${horse.id}/rapport`)}
-          />
           {/* Participation aux frais (Écurie Pro v2) : suivi mois par mois, pour
               qui gère le cheval. */}
           {PRO_ENABLED && rights.can(horse.id, "manage_fees") && (horse.sharedRole || isPro) ? (
@@ -593,39 +752,6 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
               title={t("Participation aux frais")}
               value={t("Qui a versé quoi, mois par mois")}
               onPress={() => router.push(`/horse/${horse.id}/frais`)}
-            />
-          ) : null}
-          {/* Fil privé : échanges avec la demi-pension, le coach, le groom. */}
-          <HorseModuleRow
-            icon="message-text-outline"
-            iconColor={colors.accent}
-            title={t("Fil")}
-            value={t("Commentaires et réactions de ceux qui le suivent")}
-            onPress={() => router.push(`/horse/${horse.id}/fil`)}
-          />
-          <HorseModuleRow
-            icon="card-account-details-outline"
-            iconColor={colors.primary}
-            title={t("Identité")}
-            value={identityValue}
-            onPress={() => router.push(`/horse/${horse.id}/identite`)}
-          />
-          {/* Contacts de l'écurie : on les cherche là où se gèrent les soins
-              du cheval, pas seulement dans le Profil (même écran, partagé). */}
-          <HorseModuleRow
-            icon="card-account-phone-outline"
-            iconColor={colors.danger}
-            title={t("Contacts")}
-            value={t("Véto, maréchal, ostéo, coach : un toucher pour appeler.")}
-            onPress={() => router.push("/contacts")}
-          />
-          {!reviewInSeason ? (
-            <HorseModuleRow
-              icon="party-popper"
-              iconColor={colors.accent}
-              title={t("Bilan {year}", { year: reviewYear })}
-              value={t("Ton année avec {name}, à partager", { name: horse.name })}
-              onPress={() => router.push(`/horse/${horse.id}/annee?year=${reviewYear}`)}
             />
           ) : null}
         </HorseModuleGroup>
@@ -645,8 +771,28 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
 
       {/* Ouverts depuis le « + » flottant, les formulaires restaient hors de
           vue une fois l'écran défilé jusqu'à l'activité récente. */}
-      {showApptForm || showExpenseForm || showJournalForm ? (
-        <View onLayout={onFormLayout}>
+      <FormSheet
+        visible={showApptForm || showExpenseForm || showJournalForm}
+        kind={sheetKind({
+          appointment: showApptForm,
+          expense: showExpenseForm,
+          journal: showJournalForm,
+          editing: !!(editingApptId || editingExpenseId || editingJournalId),
+        })}
+        title={
+          showApptForm
+            ? editingApptId
+              ? t("Modifier le rendez-vous")
+              : t("Rendez-vous")
+            : showExpenseForm
+              ? editingExpenseId
+                ? t("Modifier la dépense")
+                : t("Dépense")
+              : editingJournalId
+                ? t("Modifier le souvenir")
+                : t("Souvenir")
+        }
+      >
         {showApptForm ? (
           <FadeInView delay={200}>
             <AppointmentForm
@@ -699,15 +845,14 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           </FadeInView>
         ) : null}
 
-        </View>
-      ) : null}
+      </FormSheet>
 
       <FadeInView delay={220}>
-        <View className="mt-1 flex-row items-center justify-between">
-          <Text className="text-xl font-bold text-text">{t("Activité récente")}</Text>
-          <TouchableOpacity accessibilityRole="button" onPress={() => router.push(`/horse/${horse.id}/historique`)}>
-            <Text className="text-sm font-semibold text-accent">{t("Voir tout")}</Text>
-          </TouchableOpacity>
+        <View className="mt-1">
+          <SectionHeader
+            title={t("Activité récente")}
+            action={{ label: t("Voir tout"), onPress: () => router.push(`/horse/${horse.id}/historique`) }}
+          />
         </View>
       </FadeInView>
       <FadeInView delay={240}>
@@ -717,6 +862,22 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           emptyMessage={t("Rien à afficher pour l'instant : les séances, soins, entrées de journal et dépenses passées de {name} apparaîtront ici.", { name: horse.name })}
         />
       </FadeInView>
+      {horse.sharedRole ? (
+        <FadeInView delay={250}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t("Quitter {name}", { name: horse.name })}
+            activeOpacity={0.8}
+            disabled={leaving}
+            onPress={confirmLeave}
+            className="mt-1 items-center rounded-full border border-border p-4"
+          >
+            <Text className="text-subhead font-semibold text-danger">
+              {leaving ? t("Un instant…") : t("Quitter ce cheval")}
+            </Text>
+          </TouchableOpacity>
+        </FadeInView>
+      ) : null}
       {/* « Ajouter un cheval » vit normalement dans la liste des chevaux,
           que cet onglet remplace ici : sans ce relais, une écurie d'un seul
           cheval n'aurait plus AUCUN moyen d'en ajouter un deuxième — ni
@@ -728,39 +889,14 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             onPress={() => router.push("/add-horse-modal")}
             className="mt-1 flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
           >
-            <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
-            <Text className="text-base font-semibold text-primary">{t("Ajouter un cheval")}</Text>
+            <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
+            <Text className="text-body font-semibold text-primary">{t("Ajouter un cheval")}</Text>
           </TouchableOpacity>
         </FadeInView>
       ) : null}
 
-      {/* Le bouton "+" flottant (cf. plus bas, hors du ScrollView pour rester
-          fixe) est positionné en absolute par-dessus ce contenu — sans cette
-          marge, le dernier élément d'Activité récente se retrouve caché
-          derrière lui en bas de page (repéré sur une capture TestFlight).
-          Dans un onglet, la barre de navigation mange la même hauteur en
-          plus, d'où la marge doublée. */}
-      <View className={inTab ? "h-32" : "h-16"} />
     </Screen>
 
-    {/* En dehors du ScrollView de Screen : position absolute doit rester
-        fixe par rapport à l'écran, pas défiler avec le contenu. */}
-    <TouchableOpacity
-      onPress={() => setQuickAddVisible(true)}
-      activeOpacity={0.85}
-      accessibilityLabel={t("Ajouter")}
-      accessibilityRole="button"
-      className={`absolute right-5 h-14 w-14 items-center justify-center rounded-full bg-primary shadow-card ${
-        inTab ? "bottom-20" : "bottom-6"
-      }`}
-      // Sous la barre native d'iOS, l'écran d'onglet s'étend jusqu'en bas
-      // et sa marge de sécurité inclut la barre elle-même (cf.
-      // app/(tabs)/_layout.tsx) : on se cale dessus plutôt que sur une
-      // hauteur supposée, qui varie (iOS 26 réduit la barre au défilement).
-      style={inTab && Platform.OS === "ios" ? { bottom: insets.bottom + 16 } : undefined}
-    >
-      <MaterialCommunityIcons name="plus" size={26} color={colors.textOnPrimary} />
-    </TouchableOpacity>
     <QuickAddSheet
       visible={quickAddVisible}
       withHorse={inTab}
@@ -770,4 +906,10 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
     <PickerOverlaySlot />
     </SafeAreaView>
   );
+}
+
+/** Jeton unique d'une ouverture de formulaire (cf. le paramètre `ts` de Planning) :
+ * hors du composant, l'heure n'est lue qu'au moment du toucher. */
+function freshToken(): string {
+  return String(Date.now());
 }

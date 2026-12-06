@@ -1,4 +1,5 @@
-import { ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ScrollView, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Text } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -47,7 +48,7 @@ export default function DocumentViewerScreen() {
         </ScrollView>
       ) : (
         <View className="flex-1 items-center justify-center">
-          <Text className="text-base text-white">{t("Document introuvable.")}</Text>
+          <Text className="text-body text-white">{t("Document introuvable.")}</Text>
         </View>
       )}
 
@@ -56,7 +57,7 @@ export default function DocumentViewerScreen() {
         style={{ position: "absolute", top: insets.top + 8, left: 16, right: 16 }}
         className="flex-row items-center justify-between gap-3"
       >
-        <Text numberOfLines={1} className="flex-1 text-base font-semibold text-white">
+        <Text numberOfLines={1} className="flex-1 text-body font-semibold text-white">
           {title ?? ""}
         </Text>
         <TouchableOpacity
@@ -66,7 +67,7 @@ export default function DocumentViewerScreen() {
           accessibilityLabel={t("Fermer")}
           className="h-10 w-10 items-center justify-center rounded-full bg-white/20"
         >
-          <MaterialCommunityIcons name="close" size={22} color="#FFFFFF" accessibilityElementsHidden />
+          <MaterialCommunityIcons name="close" size={24} color="#FFFFFF" accessibilityElementsHidden />
         </TouchableOpacity>
       </View>
     </View>

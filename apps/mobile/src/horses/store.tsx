@@ -1,3 +1,4 @@
+import { horsesAfterLeaving } from "@/horses/leaveShared";
 import {
   createContext,
   useCallback,
@@ -16,7 +17,7 @@ import { noteRemoteSnapshot, syncGuard } from "@/lib/remoteIndex";
 import { pendingIdsFor } from "@/lib/syncQueue";
 import { resolveLocalFileUri } from "@/lib/imagePicker";
 import { File } from "expo-file-system";
-import { horseIdsWithUnsentPhoto } from "@/horses/photoSync";
+import { horseIdsWithUnsentPhoto, photoRemovedAfterEdit } from "@/horses/photoSync";
 import { useSubscription } from "@/subscription/store";
 import { withKeyLock } from "@/lib/keyLock";
 import type { CollaboratorRole } from "@/lib/sharing";
@@ -94,6 +95,10 @@ export type Horse = {
    * modifié directement par le formulaire. Sert à savoir si une photo a déjà
    * été envoyée dans le cloud, indépendamment de la valeur locale de photoUrl. */
   photoPath: string | null;
+  /** Photo retirée par l'utilisateur, suppression pas encore faite côté
+   * serveur (cf. horses/photoSync.ts horsePhotoAction). Propre à l'appareil :
+   * un `photoUrl` vide ne suffit pas, il peut venir d'un lien signé raté. */
+  photoRemoved?: boolean;
   birthYear: number | null;
   sex: HorseSex | null;
   breed: string | null;
@@ -249,8 +254,11 @@ type HorsesContextValue = {
    * No-op pour un cheval partagé (lecture seule, cf. Horse.sharedRole). */
   updateHorseHealth: (id: string, patch: Partial<Pick<Horse, "healthConditions" | "injuries">>) => void;
   /** Remplace toute l'écurie par les chevaux de l'onboarding — appelé une
-   * seule fois à la fin du parcours (cf. (onboarding)/paywall.tsx). */
-  replaceHorses: (drafts: HorseDraft[]) => void;
+   * seule fois à la fin du parcours (cf. (onboarding)/paywall.tsx). Renvoie
+   * le cheval principal créé et la promesse de son envoi au serveur (jamais
+   * rejetée), pour y rattacher le premier soin ou la première séance une fois
+   * le cheval connu du serveur. */
+  replaceHorses: (drafts: HorseDraft[]) => { primaryId: string | null; synced: Promise<unknown> };
   /** Restaure l'écurie depuis une sauvegarde cloud (cf. lib/cloudSync.ts) —
    * distinct de replaceHorses : prend des Horse déjà complets, pas des
    * brouillons d'onboarding, et ne republie pas vers le cloud. */
@@ -265,6 +273,11 @@ type HorsesContextValue = {
    * `selectedHorse` toujours non-null, l'écurie ne doit jamais devenir vide.
    * Réassigne isPrimary/selectedHorse si le cheval supprimé les portait. */
   removeHorse: (id: string) => void;
+  /** Retire de CET appareil un cheval partagé que la personne vient de quitter
+   * (la ligne de partage est déjà supprimée côté serveur, cf. lib/sharing.ts
+   * leaveSharedHorse). Ne supprime rien chez le propriétaire ; no-op pour un
+   * cheval possédé. */
+  dropSharedHorse: (id: string) => void;
   /** Cheval actuellement sélectionné (cf. sélecteur sur Today) — pilote les
    * séances/rendez-vous/journal affichés ailleurs dans l'app. */
   selectedHorse: Horse | null;
@@ -416,7 +429,9 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
             // la prochaine synchro et serait ré-uploadée inutilement.
             let merged = prev.map((h) => {
               const update = photoUpdates.find((u) => u.id === h.id);
-              return update ? { ...h, photoPath: update.photoPath } : h;
+              // Suppression faite côté serveur, ou nouvelle photo envoyée :
+              // plus rien à retirer.
+              return update ? { ...h, photoPath: update.photoPath, photoRemoved: false } : h;
             });
             if (rejectedIds.length > 0 && !keepRejected) {
               // Cheval refusé par le trigger enforce_horse_quota (palier
@@ -471,7 +486,9 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
   const updateHorse = useCallback(
     (id: string, horse: NewHorse) => {
       setHorses((prev) => {
-        const next = prev.map((h) => (h.id === id ? { ...h, ...horse } : h));
+        const next = prev.map((h) =>
+          h.id === id ? { ...h, ...horse, photoRemoved: photoRemovedAfterEdit(h, horse.photoUrl) } : h
+        );
         persist(next, [id]);
         return next;
       });
@@ -501,11 +518,12 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
       if (next.length > 0 && !next.some((h) => h.isPrimary)) next[0].isPrimary = true;
 
       setHorses(next);
-      persist(next);
+      const synced = persist(next);
 
       const primaryId = next.find((h) => h.isPrimary)?.id ?? next[0]?.id ?? null;
       setSelectedHorseId(primaryId);
       if (primaryId) SecureStore.setItemAsync(SELECTED_KEY, primaryId).catch(() => {});
+      return { primaryId, synced };
     },
     [persist]
   );
@@ -539,10 +557,25 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
     [horses, persist, selectedHorseId]
   );
 
+  const dropSharedHorse = useCallback(
+    (id: string) => {
+      const result = horsesAfterLeaving(horses, id, selectedHorseId);
+      if (!result) return;
+      setHorses(result.horses);
+      // Écriture locale seulement : persist() ne pousse que les chevaux possédés.
+      writeJson(STORAGE_KEY, result.horses);
+      if (result.selectedId !== selectedHorseId) {
+        setSelectedHorseId(result.selectedId);
+        if (result.selectedId) SecureStore.setItemAsync(SELECTED_KEY, result.selectedId).catch(() => {});
+      }
+    },
+    [horses, selectedHorseId]
+  );
+
   const updateHorsePhoto = useCallback(
     (id: string, photoUrl: string) => {
       setHorses((prev) => {
-        const next = prev.map((h) => (h.id === id ? { ...h, photoUrl } : h));
+        const next = prev.map((h) => (h.id === id ? { ...h, photoUrl, photoRemoved: false } : h));
         persist(next, [id]);
         return next;
       });
@@ -604,12 +637,18 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
     }
     // Champs propres à l'appareil : emoji, jours de repos (pas encore
     // synchronisés), photo locale tant que la photo distante n'a pas changé.
-    const preserve = (l: Horse, r: Horse): Horse => ({
-      ...r,
-      emoji: l.emoji,
-      restDayActivities: l.restDayActivities,
-      photoUrl: pickFileUrl(l.photoUrl, l.photoPath, r.photoUrl, r.photoPath),
-    });
+    // Photo retirée ici mais pas encore supprimée du serveur : elle ne doit
+    // pas réapparaître à la relecture (le lien signé relu la rétablirait).
+    const preserve = (l: Horse, r: Horse): Horse => {
+      const removalPending = !!l.photoRemoved && l.photoPath === r.photoPath;
+      return {
+        ...r,
+        emoji: l.emoji,
+        restDayActivities: l.restDayActivities,
+        photoUrl: removalPending ? null : pickFileUrl(l.photoUrl, l.photoPath, r.photoUrl, r.photoPath),
+        ...(removalPending ? { photoRemoved: true } : {}),
+      };
+    };
     setHorses((list) => {
       const result = mergeRemote(list, remote, guard, preserve);
       if (result.changed) writeJson(STORAGE_KEY, result.items);
@@ -656,6 +695,7 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
       mergeFromCloud,
       updateHorsePhoto,
       removeHorse,
+      dropSharedHorse,
       selectedHorse,
       selectHorse,
       clearAll,
@@ -673,6 +713,7 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
       mergeFromCloud,
       updateHorsePhoto,
       removeHorse,
+      dropSharedHorse,
       selectedHorse,
       selectHorse,
       clearAll,

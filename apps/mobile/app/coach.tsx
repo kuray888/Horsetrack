@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PRO_ENABLED } from "@/lib/features";
-import { ActivityIndicator, Linking, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Linking, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
@@ -13,6 +14,7 @@ import { openPaywall } from "@/subscription/paywall";
 import { useContacts } from "@/extras/store";
 import { telUrl } from "@/extras/model";
 import { track } from "@/lib/analytics";
+import { hapticSuccess, hapticTap } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { buildMonthFacts, buildRecordsFacts } from "@/coach/facts";
 import { coachGate } from "@/coach/coachGate";
@@ -22,9 +24,11 @@ import { useCoachConsent } from "@/coach/useCoachConsent";
 import { CoachConsentCard } from "@/coach/components/CoachConsentCard";
 import { monthName } from "@/lib/progress";
 import { LANG, t } from "@/i18n";
+import { ModalHeader } from "@/components/ModalHeader";
+import { ListSkeleton, Skeleton } from "@/components/Skeleton";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 const EXAMPLES = [
   t("C'est quand le prochain vermifuge ?"),
@@ -56,6 +60,9 @@ export default function CoachScreen() {
   const [status, setStatus] = useState<CoachStatus | null>(null);
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
+  /** Question envoyée dont la réponse est attendue : affichée tout de suite,
+   * avec la forme de la réponse à venir, plutôt qu'une simple roue. */
+  const [pending, setPending] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [history, setHistory] = useState<Exchange[]>([]);
   const [summary, setSummary] = useState<{ status: SummaryStatus; text: string | null } | null>(null);
@@ -71,12 +78,29 @@ export default function CoachScreen() {
 
   // Lu aussi pour un compte gratuit : il dit combien de questions offertes
   // il lui reste (/status n'envoie aucune donnée du cheval).
+  const [statusFailed, setStatusFailed] = useState(false);
+  function loadStatus() {
+    setStatusFailed(false);
+    fetchCoachStatus()
+      .then((s) => {
+        setStatus(s);
+        setStatusFailed(s === null);
+      })
+      // Jamais de chargement sans fin : l'état d'échec propose de réessayer.
+      .catch(() => setStatusFailed(true));
+  }
   useEffect(() => {
-    fetchCoachStatus().then(setStatus);
+    fetchCoachStatus()
+      .then((s) => {
+        setStatus(s);
+        setStatusFailed(s === null);
+      })
+      // Jamais de chargement sans fin : l'état d'échec propose de réessayer.
+      .catch(() => setStatusFailed(true));
   }, [isActiveOrTrialing]);
   // Une fois les questions offertes épuisées pendant la visite, on reste sur
   // l'écran de questions : les réponses reçues ne doivent pas disparaître.
-  const rawGate = coachGate(isActiveOrTrialing, status);
+  const rawGate = coachGate(isActiveOrTrialing, status, statusFailed);
   const gate = rawGate === "locked" && !isActiveOrTrialing && history.length > 0 ? "free" : rawGate;
   const freeExhausted = gate === "free" && status?.freeQuestionsLeft === 0;
 
@@ -98,12 +122,16 @@ export default function CoachScreen() {
   async function send(text: string) {
     const q = text.trim();
     if (!ctx || q.length < 2 || asking) return;
+    hapticTap();
     setAsking(true);
+    setPending(q);
     setNotice(null);
     const r = await askCoach(LANG, q, buildRecordsFacts(ctx));
     setAsking(false);
+    setPending(null);
     track("coach_question_asked", { status: r.status, medical: r.status === "ok" && r.medical, free: gate === "free" });
     if (r.status === "ok") {
+      hapticSuccess();
       animateNextLayout();
       setHistory((h) => [{ question: q, answer: r.answer, found: r.found, medical: r.medical }, ...h]);
       setQuestion("");
@@ -134,27 +162,42 @@ export default function CoachScreen() {
   return (
     <Screen>
       <FadeInView>
-        <View className="flex-row items-start justify-between gap-3">
-          <View className="flex-1 gap-1">
-            <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-              {t("Ton coach IA")}
-            </Text>
-            <Text className="text-sm text-muted">
-              {selectedHorse
-                ? t("Coach IA : il répond d'après le carnet de {name} (séances, soins, dépenses, poids).", { name: selectedHorse.name })
-                : t("Ajoute d'abord un cheval.")}
-            </Text>
-          </View>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("Fermer")} onPress={close} hitSlop={10}>
-            <MaterialCommunityIcons name="close" size={24} color={colors.textMuted} />
-          </TouchableOpacity>
-        </View>
+        <ModalHeader
+          title={t("Ton coach IA")}
+          titleAccent="IA"
+          subtitle={
+            selectedHorse
+            ? t("Coach IA : il répond d'après le carnet de {name} (séances, soins, dépenses, poids).", { name: selectedHorse.name })
+            : t("Ajoute d'abord un cheval.")
+          }
+          onClose={close}
+        />
       </FadeInView>
 
-      {gate === "loading" ? null : gate === "locked" ? (
+      {/* Pendant la vérification (droits, consentement) : la forme de la
+          conversation, jamais un écran vide. */}
+      {gate === "loading" ? (
+        <ListSkeleton rows={2} />
+      ) : gate === "offline" ? (
+        <FadeInView delay={40}>
+          <View className={`${CARD} items-center gap-3`}>
+            <Text className="text-center text-body text-text">{t("Vérifie ta connexion et réessaie.")}</Text>
+            <TouchableOpacity
+              onPress={() => {
+                hapticTap();
+                loadStatus();
+              }}
+              accessibilityRole="button"
+              className="min-h-[44px] items-center justify-center rounded-full border border-primary px-5"
+            >
+              <Text className="text-subhead font-bold text-primary">{t("Réessayer")}</Text>
+            </TouchableOpacity>
+          </View>
+        </FadeInView>
+      ) : gate === "locked" ? (
         <FadeInView delay={40}>
           <View className={`${CARD} gap-3`}>
-            <Text className="text-base text-text">
+            <Text className="text-body text-text">
               {status?.freeQuestionsLeft === 0
                 ? t("Tu as utilisé tes questions offertes. Avec Premium, pose-en jusqu'à 30 par mois et reçois chaque mois un résumé de votre travail.")
                 : t("Pose une question sur ton cheval, et reçois chaque mois un résumé de votre travail. Réservé à Premium.")}
@@ -162,7 +205,9 @@ export default function CoachScreen() {
             <PrimaryButton label={t("Découvrir Premium")} onPress={() => openPaywall("coach", { feature: "coach_screen" })} />
           </View>
         </FadeInView>
-      ) : granted === null ? null : granted === false ? (
+      ) : granted === null ? (
+        <ListSkeleton rows={2} />
+      ) : granted === false ? (
         <FadeInView delay={40}>
           <CoachConsentCard onDecline={close} />
         </FadeInView>
@@ -170,9 +215,9 @@ export default function CoachScreen() {
         <>
           {status && !status.available ? (
             <FadeInView delay={30}>
-              <View className="flex-row items-center gap-2.5 rounded-card bg-warning/15 p-3.5">
-                <MaterialCommunityIcons name="pause-circle-outline" size={18} color={colors.warning} />
-                <Text className="flex-1 text-sm text-text">{t("Le coach fait une pause pour le moment. Réessaie plus tard.")}</Text>
+              <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
+                <MaterialCommunityIcons name="pause-circle-outline" size={20} color={colors.warning} />
+                <Text className="flex-1 text-footnote text-text">{t("Le coach fait une pause pour le moment. Réessaie plus tard.")}</Text>
               </View>
             </FadeInView>
           ) : null}
@@ -199,14 +244,14 @@ export default function CoachScreen() {
                     accessibilityRole="button"
                     onPress={() => void send(ex)}
                     disabled={asking}
-                    className="rounded-full bg-highlight px-3 py-1.5"
+                    className="rounded-full bg-highlight px-3 py-2"
                   >
-                    <Text className="text-xs font-semibold text-primary">{ex}</Text>
+                    <Text className="text-caption font-semibold text-primary">{ex}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
               <View className="flex-row items-center justify-between">
-                <Text className="text-xs text-muted">
+                <Text className="text-caption text-muted">
                   {gate === "free" && status?.freeQuestionsLeft != null
                     ? status.freeQuestionsLeft === 1
                       ? t("1 question offerte restante")
@@ -219,40 +264,50 @@ export default function CoachScreen() {
                   accessibilityRole="button"
                   onPress={() => void send(question)}
                   disabled={asking || question.trim().length < 2}
-                  className={`flex-row items-center gap-1.5 rounded-full px-4 py-2 ${question.trim().length < 2 ? "bg-border" : "bg-primary"}`}
+                  className={`flex-row items-center gap-2 rounded-full px-4 py-2 ${question.trim().length < 2 ? "bg-border" : "bg-primary"}`}
                 >
-                  {asking ? <ActivityIndicator size="small" color={colors.textOnPrimary} /> : null}
-                  <Text className={`text-sm font-bold ${question.trim().length < 2 ? "text-muted" : "text-on-primary"}`}>{t("Demander")}</Text>
+                  <Text className={`text-footnote font-bold ${question.trim().length < 2 ? "text-muted" : "text-on-primary"}`}>{t("Demander")}</Text>
                 </TouchableOpacity>
               </View>
-              {notice ? <Text className="text-sm text-muted">{notice}</Text> : null}
+              {notice ? <Text className="text-footnote text-muted">{notice}</Text> : null}
               {freeExhausted ? (
                 <View className="gap-3">
-                  <Text className="text-sm text-text">
+                  <Text className="text-footnote text-text">
                     {t("Tu as utilisé tes questions offertes. Avec Premium, pose-en jusqu'à 30 par mois.")}
                   </Text>
                   <PrimaryButton label={t("Découvrir Premium")} onPress={() => openPaywall("coach", { feature: "coach_free_used" })} />
                 </View>
               ) : null}
-              <Text className="text-[11px] leading-4 text-muted">
+              <Text className="text-caption leading-4 text-muted">
                 {t("Le coach ne remplace pas ton vétérinaire et ne donne aucun avis médical.")}
               </Text>
             </View>
           </FadeInView>
 
+          {pending ? (
+            <FadeInView>
+              <View className={`${CARD} gap-2`} accessibilityLiveRegion="polite" accessibilityLabel={t("Le coach prépare sa réponse…")}>
+                <Text className="text-footnote font-semibold text-muted">{pending}</Text>
+                <Skeleton width="100%" />
+                <Skeleton width="92%" />
+                <Skeleton width="60%" />
+              </View>
+            </FadeInView>
+          ) : null}
+
           {history.map((h, i) => (
             <FadeInView key={`${h.question}-${history.length - i}`}>
               <View className={`${CARD} gap-2 ${h.medical ? "border border-danger/40" : ""}`}>
-                <Text className="text-sm font-semibold text-muted">{h.question}</Text>
-                <Text className="text-[15px] leading-5 text-text">{h.answer}</Text>
+                <Text className="text-footnote font-semibold text-muted">{h.question}</Text>
+                <Text className="text-subhead leading-5 text-text">{h.answer}</Text>
                 {h.medical && vet ? (
                   <TouchableOpacity
                     accessibilityRole="button"
                     onPress={() => void Linking.openURL(telUrl(vet.phone)!)}
-                    className="flex-row items-center gap-1.5 self-start rounded-full border border-danger bg-danger/15 px-4 py-2"
+                    className="flex-row items-center gap-2 self-start rounded-full border border-danger bg-danger/15 px-4 py-2"
                   >
                     <MaterialCommunityIcons name="phone" size={16} color={colors.danger} />
-                    <Text className="text-sm font-bold text-danger">{t("Appeler {name}", { name: vet.name })}</Text>
+                    <Text className="text-footnote font-bold text-danger">{t("Appeler {name}", { name: vet.name })}</Text>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -261,30 +316,33 @@ export default function CoachScreen() {
 
           <FadeInView delay={80}>
             <View className={`${CARD} gap-2`}>
-              <Text className="text-sm font-bold uppercase tracking-wide text-primary">
+              <Text className="text-footnote font-bold uppercase tracking-wide text-primary">
                 {t("Ton mois de {month}", { month: monthName(last.month) })}
               </Text>
               {gate === "free" ? (
                 <View className="gap-3">
-                  <Text className="text-sm text-muted">{t("Le résumé de ton mois est réservé à Premium.")}</Text>
+                  <Text className="text-footnote text-muted">{t("Le résumé de ton mois est réservé à Premium.")}</Text>
                   <PrimaryButton label={t("Découvrir Premium")} onPress={() => openPaywall("coach", { feature: "coach_summary" })} />
                 </View>
               ) : summary === null ? (
-                <ActivityIndicator size="small" color={colors.textMuted} />
+                <View className="gap-2">
+                  <Skeleton width="100%" />
+                  <Skeleton width="85%" />
+                </View>
               ) : summary.status === "DONE" && summary.text ? (
-                <Text className="text-[15px] leading-5 text-text">{summary.text}</Text>
+                <Text className="text-subhead leading-5 text-text">{summary.text}</Text>
               ) : summary.status === "PENDING" || summary.status === "SUBMITTED" ? (
-                <Text className="text-sm text-muted">{t("Ton résumé est en préparation. Il sera prêt d'ici quelques heures.")}</Text>
+                <Text className="text-footnote text-muted">{t("Ton résumé est en préparation. Il sera prêt d'ici quelques heures.")}</Text>
               ) : summary.status === "quota" ? (
-                <Text className="text-sm text-muted">
+                <Text className="text-footnote text-muted">
                   {status?.summaryHorsesPerMonth
                     ? t("Résumés de ce mois déjà demandés pour {n} chevaux.", { n: status.summaryHorsesPerMonth })
                     : t("Résumés de ce mois déjà demandés pour tes chevaux.")}
                 </Text>
               ) : summary.status === "unavailable" ? (
-                <Text className="text-sm text-muted">{t("Le coach fait une pause pour le moment. Réessaie plus tard.")}</Text>
+                <Text className="text-footnote text-muted">{t("Le coach fait une pause pour le moment. Réessaie plus tard.")}</Text>
               ) : (
-                <Text className="text-sm text-muted">{t("Résumé indisponible pour le moment.")}</Text>
+                <Text className="text-footnote text-muted">{t("Résumé indisponible pour le moment.")}</Text>
               )}
             </View>
           </FadeInView>
@@ -298,7 +356,7 @@ export default function CoachScreen() {
                 void revoke();
               }}
             >
-              <Text className="text-sm font-semibold text-muted">{t("Retirer mon accord pour le coach IA")}</Text>
+              <Text className="text-footnote font-semibold text-muted">{t("Retirer mon accord pour le coach IA")}</Text>
             </TouchableOpacity>
           </FadeInView>
         </>

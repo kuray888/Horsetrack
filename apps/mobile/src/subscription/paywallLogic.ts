@@ -21,6 +21,7 @@ export type PaywallPlacement =
   | "trial_ending"
   | "ride_safety"
   | "coach"
+  | "scan"
   /** Relance périodique d'un compte gratuit actif (cf. premiumNudgeLogic.ts). */
   | "reminder"
   /** Abonné mensuel invité à passer à l'annuel (carte Premium du Profil). */
@@ -28,7 +29,11 @@ export type PaywallPlacement =
   /** Séance en direct (GPS) au-delà de la séance offerte (nouveaux comptes, 1.3.0). */
   | "live_ride"
   /** Meilleur créneau pour monter, sur la météo de l'Accueil (1.3.0). */
-  | "weather";
+  | "weather"
+  /** Historique au-delà de 90 jours (gratuit resserré, 1.3.0) et bilan détaillé de l'année (Wrapped, 1.3.2). */
+  | "history"
+  /** Deuxième objectif (gratuit resserré, 1.3.0). */
+  | "goals";
 
 export const PAYWALL_PLACEMENTS: readonly PaywallPlacement[] = [
   "onboarding",
@@ -47,6 +52,8 @@ export const PAYWALL_PLACEMENTS: readonly PaywallPlacement[] = [
   "annual_upgrade",
   "live_ride",
   "weather",
+  "history",
+  "goals",
 ];
 
 export function parsePlacement(value: unknown): PaywallPlacement {
@@ -66,7 +73,8 @@ export type BenefitId =
   | "coach"
   | "planning"
   | "ride"
-  | "weather";
+  | "weather"
+  | "history";
 
 export const BENEFITS: Record<BenefitId, { icon: string; text: string }> = {
   horses: { icon: "horse-variant", text: tr("Tous tes chevaux, sans limite") },
@@ -78,8 +86,11 @@ export const BENEFITS: Record<BenefitId, { icon: string; text: string }> = {
   safety: { icon: "shield-account-outline", text: tr("Sécurité en balade : tes proches suivent ta position et sont prévenus si tu ne bouges plus") },
   planning: { icon: "calendar-sync-outline", text: tr("Créneaux réguliers chaque semaine et rapport du mois en PDF") },
   coach: { icon: "lightbulb-on-outline", text: tr("Ton coach : la prochaine séance expliquée, tes questions sur ton cheval, le résumé du mois") },
-  ride: { icon: "map-marker-path", text: tr("Séance en direct : chrono, distance, allures et tracé GPS de chaque sortie") },
+  // La séance en direct est gratuite (décision du 2026-11-13) : Premium
+  // n'apporte que son bilan du mois.
+  ride: { icon: "map-marker-path", text: tr("Le bilan de tes sorties : kilomètres du mois, allures comparées, records") },
   weather: { icon: "weather-partly-cloudy", text: tr("Le meilleur moment pour monter, chaque jour, d'après la météo") },
+  history: { icon: "history", text: tr("Tout l'historique de tes chevaux, et le bilan détaillé de l'année") },
 };
 
 const DEFAULT_BENEFIT_ORDER: BenefitId[] = [
@@ -94,6 +105,7 @@ const DEFAULT_BENEFIT_ORDER: BenefitId[] = [
   "planning",
   "safety",
   "weather",
+  "history",
 ];
 
 /** Bénéfice à remonter en tête selon le contexte d'ouverture. */
@@ -109,12 +121,16 @@ const LEAD_BENEFIT: Partial<Record<PaywallPlacement, BenefitId>> = {
   coach: "coach",
   live_ride: "ride",
   weather: "weather",
+  history: "history",
+  goals: "history",
 };
 
 /** Bénéfices affichés, celui du contexte en premier. `count` limite la liste
- * visible (le reste figure dans le comparatif repliable). */
-export function orderedBenefits(placement: PaywallPlacement, count = 4): BenefitId[] {
-  const lead = LEAD_BENEFIT[placement];
+ * visible (le reste figure dans le comparatif repliable). `leadOverride` :
+ * bénéfice du premier besoin coché à l'onboarding (cf. onboarding/needs.ts),
+ * prioritaire sur celui du contexte. */
+export function orderedBenefits(placement: PaywallPlacement, count = 4, leadOverride: BenefitId | null = null): BenefitId[] {
+  const lead = leadOverride ?? LEAD_BENEFIT[placement];
   const order = lead ? [lead, ...DEFAULT_BENEFIT_ORDER.filter((b) => b !== lead)] : DEFAULT_BENEFIT_ORDER;
   return order.slice(0, count);
 }
@@ -123,11 +139,20 @@ export type PaywallCopy = { icon: string; title: string; subtitle: string };
 
 /** Titre + sous-titre selon le contexte. `horseNames` : chevaux possédés
  * connus à ce stade (brouillon d'onboarding, ou cheval concerné dans l'app). */
-export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = []): PaywallCopy {
+/** Bénéfice en tête du paywall d'onboarding (besoin coché, cf.
+ * onboarding/needs.ts) → contexte dont on reprend le titre. Les rappels
+ * gardent le titre des soins, déjà celui de l'onboarding. */
+const ONBOARDING_LEAD_COPY: Partial<Record<BenefitId, PaywallPlacement>> = {
+  competitions: "competitions",
+  budget: "budget",
+  coach: "coach",
+};
+
+export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = [], leadBenefit: BenefitId | null = null): PaywallCopy {
   const names = horseNames.map((n) => n.trim()).filter(Boolean);
   const first = names[0] ?? tr("ton cheval");
   switch (placement) {
-    case "onboarding":
+    case "onboarding": {
       if (names.length >= 2) {
         return {
           icon: "horse-variant",
@@ -135,12 +160,15 @@ export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = 
           subtitle: tr("La version gratuite suit 1 cheval. Premium les suit tous, sans limite."),
         };
       }
+      const leadPlacement = leadBenefit ? ONBOARDING_LEAD_COPY[leadBenefit] : undefined;
+      if (leadPlacement) return paywallCopy(leadPlacement, names);
       return {
         icon: "bell-ring-outline",
         title: tr("Ne rate plus aucun soin de {first}.", { first: first }),
         subtitle:
-          tr("Vaccins, maréchal, véto : HorseTrack te prévient à temps et garde tous ses papiers au même endroit."),
+          tr("Vaccins, maréchal, véto : Horsetrack te prévient à temps et garde tous ses papiers au même endroit."),
       };
+    }
     case "horses":
       return {
         icon: "horse-variant",
@@ -150,7 +178,7 @@ export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = 
     case "reminders":
       return {
         icon: "bell-ring-outline",
-        title: tr("Laisse HorseTrack se souvenir du prochain rendez-vous."),
+        title: tr("Laisse Horsetrack se souvenir du prochain rendez-vous."),
         subtitle: tr("Une notification avant chaque véto, maréchal, vaccin ou dentiste."),
       };
     case "vault":
@@ -211,8 +239,20 @@ export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = 
     case "live_ride":
       return {
         icon: "map-marker-path",
-        title: tr("Chaque sortie avec {first}, enregistrée.", { first: first }),
-        subtitle: tr("Chrono, distance, vitesse, allures et tracé GPS, même téléphone en poche. Ta première séance était offerte."),
+        title: tr("Chaque mois de sorties avec {first}, en chiffres.", { first: first }),
+        subtitle: tr("Kilomètres et heures en selle du mois, temps au galop comparé au mois précédent, records. La séance en direct reste gratuite."),
+      };
+    case "history":
+      return {
+        icon: "history",
+        title: tr("Garde toute l'histoire de {first}.", { first: first }),
+        subtitle: tr("Séances, soins et souvenirs de tous les mois, et le bilan détaillé de l'année. Rien n'est effacé : tout réapparaît avec Premium."),
+      };
+    case "goals":
+      return {
+        icon: "target",
+        title: tr("Fixe-toi tous les objectifs que tu veux."),
+        subtitle: tr("La version gratuite suit un objectif à la fois. Premium les suit tous, avec tout l'historique de tes chevaux."),
       };
     case "weather":
       return {
@@ -230,7 +270,7 @@ export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = 
     default:
       return {
         icon: "star-outline",
-        title: tr("Tout HorseTrack, pour toute ton écurie."),
+        title: tr("Tout Horsetrack, pour toute ton écurie."),
         subtitle: tr("Rappels, documents, partage et chevaux illimités."),
       };
   }
@@ -290,6 +330,24 @@ export function annualSavingsPercent(monthlyPrice: number, annualPrice: number):
   return pct > 0 ? pct : null;
 }
 
+/**
+ * Économie de l'annuel en mois de mensuel : (12 × mensuel − annuel) / mensuel.
+ * « 2 mois offerts » se comprend plus vite qu'un pourcentage. Calculé sur
+ * les prix RÉELS du store, jamais surestimé : 1,98 mois devient « près de
+ * 2 mois » (`approx`, à 0,1 mois près), 2,3 ou 1,7 mois deviennent « 2 » et
+ * « 1 mois ». null sous un mois.
+ */
+export function annualFreeMonths(monthlyPrice: number, annualPrice: number): { months: number; approx: boolean } | null {
+  if (!(monthlyPrice > 0) || !(annualPrice > 0)) return null;
+  const x = (monthlyPrice * 12 - annualPrice) / monthlyPrice;
+  const n = Math.round(x);
+  if (n >= 1 && Math.abs(x - n) < 0.01) return { months: n, approx: false };
+  // « Près de » seulement à moins d'un dixième de mois de l'entier suivant.
+  if (n >= 1 && x < n && n - x <= 0.1) return { months: n, approx: true };
+  const floor = Math.floor(x);
+  return floor >= 1 ? { months: floor, approx: false } : null;
+}
+
 // --- Essai ------------------------------------------------------------------
 
 export type TrialPeriod = { unit: "DAY" | "WEEK" | "MONTH" | "YEAR"; count: number };
@@ -341,10 +399,13 @@ export function trialEndDate(start: Date, t: TrialPeriod): Date {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Quand prévenir avant la fin d'un essai : 3 jours avant, sinon la veille
- * pour un essai déjà presque fini, sinon jamais (null). Jamais dans le passé. */
+/** Quand prévenir avant la fin d'un essai : 2 jours avant (décision du
+ * 2026-11-28), sinon la veille pour un essai déjà presque fini, sinon jamais
+ * (null). Jamais dans le passé. La frise du paywall et le rappel programmé
+ * (trialLifecycle.ts) lisent tous deux cette fonction : la date annoncée est
+ * celle du rappel. */
 export function trialReminderDate(end: Date, now: Date = new Date()): Date | null {
-  for (const daysBefore of [3, 1]) {
+  for (const daysBefore of [2, 1]) {
     const at = new Date(end.getTime() - daysBefore * DAY_MS);
     if (at.getTime() > now.getTime() + 60 * 1000) return at;
   }
@@ -422,4 +483,94 @@ export function hasFreeReminderSlot(
  * profondeur : une réponse serveur ne fait jamais ouvrir autre chose). */
 export function isStoreRedeemUrl(url: string): boolean {
   return /^https:\/\/(apps\.apple\.com|play\.google\.com)\/redeem\?/.test(url);
+}
+
+/** Bénéfices en version courte (3 à 5 mots) pour le paywall v2 : lus d'un
+ * coup d'œil, comme les meilleurs paywalls (le détail est dans le comparatif). */
+export const SHORT_BENEFITS: Record<BenefitId, string> = {
+  horses: tr("Chevaux illimités"),
+  reminders: tr("Un rappel avant chaque soin"),
+  vault: tr("Tous ses papiers rangés"),
+  sharing: tr("Partage avec ta DP ou ton coach"),
+  competitions: tr("Concours épreuve par épreuve"),
+  budget: tr("Budget complet"),
+  safety: tr("Sécurité en balade"),
+  planning: tr("Créneaux réguliers, rapport PDF"),
+  coach: tr("Ton coach IA, sans limite"),
+  ride: tr("Le bilan de tes sorties"),
+  weather: tr("Le meilleur moment pour monter"),
+  history: tr("Tout l'historique, le bilan de l'année"),
+};
+
+/** Ligne de « Ce que Premium change pour … » (paywall v2, 1.3.2). */
+export type ValueLine = { key: string; icon: string; text: string };
+
+/**
+ * Ce que Premium fera pour CE cavalier, tiré de ses vraies données (prochain
+ * soin prévu, chevaux nommés), complété par les bénéfices habituels dans
+ * l'ordre du contexte. Rien n'est inventé : sans donnée, ce sont les
+ * bénéfices génériques. `nextCare` : soin à venir (premier soin de
+ * l'onboarding, ou prochain rendez-vous du cheval dans l'app).
+ */
+export function personalValueLines({
+  placement,
+  horseNames = [],
+  nextCare = null,
+  leadBenefit = null,
+  count = 3,
+  now = new Date(),
+}: {
+  placement: PaywallPlacement;
+  horseNames?: string[];
+  nextCare?: { label: string; date: Date } | null;
+  leadBenefit?: BenefitId | null;
+  count?: number;
+  now?: Date;
+}): ValueLine[] {
+  const names = horseNames.map((n) => n.trim()).filter(Boolean);
+  const lines: ValueLine[] = [];
+  const covered = new Set<BenefitId>();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const careLine: ValueLine | null =
+    nextCare && nextCare.date.getTime() >= startOfToday.getTime()
+      ? {
+          key: "care",
+          icon: "bell-ring-outline",
+          text: tr("{label} le {date} : on te prévient avant", {
+            label: nextCare.label,
+            date: formatDayMonth(nextCare.date, now),
+          }),
+        }
+      : null;
+  const horsesLine: ValueLine | null =
+    names.length >= 2
+      ? {
+          key: "horses",
+          icon: "horse-variant",
+          text:
+            names.length === 2
+              ? tr("{a} et {b} suivis", { a: names[0], b: names[1] })
+              : tr("Tes {n} chevaux suivis", { n: names.length }),
+        }
+      : null;
+  const order = orderedBenefits(placement, DEFAULT_BENEFIT_ORDER.length, leadBenefit);
+  for (const id of order) {
+    if (id === "reminders" && careLine) {
+      lines.push(careLine);
+      covered.add("reminders");
+      continue;
+    }
+    if (id === "horses" && horsesLine) {
+      lines.push(horsesLine);
+      covered.add("horses");
+      continue;
+    }
+    lines.push({ key: id, icon: BENEFITS[id].icon, text: SHORT_BENEFITS[id] });
+  }
+  // Les lignes personnelles passent devant les bénéfices génériques, le
+  // bénéfice du contexte restant en tête.
+  const first = lines[0];
+  const personal = lines.filter((l, i) => i > 0 && (l.key === "care" || l.key === "horses"));
+  const rest = lines.filter((l, i) => i > 0 && l.key !== "care" && l.key !== "horses");
+  return [first, ...personal, ...rest].slice(0, count);
 }

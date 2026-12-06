@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { PrimaryButton } from "@/components/onboarding";
@@ -7,6 +8,8 @@ import { PaywallView } from "@/components/PaywallView";
 import { useSubscribeFlow, useSubscription, computeIsActiveOrTrialing, type BillingPeriod } from "@/subscription/store";
 import { parsePlacement } from "@/subscription/paywallLogic";
 import { useHorses } from "@/horses/store";
+import { useAgenda } from "@/agenda/store";
+import { APPT_META } from "@/agenda/meta";
 import { t } from "@/i18n";
 
 /** Paywall plein écran de l'app, ouvert par openPaywall() (cf.
@@ -38,6 +41,17 @@ export default function AppPaywall() {
 
   const horse = (params.horseId ? horses.find((h) => h.id === params.horseId) : null) ?? selectedHorse;
   const horseNames = horse?.name ? [horse.name] : [];
+  // Prochain soin prévu pour ce cheval (jamais un concours), cité dans
+  // « Ce que Premium change pour … » : sa vraie donnée, pas un exemple.
+  const { appointments } = useAgenda();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const upcoming = horse
+    ? appointments
+        .filter((a) => a.horseId === horse.id && a.type !== "concours" && a.date.getTime() >= today.getTime())
+        .sort((a, b) => a.date.getTime() - b.date.getTime())[0]
+    : undefined;
+  const nextCare = upcoming ? { label: upcoming.type === "autre" ? upcoming.title : APPT_META[upcoming.type].label, date: upcoming.date } : null;
 
   async function onSubscribe(period: BillingPeriod) {
     await subscribe(
@@ -58,10 +72,10 @@ export default function AppPaywall() {
   // ce qui est déjà offert.
   if (promotional && isActiveOrTrialing) {
     return (
-      <SafeAreaView className="flex-1 justify-center gap-5 bg-background px-6" edges={["top", "bottom"]}>
+      <SafeAreaView className="flex-1 justify-center gap-5 bg-background px-5" edges={["top", "bottom"]}>
         <View className="gap-2">
-          <Text className="text-2xl font-display tracking-tight text-text">{t("Tu as déjà Premium")}</Text>
-          <Text className="text-base text-muted">
+          <Text className="text-title2 font-display tracking-tight text-text">{t("Tu as déjà Premium")}</Text>
+          <Text className="text-body text-muted">
             {t("Ton accès Premium t'est offert par Horsetrack : toutes les fonctionnalités sont débloquées, sans aucun paiement.")}
           </Text>
         </View>
@@ -77,11 +91,28 @@ export default function AppPaywall() {
       heroPhotoUrl={horse?.photoUrl ?? null}
       onSubscribe={onSubscribe}
       onClose={() => router.back()}
-      onRestore={restore}
+      nextCare={nextCare}
+      // Abonnement retrouvé : même bienvenue qu'après un achat, au lieu de
+      // laisser le paywall affiché (un abonné en cours garde l'alerte).
+      onRestore={() =>
+        void restore(
+          isActiveOrTrialing
+            ? undefined
+            : (persisted) => {
+                if (computeIsActiveOrTrialing(persisted)) router.replace("/premium-welcome");
+              }
+        )
+      }
       onRedeemPromoCode={redeemPromoCode}
       onStoreOfferOpened={() => {
         awaitingStoreOffer.current = true;
       }}
+      // Le paywall laisse sa place à l'écran de l'offre (qui mène à la
+      // bienvenue Premium si la remise est confirmée).
+      // Jamais la promo pour un compte déjà en essai ou abonné (même si la
+      // formule en cours n'est pas encore connue) : le code d'offre Apple ne
+      // vise que les nouveaux et anciens abonnés.
+      onPromoSelected={isActiveOrTrialing ? undefined : () => router.replace({ pathname: "/promo-offer", params: { from: "paywall_banner" } })}
       submitting={submitting}
       restoring={restoring}
       currentPeriod={currentPeriod}

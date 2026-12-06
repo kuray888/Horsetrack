@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, ScrollView } from "react-native";
+import { IconChip } from "@/components/IconChip";
+import { View, TouchableOpacity, ScrollView } from "react-native";
+import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, type Href } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
-import { PrimaryButton } from "@/components/onboarding";
+import { AccentTitle, PrimaryButton } from "@/components/onboarding";
 import { FadeInView } from "@/components/FadeInView";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useSubscription } from "@/subscription/store";
@@ -93,10 +95,10 @@ export default function PremiumWelcome() {
       <ScrollView contentContainerClassName="px-5 pt-8 pb-4 gap-6" showsVerticalScrollIndicator={false}>
         <FadeInView>
           <View className="gap-2">
-            <Text className="text-3xl font-display leading-tight tracking-tight text-text" testID="premium-welcome-title">
-              {t("Bienvenue dans Premium")}
-            </Text>
-            <Text className="text-base text-muted">
+            <View testID="premium-welcome-title">
+              <AccentTitle title={t("Bienvenue dans Premium")} accent="Premium" />
+            </View>
+            <Text className="text-body text-muted">
               {trialing && end
                 ? billingPeriod === null
                   ? t("Ton essai offert est actif jusqu'au {formatFullDate}.", { formatFullDate: formatFullDate(end) })
@@ -111,15 +113,15 @@ export default function PremiumWelcome() {
             <View className="gap-3 rounded-card bg-highlight p-4">
               <View className="flex-row items-center gap-2">
                 <MaterialCommunityIcons name="bell-outline" size={20} color={colors.primary} />
-                <Text className="flex-1 text-base font-bold text-text">{t("Être prévenu à temps")}</Text>
+                <Text className="flex-1 text-body font-bold text-text">{t("Être prévenu à temps")}</Text>
               </View>
-              <Text className="text-sm text-muted">
+              <Text className="text-subhead text-muted">
                 {trialing
                   ? t("Active les notifications pour recevoir tes rappels de soins, et notre message avant la fin de l'essai. Sans elles, on te préviendra par email.")
                   : t("Active les notifications pour recevoir tes rappels de soins avant chaque rendez-vous.")}
               </Text>
-              <TouchableOpacity onPress={enableNotifications} activeOpacity={0.85} className="self-start rounded-full bg-primary px-5 py-2.5">
-                <Text className="text-sm font-bold text-on-primary">{t("Activer les notifications")}</Text>
+              <TouchableOpacity accessibilityRole="button" onPress={enableNotifications} activeOpacity={0.85} className="self-start rounded-full bg-primary px-5 py-3">
+                <Text className="text-subhead font-bold text-on-primary">{t("Activer les notifications")}</Text>
               </TouchableOpacity>
             </View>
           </FadeInView>
@@ -127,18 +129,16 @@ export default function PremiumWelcome() {
 
         <FadeInView delay={180}>
           <View className="gap-3">
-            <Text className="text-sm font-bold uppercase tracking-wide text-accent">{t("Pour bien démarrer")}</Text>
+            <Text className="text-subhead font-bold uppercase tracking-wide text-link">{t("Pour bien démarrer")}</Text>
             {actions.map((a) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={a.key}
                 onPress={() => go(a.key, a.href)}
                 activeOpacity={0.85}
-                className="flex-row items-center gap-3 rounded-card bg-surface p-4 shadow-card"
+                className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
               >
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
-                  <MaterialCommunityIcons name={a.icon} size={20} color={colors.primary} />
-                </View>
-                <Text className="flex-1 text-base font-semibold text-text">{a.title}</Text>
+                <IconChip name={a.icon} color={colors.primary} />
+                <Text className="flex-1 text-body font-semibold text-text">{a.title}</Text>
                 <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
               </TouchableOpacity>
             ))}

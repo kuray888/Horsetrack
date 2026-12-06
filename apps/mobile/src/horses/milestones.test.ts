@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { bestWeeklyStreak, computeMilestones, newlyUnlocked, nextMilestone } from "./milestones";
+import glyphMap from "@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json";
+import { bestWeeklyStreak, computeMilestones, newlyUnlocked, nextMilestone, topTierPerFamily, nextAfter, remainingFor } from "./milestones";
 
 const now = new Date(2026, 9, 27, 12);
 const done = (date: Date, minutes = 60, horseId = "h1") => ({ horseId, date, completed: true, durationMinutes: minutes });
@@ -47,11 +48,100 @@ describe("newlyUnlocked / nextMilestone", () => {
   it("repère le jalon franchi par une séance cochée", () => {
     const nine = Array.from({ length: 9 }, (_, i) => done(new Date(2026, 9, 1 + i)));
     const before = computeMilestones({ horseId: "h1", sessions: nine, now });
-    const after = computeMilestones({ horseId: "h1", sessions: [...nine, done(new Date(2026, 9, 20))], now });
+    // Même semaine que les précédentes : seule la séance compte, pas la série.
+    const after = computeMilestones({ horseId: "h1", sessions: [...nine, done(new Date(2026, 9, 10))], now });
     expect(newlyUnlocked(before, after).map((x) => x.id)).toEqual(["sessions-10", "hours-10"]);
   });
   it("propose le jalon le plus proche", () => {
     const sessions = Array.from({ length: 8 }, (_, i) => done(new Date(2026, 9, 1 + i), 30));
     expect(nextMilestone(computeMilestones({ horseId: "h1", sessions, now }))?.id).toBe("sessions-10");
+  });
+});
+
+describe("icônes des badges", () => {
+  it("chaque badge a une icône du jeu de l'app (jamais un emoji à l'écran)", () => {
+    const all = computeMilestones({ horseId: "h", sessions: [] });
+    for (const m of all) expect((glyphMap as Record<string, number>)[m.icon], m.id).toBeDefined();
+  });
+});
+
+describe("nouveaux badges et badges secrets", () => {
+  const now2 = new Date(2026, 11, 28, 12);
+  const base = { horseId: "h1", completed: true, durationMinutes: 60 };
+
+  it("100 km au GPS, 10 jours de repos, 30 photos", () => {
+    const rides = Array.from({ length: 5 }, (_, i) => ({ ...base, date: new Date(2026, 10, 1 + i), activityType: "balade" as const, ride: { distanceMeters: 20_500, gps: true } }));
+    const rests = Array.from({ length: 10 }, (_, i) => ({ ...base, date: new Date(2026, 9, 1 + i), activityType: "repos" as const }));
+    const journal = Array.from({ length: 30 }, (_, i) => ({ horseId: "h1", date: new Date(2026, 8, 1 + i), photoUri: `file:///${i}.jpg` }));
+    const ms = Object.fromEntries(computeMilestones({ horseId: "h1", sessions: [...rides, ...rests], journal, now: now2 }).map((x) => [x.id, x]));
+    expect(ms["km-100"].unlocked).toBe(true);
+    expect(ms["rest-10"].unlocked).toBe(true);
+    expect(ms["photos-30"].unlocked).toBe(true);
+    expect(ms["sessions-1"].art).toBe("sessions");
+  });
+
+  it("les secrets se découvrent sur des faits réels et ne sont jamais proposés comme prochain badge", () => {
+    const sessions = [
+      { ...base, date: new Date(2026, 11, 24, 10), activityType: "dressage" as const, time: "06:30" },
+    ];
+    const journal = [{ horseId: "h1", date: new Date(2026, 10, 3), weather: { code: 63 } }];
+    const ms = computeMilestones({ horseId: "h1", sessions, journal, now: now2 });
+    const byId = Object.fromEntries(ms.map((x) => [x.id, x]));
+    expect(byId["secret-christmas"].unlocked).toBe(true);
+    expect(byId["secret-rain"].unlocked).toBe(true);
+    expect(byId["secret-dawn"].unlocked).toBe(true);
+    const none = computeMilestones({ horseId: "h1", sessions: [{ ...base, date: new Date(2026, 5, 2), activityType: "repos" as const, time: "05:00" }], now: now2 });
+    expect(none.filter((x) => x.secret && x.unlocked)).toEqual([]);
+    expect(nextMilestone(none)?.secret).toBe(false);
+  });
+});
+
+describe("topTierPerFamily", () => {
+  it("garde le plus haut palier de chaque famille", () => {
+    const sessions = Array.from({ length: 12 }, (_, i) => done(weeksAgo(i), 60));
+    const shown = topTierPerFamily(computeMilestones({ horseId: "h1", sessions, now }).filter((m) => m.unlocked)).map((m) => m.id);
+    expect(shown).toContain("sessions-10");
+    expect(shown).not.toContain("sessions-1");
+    expect(shown).toContain("streak-12");
+    expect(shown).not.toContain("streak-4");
+  });
+});
+
+describe("objectif suivant (goal gradient)", () => {
+  const day = (d: number) => new Date(2026, 10, d, 10);
+  const done = (n: number) => Array.from({ length: n }, (_, i) => ({ horseId: "h", date: day(1 + (i % 28)), completed: true, activityType: "dressage" as const, durationMinutes: 30 }));
+
+  it("après « 10 séances », enchaîne sur « 25 séances », déjà commencé à 10/25", () => {
+    const ms = computeMilestones({ horseId: "h", sessions: done(10), now: new Date(2026, 10, 30) });
+    const next = nextAfter(ms, { id: "sessions-10", secret: false });
+    expect(next?.id).toBe("sessions-25");
+    expect(next?.current).toBe(10);
+    expect(remainingFor(next!)).toBe(15);
+  });
+
+  it("premiers paliers faciles : un premier soin et un premier souvenir sont des badges", () => {
+    const ms = computeMilestones({
+      horseId: "h",
+      sessions: [],
+      appointments: [{ horseId: "h", date: day(3), type: "marechal" }],
+      journal: [{ horseId: "h", date: day(4) }],
+      now: new Date(2026, 10, 30),
+    });
+    expect(ms.find((m) => m.id === "care-1")?.unlocked).toBe(true);
+    expect(ms.find((m) => m.id === "journal-1")?.unlocked).toBe(true);
+  });
+});
+
+
+describe("badges de la rosette (1.4.0)", () => {
+  it("bronze, argent, or selon la meilleure saison, jamais perdus", async () => {
+    const { computeMilestones } = await import("./milestones");
+    // 8 semaines actives à l'été 2026, rien depuis.
+    const sessions = Array.from({ length: 8 }, (_, i) => ({ horseId: "h", date: new Date(2026, 6, 6 + i * 7), completed: true, durationMinutes: 30 }));
+    const ms = computeMilestones({ horseId: "h", sessions, now: new Date(2026, 11, 4) });
+    const byId = Object.fromEntries(ms.map((m) => [m.id, m]));
+    expect(byId["rosette-4"].unlocked).toBe(true);
+    expect(byId["rosette-8"].unlocked).toBe(true);
+    expect(byId["rosette-12"]).toMatchObject({ unlocked: false, current: 8, target: 12 });
   });
 });

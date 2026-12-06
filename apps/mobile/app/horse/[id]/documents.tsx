@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Alert, Text, TouchableOpacity, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
+import { useLocalSearchParams } from "expo-router";
+import { LIST_PAGE_SIZE, ShowMoreButton } from "@/components/ShowMoreButton";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
@@ -12,6 +14,8 @@ import { DocumentForm } from "@/agenda/components/DocumentForm";
 import { DocumentCard } from "@/agenda/components/DocumentCard";
 import { useDocumentForm } from "@/agenda/hooks/useDocumentForm";
 import { t } from "@/i18n";
+import { SubScreenHeader } from "@/components/SubScreenHeader";
+import { hapticTap } from "@/lib/haptics";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -38,6 +42,7 @@ export default function HorseDocumentsScreen() {
 
   const horse = horses.find((h) => h.id === id);
   const [expandedDocId, setExpandedDocId] = useState<string | null>(null);
+  const [shownDocs, setShownDocs] = useState(LIST_PAGE_SIZE);
 
   const {
     showDocForm,
@@ -64,7 +69,7 @@ export default function HorseDocumentsScreen() {
         <FadeInView>
           <View className={`${CARD} items-center gap-2`}>
             <MaterialCommunityIcons name="horse-variant" size={28} color={colors.textMuted} />
-            <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+            <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
           </View>
         </FadeInView>
       </Screen>
@@ -92,20 +97,7 @@ export default function HorseDocumentsScreen() {
     <>
       <Screen>
         <FadeInView>
-          <View className="flex-row items-center justify-between">
-            <View className="flex-1 gap-0.5 pr-3">
-              <Text className="text-2xl font-display tracking-tight text-text">{t("Documents")}</Text>
-              <Text className="text-sm text-muted">{t("Coffre-fort numérique de ")}{horse.name}</Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              hitSlop={12}
-              accessibilityLabel={t("Fermer")}
-              accessibilityRole="button"
-            >
-              <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
-            </TouchableOpacity>
-          </View>
+          <SubScreenHeader title={t("Documents")} subtitle={horse.name} />
         </FadeInView>
 
         <FadeInView delay={40}>
@@ -125,30 +117,40 @@ export default function HorseDocumentsScreen() {
           <FadeInView delay={80}>
             <View className={`${CARD} items-center gap-2`}>
               <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                <MaterialCommunityIcons name="folder-outline" size={22} color={colors.textMuted} />
+                <MaterialCommunityIcons name="folder-outline" size={24} color={colors.textMuted} />
               </View>
-              <Text className="text-center text-sm text-muted">
+              <Text className="text-center text-subhead text-muted">
                 {t("Aucun document pour l'instant. Carnet de vaccination, licence, factures : rangés ici, ils restent consultables même sans réseau.")}
               </Text>
               {!showDocForm ? (
-                <TouchableOpacity onPress={() => setShowDocForm(true)} activeOpacity={0.7}>
-                  <Text className="text-sm font-semibold text-accent">{t("Ajouter un document")}</Text>
+                <TouchableOpacity accessibilityRole="button" onPress={() => { hapticTap(); setShowDocForm(true); }} activeOpacity={0.7}>
+                  <Text className="text-subhead font-semibold text-link">{t("Ajouter un document")}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
           </FadeInView>
         ) : (
-          sortedDocs.map((doc, i) => (
-            <FadeInView key={doc.id} delay={80 + i * 60}>
-              <DocumentCard
-                doc={doc}
-                expanded={expandedDocId === doc.id}
-                onToggleExpand={() => setExpandedDocId(expandedDocId === doc.id ? null : doc.id)}
-                onDelete={() => confirmDeleteDocument(doc)}
-                onEdit={() => startEditDoc(doc)}
+          <>
+            {/* Par pages : des années de papiers ralentiraient l'écran. */}
+            {sortedDocs.slice(0, shownDocs).map((doc, i) => (
+              <FadeInView key={doc.id} delay={80 + i * 60}>
+                <DocumentCard
+                  doc={doc}
+                  expanded={expandedDocId === doc.id}
+                  onToggleExpand={() => setExpandedDocId(expandedDocId === doc.id ? null : doc.id)}
+                  onDelete={() => confirmDeleteDocument(doc)}
+                  onEdit={() => startEditDoc(doc)}
+                />
+              </FadeInView>
+            ))}
+            {sortedDocs.length > shownDocs ? (
+              <ShowMoreButton
+                hidden={sortedDocs.length - shownDocs}
+                label={t("Afficher la suite")}
+                onPress={() => setShownDocs((n) => n + LIST_PAGE_SIZE)}
               />
-            </FadeInView>
-          ))
+            ) : null}
+          </>
         )}
       </Screen>
       <PickerOverlaySlot />

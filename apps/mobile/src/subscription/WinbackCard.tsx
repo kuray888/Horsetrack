@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { Alert, Linking, Platform, Text, TouchableOpacity, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Alert, Linking, Platform, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { supabase } from "@/lib/supabase";
 import { readJson, writeJson } from "@/lib/localStore";
@@ -11,6 +12,7 @@ import { useSubscription } from "@/subscription/store";
 import { formatFullDate } from "@/subscription/paywallLogic";
 import { noteWinbackOfferShown } from "@/subscription/promoContext";
 import { t } from "@/i18n";
+import { useEngagementSlot } from "@/today/EngagementSlot";
 
 type WinbackOffer = { code: string; headline: string | null; description: string | null; expiresAt: string | null };
 
@@ -53,15 +55,24 @@ export function WinbackCard() {
       if (cancelled) return;
       animateNextLayout();
       setOffer(next);
-      track("winback_offer_viewed", { code: next.code });
-      noteWinbackOfferShown(next.code);
     })().catch(() => {});
     return () => {
       cancelled = true;
     };
   }, [loading, isActiveOrTrialing]);
 
-  if (!offer || isActiveOrTrialing) return null;
+  // Une seule carte d'engagement à la fois sur l'Accueil (cf.
+  // engagementSlotLogic.ts) : l'offre n'est comptée vue que si elle s'affiche.
+  const shown = useEngagementSlot("winback", !!offer && !isActiveOrTrialing);
+  const viewedCode = useRef<string | null>(null);
+  useEffect(() => {
+    if (!shown || !offer || viewedCode.current === offer.code) return;
+    viewedCode.current = offer.code;
+    track("winback_offer_viewed", { code: offer.code });
+    noteWinbackOfferShown(offer.code);
+  }, [shown, offer]);
+
+  if (!shown || !offer) return null;
 
   async function claim() {
     if (!offer || busy) return;
@@ -92,13 +103,13 @@ export function WinbackCard() {
     <View className="gap-3 rounded-card bg-primary p-5">
       <View className="flex-row items-start gap-3">
         <View className="flex-1 gap-1">
-          <Text className="text-xs font-bold uppercase tracking-wide text-on-primary/80">{t("Offre de retour")}</Text>
+          <Text className="text-footnote font-bold uppercase tracking-wide text-on-primary/80">{t("Offre de retour")}</Text>
           <Text className="text-xl font-display text-on-primary">
             {offer.headline ? t("{headline} pour revenir sur Premium", { headline: offer.headline }) : t("Une offre pour revenir sur Premium")}
           </Text>
-          {offer.description ? <Text className="text-sm text-on-primary/85">{offer.description}</Text> : null}
+          {offer.description ? <Text className="text-subhead text-on-primary/85">{offer.description}</Text> : null}
           {expires ? (
-            <Text className="text-xs text-on-primary/70">{t("Jusqu'au ")}{formatFullDate(expires)}</Text>
+            <Text className="text-footnote text-on-primary/70">{t("Jusqu'au ")}{formatFullDate(expires)}</Text>
           ) : null}
         </View>
         <TouchableOpacity onPress={dismiss} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("Masquer l'offre")}>
@@ -110,12 +121,14 @@ export function WinbackCard() {
         disabled={busy}
         activeOpacity={0.85}
         accessibilityRole="button"
-        className="items-center rounded-full bg-surface p-3.5"
+        className="items-center rounded-full bg-surface p-4"
       >
-        <Text className="text-base font-bold text-primary">{busy ? t("Vérification…") : t("En profiter")}</Text>
+        <Text className="text-body font-bold text-primary">{busy ? t("Vérification…") : t("En profiter")}</Text>
       </TouchableOpacity>
-      <Text className="text-center text-xs text-on-primary/70">
-        {t("Le prix et la durée s'affichent sur ")}{Platform.OS === "android" ? t("Google Play") : t("l'App Store")} {t(" avant toute confirmation.")}
+      <Text className="text-center text-footnote text-on-primary/70">
+        {Platform.OS === "android"
+          ? t("Le prix et la durée s'affichent sur Google Play avant toute confirmation.")
+          : t("Le prix et la durée s'affichent sur l'App Store avant toute confirmation.")}
       </Text>
     </View>
   );

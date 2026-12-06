@@ -1,4 +1,7 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { useState } from "react";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
+import { hapticTap } from "@/lib/haptics";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { FadeInView } from "@/components/FadeInView";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -33,9 +36,9 @@ export function SyncStatusBanners({
           elle, reste tant que le problème dure. */}
       {saveFailed ? (
         <FadeInView delay={50}>
-          <View className="flex-row items-center gap-2.5 rounded-card bg-danger/15 p-3.5">
-            <MaterialCommunityIcons name="content-save-off-outline" size={18} color={colors.danger} />
-            <Text className="flex-1 text-sm text-text">
+          <View className="flex-row items-center gap-3 rounded-card bg-danger/15 p-4">
+            <MaterialCommunityIcons name="content-save-off-outline" size={20} color={colors.danger} />
+            <Text className="flex-1 text-subhead text-text">
               {t("Tes dernières modifications n'ont pas pu être enregistrées sur cet appareil. Vérifie l'espace de stockage disponible.")}
             </Text>
           </View>
@@ -50,16 +53,14 @@ export function SyncStatusBanners({
           plan) ; le bouton permet juste de ne pas attendre. */}
       {pendingSync > 0 ? (
         <FadeInView delay={55}>
-          <View className="flex-row items-center gap-2.5 rounded-card bg-warning/15 p-3.5">
-            <MaterialCommunityIcons name="cloud-sync-outline" size={18} color={colors.warning} />
-            <Text className="flex-1 text-sm text-text">
+          <View className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4">
+            <MaterialCommunityIcons name="cloud-sync-outline" size={20} color={colors.warning} />
+            <Text className="flex-1 text-subhead text-text">
               {pendingSync === 1
                 ? t("1 modification enregistrée sur cet appareil attend la sauvegarde en ligne.")
                 : t("{pendingSync} modifications enregistrées sur cet appareil attendent la sauvegarde en ligne.", { pendingSync: pendingSync })}
             </Text>
-            <TouchableOpacity accessibilityRole="button" onPress={() => retryPendingWrites().catch(() => {})} hitSlop={8}>
-              <Text className="text-sm font-bold text-warning">{t("Réessayer")}</Text>
-            </TouchableOpacity>
+            <RetryButton tone="warning" onRetry={() => retryPendingWrites()} />
           </View>
         </FadeInView>
       ) : null}
@@ -70,16 +71,14 @@ export function SyncStatusBanners({
           relecture ; le bouton relance la relecture sans attendre. */}
       {rejectedSync > 0 ? (
         <FadeInView delay={56}>
-          <View className="flex-row items-center gap-2.5 rounded-card bg-danger/15 p-3.5">
-            <MaterialCommunityIcons name="cloud-alert-outline" size={18} color={colors.danger} />
-            <Text className="flex-1 text-sm text-text">
+          <View className="flex-row items-center gap-3 rounded-card bg-danger/15 p-4">
+            <MaterialCommunityIcons name="cloud-alert-outline" size={20} color={colors.danger} />
+            <Text className="flex-1 text-subhead text-text">
               {rejectedSync === 1
                 ? t("1 modification a été refusée par le serveur : elle n'est pas sauvegardée en ligne. Si ça persiste, contacte le support.")
                 : t("{rejectedSync} modifications ont été refusées par le serveur : elles ne sont pas sauvegardées en ligne. Si ça persiste, contacte le support.", { rejectedSync: rejectedSync })}
             </Text>
-            <TouchableOpacity accessibilityRole="button" onPress={onRetryRejected} hitSlop={8}>
-              <Text className="text-sm font-bold text-danger">{t("Réessayer")}</Text>
-            </TouchableOpacity>
+            <RetryButton tone="danger" onRetry={async () => onRetryRejected()} />
           </View>
         </FadeInView>
       ) : null}
@@ -90,19 +89,53 @@ export function SyncStatusBanners({
           lib/writeConflicts.ts). */}
       {conflictSync > 0 ? (
         <FadeInView delay={60}>
-          <View className="flex-row items-center gap-3 rounded-card bg-surface p-4">
-            <MaterialCommunityIcons name="sync-alert" size={18} color={colors.primary} />
-            <Text className="flex-1 text-sm text-text">
+          <View className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4">
+            <MaterialCommunityIcons name="sync-alert" size={20} color={colors.primary} />
+            <Text className="flex-1 text-subhead text-text">
               {conflictSync === 1
                 ? t("1 modification faite hors ligne a été remplacée par une version plus récente, faite sur un autre appareil.")
                 : t("{conflictSync} modifications faites hors ligne ont été remplacées par des versions plus récentes, faites sur un autre appareil.", { conflictSync: conflictSync })}
             </Text>
             <TouchableOpacity accessibilityRole="button" onPress={clearWriteConflicts} hitSlop={8}>
-              <Text className="text-sm font-bold text-primary">{t("OK")}</Text>
+              <Text className="text-subhead font-bold text-primary">{t("OK")}</Text>
             </TouchableOpacity>
           </View>
         </FadeInView>
       ) : null}
     </>
+  );
+}
+
+/**
+ * « Réessayer » qui répond : vibration, puis « Un instant… » et bouton
+ * désactivé le temps de la tentative (au moins un court instant, pour que le
+ * retour se voie même quand la tentative est immédiate).
+ */
+function RetryButton({ tone, onRetry }: { tone: "warning" | "danger"; onRetry: () => Promise<unknown> | void }) {
+  const [busy, setBusy] = useState(false);
+  async function run() {
+    if (busy) return;
+    hapticTap();
+    setBusy(true);
+    const minDelay = new Promise((r) => setTimeout(r, 600));
+    try {
+      await Promise.all([Promise.resolve(onRetry()).catch(() => {}), minDelay]);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityState={{ disabled: busy }}
+      disabled={busy}
+      onPress={() => void run()}
+      hitSlop={12}
+      className="min-h-[44px] justify-center"
+    >
+      <Text className={`text-subhead font-bold ${tone === "warning" ? "text-warning" : "text-danger"}`}>
+        {busy ? t("Un instant…") : t("Réessayer")}
+      </Text>
+    </TouchableOpacity>
   );
 }

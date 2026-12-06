@@ -9,11 +9,20 @@ tags:
 - tapOn:
     text: "Accueil|Today|Home"
 - waitForAnimationToEnd
-# Séance en direct (traceur)
-- tapOn: ".*Démarrer une séance en direct.*"
+# Cheval principal (le coach a pu en sélectionner un autre juste avant).
+- tapOn:
+    point: "12%,23%"
+- waitForAnimationToEnd
+# Séance en direct (traceur) : par son lien interne (avec une séance prévue
+# aujourd'hui, l'Accueil n'affiche plus la ligne « Démarrer en direct »).
+- openLink: horsetrack://ride
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: ride-setup
-- tapOn: ".*Démarrer.*"
+- tapOn:
+    point: "50%,94%"
 - tapOn:
     text: "Autoriser lorsque.*|Allow While Using"
     optional: true

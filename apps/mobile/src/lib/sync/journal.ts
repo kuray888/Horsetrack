@@ -1,3 +1,5 @@
+import { moodFromServer } from "./serverValues";
+import { journalVideoAction } from "@/agenda/journalMedia";
 import { File } from "expo-file-system";
 import { supabase } from "@/lib/supabase";
 import { parseServerDate } from "@/lib/serverDate";
@@ -13,7 +15,7 @@ function moodToDb(mood: JournalEntry["mood"]): string {
   return mood.toUpperCase();
 }
 function moodFromDb(mood: string): JournalEntry["mood"] {
-  return mood.toLowerCase() as JournalEntry["mood"];
+  return moodFromServer(mood);
 }
 /** "Photo du jour" optionnelle d'une entrée de journal — même bucket que la
  * photo de profil du cheval ("horse-photos", cf. uploadHorsePhoto), dans un
@@ -71,11 +73,13 @@ export async function pushJournalEntryImpl(
     if (uploaded) photoPath = uploaded;
   }
   let videoPath = entry.videoPath ?? null;
-  if (entry.videoUri?.startsWith("file://")) {
+  const videoAction = journalVideoAction(entry);
+  if (videoAction === "upload" && entry.videoUri) {
     const uploaded = await uploadJournalVideo(entry.horseId, entry.id, entry.videoUri);
     if (uploaded) videoPath = uploaded;
-  } else if (!entry.videoUri && videoPath) {
-    // Vidéo retirée du souvenir : supprimée du serveur aussi.
+  } else if (videoAction === "delete" && videoPath) {
+    // Vidéo retirée du souvenir par l'utilisateur : supprimée du serveur
+    // aussi. Un videoUri vide seul (lien signé raté) ne suffit plus.
     await supabase.storage.from("horse-photos").remove([videoPath]).catch(() => {});
     videoPath = null;
   }

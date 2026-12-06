@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Animated, AppState, Easing, Text, TouchableOpacity, View } from "react-native";
+import { AccessibilityInfo, Animated, AppState, Easing, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -39,9 +40,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const keyRef = useRef(0);
 
   // App en arrière-plan : les suppressions en attente partent maintenant.
+  // Pas sur « inactive » (Centre de contrôle, notifications, Face ID) : le
+  // toast et son « Annuler » sont encore à l'écran au retour.
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
-      if (state !== "active") queue.flush();
+      if (state === "background") queue.flush();
     });
     return () => {
       sub.remove();
@@ -125,7 +128,7 @@ function ToastView({ entry, onHide, onUndo }: { entry: ToastEntry; onHide: (key:
           color={colors.surface}
           accessibilityElementsHidden
         />
-        <Text className="flex-1 text-[15px] text-surface" numberOfLines={2}>
+        <Text className="flex-1 text-subhead text-surface" numberOfLines={2}>
           {entry.message}
         </Text>
         {withUndo ? (
@@ -136,7 +139,7 @@ function ToastView({ entry, onHide, onUndo }: { entry: ToastEntry; onHide: (key:
             accessibilityLabel={tc("undo", "Annuler")}
             className="min-h-[44px] justify-center px-2"
           >
-            <Text className="text-[15px] font-bold text-surface underline">{tc("undo", "Annuler")}</Text>
+            <Text className="text-subhead font-bold text-surface underline">{tc("undo", "Annuler")}</Text>
           </TouchableOpacity>
         ) : null}
       </Animated.View>

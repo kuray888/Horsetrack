@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity } from "react-native";
+import { Text } from "@/components/AppText";
 import * as SecureStore from "expo-secure-store";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -12,6 +13,7 @@ import { useSubscription } from "./store";
 import { openPaywall } from "./paywall";
 import { shouldShowRemindersUpsell } from "./paywallLogic";
 import { t } from "@/i18n";
+import { useEngagementSlot } from "@/today/EngagementSlot";
 
 const DISMISSED_KEY = "reminders_upsell_dismissed_at_v1";
 
@@ -44,14 +46,17 @@ export function RemindersUpsellCard() {
     dismissedAt !== undefined &&
     shouldShowRemindersUpsell({ premium: isActiveOrTrialing, healthAppointments: healthCount, dismissedAt });
 
+  // Une seule carte d'engagement à la fois sur l'Accueil (cf. engagementSlotLogic.ts).
+  const shown = useEngagementSlot("reminders_upsell", visible);
+
   useEffect(() => {
-    if (visible && !viewed.current) {
+    if (shown && !viewed.current) {
       viewed.current = true;
       track("upsell_card_viewed", { card: "reminders", health_appointments: healthCount });
     }
-  }, [visible, healthCount]);
+  }, [shown, healthCount]);
 
-  if (!visible) return null;
+  if (!shown) return null;
 
   function dismiss() {
     const now = new Date();
@@ -67,21 +72,21 @@ export function RemindersUpsellCard() {
     <FadeInView delay={59}>
     <View className="gap-3 rounded-card bg-highlight p-4">
       <View className="flex-row items-start gap-3">
-        <MaterialCommunityIcons name="bell-ring-outline" size={22} color={colors.primary} />
+        <MaterialCommunityIcons name="bell-ring-outline" size={24} color={colors.primary} />
         <View className="flex-1 gap-1">
-          <Text className="text-base font-bold text-text">{t("Veux-tu qu'on te prévienne avant le prochain soin de ")}{name} ?</Text>
-          <Text className="text-sm text-muted">{t("Avec Premium, une notification avant chaque véto, maréchal ou vaccin.")}</Text>
+          <Text className="text-body font-bold text-text">{t("Veux-tu qu'on te prévienne avant le prochain soin de ")}{name} ?</Text>
+          <Text className="text-subhead text-muted">{t("Avec Premium, une notification avant chaque véto, maréchal ou vaccin.")}</Text>
         </View>
         <TouchableOpacity onPress={dismiss} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-          <MaterialCommunityIcons name="close" size={18} color={colors.textMuted} accessibilityElementsHidden />
+          <MaterialCommunityIcons name="close" size={20} color={colors.textMuted} accessibilityElementsHidden />
         </TouchableOpacity>
       </View>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         onPress={() => openPaywall("reminders", { feature: "home_upsell_card" })}
         activeOpacity={0.85}
-        className="self-start rounded-full bg-primary px-5 py-2.5"
+        className="self-start rounded-full bg-primary px-5 py-3"
       >
-        <Text className="text-sm font-bold text-on-primary">{t("Découvrir les rappels")}</Text>
+        <Text className="text-subhead font-bold text-on-primary">{t("Découvrir les rappels")}</Text>
       </TouchableOpacity>
     </View>
     </FadeInView>

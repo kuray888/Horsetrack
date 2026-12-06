@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { enterApp } from "@/lib/enterApp";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { useHorses } from "@/horses/store";
@@ -10,7 +12,9 @@ import { useWeight } from "@/horses/weightStore";
 import { pullAndMergeHorseData } from "@/lib/cloudRefresh";
 import { markOnboardingCompleted } from "@/onboarding/completion";
 import { acceptInvite, pullPendingInvites, pullSharedHorses, ROLE_LABEL_SHORT, type PendingInvite } from "@/lib/sharing";
+import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
+import { hapticTap } from "@/lib/haptics";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -48,7 +52,7 @@ export default function PendingInvitesOnboarding() {
   function continueToOwnProfile() {
     // Les invitations non traitées restent PENDING côté serveur — resurgiront
     // après le paywall (cf. paywall.tsx), aucune perte.
-    router.replace("/(onboarding)/rider-level");
+    router.replace("/(onboarding)/discipline");
   }
 
   useEffect(() => {
@@ -63,7 +67,7 @@ export default function PendingInvitesOnboarding() {
       // dans ce parcours, ajustable plus tard depuis Profil (cf. audit du
       // 2026-09-09).
       setRiderProfile(riderProfile);
-      markOnboardingCompleted().finally(() => router.replace("/(tabs)/today"));
+      markOnboardingCompleted().finally(() => enterApp());
     } else {
       continueToOwnProfile();
     }
@@ -75,6 +79,7 @@ export default function PendingInvitesOnboarding() {
       const ok = await acceptInvite(invite.id);
       if (ok) {
         acceptedAny.current = true;
+        track("invite_accepted", { source: "onboarding", role: invite.role, owned_count: 0 });
         const shared = (await pullSharedHorses().catch(() => null)) ?? [];
         const ownedOnly = horses.filter((h) => !h.sharedRole);
         hydrateFromCloud([...ownedOnly, ...shared]);
@@ -104,33 +109,33 @@ export default function PendingInvitesOnboarding() {
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <View className="flex-1 gap-5 px-5 pt-8">
         <View className="gap-2">
-          <Text className="text-2xl font-display tracking-tight text-text">
+          <Text className="text-title2 font-display tracking-tight text-text">
             {invites.length > 1 ? t("Invitations en attente") : t("Invitation en attente")}
           </Text>
-          <Text className="text-base text-muted">
+          <Text className="text-body text-muted">
             {t("Quelqu'un t'a invité·e à suivre son cheval sur Horsetrack.")}
           </Text>
         </View>
 
         {invites.map((invite) => (
           <View key={invite.id} className={`${CARD} gap-3`}>
-            <Text className="text-base text-text">
+            <Text className="text-body text-text">
               {t("Tu es invité·e à accéder à la fiche de ")}<Text className="font-bold">{invite.horseName}</Text> {t(" (planning, santé, journal, budget) en tant que ")}<Text className="font-bold">{ROLE_LABEL_SHORT[invite.role]}</Text>.
             </Text>
             <View className="flex-row gap-2">
-              <TouchableOpacity
-                onPress={() => handleLater(invite.id)}
+              <TouchableOpacity accessibilityRole="button"
+                onPress={() => { hapticTap(); handleLater(invite.id); }}
                 className="flex-1 items-center rounded-card border border-border p-3"
               >
-                <Text className="text-sm font-semibold text-muted">{t("Plus tard")}</Text>
+                <Text className="text-subhead font-semibold text-muted">{t("Plus tard")}</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => handleAccept(invite)}
+              <TouchableOpacity accessibilityRole="button"
+                onPress={() => { hapticTap(); handleAccept(invite); }}
                 disabled={acceptingId === invite.id}
                 activeOpacity={0.85}
                 className="flex-1 items-center rounded-card bg-primary p-3"
               >
-                <Text className="text-sm font-bold text-on-primary">
+                <Text className="text-subhead font-bold text-on-primary">
                   {acceptingId === invite.id ? "…" : t("Accepter")}
                 </Text>
               </TouchableOpacity>
@@ -138,8 +143,8 @@ export default function PendingInvitesOnboarding() {
           </View>
         ))}
 
-        <TouchableOpacity onPress={continueToOwnProfile} hitSlop={8}>
-          <Text className="text-center text-sm font-semibold text-accent">
+        <TouchableOpacity accessibilityRole="button" onPress={continueToOwnProfile} hitSlop={8}>
+          <Text className="text-center text-subhead font-semibold text-link">
             {t("Configurer mon propre profil à la place")}
           </Text>
         </TouchableOpacity>

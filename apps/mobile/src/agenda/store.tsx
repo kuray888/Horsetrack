@@ -33,6 +33,7 @@ import {
   DEFAULT_CHECKLIST_LABELS,
   applyChecklistTemplate,
   buildChecklist,
+  moveChecklistItemTo,
   normalizeChecklistLabels,
 } from "@/agenda/checklistTemplate";
 import { resolveLocalFileUri } from "@/lib/imagePicker";
@@ -45,7 +46,7 @@ import { isHorseOnServer, noteRemoteSnapshot, syncGuard } from "@/lib/remoteInde
 import { pendingIdsFor } from "@/lib/syncQueue";
 import { cancelRemindersOf, rescheduleReminders } from "@/agenda/remoteMergeEffects";
 import { cleanCompetitionEntry } from "@/agenda/competitionEntry";
-import { hasUnsentJournalMedia, mergeJournalVideo } from "@/agenda/journalMedia";
+import { hasUnsentJournalMedia, mergeJournalVideo, videoRemovedAfterEdit } from "@/agenda/journalMedia";
 import { mergeActivityType } from "@/agenda/activityKinds";
 import { columnCaughtUp, columnState } from "@/lib/schemaGaps";
 import { t } from "@/i18n";
@@ -61,6 +62,7 @@ import type { ActivityType } from "@/agenda/activityKinds";
 export type AppointmentType =
   | "veto"
   | "osteo"
+  | "masseur"
   | "marechal"
   | "dentiste"
   | "vaccination"
@@ -112,15 +114,18 @@ export const ACTIVITY_META: Record<
   { label: string; icon: keyof typeof MaterialCommunityIcons.glyphMap; tint: string; chip: string; tag: string }
 > = {
   dressage: { label: t("Dressage"), icon: "horse-variant", tint: colors.primary, chip: "bg-primary/15", tag: "text-primary" },
-  cso: { label: "CSO", icon: "flag-checkered", tint: colors.accent, chip: "bg-accent/15", tag: "text-accent" },
+  plat: { label: t("Plat"), icon: "horse-variant-fast", tint: colors.primary, chip: "bg-primary/15", tag: "text-primary" },
+  cso: { label: "CSO", icon: "flag-checkered", tint: colors.accent, chip: "bg-accent/15", tag: "text-link" },
+  barres_au_sol: { label: t("Barres au sol / cavaletti"), icon: "reorder-horizontal", tint: colors.accent, chip: "bg-accent/15", tag: "text-link" },
   balade: { label: t("Balade"), icon: "walk", tint: colors.success, chip: "bg-success/15", tag: "text-success" },
   longe: { label: t("Longe"), icon: "sync", tint: colors.warning, chip: "bg-warning/15", tag: "text-warning" },
   repos: { label: t("Repos"), icon: "sleep", tint: colors.textMuted, chip: "bg-border", tag: "text-muted" },
   travail_a_pied: { label: t("Travail à pied"), icon: "foot-print", tint: colors.warning, chip: "bg-warning/15", tag: "text-warning" },
-  liberte: { label: t("Liberté"), icon: "horse", tint: colors.warning, chip: "bg-warning/15", tag: "text-warning" },
-  cross: { label: t("Cross / complet"), icon: "pine-tree", tint: colors.accent, chip: "bg-accent/15", tag: "text-accent" },
+  liberte: { label: t("Paddock / liberté"), icon: "horse", tint: colors.warning, chip: "bg-warning/15", tag: "text-warning" },
+  cross: { label: t("Cross / complet"), icon: "pine-tree", tint: colors.accent, chip: "bg-accent/15", tag: "text-link" },
   endurance: { label: t("Endurance"), icon: "map-marker-distance", tint: colors.success, chip: "bg-success/15", tag: "text-success" },
   trec: { label: "TREC", icon: "compass-outline", tint: colors.success, chip: "bg-success/15", tag: "text-success" },
+  concours: { label: t("Concours"), icon: "trophy-outline", tint: colors.accent, chip: "bg-accent/15", tag: "text-link" },
   pansage: { label: t("Pansage / soins"), icon: "brush", tint: colors.textMuted, chip: "bg-border", tag: "text-muted" },
 };
 
@@ -264,6 +269,9 @@ export type JournalEntry = {
    * serveur. Chemin Storage : "{horseId}/journal/{id}.mp4". */
   videoUri?: string | null;
   videoPath?: string | null;
+  /** Vidéo retirée par l'utilisateur, pas encore supprimée du serveur (cf.
+   * agenda/journalMedia.ts journalVideoAction). Propre à l'appareil. */
+  videoRemoved?: boolean;
   /** Auteur (cf. lib/permissions.ts Author) : undefined tant que la ligne
    * créée sur cet appareil n'a pas été relue du serveur. */
   createdByUserId?: string | null;
@@ -373,6 +381,8 @@ type AgendaContextValue = {
   toggleChecklistItem: (apptId: string, itemId: string) => void;
   addChecklistItem: (apptId: string, label: string) => void;
   removeChecklistItem: (apptId: string, itemId: string) => void;
+  /** Range un élément de la checklist d'un concours (glisser-déposer). */
+  moveChecklistItem: (apptId: string, from: number, to: number) => void;
   addCompetitionEntry: (apptId: string, entry: Omit<CompetitionEntry, "id" | "result">) => void;
   /** Modifie une épreuve existante : heure ajoutée après coup, nom, discipline
    * ou résultat. Ignoré si le nom deviendrait vide (cf. cleanCompetitionEntry). */
@@ -410,6 +420,9 @@ type AgendaContextValue = {
   updateExpense: (expenseId: string, patch: Partial<Omit<Expense, "id" | "horseId" | "isPaid" | "documentId">>) => void;
   deleteExpense: (expenseId: string) => void;
   removeExpenseUndoable: (expenseId: string) => { commit: () => void; undo: () => void } | null;
+  /** Comme deleteAppointment, en deux temps (« Annuler ») : les rappels ne
+   * sont annulés qu'au commit, l'undo n'a donc rien à reprogrammer. */
+  removeAppointmentUndoable: (appointmentId: string) => { commit: () => void; undo: () => void } | null;
   toggleExpensePaid: (expenseId: string) => void;
   linkExpenseDocument: (expenseId: string, documentId: string | null) => void;
   hydrateExpensesFromCloud: (expenses: Expense[]) => void;
@@ -827,6 +840,15 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const moveChecklistItem = useCallback((apptId: string, from: number, to: number) => {
+    setAppointments((list) => {
+      const next = list.map((a) => (a.id === apptId ? { ...a, checklist: moveChecklistItemTo(a.checklist, from, to) } : a));
+      const updated = next.find((a) => a.id === apptId);
+      if (updated) pushAppointment(updated).catch(() => {});
+      return next;
+    });
+  }, []);
+
   // Épreuves de concours : contrairement à la checklist ci-dessus, chaque
   // épreuve est une ligne dans sa propre table côté serveur (cf.
   // CompetitionEntry, schema.prisma) — on pousse donc l'épreuve modifiée
@@ -986,7 +1008,9 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
   const updateJournalEntry = useCallback(
     (entryId: string, patch: Partial<Omit<JournalEntry, "id" | "horseId" | "photoPath" | "videoPath">>) => {
       setJournal((list) => {
-        const next = list.map((j) => (j.id === entryId ? { ...j, ...patch } : j));
+        const next = list.map((j) =>
+          j.id === entryId ? { ...j, ...patch, videoRemoved: videoRemovedAfterEdit(j, patch) } : j
+        );
         const updated = next.find((j) => j.id === entryId);
         if (updated) {
           // Photo remplacée réenvoyée par pushJournalEntry, photoPath reporté
@@ -994,7 +1018,13 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
           pushJournalEntry(updated)
             .then((sent) => {
               if (sent && (sent.photoPath !== updated.photoPath || sent.videoPath !== (updated.videoPath ?? null))) {
-                setJournal((list) => list.map((j) => (j.id === entryId ? { ...j, ...sentPaths(sent) } : j)));
+                setJournal((list) =>
+                  list.map((j) =>
+                    j.id === entryId
+                      ? { ...j, ...sentPaths(sent), ...(sent.videoPath === null ? { videoPath: null, videoRemoved: false } : {}) }
+                      : j
+                  )
+                );
               }
             })
             .catch(() => {});
@@ -1081,6 +1111,23 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const pendingAppointmentRemovalRef = useRef(new Set<string>());
+  const removeAppointmentUndoable = useCallback(
+    (appointmentId: string) =>
+      undoableRemoval<Appointment>({
+        find: (id) => appointmentsRef.current.find((a) => a.id === id),
+        setList: setAppointments,
+        commitRemote: (appt) => {
+          cancelReminder(appt.reminderNotificationId);
+          cancelEmailReminder(appt.emailReminderId);
+          cancelReminder(appt.nextDueNotificationId);
+          deleteAppointmentRemote(appt.id).catch(() => {});
+        },
+        pending: pendingAppointmentRemovalRef.current,
+      })(appointmentId),
+    []
+  );
+
   const deleteExpense = useCallback((expenseId: string) => {
     setExpenses((list) => list.filter((e) => e.id !== expenseId));
     deleteExpenseRemote(expenseId).catch(() => {});
@@ -1135,7 +1182,8 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
       }
       const preview = mergeRemote(appointmentsRef.current, remoteAppointments, guard, preserve);
       if (preview.changed) {
-        setAppointments((list) => mergeRemote(list, remoteAppointments, guard, preserve).items);
+        const hiddenAppointments = pendingAppointmentRemovalRef.current;
+        setAppointments((list) => withoutPending(mergeRemote(list, remoteAppointments, guard, preserve).items, hiddenAppointments));
         for (const gone of preview.removed) cancelRemindersOf(gone);
         for (const { before, after } of preview.updated) {
           const horseName = horsesRef.current.find((h) => h.id === after.horseId)?.name ?? null;
@@ -1268,6 +1316,7 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
       toggleChecklistItem,
       addChecklistItem,
       removeChecklistItem,
+      moveChecklistItem,
       addCompetitionEntry,
       updateCompetitionEntry,
       deleteCompetitionEntry,
@@ -1285,6 +1334,7 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
       updateExpense,
       deleteExpense,
       removeExpenseUndoable,
+      removeAppointmentUndoable,
       toggleExpensePaid,
       linkExpenseDocument,
       hydrateExpensesFromCloud,
@@ -1308,6 +1358,7 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
       toggleChecklistItem,
       addChecklistItem,
       removeChecklistItem,
+      moveChecklistItem,
       addCompetitionEntry,
       updateCompetitionEntry,
       deleteCompetitionEntry,
@@ -1325,6 +1376,7 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
       updateExpense,
       deleteExpense,
       removeExpenseUndoable,
+      removeAppointmentUndoable,
       removeHorseData,
       toggleExpensePaid,
       linkExpenseDocument,

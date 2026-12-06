@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Locked } from "@/components/Locked";
 import { PrimaryButton } from "@/components/onboarding";
@@ -58,8 +59,8 @@ export function BudgetExportCard({ horseName, expenses }: { horseName: string; e
 
   return (
     <Locked message={t("Exporte tes dépenses de l'année en PDF ou en tableur")} placement="budget" feature="budget_export">
-      <View className="gap-3 rounded-card bg-surface p-5 shadow-card">
-        <Text className="text-base font-semibold text-text">{t("Exporter les dépenses")}</Text>
+      <View className="gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
+        <Text className="text-body font-semibold text-text">{t("Exporter les dépenses")}</Text>
         <View className="flex-row items-center justify-between">
           <TouchableOpacity
             onPress={() => step(1)}
@@ -69,9 +70,9 @@ export function BudgetExportCard({ horseName, expenses }: { horseName: string; e
             accessibilityState={{ disabled: index >= years.length - 1 }}
             className={`h-11 w-11 items-center justify-center rounded-full bg-border ${index >= years.length - 1 ? "opacity-40" : ""}`}
           >
-            <MaterialCommunityIcons name="chevron-left" size={22} color={colors.text} />
+            <MaterialCommunityIcons name="chevron-left" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text className="text-base font-semibold text-text">{t("{year} · {count} dépense(s)", { year, count })}</Text>
+          <Text className="text-body font-semibold text-text">{t("{year} · {count} dépense(s)", { year, count })}</Text>
           <TouchableOpacity
             onPress={() => step(-1)}
             disabled={index <= 0}
@@ -80,7 +81,7 @@ export function BudgetExportCard({ horseName, expenses }: { horseName: string; e
             accessibilityState={{ disabled: index <= 0 }}
             className={`h-11 w-11 items-center justify-center rounded-full bg-border ${index <= 0 ? "opacity-40" : ""}`}
           >
-            <MaterialCommunityIcons name="chevron-right" size={22} color={colors.text} />
+            <MaterialCommunityIcons name="chevron-right" size={24} color={colors.text} />
           </TouchableOpacity>
         </View>
         <PrimaryButton
@@ -95,7 +96,7 @@ export function BudgetExportCard({ horseName, expenses }: { horseName: string; e
           accessibilityState={{ disabled: busy !== null }}
           className="items-center rounded-card bg-border p-4"
         >
-          <Text className="text-[15px] font-semibold text-text">{busy === "csv" ? t("Un instant…") : t("Partager en tableur (CSV)")}</Text>
+          <Text className="text-subhead font-semibold text-text">{busy === "csv" ? t("Un instant…") : t("Partager en tableur (CSV)")}</Text>
         </TouchableOpacity>
       </View>
     </Locked>

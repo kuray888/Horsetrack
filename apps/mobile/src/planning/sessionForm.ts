@@ -14,6 +14,31 @@ export const DURATION_OPTIONS = [30, 45, 60, 90];
  * saisie libre"). Décorrélée de `activityType` lui-même : ce dernier garde
  * toujours une valeur technique valide (jamais "Autre"), nécessaire tant que
  * l'enum existant n'est pas étendu — cf. son commentaire sur TrainingSession. */
+/** Un jour de repos occupe la journée : pas de durée à choisir, la séance est
+ * enregistrée sans durée (null, déjà géré partout). Le pansage, lui, a une
+ * heure et une durée comme les autres séances (retour du 16/11) ; il ne compte
+ * simplement pas comme du travail dans les statistiques (cf. isRestActivity). */
+export function isFullDay(form: Pick<SessionForm, "activityType" | "typeSelection">): boolean {
+  // « Autre » garde l'ancien type technique en coulisse : une séance libre
+  // (« Séance à la plage ») n'est jamais une journée de repos.
+  return form.typeSelection !== OTHER_OPTION && form.activityType === "repos";
+}
+
+/** Le paddock peut durer une heure ou toute la journée : « Journée complète »
+ * s'ajoute aux durées, et la séance est alors enregistrée sans durée, comme
+ * un jour de repos (elle ne gonfle pas le temps de travail des statistiques). */
+export function allowsFullDay(form: Pick<SessionForm, "activityType" | "typeSelection">): boolean {
+  return form.typeSelection !== OTHER_OPTION && form.activityType === "liberte";
+}
+
+export function durationFor(
+  form: Pick<SessionForm, "activityType" | "typeSelection" | "durationMinutes"> & { fullDay?: boolean }
+): number | null {
+  if (isFullDay(form)) return null;
+  if (form.fullDay && allowsFullDay(form)) return null;
+  return form.durationMinutes;
+}
+
 export type SessionTypeSelection = ActivityType | typeof OTHER_OPTION;
 
 export type SessionForm = {
@@ -23,6 +48,8 @@ export type SessionForm = {
   date: Date | null;
   time: string;
   durationMinutes: number;
+  /** « Journée complète » choisie (paddock seulement, cf. allowsFullDay). */
+  fullDay: boolean;
   intensity: SessionIntensity;
   notes: string;
   recurrence: Recurrence;
@@ -53,6 +80,7 @@ export function emptyForm(): SessionForm {
     date: new Date(),
     time: "",
     durationMinutes: 45,
+    fullDay: false,
     intensity: "medium",
     notes: "",
     recurrence: NEVER_RECURRENCE,
@@ -64,6 +92,15 @@ export function emptyForm(): SessionForm {
   };
 }
 
+/**
+ * Formulaire demandé par `?openForm=session&done=1` : « Séance · Déjà
+ * montée » du « + » et « Noter » de Bouger (« La semaine de … ») notent une
+ * séance FAITE ; sans `done`, une séance à planifier (comportement d'avant).
+ */
+export function requestedSessionForm(done: string | undefined): SessionForm | undefined {
+  return done === "1" ? { ...emptyForm(), completed: true } : undefined;
+}
+
 export function formFromSession(session: TrainingSession): SessionForm {
   return {
     activityType: session.activityType,
@@ -72,6 +109,7 @@ export function formFromSession(session: TrainingSession): SessionForm {
     date: session.date,
     time: session.time,
     durationMinutes: session.durationMinutes ?? 45,
+    fullDay: session.activityType === "liberte" && session.durationMinutes == null,
     intensity: session.intensity ?? "medium",
     notes: session.notes,
     recurrence: NEVER_RECURRENCE,
@@ -80,5 +118,23 @@ export function formFromSession(session: TrainingSession): SessionForm {
     riderUserId: session.riderUserId ?? null,
     riderName: session.riderName ?? "",
     riderOther: !session.riderUserId && !!session.riderName,
+  };
+}
+
+/**
+ * Formulaire de « Planifier la prochaine » (cf. sessions/nextSession.ts) :
+ * même type, heure, durée, intensité et cavalier que la séance qui vient
+ * d'être faite, à la date proposée (aujourd'hui si elle est illisible) ; ni notes ni récurrence, et toujours
+ * « à faire ». `isoDate` : AAAA-MM-JJ (date locale), ignorée si invalide.
+ */
+export function nextFormFrom(session: TrainingSession, isoDate: string | undefined): SessionForm {
+  const m = isoDate ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate) : null;
+  const date = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  return {
+    ...formFromSession(session),
+    date: date && !Number.isNaN(date.getTime()) ? date : new Date(),
+    notes: "",
+    completed: false,
+    horseIds: session.horseId ? [session.horseId] : [],
   };
 }

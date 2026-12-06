@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
+import { DoneCheckbox } from "@/components/IconButton";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { PRO_ENABLED } from "@/lib/features";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -20,9 +22,10 @@ import { hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { LOCALE, localDecimal, t } from "@/i18n";
+import { SubScreenHeader } from "@/components/SubScreenHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 const OTHER = "__other";
 
 /**
@@ -62,7 +65,7 @@ function HorseFeesScreen() {
     return (
       <Screen>
         <View className={`${CARD} items-center`}>
-          <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+          <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
         </View>
       </Screen>
     );
@@ -109,23 +112,13 @@ function HorseFeesScreen() {
   return (
     <Screen>
       <FadeInView>
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1 gap-1">
-            <Text className="font-display text-2xl tracking-tight text-text" accessibilityRole="header">
-              {t("Participation aux frais")}
-            </Text>
-            <Text className="text-sm text-muted">{horse.name}</Text>
-          </View>
-          <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
-          </TouchableOpacity>
-        </View>
+        <SubScreenHeader title={t("Participation aux frais")} subtitle={horse.name} />
       </FadeInView>
 
       {isOwner && !isPro ? (
         <View className={`${CARD} gap-3`}>
-          <Text className="text-base font-semibold text-text">{t("Qui a versé quoi, mois par mois")}</Text>
-          <Text className="text-sm text-muted">
+          <Text className="text-body font-semibold text-text">{t("Qui a versé quoi, mois par mois")}</Text>
+          <Text className="text-subhead text-muted">
             {t("Suis la participation de ta demi-pension et ce qui reste à recevoir. Un simple suivi : l'app ne fait transiter aucun argent. Avec Écurie Pro.")}
           </Text>
           <PrimaryButton label={t("Découvrir Écurie Pro")} onPress={() => router.push("/pro")} />
@@ -142,9 +135,9 @@ function HorseFeesScreen() {
           accessibilityLabel={t("Mois précédent")}
           className="h-11 w-11 items-center justify-center rounded-full bg-surface"
         >
-          <MaterialCommunityIcons name="chevron-left" size={22} color={colors.text} />
+          <MaterialCommunityIcons name="chevron-left" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text className="text-base font-semibold capitalize text-text">{monthLabel}</Text>
+        <Text className="text-body font-semibold capitalize text-text">{monthLabel}</Text>
         <TouchableOpacity
           onPress={() => {
             hapticSelection();
@@ -154,15 +147,15 @@ function HorseFeesScreen() {
           accessibilityLabel={t("Mois suivant")}
           className="h-11 w-11 items-center justify-center rounded-full bg-surface"
         >
-          <MaterialCommunityIcons name="chevron-right" size={22} color={colors.text} />
+          <MaterialCommunityIcons name="chevron-right" size={24} color={colors.text} />
         </TouchableOpacity>
       </View>
 
       <FadeInView delay={40}>
         <View className={`${CARD} gap-1`} accessibilityLiveRegion="polite">
-          <Text className="text-sm text-muted">{t("Reste à recevoir")}</Text>
+          <Text className="text-subhead text-muted">{t("Reste à recevoir")}</Text>
           <Text className="font-display text-3xl tracking-tight text-text">{formatEuros(summary.due, LOCALE)}</Text>
-          <Text className="text-sm text-muted">
+          <Text className="text-subhead text-muted">
             {summary.count === 0
               ? t("Rien de saisi ce mois-ci.")
               : t("{paid} reçus sur {total}", { paid: formatEuros(summary.paid, LOCALE), total: formatEuros(summary.total, LOCALE) })}
@@ -173,7 +166,7 @@ function HorseFeesScreen() {
       {late.length > 0 && month === currentMonth ? (
         <View className="flex-row items-start gap-2 rounded-card bg-warning/15 p-4">
           <MaterialCommunityIcons name="alert-outline" size={16} color={colors.warning} />
-          <Text className="flex-1 text-sm text-text">
+          <Text className="flex-1 text-subhead text-text">
             {late.length === 1
               ? t("1 participation d'un mois passé n'est pas encore reçue.")
               : t("{count} participations de mois passés ne sont pas encore reçues.", { count: late.length })}
@@ -186,36 +179,32 @@ function HorseFeesScreen() {
           {rows.length === 0 && !suggestion ? (
             <View className={`${CARD} items-center gap-2`}>
               <MaterialCommunityIcons name="cash-multiple" size={24} color={colors.textMuted} />
-              <Text className="text-center text-sm text-muted">
+              <Text className="text-center text-subhead text-muted">
                 {canEdit ? t("Aucune participation ce mois-ci. Ajoute la première pour suivre ce qui est versé.") : t("Aucune participation pour ce mois.")}
               </Text>
             </View>
           ) : null}
           {rows.map((f) => (
-            <View key={f.id} className="flex-row items-center gap-3 rounded-card bg-surface p-4">
-              <TouchableOpacity
-                onPress={() => {
+            <View key={f.id} className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4">
+              <DoneCheckbox
+                checked={!!f.paidAt}
+                onToggle={() => {
                   hapticTap();
                   animateNextLayout();
                   setFeePaid(f.id, !f.paidAt);
                   track("fee_marked", { paid: !f.paidAt });
                 }}
                 disabled={!canEdit}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: !!f.paidAt, disabled: !canEdit }}
                 accessibilityLabel={t("{name}, {amount}, reçu", { name: nameOf(f), amount: formatEuros(f.amount, LOCALE) })}
-                className={`h-7 w-7 items-center justify-center rounded-full ${f.paidAt ? "bg-success" : "border-2 border-border"}`}
-              >
-                {f.paidAt ? <MaterialCommunityIcons name="check" size={17} color={colors.textOnStatus} /> : null}
-              </TouchableOpacity>
+              />
               <View className="flex-1 gap-1">
-                <Text className="text-base font-semibold text-text">{nameOf(f)}</Text>
-                <Text className="text-sm text-muted">{f.paidAt ? t("Reçu") : t("À recevoir")}</Text>
+                <Text className="text-body font-semibold text-text">{nameOf(f)}</Text>
+                <Text className="text-subhead text-muted">{f.paidAt ? t("Reçu") : t("À recevoir")}</Text>
               </View>
-              <Text className="text-base font-bold text-text">{formatEuros(f.amount, LOCALE)}</Text>
+              <Text className="text-body font-bold text-text">{formatEuros(f.amount, LOCALE)}</Text>
               {canEdit ? (
                 <TouchableOpacity onPress={() => confirmDelete(f.id, nameOf(f))} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("Supprimer")}>
-                  <MaterialCommunityIcons name="trash-can-outline" size={18} color={colors.textMuted} />
+                  <MaterialCommunityIcons name="trash-can-outline" size={20} color={colors.textMuted} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -228,7 +217,7 @@ function HorseFeesScreen() {
               className="flex-row items-center gap-3 rounded-card border border-dashed border-primary p-4"
             >
               <MaterialCommunityIcons name="plus-circle-outline" size={20} color={colors.primary} />
-              <Text className="flex-1 text-sm text-text">
+              <Text className="flex-1 text-subhead text-text">
                 {t("Ajouter la participation de {name} ({amount}) pour ce mois", { name: suggestion.payerName, amount: formatEuros(suggestion.amount, LOCALE) })}
               </Text>
             </TouchableOpacity>
@@ -240,7 +229,7 @@ function HorseFeesScreen() {
         <FadeInView delay={80}>
           {showForm ? (
             <View className={`${CARD} gap-4`}>
-              <Text className="text-sm font-bold uppercase tracking-wide text-accent">{t("Nouvelle participation")}</Text>
+              <Text className="text-subhead font-bold uppercase tracking-wide text-link">{t("Nouvelle participation")}</Text>
               <Field label={t("De la part de")}>
                 <ChipSelect
                   options={[
@@ -261,8 +250,8 @@ function HorseFeesScreen() {
                 <TextInput className={INPUT} placeholder={localDecimal("150")} placeholderTextColor={colors.textMuted} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" accessibilityLabel={t("Montant (€)")} />
               </Field>
               <View className="flex-row gap-2">
-                <TouchableOpacity onPress={() => setShowForm(false)} accessibilityRole="button" className="flex-1 items-center rounded-card border border-border p-4">
-                  <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+                <TouchableOpacity onPress={() => setShowForm(false)} accessibilityRole="button" className="flex-1 items-center rounded-full border border-border p-4">
+                  <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
                 </TouchableOpacity>
                 <View className="flex-1">
                   <PrimaryButton label={t("Ajouter")} disabled={!amount.trim() || (payer === OTHER && !payerName.trim())} onPress={handleAdd} />
@@ -275,7 +264,7 @@ function HorseFeesScreen() {
         </FadeInView>
       ) : null}
 
-      <Text className="text-center text-sm text-muted">{t("Un suivi : l'app ne fait transiter aucun argent entre vous.")}</Text>
+      <Text className="text-center text-subhead text-muted">{t("Un suivi : l'app ne fait transiter aucun argent entre vous.")}</Text>
     </Screen>
   );
 }

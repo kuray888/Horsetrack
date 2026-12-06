@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
+import { useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
@@ -24,8 +25,9 @@ import { exportMonthlyReport } from "@/stable/exportMonthlyReport";
 import { hapticSelection, hapticSuccess } from "@/lib/haptics";
 import { recordPositiveMoment } from "@/lib/reviewPrompt";
 import { track } from "@/lib/analytics";
-import { openPaywall } from "@/subscription/paywall";
+import { Locked } from "@/components/Locked";
 import { LOCALE, t } from "@/i18n";
+import { SubScreenHeader } from "@/components/SubScreenHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -54,11 +56,15 @@ export default function MonthlyReportScreen() {
   const [busy, setBusy] = useState(false);
 
   const isOwner = !!horse && !horse.sharedRole;
+  const previewOnly = isOwner && !isActiveOrTrialing;
+  useEffect(() => {
+    if (previewOnly) track("monthly_report_previewed", {});
+  }, [previewOnly]);
   if (!horse) {
     return (
       <Screen>
         <View className={`${CARD} items-center`}>
-          <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+          <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
         </View>
       </Screen>
     );
@@ -126,28 +132,12 @@ export default function MonthlyReportScreen() {
   return (
     <Screen>
       <FadeInView>
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1 gap-1">
-            <Text className="font-display text-2xl tracking-tight text-text" accessibilityRole="header">
-              {t("Rapport du mois")}
-            </Text>
-            <Text className="text-sm text-muted">{horse.name}</Text>
-          </View>
-          <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
-          </TouchableOpacity>
-        </View>
+        <SubScreenHeader title={t("Rapport du mois")} subtitle={horse.name} />
       </FadeInView>
 
-      {locked ? (
-        <View className={`${CARD} gap-3`}>
-          <Text className="text-base font-semibold text-text">{t("Un bilan à envoyer, chaque mois")}</Text>
-          <Text className="text-sm text-muted">
-            {t("Séances et cavaliers, soins, pesées et tâches du mois en un PDF, à remettre au propriétaire, à la demi-pension ou au coach. Avec Premium.")}
-          </Text>
-          <PrimaryButton label={t("Découvrir Premium")} onPress={() => openPaywall("profile", { feature: "monthly_report" })} />
-        </View>
-      ) : (
+      {/* Compte gratuit : aperçu du mois dernier (séances), le PDF complet
+          et les autres mois sont Premium. */}
+      {!locked ? (
         <>
           <View className="flex-row items-center justify-between">
             <TouchableOpacity
@@ -159,9 +149,9 @@ export default function MonthlyReportScreen() {
               accessibilityLabel={t("Mois précédent")}
               className="h-11 w-11 items-center justify-center rounded-full bg-surface"
             >
-              <MaterialCommunityIcons name="chevron-left" size={22} color={colors.text} />
+              <MaterialCommunityIcons name="chevron-left" size={24} color={colors.text} />
             </TouchableOpacity>
-            <Text className="text-base font-semibold capitalize text-text">{monthLabel}</Text>
+            <Text className="text-body font-semibold capitalize text-text">{monthLabel}</Text>
             <TouchableOpacity
               onPress={() => {
                 hapticSelection();
@@ -173,26 +163,46 @@ export default function MonthlyReportScreen() {
               accessibilityState={{ disabled: isCurrent }}
               className={`h-11 w-11 items-center justify-center rounded-full bg-surface ${isCurrent ? "opacity-40" : ""}`}
             >
-              <MaterialCommunityIcons name="chevron-right" size={22} color={colors.text} />
+              <MaterialCommunityIcons name="chevron-right" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
+        </>
+      ) : (
+        <Text className="text-center text-body font-semibold capitalize text-text">{monthLabel}</Text>
+      )}
 
-          <FadeInView delay={40}>
-            <View className={`${CARD} gap-2`}>
-              <Text className="text-sm text-muted">{t("Séances faites")}</Text>
-              <Text className="font-display text-3xl tracking-tight text-text">{monthSessions.length}</Text>
-              {minutes > 0 ? <Text className="text-sm text-muted">{hoursLabel(minutes)}</Text> : null}
-              {riders.map((r) => (
-                <Text key={r.name ?? "?"} className="text-sm text-text">
-                  {r.name ?? t("Cavalier non précisé")} · {t("{count} séance(s)", { count: r.sessions })}
-                  {r.minutes > 0 ? ` · ${hoursLabel(r.minutes)}` : ""}
-                </Text>
-              ))}
-              {monthSessions.length === 0 ? <Text className="text-sm text-muted">{t("Aucune séance ce mois-ci.")}</Text> : null}
-            </View>
-          </FadeInView>
+      <FadeInView delay={40}>
+        <View className={`${CARD} gap-2`}>
+          <Text className="text-subhead text-muted">{t("Séances faites")}</Text>
+          <Text className="font-display text-3xl tracking-tight text-text">{monthSessions.length}</Text>
+          {minutes > 0 ? <Text className="text-subhead text-muted">{hoursLabel(minutes)}</Text> : null}
+          {riders.map((r) => (
+            <Text key={r.name ?? "?"} className="text-subhead text-text">
+              {r.name ?? t("Cavalier non précisé")} · {t("{count} séance(s)", { count: r.sessions })}
+              {r.minutes > 0 ? ` · ${hoursLabel(r.minutes)}` : ""}
+            </Text>
+          ))}
+          {monthSessions.length === 0 ? <Text className="text-subhead text-muted">{t("Aucune séance ce mois-ci.")}</Text> : null}
+        </View>
+      </FadeInView>
 
-          <Text className="text-center text-sm text-muted">
+      {locked ? (
+        <Locked
+          message={t("Soins, pesées, tâches et dépenses du mois en un PDF à partager")}
+          placement="profile"
+          feature="monthly_report"
+          horseId={horse.id}
+        >
+          <View className={`${CARD} gap-3`}>
+            <Text className="text-body font-semibold text-text">{t("Un bilan à envoyer, chaque mois")}</Text>
+            <Text className="text-subhead text-muted">
+              {t("Séances et cavaliers, soins, pesées et tâches du mois en un PDF, à remettre au propriétaire, à la demi-pension ou au coach. Avec Premium.")}
+            </Text>
+          </View>
+        </Locked>
+      ) : (
+        <>
+          <Text className="text-center text-subhead text-muted">
             {canMoney
               ? t("Le rapport comprend les dépenses : ne l'envoie qu'à quelqu'un de confiance.")
               : t("Les dépenses ne figurent pas dans ce rapport.")}

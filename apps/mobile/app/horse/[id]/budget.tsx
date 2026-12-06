@@ -1,5 +1,8 @@
-import { useMemo, useState } from "react";
-import { Alert, Text, TouchableOpacity, View } from "react-native";
+import { memo, useMemo, useState, type ComponentProps } from "react";
+import { sheetKind } from "@/lib/formSession";
+import { useStableCallbacks } from "@/hooks/useStableCallbacks";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
@@ -13,7 +16,6 @@ import { useSubscription } from "@/subscription/store";
 import { useAgenda, type Appointment, type Expense, type ExpenseCategory } from "@/agenda/store";
 import {
   EXPENSE_META,
-  capitalize,
   formatAmount,
   suggestedAppointmentFor as findSuggestedAppointment,
 } from "@/agenda/meta";
@@ -22,13 +24,16 @@ import { ExpenseForm } from "@/agenda/components/ExpenseForm";
 import { ExpenseCard } from "@/agenda/components/ExpenseCard";
 import { useExpenseForm } from "@/agenda/hooks/useExpenseForm";
 import { t, LOCALE } from "@/i18n";
+import { FormSheet } from "@/components/FormSheet";
 import { useHorseDetails } from "@/extras/store";
 import { netMonthlyCost } from "@/extras/model";
+import { budgetMonthLabels } from "@/budget/monthLabel";
 import { can, roleOf } from "@/lib/permissions";
 import { useToast } from "@/components/Toast";
 import { hapticTap } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
+import { SubScreenHeader } from "@/components/SubScreenHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -131,7 +136,10 @@ export default function HorseBudgetScreen() {
           .reduce((sum, e) => sum + e.amount, 0);
         return {
           key: `${d.getFullYear()}-${d.getMonth()}`,
-          label: capitalize(d.toLocaleDateString(LOCALE, { month: "long", year: "numeric" })),
+          ...(() => {
+            const l = budgetMonthLabels(d, LOCALE);
+            return { label: l.short, fullLabel: l.full };
+          })(),
           total,
         };
       }),
@@ -165,20 +173,30 @@ export default function HorseBudgetScreen() {
   // Dépenses réservées au propriétaire et au gérant (la base ne les envoie
   // même pas aux autres, cf. rls.sql) : un lien direct ne doit pas montrer un
   // budget vide comme si le cheval ne coûtait rien.
+  // Identité stable : saisir dans le formulaire de dépense ne redessine plus
+  // toute la liste (cf. ExpenseRow, hooks/useStableCallbacks.ts).
+  const expenseHandlers = useStableCallbacks({
+    onDelete: (e: Expense) => confirmDeleteExpense(e),
+    onEdit: (e: Expense) => startEditExpense(e),
+    onTogglePaid: (e: Expense) => toggleExpensePaid(e.id),
+    onAttachReceipt: (e: Expense) => handleAttachReceipt(e),
+    onRemoveReceipt: (e: Expense) => linkExpenseDocument(e.id, null),
+  });
+
   if (!horse || !canSeeBudget) {
     return (
       <Screen>
         <FadeInView>
           <View className={`${CARD} items-center gap-2`}>
             <MaterialCommunityIcons name={horse ? "lock-outline" : "horse-variant"} size={28} color={colors.textMuted} />
-            <Text className="text-center text-sm text-muted">
+            <Text className="text-center text-subhead text-muted">
               {horse
                 ? budgetLockedText
                 : t("Ce cheval est introuvable.")}
             </Text>
             {horse ? (
               <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityRole="button">
-                <Text className="text-sm font-semibold text-accent">{t("Retour")}</Text>
+                <Text className="text-subhead font-semibold text-link">{t("Retour")}</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -211,62 +229,30 @@ export default function HorseBudgetScreen() {
     });
   }
 
+  const historyMax = Math.max(...monthlyHistory.map((m) => m.total), 1);
+
+
   return (
     <>
       <Screen>
         <FadeInView>
-          <View className="flex-row items-center justify-between">
-            <View className="flex-1 gap-0.5 pr-3">
-              <Text className="text-2xl font-display tracking-tight text-text">{t("Budget")}</Text>
-              <Text className="text-sm text-muted">{t("Dépenses et budget de ")}{horse.name}</Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => router.back()}
-              hitSlop={12}
-              accessibilityLabel={t("Fermer")}
-              accessibilityRole="button"
-            >
-              <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
-            </TouchableOpacity>
-          </View>
+          <SubScreenHeader title={t("Budget")} subtitle={horse.name} />
         </FadeInView>
 
         {sortedExpenses.length > 0 ? (
           <>
-            <FadeInView delay={20}>
-              <BudgetExportCard horseName={horse.name} expenses={sortedExpenses} />
-            </FadeInView>
-
             <FadeInView delay={40}>
-              <Locked message={t("Vois d'un coup d'œil ce qui est payé et ce qui reste à régler")} placement="budget" feature="budget_paid_status">
-                <View className={`${CARD} flex-row items-center justify-between`}>
-                  <View className="items-center gap-0.5">
-                    <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Total")}</Text>
-                    <Text className="text-lg font-display text-text">{formatAmount(totalExpenses, "EUR")}</Text>
-                  </View>
-                  <View className="items-center gap-0.5">
-                    <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Payé")}</Text>
-                    <Text className="text-lg font-display text-success">{formatAmount(paidExpenses, "EUR")}</Text>
-                  </View>
-                  <View className="items-center gap-0.5">
-                    <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("À payer")}</Text>
-                    <Text className="text-lg font-display text-danger">{formatAmount(pendingExpenses, "EUR")}</Text>
-                  </View>
-                </View>
-              </Locked>
-            </FadeInView>
-
-            <FadeInView delay={60}>
               <Locked message={t("Vois où part ton budget, poste par poste")} placement="budget" feature="budget_breakdown">
                 <View className={`${CARD} gap-4`}>
                   <View className="flex-row items-center justify-between">
-                    <View className="gap-0.5">
-                      <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Ce mois-ci")}</Text>
-                      <Text className="text-lg font-display text-text">{formatAmount(monthTotal, "EUR")}</Text>
+                    <View className="gap-1">
+                      {/* Le chiffre qu'on vient chercher : en tête, en grand. */}
+                      <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">{t("Ce mois-ci")}</Text>
+                      <Text className="text-title1 font-display text-text" style={{ fontVariant: ["tabular-nums"] }}>{formatAmount(monthTotal, "EUR")}</Text>
                     </View>
-                    <View className="items-end gap-0.5">
-                      <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Cette année")}</Text>
-                      <Text className="text-lg font-display text-text">{formatAmount(yearTotal, "EUR")}</Text>
+                    <View className="items-end gap-1">
+                      <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">{t("Cette année")}</Text>
+                      <Text className="text-body font-display text-text" style={{ fontVariant: ["tabular-nums"] }}>{formatAmount(yearTotal, "EUR")}</Text>
                     </View>
                   </View>
                   {/* Demi-pension (cf. horse/[id]/demi-pension.tsx) : sa
@@ -274,32 +260,32 @@ export default function HorseBudgetScreen() {
                   {partnership && partnership.monthlyFee !== null ? (
                     <View className="gap-1 border-t border-border pt-3">
                       <View className="flex-row justify-between">
-                        <Text className="text-sm text-muted">
+                        <Text className="text-subhead text-muted">
                           {t("Participation de {name}", { name: partnership.riderName.trim() || t("la demi-pension") })}
                         </Text>
-                        <Text className="text-sm font-semibold text-success">−{formatAmount(partnership.monthlyFee, "EUR")}</Text>
+                        <Text className="text-subhead font-semibold text-success">−{formatAmount(partnership.monthlyFee, "EUR")}</Text>
                       </View>
                       <View className="flex-row justify-between">
-                        <Text className="text-sm font-semibold text-text">{t("Reste à ta charge ce mois-ci")}</Text>
-                        <Text className="text-sm font-bold text-text">{formatAmount(netMonthlyCost(monthTotal, partnership), "EUR")}</Text>
+                        <Text className="text-subhead font-semibold text-text">{t("Reste à ta charge ce mois-ci")}</Text>
+                        <Text className="text-subhead font-bold text-text">{formatAmount(netMonthlyCost(monthTotal, partnership), "EUR")}</Text>
                       </View>
                     </View>
                   ) : null}
 
                   {categoryBreakdown.length > 0 ? (
                     <View className="gap-2 border-t border-border pt-3">
-                      <Text className="text-xs font-bold uppercase tracking-wide text-accent">{t("Par catégorie")}</Text>
+                      <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Par catégorie")}</Text>
                       {categoryBreakdown.map(({ category, total }) => {
                         const meta = EXPENSE_META[category];
                         const pct = totalExpenses > 0 ? Math.round((total / totalExpenses) * 100) : 0;
                         return (
-                          <View key={category} className="flex-row items-center gap-2.5">
+                          <View key={category} className="flex-row items-center gap-3">
                             <View className={`h-8 w-8 items-center justify-center rounded-full ${meta.chip}`}>
-                              <MaterialCommunityIcons name={meta.icon.name} size={15} color={meta.icon.color} />
+                              <MaterialCommunityIcons name={meta.icon.name} size={16} color={meta.icon.color} />
                             </View>
-                            <Text className="flex-1 text-sm text-text">{meta.label}</Text>
-                            <Text className="text-xs text-muted">{pct}%</Text>
-                            <Text className="w-20 text-right text-sm font-bold text-text">
+                            <Text className="flex-1 text-subhead text-text">{meta.label}</Text>
+                            <Text className="text-footnote text-muted">{pct}%</Text>
+                            <Text className="w-20 text-right text-subhead font-bold text-text" style={{ fontVariant: ["tabular-nums"] }}>
                               {formatAmount(total, "EUR")}
                             </Text>
                           </View>
@@ -309,13 +295,51 @@ export default function HorseBudgetScreen() {
                   ) : null}
 
                   <View className="gap-2 border-t border-border pt-3">
-                    <Text className="text-xs font-bold uppercase tracking-wide text-accent">{t("Historique mensuel")}</Text>
-                    {monthlyHistory.map(({ key, label, total }) => (
-                      <View key={key} className="flex-row items-center justify-between">
-                        <Text className="text-sm text-muted">{label}</Text>
-                        <Text className="text-sm font-semibold text-text">{formatAmount(total, "EUR")}</Text>
-                      </View>
-                    ))}
+                    <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Historique mensuel")}</Text>
+                    {/* Barres à l'échelle du mois le plus cher : la tendance se lit
+                        d'un coup d'œil, le montant reste écrit à côté. */}
+                    {monthlyHistory.map(({ key, label, fullLabel, total }) => {
+                      return (
+                        <View
+                          key={key}
+                          className="flex-row items-center gap-3"
+                          accessible
+                          accessibilityLabel={`${fullLabel} ${formatAmount(total, "EUR")}`}
+                        >
+                          <Text className="w-20 text-subhead text-muted" numberOfLines={1}>
+                            {label}
+                          </Text>
+                          <View className="h-2 flex-1 overflow-hidden rounded-full bg-border">
+                            <View className="h-2 rounded-full bg-primary" style={{ width: `${Math.round((total / historyMax) * 100)}%` }} />
+                          </View>
+                          <Text className="w-20 text-right text-subhead font-semibold text-text" style={{ fontVariant: ["tabular-nums"] }}>
+                            {formatAmount(total, "EUR")}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
+              </Locked>
+            </FadeInView>
+
+            <FadeInView delay={60}>
+              <Locked message={t("Vois d'un coup d'œil ce qui est payé et ce qui reste à régler")} placement="budget" feature="budget_paid_status">
+                <View className={`${CARD} flex-row items-center justify-between`}>
+                  <View className="items-center gap-1">
+                    <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">{t("Total")}</Text>
+                    <Text className="text-body font-display text-text" style={{ fontVariant: ["tabular-nums"] }}>{formatAmount(totalExpenses, "EUR")}</Text>
+                  </View>
+                  <View className="items-center gap-1">
+                    <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">{t("Payé")}</Text>
+                    <Text className="text-body font-display text-success" style={{ fontVariant: ["tabular-nums"] }}>{formatAmount(paidExpenses, "EUR")}</Text>
+                  </View>
+                  <View className="items-center gap-1">
+                    <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">{t("À payer")}</Text>
+                    {/* Rouge seulement s'il reste vraiment quelque chose à régler. */}
+                    <Text className={`text-body font-display ${pendingExpenses > 0 ? "text-danger" : "text-muted"}`} style={{ fontVariant: ["tabular-nums"] }}>
+                      {formatAmount(pendingExpenses, "EUR")}
+                    </Text>
                   </View>
                 </View>
               </Locked>
@@ -325,7 +349,7 @@ export default function HorseBudgetScreen() {
 
         <FadeInView delay={80}>
           <ExpenseForm
-            show={showExpenseForm}
+            show={false}
             form={expenseForm}
             setForm={setExpenseForm}
             editingExpenseId={editingExpenseId}
@@ -336,20 +360,34 @@ export default function HorseBudgetScreen() {
             onSubmit={handleSubmitExpense}
             onPickPhoto={handlePickExpensePhoto}
           />
+          <FormSheet visible={showExpenseForm} title={editingExpenseId ? t("Modifier la dépense") : t("Dépense")} kind={sheetKind({ expense: true, editing: !!editingExpenseId })}>
+            <ExpenseForm
+              show={showExpenseForm}
+              form={expenseForm}
+              setForm={setExpenseForm}
+              editingExpenseId={editingExpenseId}
+              suggestedAppointmentFor={suggestedAppointmentFor}
+              targetHorseName={horse.name}
+              onOpen={() => setShowExpenseForm(true)}
+              onCancel={cancelExpenseForm}
+              onSubmit={handleSubmitExpense}
+              onPickPhoto={handlePickExpensePhoto}
+            />
+          </FormSheet>
         </FadeInView>
 
         {sortedExpenses.length === 0 ? (
           <FadeInView delay={120}>
             <View className={`${CARD} items-center gap-2`}>
               <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                <MaterialCommunityIcons name="wallet-outline" size={22} color={colors.textMuted} />
+                <MaterialCommunityIcons name="wallet-outline" size={24} color={colors.textMuted} />
               </View>
-              <Text className="text-center text-sm text-muted">
+              <Text className="text-center text-subhead text-muted">
                 {t("Aucune dépense pour l'instant. Pension, maréchal, véto : les noter ici permet de voir ce que coûte vraiment un mois.")}
               </Text>
               {!showExpenseForm ? (
-                <TouchableOpacity onPress={() => setShowExpenseForm(true)} activeOpacity={0.7}>
-                  <Text className="text-sm font-semibold text-accent">{t("Ajouter une dépense")}</Text>
+                <TouchableOpacity accessibilityRole="button" onPress={() => setShowExpenseForm(true)} activeOpacity={0.7}>
+                  <Text className="text-subhead font-semibold text-link">{t("Ajouter une dépense")}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -357,15 +395,11 @@ export default function HorseBudgetScreen() {
         ) : (
           visibleExpenses.map((expense, i) => (
             <FadeInView key={expense.id} delay={120 + i * 60}>
-              <ExpenseCard
+              <ExpenseRow
                 expense={expense}
                 linkedAppointment={horseAppointments.find((a) => a.id === expense.appointmentId) ?? null}
                 linkedDocument={documents.find((d) => d.id === expense.documentId) ?? null}
-                onDelete={() => confirmDeleteExpense(expense)}
-                onEdit={() => startEditExpense(expense)}
-                onTogglePaid={() => toggleExpensePaid(expense.id)}
-                onAttachReceipt={() => handleAttachReceipt(expense)}
-                onRemoveReceipt={() => linkExpenseDocument(expense.id, null)}
+                handlers={expenseHandlers}
               />
             </FadeInView>
           ))
@@ -377,8 +411,48 @@ export default function HorseBudgetScreen() {
             onPress={() => setVisibleCount((n) => n + LIST_PAGE_SIZE)}
           />
         ) : null}
+        {/* Export : action ponctuelle, sous la liste plutôt qu'avant les chiffres. */}
+        {sortedExpenses.length > 0 && !showExpenseForm ? (
+          <FadeInView delay={140}>
+            <BudgetExportCard horseName={horse.name} expenses={sortedExpenses} />
+          </FadeInView>
+        ) : null}
       </Screen>
       <PickerOverlaySlot />
     </>
   );
 }
+
+type ExpenseHandlers = {
+  onDelete: (e: Expense) => void;
+  onEdit: (e: Expense) => void;
+  onTogglePaid: (e: Expense) => void;
+  onAttachReceipt: (e: Expense) => void;
+  onRemoveReceipt: (e: Expense) => void;
+};
+
+/** Une dépense de la liste, redessinée seulement quand SES données changent. */
+const ExpenseRow = memo(function ExpenseRow({
+  expense,
+  linkedAppointment,
+  linkedDocument,
+  handlers,
+}: {
+  expense: Expense;
+  linkedAppointment: ComponentProps<typeof ExpenseCard>["linkedAppointment"];
+  linkedDocument: ComponentProps<typeof ExpenseCard>["linkedDocument"];
+  handlers: ExpenseHandlers;
+}) {
+  return (
+    <ExpenseCard
+      expense={expense}
+      linkedAppointment={linkedAppointment}
+      linkedDocument={linkedDocument}
+      onDelete={() => handlers.onDelete(expense)}
+      onEdit={() => handlers.onEdit(expense)}
+      onTogglePaid={() => handlers.onTogglePaid(expense)}
+      onAttachReceipt={() => handlers.onAttachReceipt(expense)}
+      onRemoveReceipt={() => handlers.onRemoveReceipt(expense)}
+    />
+  );
+});

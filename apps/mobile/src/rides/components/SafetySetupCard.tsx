@@ -1,4 +1,6 @@
-import { Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Switch, TouchableOpacity, View } from "react-native";
+import { IconChip } from "@/components/IconChip";
+import { Text, TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Field } from "@/components/Field";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -7,7 +9,7 @@ import type { SafetySettings } from "@/rides/safety";
 import { t } from "@/i18n";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface px-4 py-3 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface px-4 py-3 text-body text-text";
 
 /**
  * « Prévenir mes proches » — réglage de la sécurité en balade, avant le
@@ -33,16 +35,14 @@ export function SafetySetupCard({
         accessibilityHint={t("Ouvre l'offre Premium")}
         onPress={() => openPaywall("ride_safety", { feature: "ride_safety" })}
       >
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
-          <MaterialCommunityIcons name="shield-account-outline" size={20} color={colors.primary} />
-        </View>
+        <IconChip name="shield-account-outline" color={colors.primary} />
         <View className="flex-1 gap-0.5">
-          <Text className="text-base font-semibold text-text">{t("Prévenir mes proches")}</Text>
-          <Text className="text-xs text-muted">
+          <Text className="text-body font-semibold text-text">{t("Prévenir mes proches")}</Text>
+          <Text className="text-footnote text-muted">
             {t("Ils suivent ta position et reçoivent une alerte si tu ne bouges plus. Avec Premium.")}
           </Text>
         </View>
-        <MaterialCommunityIcons name="lock-outline" size={18} color={colors.textMuted} />
+        <MaterialCommunityIcons name="lock-outline" size={20} color={colors.textMuted} />
       </TouchableOpacity>
     );
   }
@@ -56,12 +56,10 @@ export function SafetySetupCard({
   return (
     <View className={`${CARD} gap-4`}>
       <View className="flex-row items-center gap-3">
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
-          <MaterialCommunityIcons name="shield-account-outline" size={20} color={colors.primary} />
-        </View>
+        <IconChip name="shield-account-outline" color={colors.primary} />
         <View className="flex-1 gap-0.5">
-          <Text className="text-base font-semibold text-text">{t("Prévenir mes proches")}</Text>
-          <Text className="text-xs text-muted">
+          <Text className="text-body font-semibold text-text">{t("Prévenir mes proches")}</Text>
+          <Text className="text-footnote text-muted">
             {t("Lien de suivi par email au départ. Si tu ne bouges plus 5 min et ne réponds pas, ils sont alertés.")}
           </Text>
         </View>
@@ -89,7 +87,7 @@ export function SafetySetupCard({
           {contacts.map((c, i) => (
             <View key={i} className="gap-2">
               <View className="flex-row items-center justify-between">
-                <Text className="text-sm font-semibold text-muted">{t("Proche ")}{i + 1}</Text>
+                <Text className="text-subhead font-semibold text-muted">{t("Proche ")}{i + 1}</Text>
                 {contacts.length > 1 ? (
                   <TouchableOpacity
                     accessibilityRole="button"
@@ -97,7 +95,7 @@ export function SafetySetupCard({
                     hitSlop={8}
                     onPress={() => onChange({ ...settings, contacts: contacts.filter((_, j) => j !== i) })}
                   >
-                    <Text className="text-xs font-semibold text-danger">{t("Retirer")}</Text>
+                    <Text className="text-footnote font-semibold text-danger">{t("Retirer")}</Text>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -130,7 +128,7 @@ export function SafetySetupCard({
               accessibilityRole="button"
               onPress={() => onChange({ ...settings, contacts: [...contacts, { name: "", email: "" }] })}
             >
-              <Text className="text-sm font-semibold text-accent">{t("+ Ajouter un proche")}</Text>
+              <Text className="text-subhead font-semibold text-link">{t("+ Ajouter un proche")}</Text>
             </TouchableOpacity>
           ) : null}
         </View>

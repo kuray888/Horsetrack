@@ -1,5 +1,7 @@
-import { useMemo, useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { IconChip } from "@/components/IconChip";
+import { View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
@@ -12,9 +14,12 @@ import { APPT_META, DOC_META, EXPENSE_META, formatAmount } from "@/agenda/meta";
 import { formatDate } from "@/lib/dateFormat";
 import { MIN_QUERY_LENGTH, searchEntries, type SearchKind, type SearchResult } from "@/search/search";
 import { t } from "@/i18n";
+import { track } from "@/lib/analytics";
+import { ModalHeader } from "@/components/ModalHeader";
+import { PressableCard } from "@/components/PressableCard";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Où mène un résultat, et sous quelle apparence. Chaque type garde l'icône
  * et la couleur qu'il a déjà dans le reste de l'app — un résultat de
@@ -108,6 +113,26 @@ export default function SearchScreen() {
   const results = useMemo(() => searchEntries(entries, query).slice(0, 40), [entries, query]);
   const searching = query.trim().length >= MIN_QUERY_LENGTH;
 
+  // Mesure (search_used) : une seule fois par visite, à l'ouverture d'un
+  // résultat ou en quittant l'écran après une vraie recherche. Jamais le texte
+  // cherché (donnée personnelle), seulement sa longueur.
+  const lastSearch = useRef<{ length: number; results: number } | null>(null);
+  const reported = useRef(false);
+  useEffect(() => {
+    lastSearch.current = searching ? { length: query.trim().length, results: results.length } : lastSearch.current;
+  }, [searching, query, results.length]);
+  useEffect(
+    () => () => {
+      if (!reported.current && lastSearch.current) track("search_used", { ...lastSearch.current, opened: false });
+    },
+    []
+  );
+  function reportOpened(kind: SearchKind) {
+    if (reported.current) return;
+    reported.current = true;
+    track("search_used", { length: query.trim().length, results: results.length, opened: true, kind });
+  }
+
   /** Ramène à l'endroit où l'entrée vit. Les dépenses et documents vivent
    * dans la fiche de leur cheval ; sans cheval rattaché (entrée ancienne),
    * on ne peut pas y aller — on laisse alors le résultat non cliquable
@@ -118,10 +143,11 @@ export default function SearchScreen() {
   // `dismissTo` ferme la recherche et revient sur les onglets existants.
   function destinationFor(result: SearchResult): (() => void) | null {
     switch (result.kind) {
+      // Séance et rendez-vous : le Planning s'ouvre sur CET événement, déplié.
       case "session":
-        return () => router.dismissTo("/(tabs)/planning?filter=session");
+        return () => router.dismissTo(planningFocusHref(`session-${result.id}`, result.horseId));
       case "appointment":
-        return () => router.dismissTo("/(tabs)/planning");
+        return () => router.dismissTo(planningFocusHref(`appt-${result.id}`, result.horseId));
       case "journal":
         return () => router.dismissTo(result.horseId ? `/(tabs)/journal?horse=${result.horseId}` : "/(tabs)/journal");
       case "expense":
@@ -134,12 +160,7 @@ export default function SearchScreen() {
   return (
     <Screen>
       <FadeInView>
-        <View className="flex-row items-center justify-between">
-          <Text className="text-2xl font-display tracking-tight text-text">{t("Rechercher")}</Text>
-          <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
-          </TouchableOpacity>
-        </View>
+        <ModalHeader title={t("Rechercher")} titleAccent={t("Rechercher")} />
       </FadeInView>
 
       <FadeInView delay={40}>
@@ -152,6 +173,8 @@ export default function SearchScreen() {
           autoCorrect={false}
           returnKeyType="search"
           clearButtonMode="while-editing"
+          accessibilityLabel={t("Rechercher")}
+          placeholderTextColor={colors.textMuted}
         />
       </FadeInView>
 
@@ -159,9 +182,9 @@ export default function SearchScreen() {
         <FadeInView delay={80}>
           <View className={`${CARD} items-center gap-2`}>
             <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-              <MaterialCommunityIcons name="magnify" size={22} color={colors.textMuted} />
+              <MaterialCommunityIcons name="magnify" size={24} color={colors.textMuted} />
             </View>
-            <Text className="text-center text-sm text-muted">
+            <Text className="text-center text-subhead text-muted">
               {t("Cherche dans les séances, rendez-vous, entrées de journal, dépenses et documents — de tous tes chevaux.")}
             </Text>
           </View>
@@ -169,8 +192,8 @@ export default function SearchScreen() {
       ) : results.length === 0 ? (
         <FadeInView delay={80}>
           <View className={`${CARD} items-center gap-2`}>
-            <Text className="text-center text-sm text-muted">
-              {t("Rien ne correspond à « ")}{query.trim()} {t(" ». Essaie un mot plus court, ou le nom du professionnel.")}
+            <Text className="text-center text-subhead text-muted">
+              {t("Rien ne correspond à « {query} ». Essaie un mot plus court, ou le nom du professionnel.", { query: query.trim() })}
             </Text>
           </View>
         </FadeInView>
@@ -181,34 +204,44 @@ export default function SearchScreen() {
           const go = destinationFor(result);
           return (
             <FadeInView key={`${result.kind}-${result.id}`} delay={80 + Math.min(i, 8) * 30}>
-              <TouchableOpacity
-                onPress={() => go?.()}
+              <PressableCard
+                onPress={() => {
+                  if (!go) return;
+                  reportOpened(result.kind);
+                  go();
+                }}
                 disabled={!go}
+                accessibilityRole={go ? "button" : "text"}
                 activeOpacity={0.7}
                 className={`${CARD} flex-row items-center gap-3`}
               >
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
-                  <MaterialCommunityIcons name={meta.icon} size={18} color={colors.primary} />
-                </View>
+                <IconChip name={meta.icon} color={colors.primary} />
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-[15px] font-semibold text-text" numberOfLines={1}>
+                  <Text className="text-subhead font-semibold text-text" numberOfLines={1}>
                     {result.title}
                   </Text>
-                  <Text className="text-sm text-muted" numberOfLines={1}>
+                  <Text className="text-subhead text-muted" numberOfLines={1}>
                     {[meta.label, horseName, formatDate(result.date)].filter(Boolean).join(" · ")}
                   </Text>
                   {result.subtitle.trim() ? (
-                    <Text className="text-sm text-muted" numberOfLines={1}>
+                    <Text className="text-subhead text-muted" numberOfLines={1}>
                       {result.subtitle.trim()}
                     </Text>
                   ) : null}
                 </View>
-                {go ? <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textMuted} /> : null}
-              </TouchableOpacity>
+                {go ? <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} /> : null}
+              </PressableCard>
             </FadeInView>
           );
         })
       )}
     </Screen>
   );
+}
+
+function planningFocusHref(focus: string, horseId: string | null | undefined) {
+  return {
+    pathname: "/(tabs)/planning" as const,
+    params: { focus, ...(horseId ? { horse: horseId } : {}), ts: String(Date.now()) },
+  };
 }

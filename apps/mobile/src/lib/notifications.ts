@@ -3,11 +3,16 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { runNativeInteraction } from "@/lib/nativeInteraction";
 import { WEEKLY_SUMMARY_URL } from "@/lib/notificationLinks";
+import { weeklySummaryMessage, weeklySummaryUrl, type WeekHighlight } from "@/lib/weeklySummaryLogic";
 import { comebackMessage, comebackTriggers } from "@/lib/comebackReminderLogic";
+import { monthlyReportMessage, monthlyReportUrl, nextMonthlyReportTrigger } from "@/lib/monthlyReportReminderLogic";
+import { wrappedReminderMessage, wrappedReminderTrigger, wrappedSeasonYear, wrappedUrl } from "@/review/wrappedReminderLogic";
 import { t } from "@/i18n";
 
 const WEEKLY_SUMMARY_KEY = "weekly_summary_notif_v1";
 const COMEBACK_KEY = "comeback_notif_v1";
+const MONTHLY_REPORT_KEY = "monthly_report_notif_v1";
+const WRAPPED_KEY = "wrapped_notif_v1";
 
 export type ReminderOption = "none" | "1h" | "1d" | "1w";
 
@@ -116,15 +121,24 @@ export async function scheduleReminder(
    * lib/notificationLinks.ts et components/NotificationRouter.tsx). */
   url?: string
 ): Promise<string | null> {
+  // Un rappel dans le passé (date mal saisie, fuseau, heure d'été) est refusé
+  // par iOS avec une erreur : on ne programme rien plutôt que de faire échouer
+  // l'enregistrement du rendez-vous qui l'accompagne.
+  if (!(trigger.getTime() > Date.now())) return null;
   const granted = await ensureNotificationPermission();
   if (!granted) return null;
-  await ensureAndroidChannel();
-  return Notifications.scheduleNotificationAsync({
-    content: { title, body, data: url ? { url } : {} },
-    // `channelId` est ignoré sur iOS (cf. les types d'expo-notifications) et
-    // décisif sur Android : cf. le commentaire de CHANNEL_ID plus haut.
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: trigger, channelId: CHANNEL_ID },
-  });
+  try {
+    await ensureAndroidChannel();
+    return await Notifications.scheduleNotificationAsync({
+      content: { title, body, data: url ? { url } : {} },
+      // `channelId` est ignoré sur iOS (cf. les types d'expo-notifications) et
+      // décisif sur Android : cf. le commentaire de CHANNEL_ID plus haut.
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: trigger, channelId: CHANNEL_ID },
+    });
+  } catch (e) {
+    console.warn("[notifications] programmation du rappel échouée", e);
+    return null;
+  }
 }
 
 /** Best-effort, comme cancelEmailReminder (cf. lib/emailReminders.ts) : appelé
@@ -166,7 +180,7 @@ function currentWeekStart(): string {
 /**
  * Programme le bilan hebdomadaire du dimanche soir.
  *
- * Reprogrammé dès que les chiffres de la semaine changent : le texte d'une
+ * Reprogrammé dès que les jours actifs de la semaine changent : le texte d'une
  * notification locale est figé au moment où on la programme. L'ancienne
  * version ne la programmait qu'une fois par semaine, avec les chiffres du
  * premier affichage de l'Accueil — le dimanche, on lisait « 0/4 séances »
@@ -182,48 +196,30 @@ function currentWeekStart(): string {
  * SecureStore du 2026-09-08) : appelée en fire-and-forget sans catch depuis
  * (tabs)/today.tsx à chaque affichage de l'écran, une exception ici ne doit
  * jamais devenir un rejet de promesse non intercepté. */
-export async function scheduleWeeklySummary(
-  horseName: string,
-  done: number,
-  total: number
-): Promise<void> {
+export async function scheduleWeeklySummary(horseId: string, horseName: string, activeDays: number, highlight: WeekHighlight | null = null): Promise<void> {
   try {
     if (!(await getNotificationStatus())) return;
 
     const weekStart = currentWeekStart();
 
-    // Déjà programmée pour cette semaine avec ces mêmes chiffres : rien à faire.
+    // Déjà programmée pour cette semaine avec ce même texte : rien à faire.
     const raw = await SecureStore.getItemAsync(WEEKLY_SUMMARY_KEY);
     if (raw) {
-      const saved = JSON.parse(raw) as { id: string; weekStart: string; done?: number; total?: number; horseName?: string };
-      if (saved.weekStart === weekStart && saved.done === done && saved.total === total && saved.horseName === horseName) {
+      const saved = JSON.parse(raw) as { id: string; weekStart: string; activeDays?: number; horseId?: string; horseName?: string; highlight?: string };
+      const highlightKey = highlight ? `${highlight.label}:${highlight.count}` : "";
+      if (saved.weekStart === weekStart && saved.activeDays === activeDays && saved.horseId === horseId && saved.horseName === horseName && (saved.highlight ?? "") === highlightKey) {
         return;
       }
       await cancelReminder(saved.id);
     }
 
-    const trigger = nextSunday19h();
-
-    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-    let suffix: string;
-    if (total === 0) {
-      suffix = t("Pas de séance prévue cette semaine.");
-    } else if (done === total) {
-      suffix = t("Semaine parfaite — exceptionnel !");
-    } else if (pct >= 60) {
-      suffix = t("Super semaine, continue comme ça ! ⭐");
-    } else if (done > 0) {
-      suffix = t("Tu peux encore finir en beauté 💪");
-    } else {
-      suffix = t("La semaine n'est pas finie, à toi de jouer ! 🏇");
-    }
-
-    const body = total > 0 ? `${done}/${total} séances — ${suffix}` : suffix;
-
-    const id = await scheduleReminder(t("Bilan de la semaine avec {horseName}", { horseName: horseName }), body, trigger, WEEKLY_SUMMARY_URL);
+    // 1.4.0 : elle invite à planifier la semaine qui vient (cf.
+    // lib/weeklySummaryLogic.ts), sans pourcentage ni reproche.
+    const { title, body } = weeklySummaryMessage(horseName, activeDays, highlight);
+    const id = await scheduleReminder(title, body, nextSunday19h(), weeklySummaryUrl(horseId));
 
     if (id) {
-      await SecureStore.setItemAsync(WEEKLY_SUMMARY_KEY, JSON.stringify({ id, weekStart, done, total, horseName }));
+      await SecureStore.setItemAsync(WEEKLY_SUMMARY_KEY, JSON.stringify({ id, weekStart, activeDays, horseId, horseName, highlight: highlight ? `${highlight.label}:${highlight.count}` : "" }));
     }
   } catch {
     // Best-effort : voir commentaire ci-dessus.
@@ -240,6 +236,7 @@ export async function cancelAllReminders(): Promise<void> {
     await Notifications.cancelAllScheduledNotificationsAsync();
     await SecureStore.deleteItemAsync(WEEKLY_SUMMARY_KEY);
     await SecureStore.deleteItemAsync(COMEBACK_KEY);
+    await SecureStore.deleteItemAsync(MONTHLY_REPORT_KEY);
   } catch {
     // Best-effort : voir cancelReminder ci-dessus.
   }
@@ -322,5 +319,66 @@ export async function scheduleSessionReminderNotification(reminder: {
     });
   } catch {
     return null;
+  }
+}
+
+/** Bilan du mois, le 1er à 10 h (cf. lib/monthlyReportReminderLogic.ts).
+ * Reprogrammé seulement si le mois ou le cheval change ; jamais de demande
+ * de permission ici. Best-effort. */
+export async function scheduleMonthlyReportReminder(horseId: string, horseName: string): Promise<void> {
+  try {
+    if (!(await getNotificationStatus())) return;
+    const trigger = nextMonthlyReportTrigger(new Date());
+    const raw = await SecureStore.getItemAsync(MONTHLY_REPORT_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as { id: string; at: string; horseId: string; horseName: string };
+      if (saved.at === trigger.toISOString() && saved.horseId === horseId && saved.horseName === horseName) return;
+      await cancelReminder(saved.id);
+    }
+    const { title, body } = monthlyReportMessage(trigger, horseName);
+    const id = await scheduleReminder(title, body, trigger, monthlyReportUrl(horseId));
+    if (id) {
+      await SecureStore.setItemAsync(MONTHLY_REPORT_KEY, JSON.stringify({ id, at: trigger.toISOString(), horseId, horseName }));
+    }
+  } catch {
+    // Best-effort : voir cancelReminder ci-dessus.
+  }
+}
+
+type WrappedNotifState = { year: number; id: string | null; at: string | null; opened: boolean };
+
+/**
+ * « Ton année avec {cheval} est prête » : une fois par an au plus (cf.
+ * review/wrappedReminderLogic.ts), seulement si les notifications sont déjà
+ * autorisées, jamais si le Wrapped de l'année a déjà été ouvert.
+ */
+export async function scheduleWrappedReminder(horseId: string, horseName: string): Promise<void> {
+  try {
+    if (!(await getNotificationStatus())) return;
+    const now = new Date();
+    const year = wrappedSeasonYear(now);
+    const raw = await SecureStore.getItemAsync(WRAPPED_KEY);
+    const saved = raw ? (JSON.parse(raw) as WrappedNotifState) : null;
+    if (saved && saved.year === year && (saved.opened || saved.id)) return;
+    const trigger = wrappedReminderTrigger(now);
+    if (!trigger) return;
+    const { title, body } = wrappedReminderMessage(year, horseName);
+    const id = await scheduleReminder(title, body, trigger, wrappedUrl(horseId, year));
+    if (id) await SecureStore.setItemAsync(WRAPPED_KEY, JSON.stringify({ year, id, at: trigger.toISOString(), opened: false }));
+  } catch {
+    // Best-effort.
+  }
+}
+
+/** Le Wrapped de l'année a été ouvert : la notification n'a plus lieu d'être. */
+export async function markWrappedOpened(year: number): Promise<void> {
+  try {
+    const raw = await SecureStore.getItemAsync(WRAPPED_KEY);
+    const saved = raw ? (JSON.parse(raw) as WrappedNotifState) : null;
+    if (saved?.year === year && saved.opened) return;
+    if (saved?.year === year && saved.id && saved.at && new Date(saved.at).getTime() > Date.now()) await cancelReminder(saved.id);
+    await SecureStore.setItemAsync(WRAPPED_KEY, JSON.stringify({ year, id: null, at: null, opened: true }));
+  } catch {
+    // Best-effort.
   }
 }

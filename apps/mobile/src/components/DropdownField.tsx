@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ScrollView, Text, TouchableOpacity } from "react-native";
+import { ScrollView, TouchableOpacity } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Field } from "@/components/Field";
 import { usePickerOverlay } from "@/components/PickerOverlay";
@@ -41,7 +42,7 @@ export function DropdownField<T extends string>({
       return;
     }
     show(
-      <TouchableOpacity activeOpacity={1} onPress={() => {}} className="max-h-[70%] w-full rounded-card bg-surface p-2">
+      <TouchableOpacity accessible={false} activeOpacity={1} onPress={() => {}} className="max-h-[70%] w-full rounded-card bg-surface p-2">
         <ScrollView showsVerticalScrollIndicator={false}>
           {options.map((opt) => {
             const isSelected = opt.value === value;
@@ -59,11 +60,11 @@ export function DropdownField<T extends string>({
                 className={`flex-row items-center gap-3 rounded-card p-4 ${isSelected ? "bg-highlight" : ""}`}
               >
                 {opt.icon ? (
-                  <MaterialCommunityIcons name={opt.icon.name} size={17} color={opt.icon.color} accessibilityElementsHidden />
+                  <MaterialCommunityIcons name={opt.icon.name} size={16} color={opt.icon.color} accessibilityElementsHidden />
                 ) : null}
-                <Text className={`flex-1 text-base ${isSelected ? "font-bold text-primary" : "text-text"}`}>{opt.label}</Text>
+                <Text className={`flex-1 text-body ${isSelected ? "font-bold text-primary" : "text-text"}`}>{opt.label}</Text>
                 {isSelected ? (
-                  <MaterialCommunityIcons name="check" size={18} color={colors.primary} accessibilityElementsHidden />
+                  <MaterialCommunityIcons name="check" size={20} color={colors.primary} accessibilityElementsHidden />
                 ) : null}
               </TouchableOpacity>
             );
@@ -83,15 +84,15 @@ export function DropdownField<T extends string>({
         activeOpacity={0.8}
         accessibilityLabel={selected ? selected.label : placeholder}
         accessibilityRole="button"
-        className="flex-row items-center gap-2 rounded-card border border-border bg-surface p-4"
+        className="flex-row items-center gap-2 rounded-field border border-border bg-surface p-4"
       >
         {selected?.icon ? (
-          <MaterialCommunityIcons name={selected.icon.name} size={17} color={selected.icon.color} accessibilityElementsHidden />
+          <MaterialCommunityIcons name={selected.icon.name} size={16} color={selected.icon.color} accessibilityElementsHidden />
         ) : null}
-        <Text className={`flex-1 ${selected ? "text-base text-text" : "text-base text-muted"}`}>
+        <Text className={`flex-1 ${selected ? "text-body text-text" : "text-body text-muted"}`}>
           {selected ? selected.label : placeholder}
         </Text>
-        <MaterialCommunityIcons name="chevron-down" size={18} color={colors.textMuted} accessibilityElementsHidden />
+        <MaterialCommunityIcons name="chevron-down" size={20} color={colors.textMuted} accessibilityElementsHidden />
       </TouchableOpacity>
     </Field>
   );

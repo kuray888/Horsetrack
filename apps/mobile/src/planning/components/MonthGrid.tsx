@@ -1,4 +1,5 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { DAY_LABELS, isSameDate, MONTHS } from "@/lib/dateFormat";
@@ -30,21 +31,21 @@ export function MonthGrid({
   return (
     <View className={`${CARD} gap-3`}>
       <View className="flex-row items-center justify-between">
-        <Text className="text-base font-bold capitalize text-text">
+        <Text className="text-body font-bold capitalize text-text">
           {MONTHS[monthCursor.getMonth()]} {monthCursor.getFullYear()}
         </Text>
         <View className="flex-row gap-1">
-          <TouchableOpacity onPress={() => onChangeMonth(-1)} hitSlop={8} className="p-1.5" accessibilityRole="button" accessibilityLabel={t("Mois précédent")}>
+          <TouchableOpacity onPress={() => onChangeMonth(-1)} hitSlop={8} className="p-2" accessibilityRole="button" accessibilityLabel={t("Mois précédent")}>
             <MaterialCommunityIcons name="chevron-left" size={20} color={colors.textMuted} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => onChangeMonth(1)} hitSlop={8} className="p-1.5" accessibilityRole="button" accessibilityLabel={t("Mois suivant")}>
+          <TouchableOpacity onPress={() => onChangeMonth(1)} hitSlop={8} className="p-2" accessibilityRole="button" accessibilityLabel={t("Mois suivant")}>
             <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
           </TouchableOpacity>
         </View>
       </View>
       <View className="flex-row">
         {WEEKDAY_HEADER.map((w, i) => (
-          <Text key={i} className="flex-1 text-center text-xs font-semibold uppercase text-muted">
+          <Text key={i} className="flex-1 text-center text-footnote font-semibold uppercase text-muted">
             {w}
           </Text>
         ))}
@@ -60,7 +61,7 @@ export function MonthGrid({
               key={d.toDateString()}
               onPress={() => onSelectDay(d)}
               activeOpacity={0.7}
-              className="w-[14.28%] items-center gap-1 py-1.5"
+              className="w-[14.28%] items-center gap-1 py-2"
             >
               <View
                 className={`h-8 w-8 items-center justify-center rounded-full ${
@@ -68,7 +69,7 @@ export function MonthGrid({
                 }`}
               >
                 <Text
-                  className={`text-sm ${!inMonth ? "text-border" : isSelected ? "font-bold text-on-primary" : "text-text"}`}
+                  className={`text-subhead ${!inMonth ? "text-muted/50" : isSelected ? "font-bold text-on-primary" : "text-text"}`}
                 >
                   {d.getDate()}
                 </Text>

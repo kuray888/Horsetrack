@@ -29,7 +29,7 @@ export const SITE_DESCRIPTION =
   "Planning, séances en direct avec GPS, soins, concours, journal, budget et coach IA : Horsetrack réunit tout le suivi de vos chevaux dans une app iPhone. Gratuit pour 1 cheval, Premium pour en suivre autant que vous voulez.";
 
 /** Date de dernière mise à jour du contenu (sitemap). */
-export const CONTENT_UPDATED = "2026-11-12";
+export const CONTENT_UPDATED = "2026-11-17";
 
 export const APP_STORE_ID = "6786889092";
 export const APP_STORE_URL = `https://apps.apple.com/fr/app/horsetrack/id${APP_STORE_ID}`;
@@ -59,15 +59,6 @@ export const PRICING = {
   monthlyValue: 3.99,
   yearlyValue: 39.99,
   trial: "1 mois",
-} as const;
-
-/** Écurie Pro (cf. docs/ecurie-pro.md), mêmes règles que PRICING. Pas d'essai
- * annoncé ici : il dépend de la configuration App Store, l'app l'affiche. */
-export const PRICING_PRO = {
-  monthly: "14,99 €",
-  yearly: "129,99 €",
-  monthlyValue: 14.99,
-  yearlyValue: 129.99,
 } as const;
 
 /** Éditeur et hébergeur (mentions légales, LCEN art. 6). */

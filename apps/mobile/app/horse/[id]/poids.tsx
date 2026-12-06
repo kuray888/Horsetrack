@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { useLocalSearchParams, router } from "expo-router";
+import { LIST_PAGE_SIZE, ShowMoreButton } from "@/components/ShowMoreButton";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
+import { useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
@@ -15,9 +17,11 @@ import { useHorses } from "@/horses/store";
 import { useHorseRights } from "@/horses/useHorseRights";
 import { useWeight } from "@/horses/weightStore";
 import { t } from "@/i18n";
+import { SubScreenHeader } from "@/components/SubScreenHeader";
+import { GroupLabel } from "@/components/SectionHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /**
  * Suivi de poids (audit produit post-V1, phase 5) — un historique de mesures
@@ -37,6 +41,8 @@ export default function HorseWeightScreen() {
   const isActiveHorse = selectedHorse?.id === id;
 
   const [showForm, setShowForm] = useState(false);
+  // Historique des pesées par pages (cf. ShowMoreButton).
+  const [shownWeights, setShownWeights] = useState(LIST_PAGE_SIZE);
   const [weightInput, setWeightInput] = useState("");
   const [date, setDate] = useState<Date | null>(new Date());
 
@@ -46,7 +52,7 @@ export default function HorseWeightScreen() {
         <FadeInView>
           <View className={`${CARD} items-center gap-2`}>
             <MaterialCommunityIcons name="horse-variant" size={28} color={colors.textMuted} />
-            <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+            <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
           </View>
         </FadeInView>
       </Screen>
@@ -89,21 +95,16 @@ export default function HorseWeightScreen() {
     <>
       <Screen>
         <FadeInView>
-          <View className="flex-row items-center justify-between">
-            <Text className="text-2xl font-display tracking-tight text-text">{t("Poids")}</Text>
-            <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-              <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
-            </TouchableOpacity>
-          </View>
+          <SubScreenHeader title={t("Poids")} />
         </FadeInView>
 
         <FadeInView delay={60}>
-          <View className={`${CARD} items-center gap-1.5`}>
+          <View className={`${CARD} items-center gap-2`}>
             {horse.weightKg ? (
               <>
                 <Text className="text-4xl font-display-bold text-text">{horse.weightKg} {t(" kg")}</Text>
                 {horseMeasurements[0] ? (
-                  <Text className="text-sm text-muted">{t("Dernière mesure : ")}{formatDate(horseMeasurements[0].date)}</Text>
+                  <Text className="text-subhead text-muted">{t("Dernière mesure : ")}{formatDate(horseMeasurements[0].date)}</Text>
                 ) : null}
                 {trend !== null ? (
                   <View className="mt-1 flex-row items-center gap-1">
@@ -112,7 +113,7 @@ export default function HorseWeightScreen() {
                       size={16}
                       color={trend > 0 ? colors.warning : trend < 0 ? colors.accent : colors.textMuted}
                     />
-                    <Text className="text-sm font-semibold text-muted">
+                    <Text className="text-subhead font-semibold text-muted">
                       {trend > 0 ? "+" : ""}
                       {trend} {t(" kg depuis la mesure précédente")}
                     </Text>
@@ -120,7 +121,7 @@ export default function HorseWeightScreen() {
                 ) : null}
               </>
             ) : (
-              <Text className="text-sm text-muted">{t("Aucune mesure pour l'instant.")}</Text>
+              <Text className="text-subhead text-muted">{t("Aucune mesure pour l'instant.")}</Text>
             )}
           </View>
         </FadeInView>
@@ -128,7 +129,7 @@ export default function HorseWeightScreen() {
         <FadeInView delay={100}>
           {showForm ? (
             <View className={`${CARD} gap-3`}>
-              <Text className="text-sm font-bold uppercase tracking-wide text-accent">{t("Nouvelle mesure")}</Text>
+              <Text className="text-subhead font-bold uppercase tracking-wide text-link">{t("Nouvelle mesure")}</Text>
               <Field label={t("Poids (kg)")}>
                 <TextInput
                   className={INPUT}
@@ -140,11 +141,11 @@ export default function HorseWeightScreen() {
               </Field>
               <DatePickerField label={t("Date")} value={date} onChange={setDate} />
               <View className="flex-row gap-2">
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   onPress={() => setShowForm(false)}
-                  className="flex-1 items-center rounded-card border border-border p-4"
+                  className="flex-1 items-center rounded-full border border-border p-4"
                 >
-                  <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+                  <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
                 </TouchableOpacity>
                 <View className="flex-1">
                   <PrimaryButton
@@ -163,12 +164,12 @@ export default function HorseWeightScreen() {
         {horseMeasurements.length > 0 ? (
           <FadeInView delay={140}>
             <View className="gap-2">
-              <Text className="text-xs font-bold uppercase tracking-wide text-muted">{t("Historique")}</Text>
-              {horseMeasurements.map((m) => (
+              <GroupLabel>{t("Historique")}</GroupLabel>
+              {horseMeasurements.slice(0, shownWeights).map((m) => (
                 <View key={m.id} className={`${CARD} flex-row items-center justify-between`}>
                   <View className="gap-0.5">
-                    <Text className="text-base font-bold text-text">{m.weightKg} {t(" kg")}</Text>
-                    <Text className="text-sm text-muted">{formatDate(m.date)}</Text>
+                    <Text className="text-body font-bold text-text">{m.weightKg} {t(" kg")}</Text>
+                    <Text className="text-subhead text-muted">{formatDate(m.date)}</Text>
                   </View>
                   {rights.weight(m) ? (
                   <TouchableOpacity
@@ -178,11 +179,18 @@ export default function HorseWeightScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={t("Supprimer la pesée du {formatDate}", { formatDate: formatDate(m.date) })}
                   >
-                    <MaterialCommunityIcons name="trash-can-outline" size={18} color={colors.textMuted} />
+                    <MaterialCommunityIcons name="trash-can-outline" size={20} color={colors.textMuted} />
                   </TouchableOpacity>
                   ) : null}
                 </View>
               ))}
+              {horseMeasurements.length > shownWeights ? (
+                <ShowMoreButton
+                  hidden={horseMeasurements.length - shownWeights}
+                  label={t("Afficher la suite")}
+                  onPress={() => setShownWeights((n) => n + LIST_PAGE_SIZE)}
+                />
+              ) : null}
             </View>
           </FadeInView>
         ) : null}

@@ -94,3 +94,23 @@ describe("postponedDate", () => {
     expect([d.getMonth(), d.getDate(), d.getHours()]).toEqual([10, 1, 0]);
   });
 });
+
+describe("bouton « Repos » du rappel de séance", () => {
+  it("transforme la séance prévue en jour de repos déclaré, fait, au même jour", async () => {
+    const { restedSession } = await import("./sessionReminderPlan");
+    const date = new Date(2026, 11, 3, 0, 0);
+    const s = {
+      id: "s1",
+      horseId: "h1",
+      activityType: "dressage" as const,
+      customActivityLabel: "Plat",
+      date,
+      time: "18:00",
+      durationMinutes: 45,
+      intensity: "MEDIUM" as const,
+      notes: "travail des transitions",
+      completed: false,
+    };
+    expect(restedSession(s)).toEqual({ ...s, activityType: "repos", customActivityLabel: null, durationMinutes: null, intensity: null, completed: true });
+  });
+});

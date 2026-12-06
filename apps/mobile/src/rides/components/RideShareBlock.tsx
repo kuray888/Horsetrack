@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Share, Switch, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Platform, Share, Switch, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import * as Sharing from "expo-sharing";
 import { captureRef } from "react-native-view-shot";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { RideShareCard } from "@/rides/components/RideShareCard";
-import { maskRouteEnds, type ShareFormat } from "@/rides/shareCardLogic";
+import { shareRoute, type ShareFormat } from "@/rides/shareCardLogic";
+import { parseTrace, traceSpeedsKmh } from "@/rides/trace";
+import { mapAvailable, SHARE_MAP_STYLES, type MapStyle } from "@/rides/mapViewLogic";
+import { MapStylePicker } from "@/rides/components/MapStylePicker";
 import { decodePolyline } from "@/rides/rideMath";
 import type { SessionRide } from "@/rides/types";
 import { fetchReferral } from "@/lib/referral";
@@ -18,11 +22,14 @@ import { t } from "@/i18n";
 
 export type ShareSource = "ride_end" | "saved_ride" | "replay";
 
+const HAS_MAP = mapAvailable(Platform.OS);
+
 /**
  * Carte de séance à partager (story ou carré) avec ses choix : masquer le
  * départ et l'arrivée (200 m, activé d'office : l'écurie ou le domicile ne se
  * devinent pas) et afficher son code de parrainage. Chaque partage montre
- * l'app à d'autres cavaliers. Le tracé n'a pas de fond de carte.
+ * l'app à d'autres cavaliers. Le tracé n'a pas de fond de carte, sauf si on
+ * en choisit un (iPhone : Apple Plans, plan ou satellite) — jamais d'office.
  */
 export function RideShareBlock({
   ride,
@@ -45,10 +52,13 @@ export function RideShareBlock({
   const [format, setFormat] = useState<ShareFormat>("story");
   const [hideEnds, setHideEnds] = useState(true);
   const [withCode, setWithCode] = useState(true);
+  const [showHorseName, setShowHorseName] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const [link, setLink] = useState<PublicLink | null>(null);
   const [linkBusy, setLinkBusy] = useState(false);
+  const [mapStyle, setMapStyle] = useState<MapStyle>("trace");
+  const [mapReady, setMapReady] = useState(false);
 
   // Le code vient du serveur : sans réseau (ou hors connexion), la carte n'en a simplement pas.
   useEffect(() => {
@@ -77,10 +87,32 @@ export function RideShareBlock({
   }, [sessionId]);
 
   const fullRoute = useMemo(() => (ride.route ? decodePolyline(ride.route) : []), [ride.route]);
-  const route = useMemo(() => (hideEnds ? maskRouteEnds(fullRoute, 200) : fullRoute), [fullRoute, hideEnds]);
+  const fullSpeeds = useMemo(
+    () => traceSpeedsKmh(parseTrace(ride.trace, fullRoute.length), fullRoute.length),
+    [ride.trace, fullRoute.length]
+  );
+  const { route, speeds } = useMemo(() => shareRoute(fullRoute, fullSpeeds, hideEnds), [fullRoute, fullSpeeds, hideEnds]);
+
+  function chooseMapStyle(next: MapStyle) {
+    setMapReady(false);
+    setMapStyle(next);
+    track("ride_map_style_changed", { style: next, source: "share" });
+  }
+
+  const withMap = mapStyle !== "trace" && route.length > 1;
+  // Fond de carte pas encore chargé : la capture serait une carte grise.
+  const waitingMap = withMap && !mapReady;
+
+  // Hors ligne, le fond ne se charge jamais : on n'attend pas plus de 6 s
+  // (la carte partagée garde alors le tracé sur un fond uni).
+  useEffect(() => {
+    if (!waitingMap) return;
+    const timer = setTimeout(() => setMapReady(true), 6000);
+    return () => clearTimeout(timer);
+  }, [waitingMap]);
 
   async function handleShare() {
-    if (sharing) return;
+    if (sharing || waitingMap) return;
     setSharing(true);
     try {
       const uri = await captureRef(shareRef, { format: "png", quality: 1, result: "tmpfile", width: 1080 });
@@ -93,6 +125,7 @@ export function RideShareBlock({
           format,
           with_code: withCode && !!code,
           ends_hidden: hideEnds,
+          map_style: withMap ? mapStyle : "trace",
         });
       }
     } catch {
@@ -107,9 +140,15 @@ export function RideShareBlock({
     if (!sessionId || linkBusy) return;
     Alert.alert(
       t("Créer un lien public ?"),
-      t("Toute personne qui a le lien verra le nom du cheval, la date, la durée, la distance et le tracé{ends}. Pas ton nom. Tu peux supprimer le lien quand tu veux.", {
-        ends: hideEnds ? t(" (sans le départ ni l'arrivée)") : "",
-      }),
+      // Le nom du cheval n'est publié que si l'option est activée (cf.
+      // buildPublicRidePayload) : le texte doit dire ce qui part vraiment.
+      showHorseName
+        ? t("Toute personne qui a le lien verra le nom du cheval, la date, la durée, la distance et le tracé{ends}. Pas ton nom. Tu peux supprimer le lien quand tu veux.", {
+            ends: hideEnds ? t(" (sans le départ ni l'arrivée)") : "",
+          })
+        : t("Toute personne qui a le lien verra la date, la durée, la distance et le tracé{ends}. Ni ton nom ni celui de ton cheval. Tu peux supprimer le lien quand tu veux.", {
+            ends: hideEnds ? t(" (sans le départ ni l'arrivée)") : "",
+          }),
       [
         { text: t("Annuler"), style: "cancel" },
         {
@@ -117,7 +156,7 @@ export function RideShareBlock({
           onPress: async () => {
             setLinkBusy(true);
             const created = await createPublicLink(
-              buildPublicRidePayload({ ride, sessionId, horseName, activity, fullRoute, hideEnds })
+              buildPublicRidePayload({ ride, sessionId, horseName, activity, fullRoute, hideEnds, showHorseName })
             );
             setLinkBusy(false);
             if (!created) {
@@ -158,16 +197,23 @@ export function RideShareBlock({
   ];
 
   return (
-    <View className="items-center gap-4">
+    // Largeur pleine d'office : enveloppé dans un conteneur centré (écran de fin
+    // de séance), le bloc se dimensionnait sur son contenu, le texte des
+    // réglages passait à la ligne après avoir été mesuré plus large, et le
+    // bouton « Partager » recouvrait la dernière ligne.
+    <View className="w-full items-center gap-4">
       <RideShareCard
         ref={shareRef}
         ride={ride}
         route={route}
+        speedsKmh={speeds}
         horseName={horseName}
         horsePhoto={horsePhoto}
         activity={activity}
         format={format}
         code={withCode ? code : null}
+        mapStyle={withMap ? mapStyle : "trace"}
+        onMapReady={() => setMapReady(true)}
       />
 
       <View className="flex-row gap-2" accessibilityRole="radiogroup">
@@ -180,31 +226,55 @@ export function RideShareBlock({
               accessibilityState={{ selected: active }}
               onPress={() => {
                 hapticSelection();
+                // Carte redessinée au nouveau format : on attend son fond.
+                setMapReady(false);
                 setFormat(f.value);
               }}
               className={`min-h-[44px] items-center justify-center rounded-full border px-5 ${active ? "border-primary bg-primary" : "border-border"}`}
             >
-              <Text className={`text-[15px] font-semibold ${active ? "text-on-primary" : "text-text"}`}>{f.label}</Text>
+              <Text className={`text-subhead font-semibold ${active ? "text-on-primary" : "text-text"}`}>{f.label}</Text>
             </TouchableOpacity>
           );
         })}
       </View>
 
       <View className="gap-3 self-stretch">
+        {HAS_MAP && ride.gps && fullRoute.length > 1 ? (
+          <View className="gap-2">
+            <Text className="text-subhead font-semibold text-text">{t("Fond de carte")}</Text>
+            <MapStylePicker styles={SHARE_MAP_STYLES} value={mapStyle} onChange={chooseMapStyle} noneLabel={t("Aucun")} />
+            {mapStyle !== "trace" ? (
+              <Text className="text-footnote text-muted">
+                {hideEnds
+                  ? t("La carte montre les environs de ta balade. Le départ et l'arrivée restent masqués.")
+                  : t("La carte montre les environs de ta balade, départ et arrivée compris : on peut deviner d'où tu pars.")}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
         {ride.gps && fullRoute.length > 1 ? (
           <View className="flex-row items-center justify-between gap-4">
             <View className="flex-1 gap-1">
-              <Text className="text-[15px] font-semibold text-text">{t("Masquer le départ et l'arrivée")}</Text>
-              <Text className="text-[13px] text-muted">{t("Retire les 200 premiers et derniers mètres du tracé, pour qu'on ne devine pas d'où tu pars.")}</Text>
+              <Text className="text-subhead font-semibold text-text">{t("Masquer le départ et l'arrivée")}</Text>
+              <Text className="text-footnote text-muted">{t("Retire les 200 premiers et derniers mètres du tracé, pour qu'on ne devine pas d'où tu pars.")}</Text>
             </View>
-            <Switch value={hideEnds} onValueChange={(v) => { hapticSelection(); setHideEnds(v); }} accessibilityLabel={t("Masquer le départ et l'arrivée")} />
+            <Switch value={hideEnds} onValueChange={(v) => { hapticSelection(); setMapReady(false); setHideEnds(v); }} accessibilityLabel={t("Masquer le départ et l'arrivée")} />
+          </View>
+        ) : null}
+        {horseName ? (
+          <View className="flex-row items-center justify-between gap-4">
+            <View className="flex-1 gap-1">
+              <Text className="text-subhead font-semibold text-text">{t("Afficher le nom du cheval sur le lien")}</Text>
+              <Text className="text-footnote text-muted">{t("Par défaut, la page web du lien ne montre pas le nom de ton cheval.")}</Text>
+            </View>
+            <Switch value={showHorseName} onValueChange={(v) => { hapticSelection(); setShowHorseName(v); }} accessibilityLabel={t("Afficher le nom du cheval sur le lien")} />
           </View>
         ) : null}
         {code ? (
           <View className="flex-row items-center justify-between gap-4">
             <View className="flex-1 gap-1">
-              <Text className="text-[15px] font-semibold text-text">{t("Afficher mon code de parrainage")}</Text>
-              <Text className="text-[13px] text-muted">{t("Quand un ami l'utilise et s'abonne, tu gagnes un mois de Premium.")}</Text>
+              <Text className="text-subhead font-semibold text-text">{t("Afficher mon code de parrainage")}</Text>
+              <Text className="text-footnote text-muted">{t("Quand un ami l'utilise et s'abonne, tu gagnes un mois de Premium.")}</Text>
             </View>
             <Switch value={withCode} onValueChange={(v) => { hapticSelection(); setWithCode(v); }} accessibilityLabel={t("Afficher mon code de parrainage")} />
           </View>
@@ -213,19 +283,19 @@ export function RideShareBlock({
 
       <TouchableOpacity
         onPress={() => void handleShare()}
-        disabled={sharing}
+        disabled={sharing || waitingMap}
         accessibilityRole="button"
-        accessibilityState={{ disabled: sharing }}
+        accessibilityState={{ disabled: sharing || waitingMap }}
         className="min-h-[44px] flex-row items-center gap-2 rounded-full border border-primary px-5 py-2"
       >
-        <MaterialCommunityIcons name="share-variant-outline" size={18} color={colors.primary} accessibilityElementsHidden />
-        <Text className="text-[15px] font-bold text-primary">{sharing ? t("Un instant…") : t("Partager ma séance")}</Text>
+        <MaterialCommunityIcons name="share-variant-outline" size={20} color={colors.primary} accessibilityElementsHidden />
+        <Text className="text-subhead font-bold text-primary">{sharing || waitingMap ? t("Un instant…") : t("Partager ma séance")}</Text>
       </TouchableOpacity>
 
       {sessionId && ride.gps ? (
-        <View className="gap-3 self-stretch rounded-card bg-surface p-5 shadow-card">
-          <Text className="text-[17px] font-semibold text-text">{t("Lien à partager")}</Text>
-          <Text className="text-[13px] text-muted">
+        <View className="gap-3 self-stretch rounded-card border border-border bg-surface p-5 shadow-card">
+          <Text className="text-body font-semibold text-text">{t("Lien à partager")}</Text>
+          <Text className="text-footnote text-muted">
             {link
               ? t("Ton lien est actif : ceux qui l'ont voient ta balade sur une page Horsetrack.")
               : t("Une page web de ta balade (tracé, durée, distance), à envoyer par message. Tu choisis de la créer, et tu peux la supprimer.")}
@@ -237,7 +307,7 @@ export function RideShareBlock({
                 accessibilityRole="button"
                 className="min-h-[44px] flex-1 items-center justify-center rounded-full border border-primary"
               >
-                <Text className="text-[15px] font-bold text-primary">{t("Partager le lien")}</Text>
+                <Text className="text-subhead font-bold text-primary">{t("Partager le lien")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => void handleRevokeLink()}
@@ -246,7 +316,7 @@ export function RideShareBlock({
                 accessibilityState={{ disabled: linkBusy }}
                 className="min-h-[44px] flex-1 items-center justify-center rounded-full border border-border"
               >
-                <Text className="text-[15px] font-semibold text-danger">{linkBusy ? t("Un instant…") : t("Supprimer le lien")}</Text>
+                <Text className="text-subhead font-semibold text-danger">{linkBusy ? t("Un instant…") : t("Supprimer le lien")}</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -257,7 +327,7 @@ export function RideShareBlock({
               accessibilityState={{ disabled: linkBusy }}
               className="min-h-[44px] items-center justify-center rounded-full border border-primary"
             >
-              <Text className="text-[15px] font-bold text-primary">{linkBusy ? t("Un instant…") : t("Créer un lien à partager")}</Text>
+              <Text className="text-subhead font-bold text-primary">{linkBusy ? t("Un instant…") : t("Créer un lien à partager")}</Text>
             </TouchableOpacity>
           )}
         </View>

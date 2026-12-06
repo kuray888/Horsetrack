@@ -1,12 +1,51 @@
 import { useMemo } from "react";
-import { ScrollView, Share, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, Share, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { computeMilestones, nextMilestone, type MilestoneInput } from "@/horses/milestones";
+import { computeMilestones, nextMilestone, topTierPerFamily, type BadgeArt, type Milestone, type MilestoneInput } from "@/horses/milestones";
+import { Image } from "@/components/AppImage";
 import { DOWNLOAD_URL } from "@/lib/links";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
+import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+
+type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
+
+/** Dessins des badges : une seule couleur, teintés par la palette active. */
+const ART: Record<BadgeArt, number> = {
+  sessions: require("../../../assets/badges/sessions.png"),
+  hours: require("../../../assets/badges/hours.png"),
+  streak_4: require("../../../assets/badges/streak_4.png"),
+  streak_12: require("../../../assets/badges/streak_12.png"),
+  streak_52: require("../../../assets/badges/streak_52.png"),
+  competition: require("../../../assets/badges/competition.png"),
+  care: require("../../../assets/badges/care.png"),
+  photos: require("../../../assets/badges/photos.png"),
+  together: require("../../../assets/badges/together.png"),
+  rest: require("../../../assets/badges/rest.png"),
+};
+
+/** Médaillon d'un badge : même anneau pour tous, dessin ou icône au centre. */
+export function BadgeMedal({ milestone, size = 56 }: { milestone: Milestone; size?: number }) {
+  const colors = useThemeColors();
+  const inner = Math.round(size * 0.6);
+  return (
+    <View
+      className="items-center justify-center rounded-full border-2 border-primary bg-highlight"
+      style={{ width: size, height: size }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {milestone.art ? (
+        <Image source={ART[milestone.art]} style={{ width: inner, height: inner }} tintColor={colors.primary} contentFit="contain" />
+      ) : (
+        <MaterialCommunityIcons name={milestone.icon as IconName} size={size >= 48 ? 28 : 16} color={colors.primary} />
+      )}
+    </View>
+  );
+}
 
 /**
  * Badges du couple (cf. horses/milestones.ts) : le prochain à portée, avec sa
@@ -21,6 +60,7 @@ export function HorseMilestonesCard({ horseName, ...input }: MilestoneInput & { 
   );
   const unlocked = milestones.filter((m) => m.unlocked);
   const next = nextMilestone(milestones);
+  const secretsLeft = milestones.filter((m) => m.secret && !m.unlocked).length;
 
   function share(title: string, emoji: string) {
     track("milestone_shared", { milestone: title });
@@ -32,10 +72,10 @@ export function HorseMilestonesCard({ horseName, ...input }: MilestoneInput & { 
   return (
     <View className={`${CARD} gap-4`}>
       <View className="flex-row items-center justify-between">
-        <Text className="text-base font-bold text-text" accessibilityRole="header">
+        <Text className="text-body font-bold text-text" accessibilityRole="header">
           {t("Badges avec ")}{horseName}
         </Text>
-        <Text className="text-sm font-semibold text-muted">
+        <Text className="text-subhead font-semibold text-muted">
           {unlocked.length}/{milestones.length}
         </Text>
       </View>
@@ -43,9 +83,9 @@ export function HorseMilestonesCard({ horseName, ...input }: MilestoneInput & { 
       {next ? (
         <View className="gap-2" accessible accessibilityLabel={t("Prochain badge : {title}, {current} sur {target}", { title: next.title, current: next.current, target: next.target })}>
           <View className="flex-row items-center gap-2">
-            <Text className="text-lg">{next.emoji}</Text>
-            <Text className="flex-1 text-sm font-semibold text-text">{t("Prochain : ")}{next.title}</Text>
-            <Text className="text-sm text-muted">
+            <MaterialCommunityIcons name={next.icon as IconName} size={20} color={colors.primary} accessibilityElementsHidden />
+            <Text className="flex-1 text-subhead font-semibold text-text">{t("Prochain : ")}{next.title}</Text>
+            <Text className="text-subhead text-muted">
               {next.current}/{next.target}
             </Text>
           </View>
@@ -57,32 +97,41 @@ export function HorseMilestonesCard({ horseName, ...input }: MilestoneInput & { 
           </View>
         </View>
       ) : (
-        <Text className="text-sm text-muted">{t("Tous les badges sont obtenus. Chapeau !")}</Text>
+        <Text className="text-subhead text-muted">{t("Tous les badges sont obtenus. Chapeau !")}</Text>
       )}
 
       {unlocked.length > 0 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5" contentContainerClassName="gap-3 px-5">
-          {unlocked.map((m) => (
+          {topTierPerFamily(unlocked).map((m) => (
             <TouchableOpacity
               key={m.id}
               onPress={() => share(m.title, m.emoji)}
               activeOpacity={0.8}
               accessibilityRole="button"
               accessibilityLabel={t("{title}, obtenu. Partager", { title: m.title })}
-              className="w-20 items-center gap-1.5"
+              className="w-20 items-center gap-2"
             >
-              <View className="h-14 w-14 items-center justify-center rounded-full bg-highlight">
-                <Text className="text-2xl">{m.emoji}</Text>
-              </View>
-              <Text className="text-center text-[11px] font-semibold leading-[13px] text-text" numberOfLines={2}>
+              <BadgeMedal milestone={m} />
+              <Text className="text-center text-caption font-semibold leading-[13px] text-text" numberOfLines={2}>
                 {m.title}
               </Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
       ) : (
-        <Text className="text-sm text-muted">{t("Coche ta première séance pour obtenir ton premier badge.")}</Text>
+        <Text className="text-subhead text-muted">{t("Coche ta première séance pour obtenir ton premier badge.")}</Text>
       )}
+
+      {secretsLeft > 0 ? (
+        <View className="flex-row items-center gap-2">
+          <MaterialCommunityIcons name="help-circle-outline" size={16} color={colors.textMuted} accessibilityElementsHidden />
+          <Text className="flex-1 text-footnote text-muted">
+            {secretsLeft > 1
+              ? t("{n} badges secrets à découvrir", { n: secretsLeft })
+              : t("1 badge secret à découvrir")}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }

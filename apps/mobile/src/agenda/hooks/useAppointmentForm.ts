@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { parseAmount } from "@/lib/parseAmount";
+import { isDueCovered } from "@/agenda/upcoming";
+import { markFormSaved } from "@/lib/formSession";
+import { useRef, useState } from "react";
 import { Alert } from "react-native";
 import { hapticError } from "@/lib/haptics";
 import {
@@ -33,6 +36,8 @@ import { cleanCompetitionEntry } from "@/agenda/competitionEntry";
 import { appointmentReminderContent, nextDueReminderContent } from "@/agenda/reminderContent";
 import { appointmentReminderUrl, nextDueReminderUrl } from "@/lib/notificationLinks";
 import { track } from "@/lib/analytics";
+import { HEALTH_APPOINTMENT_TYPES } from "@/lib/progress";
+import { celebrateSave } from "@/today/saveRewardStore";
 import { markPremiumActivated } from "@/subscription/trialLifecycle";
 import { hasFreeReminderSlot } from "@/subscription/paywallLogic";
 import { t, localDecimal } from "@/i18n";
@@ -45,6 +50,9 @@ const emptyApptForm = {
   time: "09h00",
   location: "",
   reminder: "1d" as ReminderOption,
+  /** Rappel proposé, mis de côté pendant qu'il suit la date (soin noté, cf.
+   * formDefaults.recordedCareForm) ; null dès qu'il est choisi à la main. */
+  autoReminder: null as ReminderOption | null,
   dossard: "",
   competitionEntries: [] as CompetitionEntry[],
   /** Concours uniquement : national (défaut) ou international. */
@@ -132,6 +140,9 @@ export function useAppointmentForm({
   const [showApptForm, setShowApptForm] = useState(false);
   const [apptForm, setApptForm] = useState<AppointmentFormValue>(initialApptForm);
   const [submittingAppt, setSubmittingAppt] = useState(false);
+  // Verrou immédiat : l'état ci-dessus n'est relu qu'au rendu suivant, un
+  // double toucher très rapide pouvait créer le rendez-vous deux fois.
+  const submitLock = useRef(false);
   // Non-null pendant l'édition d'un rendez-vous existant (cf. startEditAppt) —
   // réutilise le même formulaire/état que la création (apptForm), distingue
   // juste l'action à effectuer à la soumission (cf. handleSubmitAppointment).
@@ -150,6 +161,7 @@ export function useAppointmentForm({
       time: appt.time,
       location: appt.location,
       reminder: appt.reminder,
+      autoReminder: null,
       dossard: appt.dossard ?? "",
       competitionEntries: appt.competitionEntries,
       competitionLevel: appt.competitionLevel ?? "national",
@@ -263,13 +275,14 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
 
   async function handleSubmitAppointment() {
     const date = apptForm.date;
-    if (!apptForm.title.trim() || !date || !horse || submittingAppt) return;
+    if (!apptForm.title.trim() || !date || !horse || submittingAppt || submitLock.current) return;
     // Filet de sécurité : la base refuserait ce rendez-vous (cf. lib/permissions.ts).
     if (!editingApptId && !canCreateAppointment(roleOf(horse?.sharedRole, horse?.sharedFullAccess), apptForm.type)) {
       hapticError();
       Alert.alert(t("Ajout impossible"), notAllowedMessage());
       return;
     }
+    submitLock.current = true;
     setSubmittingAppt(true);
 
     const title = apptForm.title.trim();
@@ -281,8 +294,8 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
     const reminder: ReminderOption = reminderUnlocked ? apptForm.reminder : "none";
     const isConcours = apptForm.type === "concours";
     const professional = apptForm.professional.trim() || null;
-    const parsedCost = Number(apptForm.cost.replace(",", "."));
-    const cost = apptForm.cost.trim() && Number.isFinite(parsedCost) && parsedCost > 0 ? parsedCost : null;
+    const parsedCost = parseAmount(apptForm.cost);
+    const cost = parsedCost !== null && parsedCost > 0 ? parsedCost : null;
     const nextDueDate = apptForm.nextDueDate;
     // Niveau et date de fin ne concernent que les concours ; une fin antérieure
     // (ou égale) au premier jour n'a pas de sens et vaut « un seul jour ».
@@ -292,6 +305,8 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
         ? apptForm.endDate
         : null;
     let hiddenNames: string[] = [];
+    // Récompense après saisie (cf. today/saveReward.ts) : un soin créé.
+    let rewardHorseId: string | null = null;
 
     try {
       const editing = editingApptId ? appointments.find((a) => a.id === editingApptId) : null;
@@ -404,6 +419,14 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
         for (let horseIndex = 0; horseIndex < targetHorseIds.length; horseIndex++) {
           const targetHorseId = targetHorseIds[horseIndex];
           const targetHorseName = horseNameFor(targetHorseId);
+          // Échéance d'un rendez-vous précédent du même type désormais
+          // couverte (cf. agenda/upcoming.ts isDueCovered) : sa notification
+          // « à prévoir » n'a plus lieu d'être.
+          for (const old of appointments) {
+            if (old.nextDueNotificationId && isDueCovered(old, [{ id: "__new__", horseId: targetHorseId, type: apptForm.type, date }])) {
+              cancelReminder(old.nextDueNotificationId);
+            }
+          }
           for (let i = 0; i < occurrenceDates.length; i++) {
             const occurrenceDate = occurrenceDates[i];
             // Rappel offert : une seule place, donc sur la première entrée
@@ -463,6 +486,7 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
             });
           }
         }
+        if (HEALTH_APPOINTMENT_TYPES.has(apptForm.type)) rewardHorseId = targetHorseIds[0] ?? null;
         // Un rendez-vous créé pour un cheval que la liste de cet écran
         // n'affiche pas semblerait perdu : on le dit (cf. hiddenTargetsMessage).
         hiddenNames = targetsOutsideView(targetHorseIds, visibleHorseIds ?? fallbackIds).map(
@@ -478,11 +502,14 @@ function confirmAsync(title: string, message: string, confirmLabel: string): Pro
         track("competition_detailed", { entries: apptForm.competitionEntries.length });
         markPremiumActivated();
       }
+      markFormSaved();
       cancelApptForm();
     } finally {
+      submitLock.current = false;
       setSubmittingAppt(false);
     }
     if (hiddenNames.length > 0) Alert.alert(t("Rendez-vous enregistré"), hiddenTargetsMessage(hiddenNames));
+    else if (rewardHorseId) celebrateSave("care", rewardHorseId);
   }
 
   function addApptFormEntry() {

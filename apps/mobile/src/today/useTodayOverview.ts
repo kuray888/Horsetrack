@@ -1,13 +1,17 @@
 import { useEffect, useMemo } from "react";
 import { pushWidgetData } from "@/lib/widgetKit";
 import { buildWidgetData } from "@/lib/widgetData";
+import { coatArt, horseMood } from "@/horses/livingHorse";
+import { gestureDates } from "@/horses/gestures";
+import { useGestureLog } from "@/horses/gestureStore";
+import { LIVING_HORSE_ENABLED } from "@/lib/features";
 import { isSameDate } from "@/lib/dateFormat";
 import { ACTIVITY_META, type Appointment } from "@/agenda/store";
 import type { Horse } from "@/horses/store";
 import type { TrainingSession } from "@/sessions/store";
 import { buildUnifiedEvents, upcomingUnifiedEvents } from "@/planning/unifiedEvents";
 import { buildHorseAlerts } from "@/horses/alerts";
-import { HEALTH_APPOINTMENT_TYPES, weeklyStreak } from "@/lib/progress";
+import { HEALTH_APPOINTMENT_TYPES, streakSummary } from "@/lib/progress";
 import { upcomingEventMeta } from "@/today/upcomingEventMeta";
 
 /**
@@ -20,12 +24,15 @@ export function useTodayOverview({
   horses,
   sessions,
   appointments,
+  journal = [],
   today,
 }: {
   horse: Horse | null;
   horses: Horse[];
   sessions: TrainingSession[];
   appointments: Appointment[];
+  /** Souvenirs du journal : ils font vivre la série de semaines. */
+  journal?: { horseId: string | null; date: Date }[];
   /** Fixé une fois par montage (cf. today.tsx). */
   today: Date;
 }) {
@@ -54,8 +61,14 @@ export function useTodayOverview({
     [horseSessions, weekStart, weekEnd]
   );
   const weekDoneCount = useMemo(() => weekSessions.filter((s) => s.completed).length, [weekSessions]);
-  // Semaines consécutives avec au moins une séance faite (cf. lib/progress.ts).
-  const streak = useMemo(() => (horse ? weeklyStreak(sessions, horse.id, today) : 0), [sessions, horse, today]);
+  // Semaines consécutives où l'on a fait quelque chose pour le cheval :
+  // séance, repos, soin ou souvenir (cf. lib/progress.ts streakSummary).
+  const streakInfo = useMemo(
+    () => (horse ? streakSummary({ horseId: horse.id, sessions, appointments, journal, now: today }) : null),
+    [sessions, appointments, journal, horse, today]
+  );
+  const streak = streakInfo?.current ?? 0;
+  const streakJokers = streakInfo?.jokersInCurrent ?? 0;
   const hasHealthAppointment = useMemo(
     () => !!horse && appointments.some((a) => a.horseId === horse.id && HEALTH_APPOINTMENT_TYPES.has(a.type)),
     [appointments, horse]
@@ -90,6 +103,23 @@ export function useTodayOverview({
   // seulement le cheval actif — une alerte peut concerner un autre cheval.
   const alerts = useMemo(() => buildHorseAlerts(horses, appointments, todayStart), [horses, appointments, todayStart]);
 
+  // Cheval vivant pour le widget « Mon cheval » (éteint avec la carte, cf.
+  // lib/features.ts). Sans aucune activité, « calme » : le widget ne connaît
+  // pas l'âge du cheval et ne doit jamais faire « attendre » un cheval neuf.
+  const gestureLog = useGestureLog();
+  const livingWidget = useMemo(() => {
+    if (!LIVING_HORSE_ENABLED || !horse) return null;
+    const r = horseMood({ horseId: horse.id, horseCreatedAt: null, sessions, appointments, journal, gestures: gestureDates(gestureLog, horse.id), now: todayStart });
+    // Le geste du jour sert de point de départ au widget, qui fait ensuite
+    // évoluer l'humeur seul si l'app n'est pas rouverte.
+    const lastActivity = r.gestureToday
+      ? todayStart
+      : r.daysSinceActivity === null
+        ? null
+        : new Date(todayStart.getTime() - r.daysSinceActivity * 86_400_000);
+    return { mood: r.daysSinceActivity === null && !r.gestureToday ? "calme" : r.mood, coat: coatArt(horse.coat), streakWeeks: r.streakWeeks, lastActivity };
+  }, [horse, sessions, appointments, journal, gestureLog, todayStart]);
+
   // Widget iOS : la séance du jour, la semaine, le prochain événement et le
   // nombre de points à surveiller — réécrit dès que l'un d'eux change
   // (pushWidgetData ignore les écritures identiques, cf. lib/widgetKit.ts).
@@ -116,9 +146,10 @@ export function useTodayOverview({
             }
           : null,
         alertsCount: alerts.length,
+        living: livingWidget,
       })
     );
-  }, [horse?.name, todayStart, todaySession, weekDoneCount, weekSessions.length, nextEvent, alerts.length]);
+  }, [horse?.name, todayStart, todaySession, weekDoneCount, weekSessions.length, nextEvent, alerts.length, livingWidget]);
 
   return {
     todayStart,
@@ -127,6 +158,7 @@ export function useTodayOverview({
     weekSessions,
     weekDoneCount,
     streak,
+    streakJokers,
     hasHealthAppointment,
     todayEvents,
     laterEvents,

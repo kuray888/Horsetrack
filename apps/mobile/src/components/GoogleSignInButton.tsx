@@ -1,4 +1,5 @@
-import { Text, TouchableOpacity } from "react-native";
+import { TouchableOpacity } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { t } from "@/i18n";
@@ -17,7 +18,7 @@ export function GoogleSignInButton({ onPress, disabled }: { onPress: () => void;
       style={{ opacity: disabled ? 0.6 : 1 }}
     >
       <MaterialCommunityIcons name="google" size={20} color={colors.text} />
-      <Text className="text-base font-semibold text-text">{t("Continuer avec Google")}</Text>
+      <Text className="text-body font-semibold text-text">{t("Continuer avec Google")}</Text>
     </TouchableOpacity>
   );
 }

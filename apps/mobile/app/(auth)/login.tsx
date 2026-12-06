@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { enterApp } from "@/lib/enterApp";
+import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
 import { clearExtras, refreshExtras } from "@/extras/store";
-import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import * as AppleAuthentication from "expo-apple-authentication";
@@ -23,10 +26,14 @@ import {
   pullWeightMeasurements,
 } from "@/lib/cloudSync";
 import { clearSyncQueue } from "@/lib/syncQueue";
+import { purgeAccountMediaFiles } from "@/lib/localMedia";
 import { clearHorseTeams } from "@/horses/team";
+import { clearGestures } from "@/horses/gestureStore";
+import { clearWeekNeeds } from "@/today/weekNeedsStore";
 import { clearSlots } from "@/planning/slotsStore";
 import { clearFees } from "@/fees/feesStore";
 import { clearTasks } from "@/tasks/tasksStore";
+import { clearTodos } from "@/todos/todosStore";
 import { pullSharedHorses, pullPendingInvites } from "@/lib/sharing";
 import { withTimeout } from "@/lib/withTimeout";
 import { markOnboardingCompleted, resetOnboardingCompleted } from "@/onboarding/completion";
@@ -40,10 +47,12 @@ import { markAllKnown } from "@/lib/remoteIndex";
 import { useSubscription } from "@/subscription/store";
 import { BrandMark } from "@/components/BrandMark";
 import { t as tr } from "@/i18n";
+import { AccentTitle } from "@/components/AccentTitle";
+import { useTheme } from "@/theme/ThemeProvider";
 import { GOOGLE_AUTH_ENABLED, signInWithGoogle } from "@/lib/googleAuth";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 export default function LoginScreen() {
   // Pré-rempli quand on arrive depuis l'inscription avec un email déjà pris
@@ -52,7 +61,14 @@ export default function LoginScreen() {
   const [email, setEmail] = useState(typeof params.email === "string" ? params.email : "");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  // Erreur de connexion affichée sous les champs (identifiants faux, réseau),
+  // effacée dès qu'on retouche la saisie.
+  const [formError, setFormError] = useState<string | null>(null);
+  const passwordRef = useRef<TextInput>(null);
+  const emailRef = useRef<TextInput>(null);
+  const { scheme } = useTheme();
   const appleAvailable = useAppleSignInAvailable();
+  const keyboardVisible = useKeyboardVisible();
   const { clearAll: clearHorses, hydrateFromCloud } = useHorses();
   const { clearAll: clearRiderProfile, setRiderProfile } = useRiderProfile();
   const { clearAll: clearSessions, hydrateFromCloud: hydrateSessionsFromCloud } = useSessions();
@@ -74,7 +90,7 @@ export default function LoginScreen() {
   // connexion sur un nouvel appareil.
   async function goToTodayOrInvites() {
     const invites = await pullPendingInvites().catch(() => []);
-    router.replace("/(tabs)/today");
+    enterApp();
     if (invites.length > 0) router.push("/invites-modal");
   }
 
@@ -128,6 +144,10 @@ export default function LoginScreen() {
       const owner = await getLocalDataOwner();
       if (owner !== userId) {
         await Promise.all([
+          // Écurie et profil de l'ancien compte : remplacés à la restauration,
+          // mais s'il n'y a rien à restaurer (nouveau compte) ils restaient là.
+          clearHorses(),
+          clearRiderProfile(),
           clearSessions(),
           clearAgenda(),
           clearGoals(),
@@ -141,10 +161,17 @@ export default function LoginScreen() {
           clearSyncQueue(),
           // Équipes des chevaux partagés de l'ancien compte.
           clearHorseTeams(),
+          clearGestures(),
+          clearWeekNeeds(),
           clearSlots(),
           clearFees(),
           clearTasks(),
+          clearTodos(),
         ]);
+        // Photos et pièces du coffre-fort de l'ancien compte, copiées sur le
+        // téléphone : plus aucune liste ne les référence, elles y restaient
+        // pourtant (cf. lib/localMedia.ts).
+        purgeAccountMediaFiles();
 
         try {
           const cloudData = await withTimeout(
@@ -260,6 +287,13 @@ export default function LoginScreen() {
   }
 
   async function signIn() {
+    if (loading) return;
+    if (!email.trim() || !password) {
+      setFormError(!email.trim() ? tr("Ajoute ton adresse e-mail.") : tr("Ajoute ton mot de passe."));
+      (!email.trim() ? emailRef : passwordRef).current?.focus();
+      return;
+    }
+    setFormError(null);
     setLoading(true);
     try {
       const { data, error } = await withTimeout(
@@ -280,7 +314,13 @@ export default function LoginScreen() {
           ]);
           return;
         }
-        Alert.alert(tr("Erreur"), translateAuthError(error.message));
+        // Le serveur ne dit jamais lequel des deux est faux (sinon n'importe qui
+        // pourrait tester quelles adresses ont un compte) : on le dit à sa place.
+        setFormError(
+          error.message.toLowerCase().includes("invalid login credentials")
+            ? tr("Email ou mot de passe incorrect. Vérifie ton adresse et ton mot de passe, ou utilise « Mot de passe oublié ? ».")
+            : translateAuthError(error.message)
+        );
         return;
       }
 
@@ -357,92 +397,134 @@ export default function LoginScreen() {
     }
   }
 
+  const hasSocial = appleAvailable || GOOGLE_AUTH_ENABLED;
+
+  // E-mail et mot de passe d'abord, Apple et Google sous le bouton (retour
+  // du 15/11). Le formulaire défile au-dessus du clavier : « Se connecter »
+  // reste atteignable sur un petit iPhone.
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
-      <View className="flex-1 gap-5 px-5 pt-8">
-        <BrandMark size={72} style={{ alignSelf: "center" }} />
-        <View className="gap-2">
-          <Text className="text-2xl font-display tracking-tight text-text">
-            {tr("Connecte-toi à ton compte")}
-          </Text>
-          <Text className="text-base text-muted">{tr("Retrouve ton planning et ton suivi.")}</Text>
-        </View>
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <ScrollView contentContainerClassName="gap-6 px-5 pt-8 pb-4" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <BrandMark size={72} style={{ alignSelf: "center" }} />
+          <View className="gap-2">
+            <AccentTitle title={tr("Connecte-toi à ton compte")} accent={tr("compte")} size="2xl" />
+            <Text className="text-body text-muted">{tr("Retrouve ton planning et ton suivi.")}</Text>
+          </View>
 
-        <Field label={tr("Email")}>
-          <TextInput
-            className={INPUT}
-            placeholder="toi@exemple.com"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            autoComplete="email"
-            textContentType="emailAddress"
-            testID="login-email"
-          />
-        </Field>
-
-        <Field label={tr("Mot de passe")}>
-          <PasswordInput
-            placeholder={tr("Ton mot de passe")}
-            value={password}
-            onChangeText={setPassword}
-            autoComplete="current-password"
-            testID="login-password"
-          />
-        </Field>
-
-        <TouchableOpacity onPress={() => router.push("/(auth)/forgot-password")} className="self-end">
-          <Text className="text-sm font-semibold text-accent">{tr("Mot de passe oublié ?")}</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View className="gap-3 px-5 pb-2 pt-3">
-        <PrimaryButton
-          testID="login-submit"
-          label={loading ? tr("Connexion…") : tr("Se connecter")}
-          disabled={loading || !email.trim() || !password}
-          onPress={signIn}
-        />
-        {appleAvailable ? (
-          <>
-            <View className="flex-row items-center gap-3">
-              <View className="h-px flex-1 bg-border" />
-              <Text className="text-xs text-muted">{tr("ou")}</Text>
-              <View className="h-px flex-1 bg-border" />
-            </View>
-            {/* pointerEvents plutôt qu'une prop `disabled` : ce composant natif n'en
-                expose pas — cf. la garde `if (loading) return` dans handleAppleSignIn,
-                cette couche évite en plus que le tap n'atteigne le bouton natif. */}
-            <View pointerEvents={loading ? "none" : "auto"} style={{ opacity: loading ? 0.6 : 1 }}>
-              <AppleAuthentication.AppleAuthenticationButton
-                buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
-                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-                cornerRadius={12}
-                style={{ height: 48, width: "100%" }}
-                onPress={handleAppleSignIn}
+          <View className="gap-4">
+            <Field label={tr("Email")}>
+              <TextInput
+                ref={emailRef}
+                className={INPUT}
+                placeholder="toi@exemple.com"
+                value={email}
+                onChangeText={(v) => {
+                  setEmail(v);
+                  setFormError(null);
+                }}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                autoComplete="username"
+                textContentType="username"
+                returnKeyType="next"
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                submitBehavior="submit"
+                testID="login-email"
               />
-            </View>
-          </>
-        ) : null}
-        {GOOGLE_AUTH_ENABLED ? (
-          <>
-            {!appleAvailable ? (
+            </Field>
+
+            <Field label={tr("Mot de passe")}>
+              <PasswordInput
+                inputRef={passwordRef}
+                placeholder={tr("Ton mot de passe")}
+                value={password}
+                onChangeText={(v) => {
+                  setPassword(v);
+                  setFormError(null);
+                }}
+                autoComplete="current-password"
+                returnKeyType="go"
+                onSubmitEditing={() => void signIn()}
+                testID="login-password"
+              />
+            </Field>
+
+
+          </View>
+        </ScrollView>
+
+        <View className="gap-3 px-5 pb-2 pt-3">
+          {/* Dans la barre du bas, au-dessus du bouton : clavier ouvert, sous
+              les champs il passait derrière la barre et restait invisible. */}
+          {formError ? (
+            <Text className="text-subhead text-danger" accessibilityLiveRegion="polite" accessibilityRole="alert">
+              {formError}
+            </Text>
+          ) : null}
+          {/* Jamais grisé faute de saisie : le toucher dit ce qui manque. */}
+          <PrimaryButton
+            testID="login-submit"
+            label={loading ? tr("Connexion…") : tr("Se connecter")}
+            disabled={loading}
+            onPress={signIn}
+          />
+          {/* Sous le bouton, et non en fin de formulaire : clavier ouvert, la
+              barre du bas le recouvrait au moment où on en a besoin. Le reste
+              de la barre (Apple, inscription) se replie avec le clavier : il
+              recouvrait le champ mot de passe, qu'on ne pouvait donc pas
+              toucher avant d'avoir rempli l'e-mail (retour TestFlight du 01/12). */}
+          <TouchableOpacity
+            onPress={() => router.push({ pathname: "/(auth)/forgot-password", params: email.trim() ? { email: email.trim() } : {} })}
+            className="self-center py-1"
+            hitSlop={8}
+            accessibilityRole="link"
+            testID="login-forgot"
+          >
+            <Text className="text-subhead font-semibold text-link">{tr("Mot de passe oublié ?")}</Text>
+          </TouchableOpacity>
+          {hasSocial && !keyboardVisible ? (
+            <>
               <View className="flex-row items-center gap-3">
                 <View className="h-px flex-1 bg-border" />
-                <Text className="text-xs text-muted">{tr("ou")}</Text>
+                <Text className="text-footnote text-muted">{tr("ou")}</Text>
                 <View className="h-px flex-1 bg-border" />
               </View>
-            ) : null}
-            <GoogleSignInButton onPress={() => void handleGoogleSignIn()} disabled={loading} />
-          </>
-        ) : null}
-        <TouchableOpacity onPress={() => router.push("/(onboarding)/welcome")}>
-          <Text className="text-center text-sm font-semibold text-accent">
-            {tr("Pas encore de compte ? S'inscrire")}
-          </Text>
-        </TouchableOpacity>
-      </View>
+              {appleAvailable ? (
+                // pointerEvents plutôt qu'une prop `disabled` : ce composant natif n'en
+                // expose pas — cf. la garde `if (loading) return` dans handleAppleSignIn.
+                <View pointerEvents={loading ? "none" : "auto"} style={{ opacity: loading ? 0.6 : 1 }}>
+                  <AppleAuthentication.AppleAuthenticationButton
+                    buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+                    buttonStyle={
+                      scheme === "dark"
+                        ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+                        : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+                    }
+                    cornerRadius={26}
+                    style={{ height: 52, width: "100%" }}
+                    onPress={handleAppleSignIn}
+                  />
+                </View>
+              ) : null}
+              {GOOGLE_AUTH_ENABLED ? <GoogleSignInButton onPress={() => void handleGoogleSignIn()} disabled={loading} /> : null}
+            </>
+          ) : null}
+          {keyboardVisible ? null : (
+            <TouchableOpacity
+              onPress={() => router.push("/(onboarding)/welcome")}
+              accessibilityRole="button"
+              hitSlop={8}
+              className="py-1"
+            >
+              <Text className="text-center text-subhead font-semibold text-link">
+                {tr("Pas encore de compte ? S'inscrire")}
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

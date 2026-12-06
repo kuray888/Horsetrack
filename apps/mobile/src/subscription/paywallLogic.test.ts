@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
 import {
   annualSavingsPercent,
+  annualFreeMonths,
   formatDayMonth,
   formatFullDate,
   joinNames,
   orderedBenefits,
+  personalValueLines,
   PAYWALL_PLACEMENTS,
   shouldShowRemindersUpsell,
   hasFreeReminderSlot,
@@ -55,13 +57,14 @@ describe("essai", () => {
     expect(end.getDate()).toBe(25);
   });
 
-  it("prévient 3 jours avant la fin, sinon la veille, jamais dans le passé", () => {
+  it("prévient 2 jours avant la fin, sinon la veille, jamais dans le passé", () => {
     const now = new Date(2026, 8, 25, 10, 0);
     const inAMonth = new Date(2026, 9, 25, 10, 0);
-    expect(trialReminderDate(inAMonth, now)?.getDate()).toBe(22);
+    expect(trialReminderDate(inAMonth, now)?.getDate()).toBe(23);
 
-    const inTwoDays = new Date(2026, 8, 27, 10, 0);
-    expect(trialReminderDate(inTwoDays, now)?.getDate()).toBe(26);
+    // Moins de 2 jours avant la fin : la veille.
+    const inThirtyHours = new Date(2026, 8, 26, 16, 0);
+    expect(trialReminderDate(inThirtyHours, now)?.getDate()).toBe(25);
 
     const inTwelveHours = new Date(2026, 8, 25, 22, 0);
     expect(trialReminderDate(inTwelveHours, now)).toBeNull();
@@ -104,7 +107,11 @@ describe("textes du paywall", () => {
     expect(parsePlacement("weather")).toBe("weather");
     expect(orderedBenefits("live_ride")[0]).toBe("ride");
     expect(orderedBenefits("weather")[0]).toBe("weather");
-    expect(paywallCopy("live_ride", ["Tornado"]).title).toBe("Chaque sortie avec Tornado, enregistrée.");
+    expect(paywallCopy("live_ride", ["Tornado"]).title).toBe("Chaque mois de sorties avec Tornado, en chiffres.");
+    expect(parsePlacement("history")).toBe("history");
+    expect(parsePlacement("goals")).toBe("goals");
+    expect(orderedBenefits("history")[0]).toBe("history");
+    expect(orderedBenefits("goals")[0]).toBe("history");
     expect(paywallCopy("weather").title).toBe("Le bon moment pour monter, chaque jour.");
   });
 
@@ -183,5 +190,79 @@ describe("isStoreRedeemUrl", () => {
     expect(isStoreRedeemUrl("https://apps.apple.com.evil.fr/redeem?code=A")).toBe(false);
     expect(isStoreRedeemUrl("https://evil.fr/?https://apps.apple.com/redeem?")).toBe(false);
     expect(isStoreRedeemUrl("javascript:alert(1)")).toBe(false);
+  });
+});
+
+describe("orderedBenefits : besoin coché à l'onboarding", () => {
+  it("le bénéfice du besoin passe en tête, sans doublon", () => {
+    const list = orderedBenefits("onboarding", 4, "competitions");
+    expect(list[0]).toBe("competitions");
+    expect(new Set(list).size).toBe(4);
+  });
+
+  it("sans besoin : l'ordre habituel", () => {
+    expect(orderedBenefits("onboarding", 4, null)).toEqual(orderedBenefits("onboarding", 4));
+  });
+});
+
+describe("paywallCopy : titre de l'onboarding selon le besoin coché", () => {
+  it("concours, budget ou coach : le titre de ce bénéfice", () => {
+    expect(paywallCopy("onboarding", ["Tornado"], "competitions").title).toBe(paywallCopy("competitions", ["Tornado"]).title);
+    expect(paywallCopy("onboarding", ["Tornado"], "budget").title).toBe(paywallCopy("budget", ["Tornado"]).title);
+  });
+
+  it("rappels ou aucun besoin : le titre des soins, inchangé", () => {
+    expect(paywallCopy("onboarding", ["Tornado"], "reminders").title).toBe(paywallCopy("onboarding", ["Tornado"]).title);
+    expect(paywallCopy("onboarding", ["Tornado"], null).title).toBe(paywallCopy("onboarding", ["Tornado"]).title);
+  });
+
+  it("plusieurs chevaux : le titre de l'écurie reste prioritaire", () => {
+    expect(paywallCopy("onboarding", ["A", "B"], "budget").title).toBe(paywallCopy("onboarding", ["A", "B"]).title);
+  });
+});
+
+
+describe("annualFreeMonths", () => {
+  it("3,99 €/mois et 39,99 €/an : près de 2 mois (1,98), jamais « 2 mois » tout court", () => {
+    expect(annualFreeMonths(3.99, 39.99)).toEqual({ months: 2, approx: true });
+  });
+  it("compte rond : 10 €/mois et 100 €/an font exactement 2 mois", () => {
+    expect(annualFreeMonths(10, 100)).toEqual({ months: 2, approx: false });
+  });
+  it("au-dessus d'un entier, arrondi vers le bas sans « près de »", () => {
+    expect(annualFreeMonths(10, 97)).toEqual({ months: 2, approx: false });
+  });
+  it("moins d'un mois d'économie, ou annuel plus cher : rien", () => {
+    expect(annualFreeMonths(3.99, 44.99)).toBeNull();
+    expect(annualFreeMonths(3.99, 49.99)).toBeNull();
+    expect(annualFreeMonths(0, 39.99)).toBeNull();
+  });
+});
+
+describe("personalValueLines", () => {
+  const now = new Date(2026, 11, 2, 10);
+  it("sans donnée : les bénéfices génériques dans l'ordre du contexte", () => {
+    const lines = personalValueLines({ placement: "vault", now });
+    expect(lines.map((l) => l.key)).toEqual(["vault", "horses", "reminders"]);
+  });
+  it("cite le soin prévu et les deux chevaux, en tête", () => {
+    const lines = personalValueLines({
+      placement: "onboarding",
+      horseNames: ["Floy", "Tornado"],
+      nextCare: { label: "Vermifuge", date: new Date(2026, 11, 12) },
+      now,
+    });
+    expect(lines.map((l) => l.key)).toEqual(["horses", "care", "coach"]);
+    expect(lines[0].text).toContain("Floy");
+    expect(lines[1].text).toContain("Vermifuge");
+  });
+  it("ignore un soin déjà passé", () => {
+    const lines = personalValueLines({ placement: "reminders", nextCare: { label: "Maréchal", date: new Date(2026, 10, 20) }, now });
+    expect(lines[0].key).toBe("reminders");
+  });
+  it("garde le bénéfice du contexte en premier", () => {
+    const lines = personalValueLines({ placement: "budget", horseNames: ["A", "B", "C"], now, count: 2 });
+    expect(lines.map((l) => l.key)).toEqual(["budget", "horses"]);
+    expect(lines[1].text).toContain("3");
   });
 });

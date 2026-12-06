@@ -1,4 +1,5 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { Field } from "@/components/Field";
@@ -56,28 +57,28 @@ export function HorseMultiSelect({
               accessibilityRole="checkbox"
               accessibilityLabel={h.name}
               accessibilityState={{ checked: selected }}
-              className={`flex-row items-center gap-1.5 rounded-full border px-3.5 py-2 ${
+              className={`flex-row items-center gap-2 rounded-full border px-4 py-2 ${
                 selected ? "border-primary bg-highlight" : "border-border bg-surface"
               }`}
             >
               <MaterialCommunityIcons
                 name={selected ? "check-circle" : "circle-outline"}
-                size={15}
+                size={16}
                 color={selected ? colors.primary : colors.textMuted}
                 accessibilityElementsHidden
               />
-              <Text className={`text-sm font-semibold ${selected ? "text-primary" : "text-text"}`}>{h.name}</Text>
+              <Text className={`text-subhead font-semibold ${selected ? "text-primary" : "text-text"}`}>{h.name}</Text>
             </TouchableOpacity>
           );
         })}
       </View>
       {selectedIds.length === 0 ? (
-        <Text className="text-xs text-muted">
+        <Text className="text-footnote text-muted">
           {t("Cette vue affiche toute l'écurie : choisis le ou les chevaux concernés.")}
         </Text>
       ) : null}
       {selectedIds.length > 1 ? (
-        <Text className="text-xs text-muted">
+        <Text className="text-footnote text-muted">
           {selectedIds.length} {t(" entrées distinctes seront créées, une par cheval — les modifier ou les supprimer ensuite se fait cheval par cheval.")}
         </Text>
       ) : null}

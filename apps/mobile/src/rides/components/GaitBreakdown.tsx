@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { formatDuration } from "@/lib/dateFormat";
 import type { Gait } from "@/rides/rideMath";
 import { t } from "@/i18n";
@@ -44,9 +45,9 @@ export function GaitBreakdown({ seconds }: { seconds: Record<Gait, number> }) {
       <View className="flex-row flex-wrap gap-x-4 gap-y-1">
         {order.map((g) =>
           seconds[g] > 0 ? (
-            <View key={g} className="flex-row items-center gap-1.5">
+            <View key={g} className="flex-row items-center gap-2">
               <View className={`h-2.5 w-2.5 rounded-full ${GAIT_BAR[g]}`} />
-              <Text className="text-sm text-text">
+              <Text className="text-subhead text-text">
                 {GAIT_LABEL[g]} <Text className="font-semibold">{minutes(seconds[g])}</Text>
               </Text>
             </View>

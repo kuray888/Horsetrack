@@ -89,3 +89,26 @@ export function applyChecklistTemplate<T extends ChecklistItemLike>(
     .map((item): ChecklistItemLike => ({ id: item.id, label: item.label, checked: item.checked }));
   return [...fromTemplate, ...custom];
 }
+
+/** Déplace l'élément `index` d'une place (`-1` : monter, `1` : descendre)
+ * dans la liste type en cours de modification. Toujours une copie ; aux
+ * extrémités, la liste reste dans le même ordre. L'ordre enregistré est
+ * celui que prennent les concours à venir (cf. applyChecklistTemplate). */
+export function moveChecklistItem<T>(list: readonly T[], index: number, delta: -1 | 1): T[] {
+  const target = index + delta;
+  const next = list.slice();
+  if (index < 0 || index >= list.length || target < 0 || target >= list.length) return next;
+  [next[index], next[target]] = [next[target], next[index]];
+  return next;
+}
+
+/** Déplace l'élément `from` à la place `to` (glisser-déposer, cf.
+ * components/ReorderableList.tsx). Toujours une copie ; hors limites, la
+ * liste reste dans le même ordre. */
+export function moveChecklistItemTo<T>(list: readonly T[], from: number, to: number): T[] {
+  const next = list.slice();
+  if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return next;
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  return next;
+}

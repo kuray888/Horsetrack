@@ -30,6 +30,42 @@ type ExperimentDef = {
 export const EXPERIMENTS = {
   // Exemple — à copier pour une vraie expérience :
   // paywall_cta: { variants: ["control", "trial_first"], enabled: false },
+
+  /** Paywall « focused » (cf. skill paywalls) : photo du cheval en grand en
+   * tête, 3 bénéfices au lieu de 4 pour que les formules remontent, bouton à
+   * la première personne (« Démarrer mon essai gratuit »). Prix, essai,
+   * mentions légales et sortie gratuite identiques au témoin. À juger sur
+   * paywall_viewed → purchase_completed, par placement. Terminé en 1.3.2 :
+   * remplacé pour tous par le paywall v2 (photo ronde, « Ce que Premium
+   * change pour … », frise compacte), qui ne lit plus cette variante.
+   * Événements v2 : `paywall_version: "v2"` sur paywall_viewed. */
+  paywall_layout: { variants: ["control", "focused"], enabled: false },
+
+  /** Annuel seul au premier coup d'œil, le mensuel derrière « Voir toutes
+   * les formules » (cas publié par RevenueCat : +15 à 20 % d'annuel). Prix,
+   * essai et mentions identiques au témoin. Éteint : à allumer quand
+   * `paywall_layout` est tranché (deux tests à la fois diluent les chiffres
+   * à notre volume). À juger sur purchase_completed et la part d'annuel. */
+  paywall_plans: { variants: ["control", "annual_first"], enabled: false },
+
+  /** Preuve sociale sur le paywall : « ★★★★★ 5,0 · 15 avis sur l'App
+   * Store », note réelle lue en direct (lib/storeRating.ts), sous le titre.
+   * Éteint : un seul test à la fois à notre volume (après paywall_layout).
+   * À juger sur paywall_viewed → purchase_completed. */
+  paywall_social_proof: { variants: ["control", "rating"], enabled: false },
+
+  /** Notification « presque au palier » (cf. progress/nearGoalNudgeLogic.ts) :
+   * une par semaine au plus, positive, seulement si les notifications sont
+   * déjà autorisées. Témoin : aucune. À juger sur la rétention J7/J30
+   * (app_opened) et le défi du mois atteint, par variante. */
+  near_goal_nudge: { variants: ["control", "nudge"], enabled: true },
+
+  /** Onboarding (1.4.0) : un écran « À quel rythme bouge {cheval} ? » juste
+   * après son nom, un toucher (charge de travail du cheval = objectif
+   * « Bouger » de « La semaine de … »). Effet IKEA : un peu plus
+   * d'investissement, sans friction (« Passer »). Témoin : le parcours
+   * actuel. À juger sur onboarding_completed et la rétention J7/J30. */
+  onboarding_rhythm: { variants: ["control", "rhythm"], enabled: true },
 } as const satisfies Record<string, ExperimentDef>;
 
 export type ExperimentKey = keyof typeof EXPERIMENTS;

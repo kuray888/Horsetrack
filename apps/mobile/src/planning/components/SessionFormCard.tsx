@@ -1,5 +1,6 @@
 import { type Dispatch, type SetStateAction } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Field } from "@/components/Field";
 import { DatePickerField } from "@/components/DatePickerField";
@@ -11,17 +12,20 @@ import { ChipSelect } from "@/components/FormChips";
 import { HorseMultiSelect } from "@/horses/components/HorseMultiSelect";
 import { MAX_ENTRIES_PER_SUBMIT } from "@/horses/selectableHorses";
 import { OTHER_OPTION } from "@/onboarding/options";
-import { ACTIVITY_META } from "@/agenda/store";
+import { ActivityChoiceChips } from "@/agenda/components/ActivityChoiceChips";
 import type { SessionIntensity } from "@/sessions/store";
 import { INTENSITY_META } from "@/sessions/components/SessionCard";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { DURATION_OPTIONS, type SessionForm, type SessionTypeSelection } from "@/planning/sessionForm";
+import { DURATION_OPTIONS, allowsFullDay, isFullDay, type SessionForm } from "@/planning/sessionForm";
 import { RiderField } from "@/planning/components/RiderField";
 import type { TeamMember } from "@/planning/riders";
 import { t } from "@/i18n";
+import { DateShortcuts } from "@/components/DateShortcuts";
+import { sessionDateChoices } from "@/agenda/formDefaults";
 
+const FULL_DAY = "full_day";
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /**
  * Formulaire de séance du Planning (création et modification) — sorti de
@@ -71,7 +75,7 @@ export function SessionFormCard({
   const colors = useThemeColors();
   return (
     <View className={`${CARD} gap-3`}>
-      <Text className="text-sm font-bold uppercase tracking-wide text-accent">
+      <Text className="text-subhead font-bold uppercase tracking-wide text-link">
         {editing ? t("Modifier la séance") : form.completed ? t("Enregistrer une séance faite") : t("Planifier une séance")}
       </Text>
       {/* Planifier ou noter après coup : deux intentions distinctes pour
@@ -91,28 +95,17 @@ export function SessionFormCard({
         </Field>
       ) : null}
       <Field label={t("Type de séance")}>
-        <ChipSelect
-          options={[
-            ...Object.entries(ACTIVITY_META).map(([value, meta]) => ({
-              value: value as SessionTypeSelection,
-              label: meta.label,
-              icon: { name: meta.icon, color: meta.tint },
-            })),
-            { value: OTHER_OPTION, label: t("Autre"), icon: { name: "shape-outline" as const, color: colors.textMuted } },
-          ]}
-          value={form.typeSelection}
-          onChange={(typeSelection) =>
-            setForm((f) => ({
-              ...f,
-              typeSelection,
-              // Standard → Autre : garde activityType tel quel (fallback
-              // technique, cf. son commentaire sur TrainingSession).
-              // Autre → standard : le type choisi devient activityType et
-              // efface le texte personnalisé.
-              activityType: typeSelection === OTHER_OPTION ? f.activityType : typeSelection,
-              customActivityLabel: typeSelection === OTHER_OPTION ? f.customActivityLabel : "",
-            }))
-          }
+        <ActivityChoiceChips
+          value={form.typeSelection === OTHER_OPTION ? null : form.typeSelection}
+          // Autre → standard : le type choisi devient activityType et efface
+          // le texte personnalisé.
+          onPick={(type) => setForm((f) => ({ ...f, typeSelection: type, activityType: type, customActivityLabel: "" }))}
+          // Standard → Autre : garde activityType tel quel (fallback
+          // technique, cf. son commentaire sur TrainingSession).
+          other={{
+            selected: form.typeSelection === OTHER_OPTION,
+            onPick: () => setForm((f) => ({ ...f, typeSelection: OTHER_OPTION })),
+          }}
         />
       </Field>
       {form.typeSelection === OTHER_OPTION ? (
@@ -126,17 +119,35 @@ export function SessionFormCard({
         </Field>
       ) : null}
       <DatePickerField label={t("Date")} value={form.date} onChange={(date) => setForm((f) => ({ ...f, date }))} />
+      <DateShortcuts choices={sessionDateChoices(new Date())} value={form.date} onPick={(date) => setForm((f) => ({ ...f, date }))} />
+      {isFullDay(form) ? (
+        <Field label={t("Durée")}>
+          <View className="flex-row items-center gap-2 rounded-card border border-border bg-surface p-4">
+            <MaterialCommunityIcons name="weather-sunny" size={20} color={colors.textMuted} />
+            <Text className="text-body text-text">{t("Journée complète")}</Text>
+          </View>
+        </Field>
+      ) : (
       <Field label={t("Durée")}>
         <ChipSelect
-          options={DURATION_OPTIONS.map((min) => ({
-            value: String(min),
-            label: t("{min} min", { min: min }),
-            icon: { name: "timer-outline" as const, color: colors.textMuted },
-          }))}
-          value={String(form.durationMinutes)}
-          onChange={(v) => setForm((f) => ({ ...f, durationMinutes: Number(v) }))}
+          options={[
+            ...DURATION_OPTIONS.map((min) => ({
+              value: String(min),
+              label: t("{min} min", { min: min }),
+              icon: { name: "timer-outline" as const, color: colors.textMuted },
+            })),
+            // Paddock : une heure ou toute la journée (cf. allowsFullDay).
+            ...(allowsFullDay(form)
+              ? [{ value: FULL_DAY, label: t("Journée complète"), icon: { name: "weather-sunny" as const, color: colors.textMuted } }]
+              : []),
+          ]}
+          value={allowsFullDay(form) && form.fullDay ? FULL_DAY : String(form.durationMinutes)}
+          onChange={(v) =>
+            setForm((f) => (v === FULL_DAY ? { ...f, fullDay: true } : { ...f, fullDay: false, durationMinutes: Number(v) }))
+          }
         />
       </Field>
+      )}
       {riders?.prominent ? (
         <RiderField
           members={riders.members}
@@ -164,8 +175,8 @@ export function SessionFormCard({
           activeOpacity={0.8}
           className="flex-row items-center gap-2 rounded-card border border-dashed border-primary p-3"
         >
-          <MaterialCommunityIcons name="check-circle-outline" size={18} color={colors.primary} />
-          <Text className="flex-1 text-sm text-text">
+          <MaterialCommunityIcons name="check-circle-outline" size={20} color={colors.primary} />
+          <Text className="flex-1 text-subhead text-text">
             {t("Une séance est déjà prévue ce jour-là —")}{" "}
             <Text className="font-semibold text-primary">{t("la marquer comme faite")}</Text> {t(" plutôt que d'en ajouter une deuxième.")}
           </Text>
@@ -224,16 +235,16 @@ export function SessionFormCard({
         </>
       </FormDetails>
       {overLimit ? (
-        <Text className="text-xs text-danger">
+        <Text className="text-footnote text-danger">
           {t("{createCount} séances d'un coup, c'est trop (maximum {MAX_ENTRIES_PER_SUBMIT}). Réduis la répétition ou le nombre de chevaux.", { createCount: createCount, MAX_ENTRIES_PER_SUBMIT: MAX_ENTRIES_PER_SUBMIT })}
         </Text>
       ) : null}
       <View className="flex-row gap-2">
         <TouchableOpacity accessibilityRole="button"
           onPress={onCancel}
-          className="flex-1 items-center rounded-card border border-border p-4"
+          className="flex-1 items-center rounded-full border border-border p-4"
         >
-          <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+          <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
         <View className="flex-1">
           <PrimaryButton
@@ -243,7 +254,9 @@ export function SessionFormCard({
                 : createCount > 1
                   ? t("Ajouter (×{createCount})", { createCount: createCount })
                   : form.completed
-                    ? t("Enregistrer la séance")
+                    ? // Demi-largeur : « Enregistrer la séance » passait sur
+                      // deux lignes, coupées (le titre dit déjà « séance faite »).
+                      t("Enregistrer")
                     : t("Planifier")
             }
             disabled={!form.date || overLimit || missingHorseChoice}

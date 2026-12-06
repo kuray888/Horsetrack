@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
+import { useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
@@ -14,9 +15,10 @@ import { saveHorseDetails, useHorseDetails } from "@/extras/store";
 import { isPlausibleMicrochip, isPlausibleSire, isPlausibleUeln, type HorseIdentity } from "@/extras/model";
 import { t } from "@/i18n";
 import { can, roleOf } from "@/lib/permissions";
+import { SubScreenHeader } from "@/components/SubScreenHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /**
  * Carte d'identité du cheval : SIRE, UELN, transpondeur, assurance, écurie —
@@ -41,7 +43,7 @@ export default function HorseIdentityScreen() {
       <Screen>
         <View className={`${CARD} items-center gap-2`}>
           <MaterialCommunityIcons name="horse-variant" size={28} color={colors.textMuted} />
-          <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+          <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
         </View>
       </Screen>
     );
@@ -80,7 +82,7 @@ export default function HorseIdentityScreen() {
         maxLength={80}
       />
       {opts.warn ? (
-        <Text className="text-xs text-warning">{t("Format inhabituel : vérifie le numéro sur le passeport.")}</Text>
+        <Text className="text-footnote text-warning">{t("Format inhabituel : vérifie le numéro sur le passeport.")}</Text>
       ) : null}
     </Field>
   );
@@ -88,17 +90,7 @@ export default function HorseIdentityScreen() {
   return (
     <Screen>
       <FadeInView>
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1 gap-0.5">
-            <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-              {t("Identité")}
-            </Text>
-            <Text className="text-sm text-muted">{horse.name}</Text>
-          </View>
-          <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
-          </TouchableOpacity>
-        </View>
+        <SubScreenHeader title={t("Identité")} subtitle={horse.name} />
       </FadeInView>
 
       <FadeInView delay={40}>
@@ -126,7 +118,7 @@ export default function HorseIdentityScreen() {
         ) : (
           <PrimaryButton label={saved && !draft ? t("Enregistré ✓") : t("Enregistrer")} onPress={handleSave} disabled={!draft} />
         )}
-        <Text className="pt-2 text-center text-xs text-muted">
+        <Text className="pt-2 text-center text-footnote text-muted">
           {t("Visible aussi par les personnes avec qui tu partages ce cheval.")}
         </Text>
       </FadeInView>

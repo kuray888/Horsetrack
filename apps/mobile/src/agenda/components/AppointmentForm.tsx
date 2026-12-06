@@ -1,5 +1,7 @@
+import { parseAmount } from "@/lib/parseAmount";
 import { useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { colors } from "@/theme/colors";
 import { Field } from "@/components/Field";
 import { DatePickerField } from "@/components/DatePickerField";
@@ -7,6 +9,9 @@ import { TimePickerField } from "@/components/TimePickerField";
 import { PrimaryButton } from "@/components/onboarding";
 import { ChipSelect, AddToggle } from "@/components/FormChips";
 import { Locked } from "@/components/Locked";
+import { openPaywall } from "@/subscription/paywall";
+import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { useThemeColors } from "@/theme/ThemeProvider";
 import { useSubscription } from "@/subscription/store";
 import { RecurrenceField } from "@/components/RecurrenceField";
 import { FormDetails } from "@/components/FormDetails";
@@ -24,16 +29,19 @@ import type { ReminderOption } from "@/lib/notifications";
 import type { AppointmentType, CompetitionEntry, CompetitionLevel } from "@/agenda/store";
 import { defaultInternationalEnd } from "@/planning/eventSpan";
 import { APPT_META, HEALTH_APPT_TYPES, REMINDER_META, DISCIPLINE_META } from "@/agenda/meta";
+import { creatableAppointmentTypes } from "@/agenda/appointmentTypes";
 import type { AppointmentFormValue } from "@/agenda/hooks/useAppointmentForm";
 import type { Discipline } from "@/onboarding/store";
 import { animateNextLayout } from "@/lib/motion";
 import { isSameDate } from "@/lib/dateFormat";
 import { applyNextDueShortcut, nextDueShortcuts } from "@/agenda/nextDue";
+import { appointmentDateChoices, appointmentMissingHint, withAppointmentDate, withAppointmentType } from "@/agenda/formDefaults";
+import { DateShortcuts } from "@/components/DateShortcuts";
 import { t } from "@/i18n";
 import { ContactShortcuts } from "@/extras/ContactShortcuts";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Formulaire de rendez-vous (création/édition) d'AgendaScreen — JSX extrait
  * tel quel (cf. plan Phase 3 Étape 1), aucun changement de comportement.
@@ -85,6 +93,7 @@ export function AppointmentForm({
   onRemoveEntry: (id: string) => void;
 }) {
   const { isActiveOrTrialing } = useSubscription();
+  const themeColors = useThemeColors();
   // Détails dépliés d'office en édition : replier des champs déjà renseignés
   // les ferait passer pour perdus. À la création, ce qui suffit à enregistrer
   // tient au-dessus (type, cheval, titre, date).
@@ -145,19 +154,19 @@ export function AppointmentForm({
 
   return (
     <View className={`${CARD} gap-3`}>
-      <Text className="text-sm font-bold uppercase tracking-wide text-accent">
+      <Text className="text-subhead font-bold uppercase tracking-wide text-link">
         {editingApptId ? t("Modifier le rendez-vous") : t("Nouveau rendez-vous")}
       </Text>
       {offerHorseChoice ? null : <HorseTargetNotice horseName={targetHorseName} />}
       <Field label={t("Type de rendez-vous")}>
         <ChipSelect
-          options={Object.entries(APPT_META).map(([value, meta]) => ({
+          options={creatableAppointmentTypes(editingApptId ? form.type : null).map((value) => ({
             value: value as AppointmentType,
-            label: meta.label,
-            icon: meta.icon,
+            label: APPT_META[value].label,
+            icon: APPT_META[value].icon,
           }))}
           value={form.type}
-          onChange={(type) => setForm((f) => ({ ...f, type }))}
+          onChange={(type) => setForm((f) => withAppointmentType(f, type))}
         />
       </Field>
       {offerHorseChoice ? (
@@ -171,7 +180,7 @@ export function AppointmentForm({
       <Field label={t("Titre")}>
         <TextInput
           className={INPUT}
-          placeholder={t("Ex : Vaccin annuel")}
+          placeholder={form.type === "concours" ? t("Ex : CSO de Fontainebleau") : t("Ex : Vaccin annuel")}
           value={form.title}
           onChangeText={(title) => setForm((f) => ({ ...f, title }))}
         />
@@ -181,8 +190,7 @@ export function AppointmentForm({
         value={form.date}
         onChange={(date) =>
           setForm((f) => ({
-            ...f,
-            date,
+            ...withAppointmentDate(f, date, new Date()),
             // Un international garde une fin cohérente : si le premier jour
             // dépasse la fin déjà saisie, on la décale au lieu de la laisser
             // avant le début.
@@ -192,6 +200,11 @@ export function AppointmentForm({
                 : f.endDate,
           }))
         }
+      />
+      <DateShortcuts
+        choices={appointmentDateChoices(form.type, new Date())}
+        value={form.date}
+        onPick={(date) => setForm((f) => withAppointmentDate(f, date, new Date()))}
       />
       {isConcours ? (
         <>
@@ -224,7 +237,7 @@ export function AppointmentForm({
             />
           ) : null}
           {isInternational && form.date && form.endDate && form.endDate <= form.date ? (
-            <Text className="text-xs text-danger">
+            <Text className="text-footnote text-danger">
               {t("Le dernier jour doit être après le premier : sinon le concours sera enregistré sur un seul jour.")}
             </Text>
           ) : null}
@@ -274,7 +287,7 @@ export function AppointmentForm({
             mode={form.costMode}
             onChange={(costMode) => setForm((f) => ({ ...f, costMode }))}
             horseCount={createCount}
-            amount={Number(form.cost.replace(",", "."))}
+            amount={parseAmount(form.cost) ?? 0}
             noun="rendez-vous"
           />
           <DatePickerField
@@ -287,7 +300,7 @@ export function AppointmentForm({
               vouloir chercher une date dans un calendrier. */}
           {form.date && nextDueShortcuts(form.type).length > 0 ? (
             <View className="-mt-1 flex-row flex-wrap items-center gap-2">
-              <Text className="text-xs text-muted">{t("Dans")}</Text>
+              <Text className="text-footnote text-muted">{t("Dans")}</Text>
               {nextDueShortcuts(form.type).map((shortcut) => {
                 const target = applyNextDueShortcut(form.date!, shortcut);
                 const selected = !!form.nextDueDate && isSameDate(form.nextDueDate, target);
@@ -299,17 +312,36 @@ export function AppointmentForm({
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
                     accessibilityLabel={t("Prochaine échéance dans {label}", { label: shortcut.label })}
-                    className={`rounded-full border px-3 py-1.5 ${
+                    className={`rounded-full border px-3 py-2 ${
                       selected ? "border-primary bg-highlight" : "border-border bg-surface"
                     }`}
                   >
-                    <Text className={`text-xs font-semibold ${selected ? "text-primary" : "text-text"}`}>
+                    <Text className={`text-footnote font-semibold ${selected ? "text-primary" : "text-text"}`}>
                       {shortcut.label}
                     </Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
+          ) : null}
+          {/* Le rappel de prochaine échéance est Premium (cf.
+              scheduleNextDueReminder) : un compte gratuit qui remplit la date
+              ne recevait rien, sans le savoir. */}
+          {form.nextDueDate ? (
+            isActiveOrTrialing ? (
+              <Text className="-mt-1 text-footnote text-muted">{t("On te préviendra 3 jours avant cette échéance.")}</Text>
+            ) : (
+              <TouchableOpacity
+                onPress={() => openPaywall("reminders", { feature: "next_due_reminder" })}
+                accessibilityRole="button"
+                className="-mt-1 flex-row items-center gap-1"
+              >
+                <MaterialCommunityIcons name="bell-ring-outline" size={16} color={themeColors.primary} />
+                <Text className="flex-1 text-footnote font-semibold text-link">
+                  {t("Date notée. Avec Premium, on te prévient 3 jours avant.")}
+                </Text>
+              </TouchableOpacity>
+            )
           ) : null}
         </>
       ) : null}
@@ -327,10 +359,10 @@ export function AppointmentForm({
               icon: meta.icon,
             }))}
             value={form.reminder}
-            onChange={(reminder) => setForm((f) => ({ ...f, reminder }))}
+            onChange={(reminder) => setForm((f) => ({ ...f, reminder, autoReminder: null }))}
           />
           {reminderUnlocked && !isActiveOrTrialing ? (
-            <Text className="text-xs text-muted">
+            <Text className="text-footnote text-muted">
               {t("Rappel offert : un rappel à la fois en version gratuite, illimités avec Premium.")}
             </Text>
           ) : null}
@@ -342,7 +374,7 @@ export function AppointmentForm({
       {form.type === "concours" ? (
         <>
           {targetHorseCount > 1 ? (
-            <Text className="text-xs text-muted">
+            <Text className="text-footnote text-muted">
               {t("Le dossard est propre à chaque cheval : renseigne-le ensuite concours par concours (Modifier).")}
             </Text>
           ) : (
@@ -364,7 +396,7 @@ export function AppointmentForm({
             <>
               <Locked message={t("Détaille chaque épreuve : horaires, résultats")} placement="competitions" feature="competition_detail">
                 <View className="gap-2">
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Épreuves")}</Text>
+                  <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">{t("Épreuves")}</Text>
                   {form.competitionEntries.map((entry) => (
                     <View key={entry.id} className="gap-2 rounded-card border border-border p-3">
                       <View className="flex-row items-center gap-2">
@@ -374,8 +406,8 @@ export function AppointmentForm({
                           value={entry.name}
                           onChangeText={(name) => onUpdateEntry(entry.id, { name })}
                         />
-                        <TouchableOpacity onPress={() => onRemoveEntry(entry.id)} hitSlop={8} activeOpacity={0.7}>
-                          <Text className="text-sm text-muted">✕</Text>
+                        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("Retirer cette épreuve")} onPress={() => onRemoveEntry(entry.id)} hitSlop={8} activeOpacity={0.7}>
+                          <Text className="text-subhead text-muted">✕</Text>
                         </TouchableOpacity>
                       </View>
                       <ChipSelect
@@ -395,12 +427,12 @@ export function AppointmentForm({
                       />
                     </View>
                   ))}
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     onPress={onAddEntry}
                     activeOpacity={0.8}
                     className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-3"
                   >
-                    <Text className="text-sm font-semibold text-accent">{t("＋ Ajouter une épreuve")}</Text>
+                    <Text className="text-subhead font-semibold text-link">{t("＋ Ajouter une épreuve")}</Text>
                   </TouchableOpacity>
                 </View>
               </Locked>
@@ -410,16 +442,19 @@ export function AppointmentForm({
       ) : null}
       </FormDetails>
       {overLimit ? (
-        <Text className="text-xs text-danger">
+        <Text className="text-footnote text-danger">
           {t("{createCount} rendez-vous d'un coup, c'est trop (maximum {MAX_ENTRIES_PER_SUBMIT}) : chacun programme un rappel. Réduis la répétition ou le nombre de chevaux.", { createCount: createCount, MAX_ENTRIES_PER_SUBMIT: MAX_ENTRIES_PER_SUBMIT })}
         </Text>
       ) : null}
+      {!overLimit && !missingHorseChoice && appointmentMissingHint(form) ? (
+        <Text className="text-center text-footnote text-muted">{appointmentMissingHint(form)}</Text>
+      ) : null}
       <View className="flex-row gap-2">
-        <TouchableOpacity onPress={() => {
+        <TouchableOpacity accessibilityRole="button" onPress={() => {
           animateNextLayout();
           onCancel();
-        }} className="flex-1 items-center rounded-card border border-border p-4">
-          <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+        }} className="flex-1 items-center rounded-full border border-border p-4">
+          <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
         <View className="flex-1">
           <PrimaryButton

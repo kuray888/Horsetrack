@@ -7,7 +7,7 @@ import { LegalPage } from "@/components/LegalPage";
  * cf. /legal/politique-confidentialite.md). */
 export default function ConfidentialitePage() {
   return (
-    <LegalPage title="Politique de Confidentialité — Horsetrack" updated="28 octobre 2026">
+    <LegalPage title="Politique de Confidentialité — Horsetrack" updated="4 décembre 2026">
       <h2>1. Qui sommes-nous</h2>
       <p>
         Léa Lilou VERCASSON, Entrepreneur individuel (micro-entreprise), 14 Rue Robert Esnault-Pelterie, 78117
@@ -112,6 +112,22 @@ export default function ConfidentialitePage() {
             <td>Carte « Ton coach », écran du coach</td>
           </tr>
           <tr>
+            <td>Scan d&apos;un document (3 scans offerts aux comptes gratuits, puis Premium)</td>
+            <td>
+              La photo d&apos;une facture, d&apos;une ordonnance, d&apos;un carnet de vaccination ou d&apos;un ticket que
+              vous choisissez de scanner. Elle est envoyée à nos serveurs, lue par le modèle d&apos;intelligence
+              artificielle, puis <strong>effacée aussitôt</strong> : nous ne la gardons pas, et seuls des compteurs
+              techniques (taille, coût, issue) restent pour chaque scan. Ce qui a été lu (date, type de soin,
+              praticien, montant, prochaine échéance écrite) vous est proposé dans le formulaire de l&apos;Application,
+              et <strong>rien n&apos;est enregistré tant que vous ne l&apos;avez pas validé</strong>. Une photo peut
+              montrer des informations personnelles écrites sur le document (votre nom, votre adresse, celle du
+              praticien) : ne scannez que ce que vous acceptez de transmettre.{" "}
+              <strong>Rien n&apos;est envoyé sans votre accord</strong> : l&apos;Application vous le demande au premier
+              scan (écran « Autoriser le scan IA ? »), et vous pouvez le retirer à tout moment depuis cet écran
+            </td>
+            <td>Bouton « Scanner un document » (« + »)</td>
+          </tr>
+          <tr>
             <td>Fil d&apos;un cheval</td>
             <td>
               Commentaires et réactions sur une séance ou un souvenir, visibles par le propriétaire et les personnes
@@ -136,7 +152,7 @@ export default function ConfidentialitePage() {
           <tr>
             <td>Lien public d&apos;une séance (facultatif)</td>
             <td>
-              Si vous créez un lien pour partager une balade : le nom du cheval, le type de séance, la date, la durée, la
+              Si vous créez un lien pour partager une balade : le nom du cheval (seulement si vous activez « Afficher le nom du cheval sur le lien »), le type de séance, la date, la durée, la
               distance, les allures et le tracé (sans le départ ni l&apos;arrivée si vous avez choisi de les masquer),
               jamais votre nom ni votre email. Toute personne qui a le lien peut le voir ; la page n&apos;est pas
               indexée par les moteurs de recherche et n&apos;utilise aucun fond de carte tiers. Conservé jusqu&apos;à ce
@@ -189,12 +205,21 @@ export default function ConfidentialitePage() {
         <li>Fournir les fonctionnalités de suivi de l&apos;Application (planning, agenda, journal, coffre-fort, finances, objectifs).</li>
         <li>Envoyer les rappels et notifications que vous avez programmés (push et email), et les emails liés à un partage de cheval que vous initiez.</li>
         <li>
+          Vous envoyer quelques emails d&apos;accompagnement sur l&apos;Application (bienvenue, conseil pour noter un premier soin,
+          nouvelles après deux semaines sans activité), au plus un par jour. Chaque email contient un lien de désinscription
+          en un clic.
+        </li>
+        <li>
           Permettre le partage d&apos;un cheval avec une demi-pension ou un coach que vous invitez, et les échanges dans
           le fil de ce cheval (avec notification des participants, et traitement des signalements sous 24 h).
         </li>
         <li>
           Faire fonctionner le coach (Premium, et 3 questions offertes aux comptes gratuits) : proposer la prochaine séance, répondre à vos questions sur le carnet
           du cheval, résumer chaque mois. Le coach ne donne aucun avis vétérinaire.
+        </li>
+        <li>
+          Lire un document que vous scannez (3 scans offerts aux comptes gratuits, puis Premium) pour préremplir le
+          formulaire de soin ou de dépense, que vous vérifiez avant d&apos;enregistrer.
         </li>
         <li>Gérer votre abonnement et votre période d&apos;essai.</li>
         <li>Assurer la sécurité du service (authentification, limitation d&apos;usage abusif).</li>
@@ -233,8 +258,8 @@ export default function ConfidentialitePage() {
           <tr>
             <td><strong>Resend</strong></td>
             <td>
-              Envoi des emails de rappel de rendez-vous, d&apos;invitation à partager un cheval, et de sécurité en
-              balade (lien de suivi, alerte)
+              Envoi des emails de rappel de rendez-vous, d&apos;invitation à partager un cheval, de sécurité en
+              balade (lien de suivi, alerte) et d&apos;accompagnement (bienvenue, conseils)
             </td>
             <td>
               Adresse email du destinataire, contenu de l&apos;email (nom du cheval, type de rendez-vous ou
@@ -258,10 +283,13 @@ export default function ConfidentialitePage() {
           </tr>
           <tr>
             <td><strong>Anthropic</strong></td>
-            <td>Modèle d&apos;intelligence artificielle du coach (Claude), appelé uniquement par nos serveurs</td>
             <td>
-              Les faits sur le cheval décrits en section 2 (rubrique « Coach ») et le texte de vos questions — sans nom,
-              email ni numéro d&apos;identification. Anthropic n&apos;utilise pas ces données pour entraîner ses modèles
+              Modèle d&apos;intelligence artificielle du coach et du scan de documents (Claude), appelé uniquement par
+              nos serveurs
+            </td>
+            <td>
+              Les faits sur le cheval décrits en section 2 (rubrique « Coach »), le texte de vos questions, et la photo
+              des documents que vous choisissez de scanner. Anthropic n&apos;utilise pas ces données pour entraîner ses modèles
               et ne les conserve que pour une durée limitée prévue par ses conditions commerciales
             </td>
           </tr>
@@ -269,6 +297,14 @@ export default function ConfidentialitePage() {
             <td><strong>Expo (Expo Push)</strong></td>
             <td>Acheminement des notifications push vers Apple et Google</td>
             <td>Jeton de notification, titre et début du commentaire notifié, nom du cheval</td>
+          </tr>
+          <tr>
+            <td><strong>Apple (Plans)</strong></td>
+            <td>
+              Fond de carte sous le tracé d&apos;une séance (relecture, et carte à partager si vous choisissez d&apos;y
+              ajouter une carte), sur iPhone uniquement ; les cartes sont demandées directement par votre iPhone
+            </td>
+            <td>La zone de carte affichée, sans identifiant ni donnée de compte</td>
           </tr>
           <tr>
             <td><strong>MET Norway</strong> (institut météorologique norvégien)</td>
@@ -280,7 +316,7 @@ export default function ConfidentialitePage() {
         </tbody>
       </table>
       <p>
-        Resend, Anthropic et Expo étant basés aux États-Unis, l&apos;envoi d&apos;emails, les appels au coach et
+        Resend, Anthropic et Expo étant basés aux États-Unis, l&apos;envoi d&apos;emails, les appels au coach, le scan de documents et
         l&apos;acheminement des notifications constituent des transferts de données hors Union Européenne, encadrés par
         les clauses contractuelles types (CCT) prévues par la réglementation européenne.
       </p>

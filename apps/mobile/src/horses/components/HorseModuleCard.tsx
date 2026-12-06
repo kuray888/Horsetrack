@@ -1,8 +1,12 @@
 import { Children, Fragment, type ReactNode } from "react";
-import { Animated, Text, TouchableOpacity, View } from "react-native";
+import { IconChip } from "@/components/IconChip";
+import { Animated, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { usePressScale } from "@/hooks/usePressScale";
 import { useThemeColors } from "@/theme/ThemeProvider";
+import { GroupLabel } from "@/components/SectionHeader";
+import { PressableCard } from "@/components/PressableCard";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -25,16 +29,14 @@ export function HorseModuleCard({
 }) {
   const colors = useThemeColors();
   return (
-    <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onPress} className={`${CARD} flex-row items-center gap-3`}>
-      <View className="h-11 w-11 items-center justify-center rounded-full bg-highlight">
-        <MaterialCommunityIcons name={icon} size={20} color={iconColor} />
-      </View>
+    <PressableCard accessibilityRole="button" onPress={onPress} className={`${CARD} flex-row items-center gap-3`}>
+      <IconChip name={icon} color={iconColor} size={44} />
       <View className="flex-1 gap-0.5">
-        <Text className="text-base font-bold text-text">{title}</Text>
-        <Text className="text-sm text-muted">{value}</Text>
+        <Text className="text-body font-bold text-text">{title}</Text>
+        <Text className="text-subhead text-muted">{value}</Text>
       </View>
       <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
-    </TouchableOpacity>
+    </PressableCard>
   );
 }
 
@@ -66,14 +68,12 @@ export function HorseModuleTile({
         onPressIn={onPressIn}
         onPressOut={onPressOut}
         testID={testID}
-        className="min-h-[128px] flex-1 justify-between gap-3 rounded-card bg-surface p-4 shadow-card"
+        className="min-h-[128px] flex-1 justify-between gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
       >
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
-          <MaterialCommunityIcons name={icon} size={20} color={iconColor} />
-        </View>
+        <IconChip name={icon} color={iconColor} size={40} />
         <View className="gap-1">
-          <Text className="text-base font-bold text-text">{title}</Text>
-          <Text className="text-[13px] leading-4 text-muted" numberOfLines={2}>
+          <Text className="text-body font-bold text-text">{title}</Text>
+          <Text className="text-footnote leading-4 text-muted" numberOfLines={2}>
             {value}
           </Text>
         </View>
@@ -122,16 +122,14 @@ export function HorseModuleRow({
       onPress={onPress}
       className="flex-row items-center gap-3 py-3"
     >
-      <View className="h-8 w-8 items-center justify-center rounded-full bg-highlight">
-        <MaterialCommunityIcons name={icon} size={16} color={iconColor} />
-      </View>
+      <IconChip name={icon} color={iconColor} size={36} />
       <View className="flex-1">
-        <Text className="text-[15px] font-semibold text-text">{title}</Text>
-        <Text className="text-[13px] text-muted" numberOfLines={1}>
+        <Text className="text-subhead font-semibold text-text">{title}</Text>
+        <Text className="text-footnote text-muted" numberOfLines={1}>
           {value}
         </Text>
       </View>
-      <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textMuted} />
+      <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
     </TouchableOpacity>
   );
 }
@@ -141,8 +139,8 @@ export function HorseModuleGroup({ title, children }: { title: string; children:
   const items = Children.toArray(children).filter(Boolean);
   return (
     <View className="gap-2">
-      <Text className="px-1 text-xs font-bold uppercase tracking-wide text-muted">{title}</Text>
-      <View className="rounded-card bg-surface px-4 shadow-card">
+      <GroupLabel className="px-1">{title}</GroupLabel>
+      <View className="rounded-card border border-border bg-surface px-4 shadow-card">
         {items.map((child, i) => (
           <Fragment key={i}>
             {i > 0 ? <View className="ml-11 border-t border-border" /> : null}

@@ -1,5 +1,7 @@
+import { parseAmount } from "@/lib/parseAmount";
 import { useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { colors } from "@/theme/colors";
 import { formatDate } from "@/lib/dateFormat";
@@ -19,9 +21,11 @@ import { AmountModeField } from "@/agenda/components/AmountModeField";
 import type { ExpenseFormValue } from "@/agenda/hooks/useExpenseForm";
 import { animateNextLayout } from "@/lib/motion";
 import { t } from "@/i18n";
+import { DateShortcuts } from "@/components/DateShortcuts";
+import { expenseMissingHint, pastDateChoices } from "@/agenda/formDefaults";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Formulaire de dépense (création/édition) d'AgendaScreen — JSX extrait tel
  * quel (cf. plan Phase 3 Étape 1), aucun changement de comportement.
@@ -84,7 +88,7 @@ export function ExpenseForm({
   // n'est coché.
   const missingHorseChoice =
     !editingExpenseId && needsExplicitHorseChoice(form.horseIds, selectableHorses, fallbackHorseIds);
-  const parsedAmount = Number(form.amount.replace(",", "."));
+  const parsedAmount = parseAmount(form.amount) ?? 0;
   /** Cf. components/FormDetails.tsx : ce qui est replié doit rester lisible
    * d'un coup d'œil. */
   const detailsSummary = [
@@ -97,10 +101,25 @@ export function ExpenseForm({
 
   return (
     <View className={`${CARD} gap-3`}>
-      <Text className="text-sm font-bold uppercase tracking-wide text-accent">
+      <Text className="text-subhead font-bold uppercase tracking-wide text-link">
         {editingExpenseId ? t("Modifier la dépense") : t("Nouvelle dépense")}
       </Text>
       {offerHorseChoice ? null : <HorseTargetNotice horseName={targetHorseName} />}
+      {/* Le montant d'abord, en grand : c'est la seule chose qu'on tape. */}
+      <View className="items-center gap-1 py-2" accessible={false}>
+        <View className="flex-row items-baseline justify-center gap-1">
+          <TextInput
+            className="min-w-[40px] text-center font-display text-large text-text"
+            placeholder="0"
+            value={form.amount}
+            onChangeText={(amount) => setForm((f) => ({ ...f, amount }))}
+            keyboardType="decimal-pad"
+            accessibilityLabel={t("Montant (€)")}
+          />
+          <Text className="font-display text-title1 text-muted">€</Text>
+        </View>
+        <Text className="text-footnote text-muted">{t("Montant (€)")}</Text>
+      </View>
       <Field label={t("Catégorie")}>
         <ChipSelect
           options={Object.entries(EXPENSE_META).map(([value, meta]) => ({
@@ -122,15 +141,6 @@ export function ExpenseForm({
           onChange={(horseIds) => setForm((f) => ({ ...f, horseIds, appointmentId: null }))}
         />
       ) : null}
-      <Field label={t("Montant (€)")}>
-        <TextInput
-          className={INPUT}
-          placeholder={t("Ex : 45")}
-          value={form.amount}
-          onChangeText={(amount) => setForm((f) => ({ ...f, amount }))}
-          keyboardType="decimal-pad"
-        />
-      </Field>
       <AmountModeField
         mode={form.amountMode}
         onChange={(amountMode) => setForm((f) => ({ ...f, amountMode }))}
@@ -139,9 +149,10 @@ export function ExpenseForm({
         noun={t("dépenses")}
       />
       <DatePickerField label={t("Date")} value={form.date} onChange={(date) => setForm((f) => ({ ...f, date }))} />
+      <DateShortcuts choices={pastDateChoices(new Date())} value={form.date} onPick={(date) => setForm((f) => ({ ...f, date }))} />
       <FormDetails open={showDetails} onToggle={() => setShowDetails((v) => !v)} summary={detailsSummary}>
-      <View className="gap-1.5">
-        <Text className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Notes (optionnel)")}</Text>
+      <View className="gap-2">
+        <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">{t("Notes (optionnel)")}</Text>
         <TextInput
           className={INPUT}
           placeholder={t("Ex : Vermifuge d'automne")}
@@ -158,7 +169,7 @@ export function ExpenseForm({
         if (!suggestion) return null;
         const linked = form.appointmentId === suggestion.id;
         return (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: linked }}
             onPress={() => setForm((f) => ({ ...f, appointmentId: linked ? null : suggestion.id }))}
             activeOpacity={0.8}
             className={`flex-row items-center gap-2 rounded-card border p-3 ${
@@ -167,10 +178,10 @@ export function ExpenseForm({
           >
             <MaterialCommunityIcons
               name={linked ? "check-circle-outline" : "link-variant"}
-              size={18}
+              size={20}
               color={linked ? colors.primary : colors.textMuted}
             />
-            <Text className="flex-1 text-sm text-text">
+            <Text className="flex-1 text-subhead text-text">
               {linked ? t("Lié à ") : t("Lier à ")}
               <Text className="font-semibold">{suggestion.title}</Text> ({formatDate(suggestion.date)})
             </Text>
@@ -178,41 +189,44 @@ export function ExpenseForm({
         );
       })()}
       {editingExpenseId ? (
-        <Text className="text-xs text-muted">
+        <Text className="text-footnote text-muted">
           {t("Le reçu joint se gère depuis la fiche de la dépense, pas depuis ce formulaire.")}
         </Text>
       ) : (
         <Locked message={t("Joins la facture à cette dépense pour la retrouver en deux secondes")} placement="vault" feature="expense_invoice">
           {form.fileUri ? (
-            <TouchableOpacity onPress={onPickPhoto} activeOpacity={0.8} className="gap-2">
+            <TouchableOpacity accessibilityRole="button" onPress={onPickPhoto} activeOpacity={0.8} className="gap-2">
               <AttachmentPreview uri={form.fileUri} height={128} />
-              <Text className="text-center text-sm font-semibold text-accent">{t("Changer la facture")}</Text>
+              <Text className="text-center text-subhead font-semibold text-link">{t("Changer la facture")}</Text>
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               onPress={onPickPhoto}
               activeOpacity={0.8}
               className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-border p-4"
             >
-              <MaterialCommunityIcons name="paperclip" size={17} color={colors.textMuted} />
-              <Text className="text-sm font-semibold text-muted">{t("Joindre une facture (photos ou PDF)")}</Text>
+              <MaterialCommunityIcons name="paperclip" size={16} color={colors.textMuted} />
+              <Text className="text-subhead font-semibold text-muted">{t("Joindre une facture (photos ou PDF)")}</Text>
             </TouchableOpacity>
           )}
         </Locked>
       )}
       </FormDetails>
+      {!missingHorseChoice && expenseMissingHint(form, parsedAmount) ? (
+        <Text className="text-center text-footnote text-muted">{expenseMissingHint(form, parsedAmount)}</Text>
+      ) : null}
       <View className="flex-row gap-2">
-        <TouchableOpacity onPress={() => {
+        <TouchableOpacity accessibilityRole="button" onPress={() => {
           animateNextLayout();
           onCancel();
-        }} className="flex-1 items-center rounded-card border border-border p-4">
-          <Text className="text-base font-semibold text-muted">{t("Annuler")}</Text>
+        }} className="flex-1 items-center rounded-full border border-border p-4">
+          <Text className="text-body font-semibold text-muted">{t("Annuler")}</Text>
         </TouchableOpacity>
         <View className="flex-1">
           <PrimaryButton
             label={editingExpenseId ? t("Enregistrer") : targetCount > 1 ? t("Ajouter (×{targetCount})", { targetCount: targetCount }) : t("Ajouter")}
             disabled={
-              !form.amount.trim() || !form.date || !(Number(form.amount.replace(",", ".")) > 0) || missingHorseChoice
+              !form.date || !(parsedAmount > 0) || missingHorseChoice
             }
             onPress={onSubmit}
           />

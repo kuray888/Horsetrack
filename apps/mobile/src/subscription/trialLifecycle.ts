@@ -13,7 +13,7 @@ import { t } from "@/i18n";
 /**
  * Tient la promesse du paywall (« on te prévient avant la fin de l'essai ») et
  * accompagne l'essai :
- * - rappel de fin d'essai 3 jours avant (la veille si l'essai est plus court),
+ * - rappel de fin d'essai 2 jours avant (la veille si l'essai est plus court),
  *   par notification si elle est autorisée, sinon par email (cf.
  *   /api/email-reminders, ouvert aux comptes en essai) ;
  * - relance d'activation à J+3 tant qu'aucune fonction Premium n'a servi
@@ -118,7 +118,7 @@ async function scheduleMissing(state: Persisted, s: Stored): Promise<Stored> {
     if (at) {
       next.nudgeId = await scheduleReminder(
         t("Premium : ton premier rappel santé"),
-        t("Ajoute un rappel à ton prochain rendez-vous véto ou maréchal : HorseTrack te préviendra à temps."),
+        t("Ajoute un rappel à ton prochain rendez-vous véto ou maréchal : Horsetrack te préviendra à temps."),
         at
       ).catch(() => null);
     }

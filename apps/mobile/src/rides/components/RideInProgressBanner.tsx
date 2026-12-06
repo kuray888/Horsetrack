@@ -1,4 +1,5 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -35,10 +36,10 @@ export function RideInProgressBanner() {
       <View className="h-9 w-9 items-center justify-center rounded-full bg-on-primary/20">
         <MaterialCommunityIcons name={finished ? "flag-checkered" : "record-circle-outline"} size={20} color={colors.textOnPrimary} />
       </View>
-      <Text className="flex-1 text-base font-bold text-on-primary" style={{ fontVariant: ["tabular-nums"] }}>
+      <Text className="flex-1 text-body font-bold text-on-primary" style={{ fontVariant: ["tabular-nums"] }}>
         {label}
       </Text>
-      <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textOnPrimary} />
+      <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textOnPrimary} />
     </TouchableOpacity>
   );
 }

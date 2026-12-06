@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Linking, Share, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { AccentTitle } from "@/components/AccentTitle";
+import { Alert, Linking, Share, Switch, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
 import { useKeepAwake } from "expo-keep-awake";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -14,7 +16,7 @@ import { useSelectableHorses } from "@/horses/useSelectableHorses";
 import { useSessions } from "@/sessions/store";
 import { useSubscription } from "@/subscription/store";
 import { track } from "@/lib/analytics";
-import { hapticSuccess, hapticTap } from "@/lib/haptics";
+import { hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
 import { ensureNotificationPermission } from "@/lib/notifications";
 import {
   activeSeconds,
@@ -48,16 +50,18 @@ import {
 import { cleanContacts } from "@/rides/safetyLogic";
 import { useNow, useRideDraft, useSafetyState } from "@/rides/useRide";
 import { RouteTrace } from "@/rides/components/RouteTrace";
+import { RideMonthStatsCard } from "@/rides/components/RideMonthStatsCard";
+import { parseTrace, sampledForDisplay, traceSpeedsKmh } from "@/rides/trace";
 import { GAIT_LABEL, GaitBreakdown } from "@/rides/components/GaitBreakdown";
 import { SafetySetupCard } from "@/rides/components/SafetySetupCard";
 import { t } from "@/i18n";
 import { RideShareBlock } from "@/rides/components/RideShareBlock";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Activités proposées au départ : le repos ne s'enregistre pas en direct. */
-const RIDE_ACTIVITIES: ActivityType[] = ["balade", "dressage", "cso", "cross", "endurance", "trec", "longe", "travail_a_pied"];
+const RIDE_ACTIVITIES: ActivityType[] = ["balade", "dressage", "plat", "cso", "barres_au_sol", "cross", "endurance", "trec", "longe", "travail_a_pied"];
 
 /**
  * Séance en direct : préparation → chrono/GPS → bilan. Trois écrans en un,
@@ -180,14 +184,31 @@ function RideSetupView({ sessionId, horseIdParam }: { sessionId: string | null; 
   }
 
   return (
-    <Screen>
+    // Démarrer reste fixé en bas : avec la carte « Prévenir mes proches »
+    // ouverte, il sortait de l'écran sur un petit iPhone.
+    <Screen
+      footer={
+        <>
+          <TouchableOpacity
+            className={`flex-row items-center justify-center gap-2 rounded-card p-5 ${horse ? "bg-primary" : "bg-border"}`}
+            onPress={() => void handleStart()}
+            disabled={!horse || starting}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !horse || starting }}
+          >
+            <MaterialCommunityIcons name="play" size={24} color={colors.textOnPrimary} />
+            <Text className="text-body font-bold text-on-primary">{starting ? t("Démarrage…") : t("Démarrer")}</Text>
+          </TouchableOpacity>
+          {!horse ? <Text className="text-center text-subhead text-muted">{t("Ajoute d'abord un cheval.")}</Text> : null}
+        </>
+      }
+    >
       <FadeInView>
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1 gap-1">
-            <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-              {t("Séance en direct")}
-            </Text>
-            <Text className="text-sm text-muted">
+            <AccentTitle title={t("Séance en direct")} accent={t("direct")} size="2xl" />
+            <Text className="text-subhead text-muted">
               {t("Chrono, distance et allures, même écran verrouillé. La séance s'ajoute à ton planning.")}
             </Text>
           </View>
@@ -217,8 +238,8 @@ function RideSetupView({ sessionId, horseIdParam }: { sessionId: string | null; 
           </Field>
           <View className="flex-row items-center gap-3">
             <View className="flex-1 gap-0.5">
-              <Text className="text-base font-semibold text-text">{t("Suivre le parcours (GPS)")}</Text>
-              <Text className="text-xs text-muted">{t("Distance, vitesse, allures et tracé. À couper en manège couvert.")}</Text>
+              <Text className="text-body font-semibold text-text">{t("Suivre le parcours (GPS)")}</Text>
+              <Text className="text-footnote text-muted">{t("Distance, vitesse, allures et tracé. À couper en manège couvert.")}</Text>
             </View>
             <Switch
               value={gps}
@@ -235,21 +256,6 @@ function RideSetupView({ sessionId, horseIdParam }: { sessionId: string | null; 
           <SafetySetupCard premium={isActiveOrTrialing} settings={safety} onChange={setSafety} />
         </FadeInView>
       ) : null}
-
-      <FadeInView delay={120}>
-        <TouchableOpacity
-          className={`flex-row items-center justify-center gap-2 rounded-card p-5 ${horse ? "bg-primary" : "bg-border"}`}
-          onPress={() => void handleStart()}
-          disabled={!horse || starting}
-          activeOpacity={0.85}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !horse || starting }}
-        >
-          <MaterialCommunityIcons name="play" size={22} color={colors.textOnPrimary} />
-          <Text className="text-lg font-bold text-on-primary">{starting ? t("Démarrage…") : t("Démarrer")}</Text>
-        </TouchableOpacity>
-        {!horse ? <Text className="pt-2 text-center text-sm text-muted">{t("Ajoute d'abord un cheval.")}</Text> : null}
-      </FadeInView>
     </Screen>
   );
 }
@@ -272,6 +278,12 @@ function RideLiveView({ draft }: { draft: RideDraft }) {
   const lastPointAge = draft.points.length ? now - draft.points[draft.points.length - 1].t : Infinity;
   const gpsLive = lastPointAge < 15_000;
   const gait = gpsLive ? classifyGait(speed) : null;
+  // Tracé du direct coloré par allure, comme dans le bilan et la relecture :
+  // il restait d'une seule couleur pendant toute la balade.
+  const live = useMemo(
+    () => (draft.gps ? sampledForDisplay(draft.points, 600) : { coords: [], speeds: [] }),
+    [draft.gps, draft.points]
+  );
 
   async function handleFinish() {
     Alert.alert(t("Terminer la séance ?"), undefined, [
@@ -305,13 +317,45 @@ function RideLiveView({ draft }: { draft: RideDraft }) {
     ]);
   }
 
+  function togglePause() {
+    // Retour au toucher : en selle, on ne regarde pas l'écran pour vérifier.
+    hapticSelection();
+    if (paused) resumeRide();
+    else pauseRide();
+  }
+
   return (
-    <Screen>
+    // Pause et Terminer fixés sous le pouce : en selle, on ne fait pas
+    // défiler la page pour les retrouver sous le tracé.
+    <Screen
+      footer={
+        <View className="flex-row gap-3">
+          <TouchableOpacity
+            className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border bg-surface p-5"
+            onPress={togglePause}
+            disabled={busy}
+            accessibilityRole="button"
+          >
+            <MaterialCommunityIcons name={paused ? "play" : "pause"} size={24} color={colors.text} />
+            <Text className="text-body font-bold text-text">{paused ? t("Reprendre") : t("Pause")}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="flex-1 flex-row items-center justify-center gap-2 rounded-card bg-primary p-5"
+            onPress={() => void handleFinish()}
+            disabled={busy}
+            accessibilityRole="button"
+          >
+            <MaterialCommunityIcons name="stop" size={24} color={colors.textOnPrimary} />
+            <Text className="text-body font-bold text-on-primary">{t("Terminer")}</Text>
+          </TouchableOpacity>
+        </View>
+      }
+    >
       <View className="flex-row items-center justify-between">
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("Réduire")} onPress={() => closeRide()} hitSlop={10}>
           <MaterialCommunityIcons name="chevron-down" size={28} color={colors.textMuted} />
         </TouchableOpacity>
-        <Text className="text-sm font-semibold text-muted">
+        <Text className="text-subhead font-semibold text-muted">
           {ACTIVITY_META[draft.activityType].label}
           {horse ? ` · ${horse.name}` : ""}
         </Text>
@@ -320,8 +364,8 @@ function RideLiveView({ draft }: { draft: RideDraft }) {
 
       {safety.checkStartedAt !== null ? (
         <View className="gap-3 rounded-card border border-warning bg-warning/15 p-4" accessibilityLiveRegion="assertive">
-          <Text className="text-base font-bold text-text">{t("Tout va bien ?")}</Text>
-          <Text className="text-sm text-text">
+          <Text className="text-body font-bold text-text">{t("Tout va bien ?")}</Text>
+          <Text className="text-subhead text-text">
             {t("Tu n'as pas bougé depuis 5 minutes. Sans réponse, tes proches seront prévenus dans 2 minutes.")}
           </Text>
           <TouchableOpacity
@@ -338,75 +382,79 @@ function RideLiveView({ draft }: { draft: RideDraft }) {
         <Text className="text-6xl font-display-bold text-text" style={{ fontVariant: ["tabular-nums"] }}>
           {formatClock(elapsed)}
         </Text>
-        <Text className="text-sm font-semibold text-muted">
+        <Text className="text-subhead font-semibold text-muted">
           {paused ? t("En pause") : draft.gps ? (gait ? t("{v} (estimé)", { v: GAIT_LABEL[gait] }) : t("Recherche du GPS…")) : t("Chrono seul")}
         </Text>
       </View>
 
       {draft.gps ? (
         <View className="flex-row gap-3">
+          {/* Lus d'un coup d'œil, en selle et au soleil : gros chiffres à
+              largeur fixe (ils ne sautent pas à chaque seconde), étiquette
+              en couleur de texte plutôt qu'en gris. */}
           <View className={`${CARD} flex-1 items-center gap-1`}>
-            <Text className="text-xs font-bold uppercase tracking-wide text-muted">{t("Distance")}</Text>
-            <Text className="text-2xl font-bold text-text">{formatDistance(stats.distanceMeters)}</Text>
+            <Text className="text-footnote font-bold uppercase tracking-wide text-text">{t("Distance")}</Text>
+            <Text
+              className="text-large font-bold text-text"
+              style={{ fontVariant: ["tabular-nums"] }}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
+              {formatDistance(stats.distanceMeters)}
+            </Text>
           </View>
           <View className={`${CARD} flex-1 items-center gap-1`}>
-            <Text className="text-xs font-bold uppercase tracking-wide text-muted">{t("Vitesse")}</Text>
-            <Text className="text-2xl font-bold text-text">{gpsLive ? formatSpeed(speed) : "—"}</Text>
+            <Text className="text-footnote font-bold uppercase tracking-wide text-text">{t("Vitesse")}</Text>
+            <Text
+              className="text-large font-bold text-text"
+              style={{ fontVariant: ["tabular-nums"] }}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
+              {gpsLive ? formatSpeed(speed) : "—"}
+            </Text>
           </View>
         </View>
       ) : null}
 
-      {draft.gps && draft.points.length > 1 ? <RouteTrace coords={draft.points} height={160} /> : null}
+      {live.coords.length > 1 ? <RouteTrace coords={live.coords} speedsKmh={live.speeds} height={160} /> : null}
 
       {draft.safety ? (
         <View className={`${CARD} flex-row items-center gap-3`}>
           <MaterialCommunityIcons
             name={safety.alertSent ? "alert-circle" : "shield-check-outline"}
-            size={22}
+            size={24}
             color={safety.alertSent ? colors.danger : colors.success}
           />
           <View className="flex-1">
-            <Text className="text-sm font-semibold text-text">
+            <Text className="text-subhead font-semibold text-text">
               {safety.alertSent ? t("Tes proches ont été alertés") : t("Tes proches suivent ta position")}
             </Text>
             <TouchableOpacity
               accessibilityRole="button"
+              hitSlop={8}
               onPress={() => void Share.share({ message: t("Suis ma séance à cheval en direct : {viewUrl}", { viewUrl: draft.safety!.viewUrl }) })}
             >
-              <Text className="text-xs font-semibold text-accent">{t("Partager le lien par message")}</Text>
+              <Text className="text-footnote font-semibold text-link">{t("Partager le lien par message")}</Text>
             </TouchableOpacity>
           </View>
+          {/* Le bouton de sécurité : plein, 44 pt minimum, trouvable sans
+              viser (il faisait 12 pt de texte dans un simple contour). */}
           <TouchableOpacity
-            className="rounded-full border border-danger px-3 py-2"
+            className="min-h-11 flex-row items-center gap-2 rounded-full bg-danger px-4"
             accessibilityRole="button"
             accessibilityLabel={t("Prévenir mes proches maintenant")}
-            onPress={handleSos}
+            onPress={() => {
+              hapticTap();
+              handleSos();
+            }}
           >
-            <Text className="text-xs font-bold text-danger">{t("Alerter")}</Text>
+            <MaterialCommunityIcons name="alert-octagon-outline" size={20} color={colors.textOnStatus} />
+            <Text className="text-subhead font-bold text-on-status">{t("Alerter")}</Text>
           </TouchableOpacity>
         </View>
       ) : null}
 
-      <View className="flex-row gap-3 pt-2">
-        <TouchableOpacity
-          className="flex-1 flex-row items-center justify-center gap-2 rounded-card border border-border bg-surface p-5"
-          onPress={() => (paused ? resumeRide() : pauseRide())}
-          disabled={busy}
-          accessibilityRole="button"
-        >
-          <MaterialCommunityIcons name={paused ? "play" : "pause"} size={22} color={colors.text} />
-          <Text className="text-base font-bold text-text">{paused ? t("Reprendre") : t("Pause")}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className="flex-1 flex-row items-center justify-center gap-2 rounded-card bg-primary p-5"
-          onPress={() => void handleFinish()}
-          disabled={busy}
-          accessibilityRole="button"
-        >
-          <MaterialCommunityIcons name="stop" size={22} color={colors.textOnPrimary} />
-          <Text className="text-base font-bold text-on-primary">{t("Terminer")}</Text>
-        </TouchableOpacity>
-      </View>
     </Screen>
   );
 }
@@ -423,6 +471,12 @@ function RideSummaryView({ draft, endedAt }: { draft: RideDraft; endedAt: number
   const ride = useMemo(() => buildSessionRide(draft, endedAt), [draft, endedAt]);
   const horse = horses.find((h) => h.id === draft.horseId) ?? null;
   const route = useMemo(() => (ride.route ? decodePolyline(ride.route) : []), [ride.route]);
+  const routeSpeeds = useMemo(() => traceSpeedsKmh(parseTrace(ride.trace, route.length), route.length), [ride.trace, route.length]);
+  // Séance pas encore enregistrée : ajoutée au bilan du mois (cf. RideMonthStatsCard).
+  const currentRide = useMemo(
+    () => ({ id: draft.sessionId ?? "ride-draft", horseId: draft.horseId, date: ride.startedAt, ride }),
+    [draft.sessionId, draft.horseId, ride]
+  );
   async function handleSave() {
     if (saving) return;
     setSaving(true);
@@ -457,10 +511,8 @@ function RideSummaryView({ draft, endedAt }: { draft: RideDraft; endedAt: number
     <Screen>
       <FadeInView>
         <View className="gap-1">
-          <Text className="text-2xl font-display tracking-tight text-text" accessibilityRole="header">
-            {t("Bravo !")}
-          </Text>
-          <Text className="text-sm text-muted">
+          <AccentTitle title={t("Bravo !")} accent={t("Bravo")} size="2xl" />
+          <Text className="text-subhead text-muted">
             {ACTIVITY_META[draft.activityType].label}
             {horse ? t(" avec {name}", { name: horse.name }) : ""}
           </Text>
@@ -479,7 +531,7 @@ function RideSummaryView({ draft, endedAt }: { draft: RideDraft; endedAt: number
               <GaitBreakdown
                 seconds={{ walk: ride.walkSeconds, trot: ride.trotSeconds, canter: ride.canterSeconds, halt: ride.haltSeconds }}
               />
-              <Text className="text-xs text-muted">{t("Allures estimées d'après la vitesse.")}</Text>
+              <Text className="text-footnote text-muted">{t("Allures estimées d'après la vitesse.")}</Text>
             </>
           ) : null}
         </View>
@@ -487,9 +539,13 @@ function RideSummaryView({ draft, endedAt }: { draft: RideDraft; endedAt: number
 
       {route.length > 1 ? (
         <FadeInView delay={80}>
-          <RouteTrace coords={route} />
+          <RouteTrace coords={route} speedsKmh={routeSpeeds} />
         </FadeInView>
       ) : null}
+
+      <FadeInView delay={90}>
+        <RideMonthStatsCard current={currentRide} source="ride_end" />
+      </FadeInView>
 
       <FadeInView delay={100}>
         <View className="items-center gap-3">
@@ -526,10 +582,10 @@ function RideSummaryView({ draft, endedAt }: { draft: RideDraft; endedAt: number
             accessibilityRole="button"
             accessibilityState={{ disabled: saving }}
           >
-            <Text className="text-lg font-bold text-on-primary">{t("Enregistrer la séance")}</Text>
+            <Text className="text-body font-bold text-on-primary">{t("Enregistrer la séance")}</Text>
           </TouchableOpacity>
           <TouchableOpacity className="items-center p-3" onPress={handleDiscard} accessibilityRole="button">
-            <Text className="text-sm font-semibold text-danger">{t("Supprimer")}</Text>
+            <Text className="text-subhead font-semibold text-danger">{t("Supprimer")}</Text>
           </TouchableOpacity>
         </View>
       </FadeInView>
@@ -540,7 +596,7 @@ function RideSummaryView({ draft, endedAt }: { draft: RideDraft; endedAt: number
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View className="items-center gap-1" accessible accessibilityLabel={`${label} ${value}`}>
-      <Text className="text-xs font-bold uppercase tracking-wide text-muted">{label}</Text>
+      <Text className="text-footnote font-bold uppercase tracking-wide text-muted">{label}</Text>
       <Text className="text-xl font-bold text-text">{value}</Text>
     </View>
   );

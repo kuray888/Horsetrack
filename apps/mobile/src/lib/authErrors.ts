@@ -43,6 +43,14 @@ export const MIN_PASSWORD_LENGTH = 8;
 export function translateAuthError(message: string): string {
   const m = message.toLowerCase();
 
+  // Feuille « Se connecter avec Apple » qui échoue sans raison donnée
+  // (fermée d'une façon qu'iOS ne signale pas comme une annulation, compte
+  // iCloud indisponible…) : jamais le texte technique à l'écran (remontée du
+  // 2026-11-29 sur TestFlight).
+  if (m.includes("authorization attempt failed") || m.includes("requestunknownexception")) {
+    return t("La connexion avec Apple n'a pas abouti. Réessaie, ou continue avec ton email ou Google.");
+  }
+
   if (m.includes("invalid login credentials")) {
     return t("Email ou mot de passe incorrect.");
   }
@@ -76,6 +84,17 @@ export function translateAuthError(message: string): string {
   }
   if (m.includes("token has expired") || m.includes("invalid or expired") || m.includes("token is invalid")) {
     return t("Ce lien n'est plus valide — demande-en un nouveau.");
+  }
+  // Panne côté serveur (erreur 5xx, e-mail de confirmation qui ne part pas) :
+  // supabase-js renvoie alors la réponse HTTP sérialisée en JSON, qui
+  // s'affichait telle quelle dans l'alerte (vu en recette le 2026-12-04).
+  if (
+    m.includes("error sending") ||
+    m.includes("internal server error") ||
+    /"status"\s*:\s*5\d\d/.test(m) ||
+    m.trimStart().startsWith("{")
+  ) {
+    return t("Le service de compte ne répond pas pour le moment. Réessaie dans quelques minutes.");
   }
 
   return message;

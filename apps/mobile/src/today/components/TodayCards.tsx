@@ -1,6 +1,9 @@
-import { Linking, Text, TouchableOpacity, View } from "react-native";
+import { Linking, TouchableOpacity, View } from "react-native";
+import { IconChip } from "@/components/IconChip";
+import { Text } from "@/components/AppText";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { PressableCard } from "@/components/PressableCard";
 import { FadeInView } from "@/components/FadeInView";
 import { CircularProgress } from "@/components/CircularProgress";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -9,10 +12,12 @@ import { dailyTip } from "@/lib/dailyTips";
 import type { Discipline } from "@/onboarding/store";
 import type { Horse } from "@/horses/store";
 import type { HorseAlert } from "@/horses/alerts";
-import { eventTime, type UnifiedEvent } from "@/planning/unifiedEvents";
+import { eventTime, planningFocusParams, type UnifiedEvent } from "@/planning/unifiedEvents";
 import { formatWhen, weeklyRecapMessage } from "@/today/todayFormat";
 import { upcomingEventMeta } from "@/today/upcomingEventMeta";
 import { t } from "@/i18n";
+import { SectionHeader } from "@/components/SectionHeader";
+import { StreakIcon } from "@/components/StreakIcon";
 
 /** Cartes secondaires de l'Accueil, sorties de app/(tabs)/today.tsx. */
 
@@ -23,20 +28,17 @@ export function YearReviewBanner({ horse, year }: { horse: Horse; year: number }
   const colors = useThemeColors();
   return (
     <FadeInView delay={56}>
-      <TouchableOpacity
+      <PressableCard
         accessibilityRole="button"
-        activeOpacity={0.85}
-        onPress={() => router.push({ pathname: "/horse/[id]/annee", params: { id: horse.id, year: String(year) } })}
-        className="flex-row items-center gap-3 rounded-card bg-surface p-4 shadow-card"
+        onPress={() => router.push({ pathname: "/wrapped", params: { id: horse.id, year: String(year) } })}
+        className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
       >
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-highlight">
-          <MaterialCommunityIcons name="party-popper" size={20} color={colors.primary} />
-        </View>
-        <Text className="flex-1 text-[15px] font-semibold text-text">
+        <IconChip name="party-popper" color={colors.primary} />
+        <Text className="flex-1 text-subhead font-semibold text-text">
           {t("Ton année {year} avec {name} est prête", { year, name: horse.name })}
         </Text>
         <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
-      </TouchableOpacity>
+      </PressableCard>
     </FadeInView>
   );
 }
@@ -50,8 +52,8 @@ export function DailyTipCard({ discipline }: { discipline: Discipline | null }) 
           <MaterialCommunityIcons name="lightbulb-on-outline" size={20} color={colors.primary} />
         </View>
         <View className="flex-1 gap-0.5">
-          <Text className="text-sm font-bold uppercase tracking-wide text-primary">{t("Conseil du jour")}</Text>
-          <Text className="text-[15px] leading-5 text-text">{dailyTip(new Date(), discipline)}</Text>
+          <Text className="text-subhead font-bold uppercase tracking-wide text-primary">{t("Conseil du jour")}</Text>
+          <Text className="text-subhead leading-5 text-text">{dailyTip(new Date(), discipline)}</Text>
         </View>
       </View>
     </FadeInView>
@@ -60,18 +62,34 @@ export function DailyTipCard({ discipline }: { discipline: Discipline | null }) 
 
 /** Météo de la prochaine séance : une information qui peut faire déplacer
  * une séance, donc en haut (cf. weather/sessionWeather.ts). */
-export function WeatherWarningBanner({ warning }: { warning: { icon: string; date: Date; message: string } }) {
+export function WeatherWarningBanner({
+  warning,
+}: {
+  warning: { icon: string; date: Date; message: string; sessionId?: string; horseId?: string | null };
+}) {
   const colors = useThemeColors();
   return (
     <FadeInView delay={54}>
       <TouchableOpacity accessibilityRole="button"
         activeOpacity={0.8}
-        onPress={() => router.push("/(tabs)/planning")}
-        className="flex-row items-center gap-2.5 rounded-card bg-warning/15 p-3.5"
+        onPress={() =>
+          router.push({
+            pathname: "/(tabs)/planning",
+            params: warning.sessionId
+              ? { focus: `session-${warning.sessionId}`, ...(warning.horseId ? { horse: warning.horseId } : {}), ts: String(Date.now()) }
+              : {},
+          })
+        }
+        className="flex-row items-center gap-3 rounded-card bg-warning/15 p-4"
       >
-        <Text className="text-base">{warning.icon}</Text>
-        <Text className="flex-1 text-sm text-text">
-          {t("Séance ")}{formatWhen(warning.date).toLowerCase()} — {warning.message}.
+        <MaterialCommunityIcons
+          name={warning.icon as keyof typeof MaterialCommunityIcons.glyphMap}
+          size={20}
+          color={colors.warning}
+          accessibilityElementsHidden
+        />
+        <Text className="flex-1 text-subhead text-text">
+          {t("Séance {when} — {message}.", { when: formatWhen(warning.date).toLowerCase(), message: warning.message })}
         </Text>
         <MaterialCommunityIcons name="chevron-right" size={16} color={colors.textMuted} />
       </TouchableOpacity>
@@ -100,11 +118,11 @@ export function NotificationPrompt({
       {state === "denied" ? (
         <View className={`${CARD} flex-row items-center gap-3`}>
           <MaterialCommunityIcons name="bell-off-outline" size={20} color={colors.textMuted} />
-          <Text className="flex-1 text-sm text-muted">
+          <Text className="flex-1 text-subhead text-muted">
             {t("Notifications désactivées : tes rappels et ton bilan du dimanche ne s'afficheront pas sur ton téléphone.")}
           </Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => Linking.openSettings().catch(() => {})} activeOpacity={0.7} hitSlop={8}>
-            <Text className="text-sm font-bold text-accent">{t("Réglages")}</Text>
+            <Text className="text-subhead font-bold text-link">{t("Réglages")}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -113,8 +131,8 @@ export function NotificationPrompt({
             <MaterialCommunityIcons name="bell-ring-outline" size={20} color={colors.primary} />
           </View>
           <View className="flex-1 gap-0.5">
-            <Text className="text-[15px] font-bold text-text">{t("Ne rate rien pour ")}{horseName ?? t("ton cheval")}</Text>
-            <Text className="text-sm text-muted">{t("Ton bilan du dimanche et tes rappels avant chaque soin.")}</Text>
+            <Text className="text-subhead font-bold text-text">{t("Ne rate rien pour ")}{horseName ?? t("ton cheval")}</Text>
+            <Text className="text-subhead text-muted">{t("Ton bilan du dimanche et tes rappels avant chaque soin.")}</Text>
           </View>
           <TouchableOpacity accessibilityRole="button"
             onPress={() =>
@@ -125,7 +143,7 @@ export function NotificationPrompt({
             activeOpacity={0.85}
             className="rounded-full bg-primary px-4 py-2"
           >
-            <Text className="text-sm font-bold text-on-primary">{t("Activer")}</Text>
+            <Text className="text-subhead font-bold text-on-primary">{t("Activer")}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -140,9 +158,9 @@ export function AlertsCard({ alerts }: { alerts: HorseAlert[] }) {
   return (
     <FadeInView delay={60}>
       <View className={`${CARD} gap-2`}>
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <MaterialCommunityIcons name="bell-alert-outline" size={16} color={colors.warning} />
-          <Text className="text-xs font-bold uppercase tracking-wide text-warning">{t("À surveiller")}</Text>
+          <Text className="text-footnote font-bold uppercase tracking-wide text-warning">{t("À surveiller")}</Text>
         </View>
         {alerts.map((alert) => (
           <TouchableOpacity accessibilityRole="button"
@@ -162,10 +180,10 @@ export function AlertsCard({ alerts }: { alerts: HorseAlert[] }) {
           >
             <MaterialCommunityIcons
               name={alert.kind === "health" ? "heart-pulse" : alert.kind === "injury" ? "bandage" : "trophy-outline"}
-              size={15}
+              size={16}
               color={alert.kind === "concours" ? colors.accent : colors.warning}
             />
-            <Text className="flex-1 text-sm text-text">
+            <Text className="flex-1 text-subhead text-text">
               <Text className="font-semibold">{alert.horseName}</Text> · {alert.message}
             </Text>
             <MaterialCommunityIcons name="chevron-right" size={16} color={colors.textMuted} />
@@ -181,11 +199,8 @@ export function UpcomingCard({ events }: { events: UnifiedEvent[] }) {
   return (
     <>
       <FadeInView delay={140}>
-        <View className="mt-1 flex-row items-center justify-between">
-          <Text className="text-xl font-bold text-text">{t("Prochainement")}</Text>
-          <TouchableOpacity accessibilityRole="button" onPress={() => router.push("/(tabs)/planning")}>
-            <Text className="text-sm font-semibold text-accent">{t("Voir tout")}</Text>
-          </TouchableOpacity>
+        <View className="mt-1">
+          <SectionHeader title={t("Prochainement")} action={{ label: t("Voir tout"), onPress: () => router.push("/(tabs)/planning") }} />
         </View>
       </FadeInView>
       <FadeInView delay={160}>
@@ -196,18 +211,16 @@ export function UpcomingCard({ events }: { events: UnifiedEvent[] }) {
             return (
               <TouchableOpacity accessibilityRole="button"
                 key={event.id}
-                onPress={() => router.push("/(tabs)/planning")}
+                onPress={() => router.push({ pathname: "/(tabs)/planning", params: planningFocusParams(event) })}
                 activeOpacity={0.7}
-                className={`flex-row items-center gap-3 py-3.5 ${i > 0 ? "border-t border-border" : ""}`}
+                className={`flex-row items-center gap-3 py-4 ${i > 0 ? "border-t border-border" : ""}`}
               >
-                <View className={`h-9 w-9 items-center justify-center rounded-full ${meta.chip}`}>
-                  <MaterialCommunityIcons name={meta.icon} size={18} color={meta.tint} />
-                </View>
+                <IconChip name={meta.icon} color={meta.tint} size={36} />
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-[15px] font-semibold text-text">{meta.title}</Text>
-                  <Text className="text-sm text-muted">{when}</Text>
+                  <Text className="text-subhead font-semibold text-text">{meta.title}</Text>
+                  <Text className="text-subhead text-muted">{when}</Text>
                 </View>
-                <Text className={`text-xs font-bold ${meta.tag}`}>{meta.label}</Text>
+                <Text className={`text-footnote font-bold ${meta.tag}`}>{meta.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -223,11 +236,14 @@ export function WeekRecapCard({
   done,
   total,
   streak,
+  jokers = 0,
   horseName,
 }: {
   done: number;
   total: number;
   streak: number;
+  /** Semaines sauvées par un fer porte-bonheur dans la série en cours. */
+  jokers?: number;
   horseName: string | null;
 }) {
   const colors = useThemeColors();
@@ -241,18 +257,28 @@ export function WeekRecapCard({
           trackColor={colors.border}
           progressColor={colors.primary}
         >
-          <Text className="text-[11px] font-bold text-text">
+          <Text maxFontSizeMultiplier={1.3} className="text-caption font-bold text-text">
             {done}/{total}
           </Text>
         </CircularProgress>
         <View className="flex-1 gap-0.5">
-          <Text className="text-xs font-bold uppercase tracking-wide text-muted">{t("Cette semaine")}</Text>
-          <Text className="text-[13px] leading-[17px] text-text">{weeklyRecapMessage(done, total)}</Text>
+          <Text className="text-footnote font-bold uppercase tracking-wide text-muted">{t("Cette semaine")}</Text>
+          <Text className="text-footnote leading-[17px] text-text">{weeklyRecapMessage(done, total)}</Text>
           {streak >= 2 ? (
             <View className="flex-row items-center gap-1">
-              <MaterialCommunityIcons name="fire" size={14} color={colors.primary} accessibilityElementsHidden />
-              <Text className="flex-1 text-[13px] font-semibold text-primary">
+              <StreakIcon name="serie" size={16} color={colors.primary} />
+              <Text className="flex-1 text-footnote font-semibold text-primary">
                 {streak} {t(" semaines d'affilée avec ")}{horseName ?? t("ton cheval")}
+              </Text>
+            </View>
+          ) : null}
+          {streak >= 2 && jokers > 0 ? (
+            <View className="flex-row items-center gap-1">
+              <StreakIcon name="fer" size={16} color={colors.textMuted} />
+              <Text className="flex-1 text-caption text-muted">
+                {jokers > 1
+                  ? t("Dont {n} semaines sauvées par un fer porte-bonheur", { n: jokers })
+                  : t("Dont 1 semaine sauvée par un fer porte-bonheur")}
               </Text>
             </View>
           ) : null}

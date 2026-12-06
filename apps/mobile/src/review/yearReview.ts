@@ -36,7 +36,7 @@ export type YearReview = {
   photos: number;
 };
 
-const CARE_TYPES = new Set(["veto", "osteo", "marechal", "dentiste", "vaccination", "vermifuge", "traitement"]);
+const CARE_TYPES = new Set(["veto", "osteo", "masseur", "marechal", "dentiste", "vaccination", "vermifuge", "traitement"]);
 
 export function computeYearReview(
   input: { horseId: string; sessions: SessionLike[]; appointments: AppointmentLike[]; journal: JournalLike[] },
@@ -76,7 +76,10 @@ export function computeYearReview(
     km: Math.round(meters / 1000),
     favoriteActivity,
     busiestMonth,
-    bestStreakWeeks: bestWeeklyStreak(streakSessions, input.horseId, yearEnd < now ? yearEnd : now),
+    bestStreakWeeks: bestWeeklyStreak(streakSessions, input.horseId, yearEnd < now ? yearEnd : now, {
+      appointments: input.appointments.filter((a) => a.date.getFullYear() === year),
+      journal,
+    }),
     shows: shows.length,
     showResults: shows
       .map((a) => a.result?.trim())
@@ -100,4 +103,19 @@ export function featuredReviewYear(now: Date): number | null {
   if (m === 11) return now.getFullYear();
   if (m === 0 && now.getDate() <= 15) return now.getFullYear() - 1;
   return null;
+}
+
+/**
+ * Année du bilan à annoncer sur l'Accueil (« Ton année … est prête ») :
+ * dans la période de featuredReviewYear ET seulement si l'année a de quoi
+ * faire un bilan (hasYearReview), comme la notification — un compte créé
+ * en décembre lisait « est prête » devant un bilan vide (recette du 04/12).
+ */
+export function featuredReviewFor(
+  input: { horseId: string; sessions: SessionLike[]; appointments: AppointmentLike[]; journal: JournalLike[] },
+  now: Date
+): number | null {
+  const year = featuredReviewYear(now);
+  if (year === null) return null;
+  return hasYearReview(computeYearReview(input, year, now)) ? year : null;
 }

@@ -3,6 +3,7 @@ import { ACTIVITY_META, type Appointment, type Expense, type JournalEntry } from
 import { APPT_META, EXPENSE_META } from "@/agenda/meta";
 import type { TrainingSession } from "@/sessions/store";
 import { t, LOCALE } from "@/i18n";
+import { weekStampEntries } from "@/today/weekStamps";
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
@@ -13,6 +14,8 @@ export type ActivityEntry = {
   iconColor: string;
   title: string;
   subtitle: string | null;
+  /** Photo du souvenir (journal), pour le Carnet de vie. */
+  photoUri?: string | null;
 };
 
 /**
@@ -35,12 +38,15 @@ export function buildActivityEntries(
     appointments: Appointment[];
     journal: JournalEntry[];
     expenses: Expense[];
+    /** Semaines complètes de « La semaine de … » (cf. today/weekStamps.ts). */
+    weekStamps?: readonly { weekKey: string; target: number }[];
   },
   upTo: Date = new Date()
 ): ActivityEntry[] {
   const { sessions, appointments, journal, expenses } = data;
 
   const entries: ActivityEntry[] = [
+    ...weekStampEntries(data.weekStamps ?? [], upTo),
     ...sessions
       .filter((s) => s.horseId === horseId && s.completed && s.date <= upTo)
       .map((s) => ({
@@ -71,6 +77,7 @@ export function buildActivityEntries(
         iconColor: ACTIVITY_META[j.activityType].tint,
         title: t("Journal — {label}", { label: ACTIVITY_META[j.activityType].label }),
         subtitle: j.notes || null,
+        photoUri: j.photoUri,
       })),
     ...expenses
       .filter((e) => e.horseId === horseId && e.date <= upTo)

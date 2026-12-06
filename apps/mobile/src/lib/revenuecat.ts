@@ -279,6 +279,19 @@ export async function loadPaywallOffer(plan: Plan = "premium"): Promise<PaywallO
   return Object.fromEntries(entries.filter((e): e is [BillingPeriod, PaywallPlanInfo] => e !== null));
 }
 
+/** Offering Premium courante : son identifiant (analytics : standard ou
+ * promo) et ses métadonnées (promo pilotée à distance, cf.
+ * subscription/offeringPromo.ts). `null` si RevenueCat ne répond pas. */
+export async function loadCurrentOfferingInfo(): Promise<{ id: string; metadata: unknown } | null> {
+  if (!configured || !Purchases) return null;
+  try {
+    const offering = (await Purchases.getOfferings()).current;
+    return offering ? { id: offering.identifier, metadata: offering.metadata ?? null } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Ouvre la gestion d'abonnement du store (changer de formule, résilier).
  * Repli sur l'URL publique si le SDK n'est pas disponible. */
 export async function openManageSubscriptions(): Promise<void> {

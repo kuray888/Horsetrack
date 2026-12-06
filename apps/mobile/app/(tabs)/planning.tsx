@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Text, TouchableOpacity, View } from "react-native";
+import { sheetKind } from "@/lib/formSession";
+import { recordedCareForm, withAppointmentType } from "@/agenda/formDefaults";
+import { WeekStrip } from "@/planning/components/WeekStrip";
+import { weekStripDays } from "@/planning/weekStrip";
+import { ActionSheetIOS, Alert, Platform, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { router, useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { FadeInView } from "@/components/FadeInView";
@@ -9,28 +14,18 @@ import { useStableCallbacks } from "@/hooks/useStableCallbacks";
 import { LIST_PAGE_SIZE, ShowMoreButton } from "@/components/ShowMoreButton";
 import { useScrollToOnOpen } from "@/components/useScrollToOnOpen";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
-import { NEVER_RECURRENCE, computeRecurrenceDates } from "@/lib/recurrence";
+import { FormSheet } from "@/components/FormSheet";
 import { animateNextLayout } from "@/lib/motion";
-import { hapticTap } from "@/lib/haptics";
+import { hapticSelection, hapticTap } from "@/lib/haptics";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { formatDuration } from "@/lib/dateFormat";
 import { useHorses } from "@/horses/store";
 import { useSelectableHorses } from "@/horses/useSelectableHorses";
 import { HorseSwitcher } from "@/horses/components/HorseSwitcher";
-import {
-  hiddenTargetsMessage,
-  MAX_ENTRIES_PER_SUBMIT,
-  needsExplicitHorseChoice,
-  resolveTargetHorseIds,
-  shouldOfferHorseChoice,
-  targetsOutsideView,
-} from "@/horses/selectableHorses";
 import { useSubscription } from "@/subscription/store";
-import { OTHER_OPTION } from "@/onboarding/options";
 import { useAgenda, type Appointment, type CompetitionEntry, type ExpenseCategory } from "@/agenda/store";
 import { suggestedAppointmentFor as findSuggestedAppointment } from "@/agenda/meta";
 import { useSessions, type TrainingSession } from "@/sessions/store";
-import { findPlannedSessionToComplete } from "@/sessions/plannedDuplicate";
 import { SessionDonePrompt, useSessionDonePrompt } from "@/sessions/useSessionDonePrompt";
 import {
   computeSessionStats,
@@ -39,17 +34,13 @@ import {
 } from "@/sessions/stats";
 import { AddToggle } from "@/components/FormChips";
 import { addMonths, dayHeaderLabel, groupByDay, startOfMonth } from "@/planning/calendar";
-import { emptyForm, formFromSession, type SessionForm } from "@/planning/sessionForm";
+import { nextFormFrom, requestedSessionForm } from "@/planning/sessionForm";
 import { MonthGrid } from "@/planning/components/MonthGrid";
 import { SessionFormCard } from "@/planning/components/SessionFormCard";
-import { assignableRiders, riderColumns } from "@/planning/riders";
-import { useHorseTeam } from "@/horses/team";
-import { useHorseRights } from "@/horses/useHorseRights";
+import { useSessionForm } from "@/sessions/useSessionForm";
 import { useSlots } from "@/planning/slotsStore";
 import { track } from "@/lib/analytics";
-import { notifyPlanning } from "@/planning/planningNotify";
 import { PlanningStatsCard } from "@/planning/components/PlanningStatsCard";
-import { INTENSITY_META } from "@/sessions/components/SessionCard";
 import {
   buildUnifiedEvents,
   filterUnifiedEvents,
@@ -63,7 +54,7 @@ import {
   type PlanningFilterValue,
   type UnifiedEvent,
 } from "@/planning/unifiedEvents";
-import { parseOpenForm, type PlanningOpenForm } from "@/planning/planningDestination";
+import { focusPlacement, parseOpenForm, type PlanningOpenForm } from "@/planning/planningDestination";
 import { PlanningFilter } from "@/planning/components/PlanningFilter";
 import { UnifiedEventCard } from "@/planning/components/UnifiedEventCard";
 import { QuickAddSheet, type QuickAddOption } from "@/components/QuickAddSheet";
@@ -78,6 +69,10 @@ import { lazyTab } from "@/components/LazyTab";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { t } from "@/i18n";
 import { useToast } from "@/components/Toast";
+import { EmptyStateButton } from "@/components/EmptyStateButton";
+import { GroupLabel, SectionHeader } from "@/components/SectionHeader";
+import { BackToHorseChip } from "@/horses/components/BackToHorseChip";
+import { EmptyIllustration } from "@/components/EmptyIllustration";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -156,7 +151,7 @@ function PlanningScreen() {
     [showingAllHorses, targetHorse]
   );
   const { isActiveOrTrialing } = useSubscription();
-  const { sessions, addSession, updateSession, removeSessionUndoable, toggleCompleted } = useSessions();
+  const { sessions, addSession, removeSessionUndoable } = useSessions();
   const toast = useToast();
   // Cf. today.tsx : cocher une séance propose d'en dire un mot.
   const { toggleSessionDone, prompted, dismissPrompt } = useSessionDonePrompt();
@@ -164,13 +159,14 @@ function PlanningScreen() {
     appointments,
     addAppointment,
     updateAppointment,
-    deleteAppointment,
+    removeAppointmentUndoable,
     checklistTemplate,
     saveChecklistTemplate,
     saveResult,
     toggleChecklistItem,
     addChecklistItem,
     removeChecklistItem,
+    moveChecklistItem,
     addCompetitionEntry,
     updateCompetitionEntry,
     deleteCompetitionEntry,
@@ -182,31 +178,8 @@ function PlanningScreen() {
     updateJournalEntry,
   } = useAgenda();
 
-  const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<SessionForm>(emptyForm());
-  const rights = useHorseRights();
   const slotList = useSlots();
   const showWeekLink = (isActiveOrTrialing || slotList.length > 0 || horses.some((h) => h.sharedRole));
-  /** Verrou de soumission. handleSubmit est synchrone : deux appuis
-   * rapprochés sur « Ajouter » sont deux événements distincts qui lisent tous
-   * deux l'état d'avant le rendu suivant, et créent deux séances identiques
-   * — indiscernables ensuite, et à supprimer une par une. Une ref, et non un
-   * state : seule une écriture immédiatement visible protège la fenêtre entre
-   * les deux appuis (un setState ne serait lu qu'au rendu suivant).
-   *
-   * Il n'est PAS relâché après une soumission réussie — le formulaire est
-   * alors fermé — mais à chaque (ré)ouverture du formulaire et si la
-   * soumission a été refusée. La réouverture est détectée par un effet (cf.
-   * plus bas) et non dans `openCreateForm` : celle-ci est aussi appelée
-   * PENDANT le rendu (arrivée de ?openForm=session), où écrire dans une ref
-   * est interdit. */
-  const sessionSubmitLock = useRef(false);
-  // Détails facultatifs (heure, intensité, répétition, notes) repliés par
-  // défaut : la saisie courante tient dans type + date + durée, et déplier
-  // reste à un appui. L'état vit ici et non dans `form` : il ne décrit pas la
-  // séance, et `emptyForm()` le remettrait à zéro entre deux créations.
-  const [showSessionDetails, setShowSessionDetails] = useState(false);
   // Confirmation d'enregistrement affichée en haut de l'écran quelques
   // secondes (cf. son rendu plus bas) : le formulaire se contentait de
   // disparaître, sans dire ce qui avait été créé ni où le retrouver.
@@ -220,10 +193,28 @@ function PlanningScreen() {
     filter: filterParam,
     openForm: openFormParam,
     ts: openFormTs,
+    focus: focusParam,
+    horse: focusHorseParam,
+    from: nextFromParam,
+    date: nextDateParam,
+    done: doneParam,
   } = useLocalSearchParams<{
     filter?: string;
     openForm?: string;
     ts?: string;
+    /** "1" : séance déjà faite (cf. requestedSessionForm). */
+    done?: string;
+    /** Événement à montrer (`session-<id>` ou `appt-<id>`, cf. unifiedEvents) :
+     * toucher une ligne de l'Accueil ou un résultat de recherche ouvre CET
+     * événement, déplié, au lieu de la liste entière. */
+    focus?: string;
+    /** Cheval de cet événement, pour cadrer le filtre dessus. */
+    horse?: string;
+    /** « Planifier la prochaine » (cf. sessions/nextSession.ts) : séance
+     * dont on reprend le type, l'heure, la durée et l'intensité… */
+    from?: string;
+    /** …et date proposée (AAAA-MM-JJ). */
+    date?: string;
   }>();
   const initialFilter = PLANNING_FILTER_VALUES.includes(filterParam as PlanningFilterValue)
     ? (filterParam as PlanningFilterValue)
@@ -248,48 +239,6 @@ function PlanningScreen() {
       setFilterHorseId(selectedHorse?.id ?? null);
     }
   }
-  // Même pattern que syncedFilterParam ci-dessus, pour Quick Add "Séance"
-  // depuis Accueil/Horse Hub (cf. today.tsx et horse/[id]/index.tsx, qui
-  // renvoient ici avec ?openForm=session) : ouvre directement le formulaire
-  // de création de séance, déjà scoped au cheval actif (selectedHorse),
-  // sans reproduire ce formulaire ailleurs. Clé combinant `openForm` ET `ts`
-  // (horodatage unique posé par l'appelant) plutôt que `openForm` seul (cf.
-  // audit crash du 2026-09-05, Bug 1) : Planning reste monté entre deux
-  // visites, donc comparer seulement "session" === "session" ignorerait tout
-  // appui répété sur le CTA une fois le premier déjà consommé.
-  const openFormKey = `${openFormParam ?? ""}:${openFormTs ?? ""}`;
-  // Part de la clé « vide », pas de la clé reçue : quand le Planning est
-  // monté POUR la première fois par un « Planifier une séance » (onglet
-  // jamais visité depuis le lancement), la demande d'ouverture arrive dès ce
-  // premier rendu — la prendre comme état initial la marquait comme déjà
-  // traitée, et le formulaire ne s'ouvrait pas.
-  const [syncedOpenFormKey, setSyncedOpenFormKey] = useState(":");
-  // Autres formulaires demandés à l'arrivée (« + » du Journal ou de
-  // l'onglet Chevaux, cf. planningDestination.openFormForQuickAdd) : ouverts
-  // par un effet, une fois le rendu passé — leurs états vivent dans des hooks
-  // déclarés plus bas (useAppointmentForm…).
-  const [pendingOpenForm, setPendingOpenForm] = useState<PlanningOpenForm | null>(null);
-  if (openFormKey !== syncedOpenFormKey) {
-    setSyncedOpenFormKey(openFormKey);
-    const requested = parseOpenForm(openFormParam);
-    if (openFormParam === "session") {
-      // « Planifier une séance » vient de l'Accueil ou d'une fiche cheval, donc
-      // pour le cheval actif — pas pour toute l'écurie si la vue « Tous »
-      // était restée sélectionnée depuis une visite précédente.
-      setFilterHorseId(selectedHorse?.id ?? null);
-      openCreateForm();
-    } else if (requested) {
-      setFilterHorseId(selectedHorse?.id ?? null);
-      setPendingOpenForm(requested);
-    }
-  }
-  // Une nouvelle soumission redevient légitime dès que le formulaire
-  // s'ouvre — quel que soit le chemin d'ouverture (appui, ou arrivée de
-  // ?openForm=session traitée pendant le rendu). Un effet est le seul endroit
-  // où toucher la ref sans enfreindre les règles de React.
-  useEffect(() => {
-    if (showForm) sessionSubmitLock.current = false;
-  }, [showForm]);
 
   const [viewMode, setViewMode] = useState<"list" | "month">("list");
   const [monthCursor, setMonthCursor] = useState(() => startOfMonth(new Date()));
@@ -323,6 +272,63 @@ function PlanningScreen() {
       ),
     [sessions, activeFilterId, selectableHorseIds]
   );
+  // Formulaire de séance partagé avec l'Accueil (cf. sessions/useSessionForm.ts).
+  const {
+    showForm,
+    editingId,
+    openCreateForm,
+    openEditForm,
+    close: closeSessionForm,
+    cardProps: sessionCardProps,
+  } = useSessionForm({
+    selectableHorses,
+    defaultHorseIds,
+    visibleHorseIds,
+    targetHorse: targetHorse ?? null,
+    onEditStart: () => setExpandedId(null),
+  });
+  // Même pattern que syncedFilterParam ci-dessus, pour Quick Add "Séance"
+  // depuis Accueil/Horse Hub (cf. today.tsx et horse/[id]/index.tsx, qui
+  // renvoient ici avec ?openForm=session) : ouvre directement le formulaire
+  // de création de séance, déjà scoped au cheval actif (selectedHorse),
+  // sans reproduire ce formulaire ailleurs. Clé combinant `openForm` ET `ts`
+  // (horodatage unique posé par l'appelant) plutôt que `openForm` seul (cf.
+  // audit crash du 2026-09-05, Bug 1) : Planning reste monté entre deux
+  // visites, donc comparer seulement "session" === "session" ignorerait tout
+  // appui répété sur le CTA une fois le premier déjà consommé.
+  const openFormKey = `${openFormParam ?? ""}:${openFormTs ?? ""}`;
+  // Part de la clé « vide », pas de la clé reçue : quand le Planning est
+  // monté POUR la première fois par un « Planifier une séance » (onglet
+  // jamais visité depuis le lancement), la demande d'ouverture arrive dès ce
+  // premier rendu — la prendre comme état initial la marquait comme déjà
+  // traitée, et le formulaire ne s'ouvrait pas.
+  const [syncedOpenFormKey, setSyncedOpenFormKey] = useState(":");
+  // Autres formulaires demandés à l'arrivée (« + » du Journal ou de
+  // l'onglet Chevaux, cf. planningDestination.openFormForQuickAdd) : ouverts
+  // par un effet, une fois le rendu passé — leurs états vivent dans des hooks
+  // déclarés plus bas (useAppointmentForm…).
+  const [pendingOpenForm, setPendingOpenForm] = useState<PlanningOpenForm | null>(null);
+  if (openFormKey !== syncedOpenFormKey) {
+    setSyncedOpenFormKey(openFormKey);
+    const requested = parseOpenForm(openFormParam);
+    if (openFormParam === "session") {
+      // « Planifier une séance » vient de l'Accueil ou d'une fiche cheval, donc
+      // pour le cheval actif — pas pour toute l'écurie si la vue « Tous »
+      // était restée sélectionnée depuis une visite précédente.
+      setFilterHorseId(selectedHorse?.id ?? null);
+      const from = nextFromParam ? sessions.find((x) => x.id === nextFromParam) : undefined;
+      if (from) {
+        const next = nextFormFrom(from, nextDateParam);
+        if (from.horseId) setFilterHorseId(from.horseId);
+        openCreateForm(next.date ?? undefined, next);
+      } else {
+        openCreateForm(undefined, requestedSessionForm(doneParam));
+      }
+    } else if (requested) {
+      setFilterHorseId(selectedHorse?.id ?? null);
+      setPendingOpenForm(requested);
+    }
+  }
   const horseAppointments = useMemo(
     () =>
       appointments.filter((a) =>
@@ -383,6 +389,7 @@ function PlanningScreen() {
     [horseSessions, horseAppointments]
   );
   const filteredEvents = useMemo(() => filterUnifiedEvents(unifiedEvents, filter), [unifiedEvents, filter]);
+  const weekStrip = useMemo(() => weekStripDays(filteredEvents, new Date()), [filteredEvents]);
 
   // Vue mensuelle (cf. MonthGrid) : regroupe les événements déjà filtrés par
   // jour pour poser les puces de la grille et la liste du jour sélectionné —
@@ -402,7 +409,7 @@ function PlanningScreen() {
   }, [filteredEvents, viewMode]);
   const selectedDayEvents = useMemo(
     () =>
-      (eventsByDay.get(selectedDay.toDateString()) ?? []).sort((a, b) => eventTime(a).localeCompare(eventTime(b))),
+      [...(eventsByDay.get(selectedDay.toDateString()) ?? [])].sort((a, b) => eventTime(a).localeCompare(eventTime(b))),
     [eventsByDay, selectedDay]
   );
 
@@ -450,18 +457,29 @@ function PlanningScreen() {
   // d'agenda/store.tsx, sans nouvelle logique.
   const appointmentHandlers = useStableCallbacks({
     onEdit: (a: Appointment) => startEditAppt(a),
-    // Même confirmation que pour une séance ou un souvenir : la suppression
-    // d'un rendez-vous (et de ses rappels) partait au premier toucher, et le
-    // balayage de la carte la rend encore plus facile à déclencher.
-    onDelete: (a: Appointment) =>
-      Alert.alert(t("Supprimer ce rendez-vous ?"), t("Ses rappels seront aussi annulés. Cette action est définitive."), [
-        { text: t("Annuler"), style: "cancel" },
-        { text: t("Supprimer"), style: "destructive", onPress: () => deleteAppointment(a) },
-      ]),
+    // Même geste que pour une séance ou un souvenir : suppression immédiate
+    // et « Annuler » pendant quelques secondes (les rappels ne sont annulés
+    // qu'ensuite, cf. removeAppointmentUndoable).
+    onDelete: (a: Appointment) => {
+      const removal = removeAppointmentUndoable(a.id);
+      if (!removal) return;
+      hapticTap();
+      animateNextLayout();
+      track("item_deleted", { kind: "appointment", undoable: true });
+      toast.showUndo(t("Rendez-vous supprimé"), {
+        commit: removal.commit,
+        undo: () => {
+          animateNextLayout();
+          removal.undo();
+          track("deletion_undone", { kind: "appointment" });
+        },
+      });
+    },
     onSaveResult: (a: Appointment, result: string) => saveResult(a.id, result),
     onToggleChecklistItem: (a: Appointment, itemId: string) => toggleChecklistItem(a.id, itemId),
     onAddChecklistItem: (a: Appointment, label: string) => addChecklistItem(a.id, label),
     onRemoveChecklistItem: (a: Appointment, itemId: string) => removeChecklistItem(a.id, itemId),
+    onMoveChecklistItem: (a: Appointment, from: number, to: number) => moveChecklistItem(a.id, from, to),
     onAddCompetitionEntry: (a: Appointment, entry: Omit<CompetitionEntry, "id" | "result">) => addCompetitionEntry(a.id, entry),
     onUpdateCompetitionEntry: (a: Appointment, entryId: string, patch: Partial<Omit<CompetitionEntry, "id">>) =>
       updateCompetitionEntry(a.id, entryId, patch),
@@ -538,9 +556,61 @@ function PlanningScreen() {
     onEditStart: () => setExpandedId(null),
   });
 
-  const { scrollRef, onAnchorLayout: onFormLayout } = useScrollToOnOpen(
-    showForm || showApptForm || showExpenseForm || showJournalForm
-  );
+  const { scrollRef } = useScrollToOnOpen(false);
+
+  // Arrivée avec ?focus= : vue liste, tous les types, cheval de l'événement,
+  // puis (effet ci-dessous) assez de pages pour l'afficher, déplié, et
+  // défilement jusqu'à lui. Même clé focus + ts que openForm : un second
+  // appui sur la même ligne refait le trajet.
+  const focusKey = focusParam ? `${focusParam}:${openFormTs ?? ""}` : "";
+  const [syncedFocusKey, setSyncedFocusKey] = useState("");
+  const [pendingFocus, setPendingFocus] = useState<string | null>(null);
+  if (focusKey !== syncedFocusKey) {
+    setSyncedFocusKey(focusKey);
+    if (focusParam) {
+      setViewMode("list");
+      setFilter("all");
+      if (focusHorseParam) setFilterHorseId(focusHorseParam);
+      setPendingFocus(focusParam);
+    }
+  }
+  const focusTargetRef = useRef<View>(null);
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const [focusScrollTick, setFocusScrollTick] = useState(0);
+  // Une fois le filtre appliqué (rendu suivant), situe l'événement, déplie-le
+  // et affiche assez de pages pour qu'il soit rendu.
+  if (pendingFocus && filter === "all" && viewMode === "list" && (!focusHorseParam || filterHorseId === focusHorseParam)) {
+    const place = focusPlacement(
+      pendingFocus,
+      upcoming.map((e) => e.id),
+      done.map((e) => e.id),
+      PLANNING_PAGE_SIZE
+    );
+    setPendingFocus(null);
+    if (place) {
+      if (place.section === "upcoming") setUpcomingCount((n) => Math.max(n, place.count));
+      else {
+        setShowPast(true);
+        setDoneCount((n) => Math.max(n, place.count));
+      }
+      setExpandedId(pendingFocus);
+      setFocusedId(pendingFocus);
+      setFocusScrollTick((n) => n + 1);
+    }
+  }
+  useEffect(() => {
+    if (focusScrollTick === 0) return;
+    // Laisse la carte se monter et se déplier avant de mesurer sa position.
+    const timer = setTimeout(() => {
+      const scroll = scrollRef.current as unknown as { getInnerViewRef?: () => View | null } | null;
+      const inner = scroll?.getInnerViewRef?.();
+      if (!inner || !focusTargetRef.current) return;
+      focusTargetRef.current.measureLayout(inner, (_x, y) => {
+        scrollRef.current?.scrollTo({ y: Math.max(0, y - 16), animated: true });
+      });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [focusScrollTick, scrollRef]);
 
   // Ferme tout formulaire de création/édition resté ouvert d'une visite
   // précédente dès qu'une NOUVELLE destination explicite arrive depuis Horse
@@ -567,10 +637,7 @@ function PlanningScreen() {
       // garantit alors rien). Inutile de toute façon — ce reset ferme le
       // formulaire, et openCreateForm/openEditForm relâchent le verrou à la
       // prochaine ouverture.
-      setShowForm(false);
-      setEditingId(null);
-      setForm(emptyForm());
-      setShowSessionDetails(false);
+      closeSessionForm();
       cancelApptForm();
       cancelExpenseForm();
       cancelJournalForm();
@@ -604,15 +671,16 @@ function PlanningScreen() {
         openCreateForm();
         return;
       case "soin":
-        setApptForm((f) => ({ ...f, type: "veto" }));
+        // Un soin noté (« Enregistrer ») : daté d'aujourd'hui, cf. recordedCareForm.
+        setApptForm((f) => recordedCareForm(f, new Date()));
         setShowApptForm(true);
         return;
       case "rendezvous":
-        setApptForm((f) => ({ ...f, type: "autre" }));
+        setApptForm((f) => withAppointmentType(f, "autre"));
         setShowApptForm(true);
         return;
       case "concours":
-        setApptForm((f) => ({ ...f, type: "concours" }));
+        setApptForm((f) => withAppointmentType(f, "concours"));
         setShowApptForm(true);
         return;
       case "depense":
@@ -621,161 +689,10 @@ function PlanningScreen() {
       case "journal":
         setShowJournalForm(true);
         return;
+      case "tache":
+        router.push("/todo-modal");
+        return;
     }
-  }
-
-  function openCreateForm(date?: Date) {
-    setEditingId(null);
-    setForm(date ? { ...emptyForm(), date } : emptyForm());
-    setShowSessionDetails(false);
-    setShowForm(true);
-  }
-
-  function openEditForm(session: TrainingSession) {
-    setEditingId(session.id);
-    setForm(formFromSession(session));
-    setExpandedId(null);
-    // En édition, tout ce qui a été saisi doit rester visible : replier des
-    // champs déjà renseignés les ferait passer pour perdus.
-    setShowSessionDetails(true);
-    setShowForm(true);
-  }
-
-  function handleSubmit() {
-    if (sessionSubmitLock.current) return;
-    sessionSubmitLock.current = true;
-    // Refusée (date manquante, aucun cheval visé, plafond dépassé) : rien n'a
-    // été écrit et le formulaire reste ouvert, donc le bouton doit redevenir
-    // utilisable une fois la saisie corrigée.
-    if (!submitSession()) sessionSubmitLock.current = false;
-  }
-
-  /** Corps de handleSubmit. Retourne `false` sur chacun de ses refus, pour
-   * que le verrou ci-dessus sache s'il doit être relâché. */
-  function submitSession(): boolean {
-    if (!form.date) return false;
-    // `activityType` reste la valeur technique déjà choisie (jamais "Autre") ;
-    // `customActivityLabel` ne porte le texte que si "Autre" est réellement
-    // sélectionné — même règle que Goal.type/customType.
-    const customActivityLabel = form.typeSelection === OTHER_OPTION ? form.customActivityLabel.trim() || null : null;
-    let hiddenNames: string[] = [];
-    if (editingId) {
-      const existing = horseSessions.find((s) => s.id === editingId);
-      if (!existing) return false;
-      const nextRider = riderColumns(form.riderUserId, form.riderOther ? form.riderName : "");
-      if (nextRider.riderUserId && nextRider.riderUserId !== rights.me && nextRider.riderUserId !== existing.riderUserId) {
-        notifyPlanning("session", existing.id, "assigned");
-      }
-      updateSession({
-        ...existing,
-        activityType: form.activityType,
-        customActivityLabel,
-        date: form.date,
-        time: form.time,
-        durationMinutes: form.durationMinutes,
-        intensity: form.intensity,
-        notes: form.notes,
-        ...nextRider,
-      });
-    } else {
-      // form.recurrence "custom" : crée une séance identique à chaque date
-      // calculée (cf. src/lib/recurrence.ts) — pas de notion de "série" liée
-      // côté modèle, chaque occurrence est une TrainingSession indépendante
-      // (éditable/supprimable une par une).
-      //
-      // Chevaux × dates, comme pour les rendez-vous (cf. useAppointmentForm) :
-      // une séance complète et indépendante par cheval visé. Sans choix
-      // explicite, la cible par défaut de la vue s'applique — TOUS les chevaux
-      // en vue « Tous », le cheval ciblé sinon (jamais le seul cheval actif
-      // quand « Tous » est posé, bug du 2026-09-20).
-      const sessionHorseIds = shouldOfferHorseChoice(selectableHorses, defaultHorseIds)
-        ? resolveTargetHorseIds(form.horseIds, selectableHorses, defaultHorseIds)
-        : defaultHorseIds;
-      // Ceinture du bouton désactivé (cf. missingHorseChoice) : en vue
-      // « Tous », aucun cheval n'est visé tant que rien n'est coché.
-      if (missingHorseChoice) {
-        Alert.alert(t("Pour quel cheval ?"), t("Choisis au moins un cheval avant d'enregistrer cette séance."));
-        return false;
-      }
-      const sessionTargets = sessionHorseIds.length > 0 ? sessionHorseIds : [targetHorse?.id ?? null];
-      // Une séance déjà faite décrit un fait passé : la répéter dans le futur
-      // n'a pas de sens, et le champ est masqué dans ce cas (cf. le JSX) —
-      // ignoré ici aussi, au cas où une valeur resterait d'avant la bascule.
-      const occurrenceDates = computeRecurrenceDates(form.date, form.completed ? NEVER_RECURRENCE : form.recurrence);
-      // Même garde-fou que pour les rendez-vous (cf. MAX_ENTRIES_PER_SUBMIT).
-      // La récurrence plafonne à 52 occurrences PAR cheval (cf.
-      // lib/recurrence.ts) : sans cette borne, 5 chevaux en vue « Tous »
-      // faisaient 260 séances en un seul appui — autant d'écritures locales et
-      // de push cloud simultanés, best-effort et sans reprise (cf.
-      // sessions/store.tsx). Le bouton est déjà désactivé au-delà, ceci n'est
-      // qu'une ceinture.
-      if (sessionTargets.length * occurrenceDates.length > MAX_ENTRIES_PER_SUBMIT) {
-        Alert.alert(
-          t("Trop de séances d'un coup"),
-          t("Une création est limitée à {MAX_ENTRIES_PER_SUBMIT} séances (chevaux × répétitions). Réduis la répétition ou le nombre de chevaux.", { MAX_ENTRIES_PER_SUBMIT: MAX_ENTRIES_PER_SUBMIT })
-        );
-        return false;
-      }
-      // Chevaux AFFICHÉS, et non cible par défaut : en vue « Tous » celle-ci
-      // est vide alors que la vue montre toute l'écurie (cf. targetsOutsideView).
-      hiddenNames = targetsOutsideView(sessionHorseIds, visibleHorseIds).map(
-        (id) => selectableHorses.find((h) => h.id === id)?.name ?? t("un autre cheval")
-      );
-      // Cavalier : celui choisi pour un cheval seul ; une demi-pension ou un
-      // cavalier qui planifie sans choisir planifie pour lui-même.
-      const rider =
-        sessionTargets.length === 1
-          ? riderColumns(form.riderUserId, form.riderOther ? form.riderName : "")
-          : { riderUserId: null, riderName: null };
-      if (!rider.riderUserId && !rider.riderName && !canAssignOthers && rights.me) rider.riderUserId = rights.me;
-      const assignsSomeoneElse = !!rider.riderUserId && rider.riderUserId !== rights.me;
-      if (rider.riderName || assignsSomeoneElse) {
-        track("session_assigned", { account: !!rider.riderUserId, count: occurrenceDates.length });
-      }
-      const created: string[] = [];
-      for (const sessionHorseId of sessionTargets) {
-        for (const date of occurrenceDates) {
-          created.push(
-            addSession({
-              ...rider,
-              horseId: sessionHorseId,
-              activityType: form.activityType,
-              customActivityLabel,
-              date,
-              time: form.time,
-              durationMinutes: form.durationMinutes,
-              intensity: form.intensity,
-              notes: form.notes,
-              completed: form.completed,
-            })
-          );
-        }
-      }
-      // Le cavalier est prévenu de la première séance seulement : une série
-      // répétée ne doit pas envoyer une notification par semaine d'un coup.
-      if (assignsSomeoneElse && created[0]) notifyPlanning("session", created[0], "assigned");
-    }
-    const createdCount = editingId ? 0 : sessionCreateCount;
-    setShowForm(false);
-    setEditingId(null);
-    setForm(emptyForm());
-    setShowSessionDetails(false);
-    // Confirmation en toast, en bas : le bandeau en haut de l'écran restait
-    // hors de vue quand on remplissait le formulaire plus bas.
-    toast.show(
-      editingId
-        ? t("Séance modifiée.")
-        : createdCount > 1
-          ? t("{createdCount} séances enregistrées.", { createdCount: createdCount })
-          : form.completed
-            ? t("Séance enregistrée comme faite.")
-            : t("Séance planifiée.")
-    );
-    // Une séance créée pour un cheval que la vue n'affiche pas semblerait
-    // perdue : on le dit (cf. hiddenTargetsMessage). L'alerte prime sur la
-    // confirmation discrète ci-dessus, elle demande un accusé de réception.
-    if (hiddenNames.length > 0) Alert.alert(t("Séance enregistrée"), hiddenTargetsMessage(hiddenNames));
-    return true;
   }
 
   function handleDuplicate(session: TrainingSession) {
@@ -822,62 +739,23 @@ function PlanningScreen() {
     });
   }
 
-  // Nombre de séances que la soumission va créer : occurrences × chevaux
-  // visés. Même calcul que handleSubmit, sinon le bouton mentirait.
-  const sessionOccurrenceCount =
-    form.recurrence.mode === "custom" && form.date ? computeRecurrenceDates(form.date, form.recurrence).length : 1;
-  const sessionHorseCount =
-    editingId || !shouldOfferHorseChoice(selectableHorses, defaultHorseIds)
-      ? 1
-      : Math.max(1, resolveTargetHorseIds(form.horseIds, selectableHorses, defaultHorseIds).length);
-  const sessionCreateCount = sessionOccurrenceCount * sessionHorseCount;
-  /** Ce que contiennent les détails repliés, résumé sur la ligne qui les
-   * déplie. Les replier ne doit pas rendre invisible ce qui sera enregistré :
-   * l'intensité est préremplie (« Modérée »), et une séance partirait avec
-   * cette valeur sans que rien à l'écran ne l'ait montrée. */
-  const sessionDetailsSummary = [
-    form.time.trim() ? form.time.trim() : t("sans heure"),
-    t("intensité {v}", { v: INTENSITY_META[form.intensity].label.toLowerCase() }),
-    form.notes.trim() ? t("avec note") : t("sans note"),
-    !editingId && !form.completed && form.recurrence.mode === "custom" ? t("répétée") : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  // Vue « Tous » sans aucune case cochée : rien n'est visé, le bouton reste
-  // désactivé (même règle que les formulaires rendez-vous/dépense).
-  const missingHorseChoice = !editingId && needsExplicitHorseChoice(form.horseIds, selectableHorses, defaultHorseIds);
-  // « Qui monte ? » (cf. planning/riders.ts) : seulement quand la séance vise
-  // un seul cheval — l'équipe dépend du cheval.
-  const riderHorseId: string | null = editingId
-    ? (horseSessions.find((s) => s.id === editingId)?.horseId ?? null)
-    : (() => {
-        const ids = shouldOfferHorseChoice(selectableHorses, defaultHorseIds)
-          ? resolveTargetHorseIds(form.horseIds, selectableHorses, defaultHorseIds)
-          : defaultHorseIds;
-        if (ids.length > 1) return null;
-        return ids[0] ?? targetHorse?.id ?? null;
-      })();
-  const riderTeam = useHorseTeam(riderHorseId);
-  const riderRole = rights.roleFor(riderHorseId);
-  const riderMembers = assignableRiders(riderRole, riderTeam, rights.me);
-  const canAssignOthers = rights.can(riderHorseId, "manage_sessions");
-  /** Séance déjà planifiée que cette saisie ferait doublonner (cf.
-   * findPlannedSessionToComplete pour la règle et ses garde-fous) — cherchée
-   * dans TOUTES les séances et pas seulement celles de la vue : la séance
-   * prévue existe indépendamment du filtre affiché. Jamais en édition. */
-  const plannedSessionToComplete = useMemo(() => {
-    if (editingId) return null;
-    const targetIds = shouldOfferHorseChoice(selectableHorses, defaultHorseIds)
-      ? resolveTargetHorseIds(form.horseIds, selectableHorses, defaultHorseIds)
-      : defaultHorseIds;
-    return findPlannedSessionToComplete(sessions, targetIds, form.date, form.completed);
-  }, [editingId, form.completed, form.date, form.horseIds, selectableHorses, defaultHorseIds, sessions]);
-  // Cf. handleSubmit : au-delà, la soumission refuse. Le bouton le dit avant,
-  // plutôt que de laisser l'utilisateur buter sur une alerte (même traitement
-  // que le formulaire de rendez-vous, cf. AppointmentForm `overLimit`).
-  const sessionOverLimit = !editingId && sessionCreateCount > MAX_ENTRIES_PER_SUBMIT;
 
   const anyFormOpen = showForm || showApptForm || showExpenseForm || showJournalForm;
+  const formSheetTitle = showForm
+    ? editingId
+      ? t("Modifier la séance")
+      : t("Séance")
+    : showApptForm
+      ? editingApptId
+        ? t("Modifier le rendez-vous")
+        : t("Rendez-vous")
+      : showExpenseForm
+        ? editingExpenseId
+          ? t("Modifier la dépense")
+          : t("Dépense")
+        : editingJournalId
+          ? t("Modifier le souvenir")
+          : t("Souvenir");
 
   useEffect(() => {
     if (!pendingOpenForm) return;
@@ -889,10 +767,39 @@ function PlanningScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingOpenForm]);
 
+  /** Actions secondaires du Planning, en feuille d'actions native. */
+  function openMoreActions() {
+    const actions: { label: string; run: () => void }[] = [
+      { label: t("Bibliothèque d'exercices"), run: () => router.push("/library") },
+    ];
+    // Statistiques par cheval : absentes en vue « Tous » (cf. plus bas).
+    if (!showingAllHorses) {
+      actions.push({
+        label: showStats ? t("Masquer les statistiques") : t("Afficher les statistiques"),
+        run: () => {
+          animateNextLayout();
+          setShowStats((v) => !v);
+        },
+      });
+    }
+    if (Platform.OS === "ios") {
+      ActionSheetIOS.showActionSheetWithOptions(
+        { options: [...actions.map((a) => a.label), t("Annuler")], cancelButtonIndex: actions.length },
+        (i) => actions[i]?.run()
+      );
+      return;
+    }
+    Alert.alert(t("Planning"), undefined, [
+      ...actions.map((a) => ({ text: a.label, onPress: a.run })),
+      { text: t("Annuler"), style: "cancel" as const },
+    ]);
+  }
+
   return (
     <>
     <Screen scrollRef={scrollRef}>
       <FadeInView>
+        <BackToHorseChip />
         <ScreenTitle
           title={t("Planning")}
           subtitle={
@@ -904,6 +811,9 @@ function PlanningScreen() {
           // ou une modification est en cours.
           onAdd={anyFormOpen ? undefined : () => setQuickAddVisible(true)}
           addLabel={t("Ajouter au planning")}
+          // Exercices et Statistiques occupaient une rangée de pastilles de
+          // plus avant le premier événement : rangés derrière « … ».
+          onMore={openMoreActions}
         />
       </FadeInView>
 
@@ -916,10 +826,10 @@ function PlanningScreen() {
           onPress={() => router.push("/planning-semaine")}
           activeOpacity={0.85}
           accessibilityRole="button"
-          className="flex-row items-center gap-3 rounded-card bg-surface p-4"
+          className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
         >
           <MaterialCommunityIcons name="calendar-week" size={20} color={colors.primary} />
-          <Text className="flex-1 text-sm font-semibold text-text">
+          <Text className="flex-1 text-subhead font-semibold text-text">
             {horses.some((h) => h.sharedRole) ? t("Mon planning et celui de l'écurie") : t("Planning de la semaine : qui monte quoi, quand")}
           </Text>
           <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
@@ -947,68 +857,61 @@ function PlanningScreen() {
       ) : null}
 
       <FadeInView delay={20}>
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row gap-2 rounded-full bg-surface p-1">
-            {(["list", "month"] as const).map((mode) => (
-              <TouchableOpacity
-                key={mode}
-                onPress={() => setViewMode(mode)}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityState={{ selected: viewMode === mode }}
-                className={`rounded-full px-4 py-1.5 ${viewMode === mode ? "bg-primary" : ""}`}
-              >
-                <Text className={`text-sm font-semibold ${viewMode === mode ? "text-on-primary" : "text-muted"}`}>
-                  {mode === "list" ? t("Liste") : t("Mois")}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          <View className="flex-row items-center gap-2">
-          {/* Bibliothèque d'exercices (cf. app/library.tsx). */}
-          <TouchableOpacity
-            onPress={() => router.push("/library")}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel={t("Bibliothèque d'exercices")}
-            className="flex-row items-center gap-1.5 rounded-full bg-surface px-3.5 py-2"
-          >
-            <MaterialCommunityIcons name="book-open-variant" size={16} color={colors.primary} />
-            <Text className="text-sm font-semibold text-primary">{t("Exercices")}</Text>
-          </TouchableOpacity>
-          {/* Les statistiques étaient une carte repliée à part, qui prenait
-              une ligne entière même fermée : un bouton suffit pour l'ouvrir.
-              Absent en vue « Tous » (cf. le commentaire de la carte). */}
-          {showingAllHorses ? null : (
+        {/* Sélecteur segmenté pleine largeur, 44 pt de haut (cible iOS). */}
+        <View className="flex-row gap-1 rounded-full bg-highlight p-1" accessibilityRole="tablist">
+          {(["list", "month"] as const).map((mode) => (
             <TouchableOpacity
+              key={mode}
               onPress={() => {
-                animateNextLayout();
-                setShowStats((v) => !v);
+                if (viewMode !== mode) hapticSelection();
+                setViewMode(mode);
               }}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: showStats }}
-              className={`flex-row items-center gap-1.5 rounded-full px-3.5 py-2 ${
-                showStats ? "bg-primary" : "bg-surface"
-              }`}
+              activeOpacity={0.85}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: viewMode === mode }}
+              // Ombre en style en ligne, jamais en classe `shadow-card`
+              // alternée : NativeWind plante (« navigation context ») quand
+              // cette classe apparaît puis disparaît au toucher.
+              style={
+                viewMode === mode
+                  ? { shadowColor: colors.text, shadowOpacity: 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } }
+                  : undefined
+              }
+              className={`min-h-9 flex-1 items-center justify-center rounded-full ${viewMode === mode ? "bg-surface" : ""}`}
             >
-              <MaterialCommunityIcons
-                name="chart-box-outline"
-                size={16}
-                color={showStats ? colors.textOnPrimary : colors.primary}
-              />
-              <Text className={`text-sm font-semibold ${showStats ? "text-on-primary" : "text-primary"}`}>
-                {t("Statistiques")}
+              <Text className={`text-subhead font-semibold ${viewMode === mode ? "text-text" : "text-muted"}`}>
+                {mode === "list" ? t("Liste") : t("Mois")}
               </Text>
             </TouchableOpacity>
-          )}
-          </View>
+          ))}
         </View>
       </FadeInView>
 
-      {weekSessions.length > 0 ? (
+      {/* Bandeau de la semaine (charte Indigo Lin) : un coup d'œil sur les
+          7 jours ; un toucher ouvre le jour dans la vue Mois. */}
+      {viewMode === "list" ? (
+        <FadeInView delay={30}>
+          <WeekStrip
+            days={weekStrip}
+            onSelectDay={(d) => {
+              // Le mois affiché suit le jour touché : la semaine de fin de
+              // mois chevauche deux mois, et la grille montrait l'ancien
+              // mois sans le jour choisi.
+              setMonthCursor(startOfMonth(d));
+              setSelectedDay(d);
+              setViewMode("month");
+            }}
+          />
+        </FadeInView>
+      ) : null}
+
+      {/* Bilan de la semaine : seulement sans filtre de type, il compte
+          toutes les séances et se répétait au-dessus d'une liste filtrée. */}
+      {weekSessions.length > 0 && filter === "all" ? (
         <FadeInView delay={40}>
-          <View className="flex-row items-center gap-3 rounded-card bg-primary p-4">
+          {/* Une ligne au lieu de deux : le haut du Planning tient moins de
+              place avant le premier événement. */}
+          <View className="flex-row items-center gap-3 rounded-card bg-primary px-4 py-3">
             <CircularProgress
               progress={weekSessions.length > 0 ? weekDone / weekSessions.length : 0}
               size={44}
@@ -1016,15 +919,16 @@ function PlanningScreen() {
               trackColor="rgba(255,255,255,0.25)"
               progressColor={colors.textOnPrimary}
             >
-              <Text className="text-[11px] font-bold text-on-primary">
+              <Text maxFontSizeMultiplier={1.3} className="text-caption font-bold text-on-primary">
                 {weekDone}/{weekSessions.length}
               </Text>
             </CircularProgress>
-            <View className="flex-1 gap-0.5">
-              <Text className="text-sm font-bold uppercase tracking-wide text-on-primary/80">
-                {t("Cette semaine")}{showingAllHorses ? t(" · toute l'écurie") : ""}
-              </Text>
-              <Text className="text-[15px] leading-5 text-on-primary">
+            <View className="flex-1">
+              <Text className="text-subhead leading-5 text-on-primary" numberOfLines={2}>
+                <Text className="font-bold">
+                  {showingAllHorses ? t("Cette semaine · toute l'écurie") : t("Cette semaine")}
+                </Text>
+                {" · "}
                 {t("{n} séance{v} faite{v} · {duration} au programme", {
                   n: weekDone,
                   v: weekDone > 1 ? "s" : "",
@@ -1049,52 +953,19 @@ function PlanningScreen() {
 
       {/* « Modifier » depuis la liste plus bas ouvre le formulaire ici : on
           y ramène l'écran (cf. useScrollToOnOpen). */}
-      <View onLayout={onFormLayout}>
-      <FadeInView delay={60}>
+      <FormSheet
+        visible={anyFormOpen}
+        title={formSheetTitle}
+        kind={sheetKind({
+          session: showForm,
+          appointment: showApptForm,
+          expense: showExpenseForm,
+          journal: showJournalForm,
+          editing: !!(editingId || editingApptId || editingExpenseId || editingJournalId),
+        })}
+      >
         {showForm ? (
-          <SessionFormCard
-            form={form}
-            setForm={setForm}
-            editing={!!editingId}
-            selectableHorses={selectableHorses}
-            defaultHorseIds={defaultHorseIds}
-            offerHorseChoice={shouldOfferHorseChoice(selectableHorses, defaultHorseIds)}
-            onCompletePlanned={
-              plannedSessionToComplete
-                ? () => {
-                    toggleCompleted(plannedSessionToComplete.id);
-                    setShowForm(false);
-                    setEditingId(null);
-                    setForm(emptyForm());
-                    setShowSessionDetails(false);
-                    toast.show(t("Séance planifiée marquée comme faite."));
-                  }
-                : null
-            }
-            showDetails={showSessionDetails}
-            onToggleDetails={() => setShowSessionDetails((v) => !v)}
-            detailsSummary={sessionDetailsSummary}
-            overLimit={sessionOverLimit}
-            createCount={sessionCreateCount}
-            missingHorseChoice={missingHorseChoice}
-            riders={
-              riderHorseId && riderMembers.length > 0
-                ? {
-                    members: riderMembers,
-                    me: rights.me,
-                    allowOther: canAssignOthers,
-                    prominent: riderTeam.length > 1,
-                  }
-                : null
-            }
-            onCancel={() => {
-              setShowForm(false);
-              setEditingId(null);
-              setForm(emptyForm());
-              setShowSessionDetails(false);
-            }}
-            onSubmit={handleSubmit}
-          />
+          <SessionFormCard {...sessionCardProps} />
         ) : showApptForm ? (
           <AppointmentForm
             show={showApptForm}
@@ -1142,8 +1013,7 @@ function PlanningScreen() {
             onPickPhoto={handlePickJournalPhoto}
           />
         ) : null}
-      </FadeInView>
-      </View>
+      </FormSheet>
 
       {!anyFormOpen && unifiedEvents.length > 0 ? (
         <FadeInView delay={90}>
@@ -1165,7 +1035,14 @@ function PlanningScreen() {
             <MonthGrid
               monthCursor={monthCursor}
               selectedDay={selectedDay}
-              onSelectDay={setSelectedDay}
+              onSelectDay={(d) => {
+                // Un jour grisé d'un autre mois ouvre ce mois, au lieu de
+                // sélectionner un jour absent de la grille.
+                if (d.getMonth() !== monthCursor.getMonth() || d.getFullYear() !== monthCursor.getFullYear()) {
+                  setMonthCursor(startOfMonth(d));
+                }
+                setSelectedDay(d);
+              }}
               onChangeMonth={(delta) => {
                 const next = addMonths(monthCursor, delta);
                 setMonthCursor(next);
@@ -1176,7 +1053,7 @@ function PlanningScreen() {
           </FadeInView>
 
           <FadeInView delay={160}>
-            <Text className="text-xl font-bold text-text">{dayHeaderLabel(selectedDay)}</Text>
+            <SectionHeader title={dayHeaderLabel(selectedDay)} />
           </FadeInView>
 
           {selectedDayEvents.length === 0 ? (
@@ -1201,7 +1078,7 @@ function PlanningScreen() {
       ) : (
         <>
           <FadeInView delay={120}>
-            <Text className="text-xl font-bold text-text">{t("À venir")}</Text>
+            <SectionHeader title={t("À venir")} />
           </FadeInView>
 
           {upcoming.length === 0 ? (
@@ -1209,11 +1086,9 @@ function PlanningScreen() {
               {/* « Rien de planifié » ne veut pas dire « rien à faire » : on
                   dit ce qui existe quand même (le passé déjà enregistré, ou
                   le filtre qui masque le reste) et ce qu'on peut faire d'ici. */}
-              <View className={`${CARD} items-center gap-2`}>
-                <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-                  <MaterialCommunityIcons name="calendar-blank-outline" size={22} color={colors.textMuted} />
-                </View>
-                <Text className="text-center text-sm text-muted">
+              <View className={`${CARD} items-center gap-3`}>
+                <EmptyIllustration art="planning" />
+                <Text className="text-center text-subhead text-muted">
                   {filter === "all"
                     ? done.length > 0
                       ? t("Rien de planifié à venir — {length} événement{v} déjà passé{v2} plus bas.", { length: done.length, v: done.length > 1 ? "s" : "", v2: done.length > 1 ? "s" : "" })
@@ -1221,9 +1096,7 @@ function PlanningScreen() {
                     : t("Rien de ce type à venir — les autres types sont peut-être masqués par le filtre.")}
                 </Text>
                 {!showForm && !showApptForm ? (
-                  <TouchableOpacity accessibilityRole="button" onPress={() => openCreateForm()} activeOpacity={0.7}>
-                    <Text className="text-sm font-semibold text-accent">{t("Planifier une séance")}</Text>
-                  </TouchableOpacity>
+                  <EmptyStateButton label={t("Planifier une séance")} onPress={() => openCreateForm()} />
                 ) : null}
               </View>
             </FadeInView>
@@ -1231,10 +1104,11 @@ function PlanningScreen() {
             upcomingGroups.map((group, gi) => (
               <View key={group.key} className="gap-2">
                 <FadeInView delay={160 + gi * 30}>
-                  <Text className="text-xs font-bold uppercase tracking-wide text-muted">{group.label}</Text>
+                  <GroupLabel>{group.label}</GroupLabel>
                 </FadeInView>
                 {group.items.map((event, i) => (
                   <FadeInView key={event.id} delay={170 + gi * 30 + i * 40}>
+                    <View ref={event.id === focusedId ? focusTargetRef : undefined} collapsable={false}>
                     <UnifiedEventCard
                       event={event}
                       expanded={expandedId === event.id}
@@ -1243,6 +1117,7 @@ function PlanningScreen() {
                       appointmentHandlers={appointmentHandlers}
                       horseName={eventHorseName(event)}
                     />
+                    </View>
                   </FadeInView>
                 ))}
               </View>
@@ -1264,10 +1139,10 @@ function PlanningScreen() {
                   activeOpacity={0.8}
                   className="mt-2 flex-row items-center justify-between"
                 >
-                  <Text className="text-xl font-bold text-text">{t("Événements passés (")}{done.length})</Text>
+                  <Text className="text-title3 font-display-bold text-text">{t("Événements passés ({n})", { n: done.length })}</Text>
                   <MaterialCommunityIcons
                     name={showPast ? "chevron-up" : "chevron-down"}
-                    size={22}
+                    size={24}
                     color={colors.textMuted}
                   />
                 </TouchableOpacity>
@@ -1276,10 +1151,11 @@ function PlanningScreen() {
                 ? doneGroups.map((group, gi) => (
                     <View key={group.key} className="gap-2">
                       <FadeInView delay={240 + gi * 20}>
-                        <Text className="text-xs font-bold uppercase tracking-wide text-muted">{group.label}</Text>
+                        <GroupLabel>{group.label}</GroupLabel>
                       </FadeInView>
                       {group.items.map((event, i) => (
                         <FadeInView key={event.id} delay={250 + gi * 20 + i * 30}>
+                          <View ref={event.id === focusedId ? focusTargetRef : undefined} collapsable={false}>
                           <UnifiedEventCard
                             event={event}
                             expanded={expandedId === event.id}
@@ -1288,6 +1164,7 @@ function PlanningScreen() {
                             appointmentHandlers={appointmentHandlers}
                             horseName={eventHorseName(event)}
                           />
+                          </View>
                         </FadeInView>
                       ))}
                     </View>

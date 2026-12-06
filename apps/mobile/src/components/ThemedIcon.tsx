@@ -20,7 +20,7 @@ const STATIC_ROLES: [string, keyof ThemeColors][] = [
   [staticColors.danger, "danger"],
 ];
 
-function themedColor(color: IconProps["color"], theme: ThemeColors | null): IconProps["color"] {
+export function themedColor(color: IconProps["color"], theme: ThemeColors | null): IconProps["color"] {
   if (!theme || typeof color !== "string") return color;
   const lower = color.toLowerCase();
   for (const [hex, role] of STATIC_ROLES) {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DARK_PALETTES, PALETTES, THEME_ORDER, cssVarsForTheme, onStatusColorFor, statusColorsFor } from "./palettes";
+import { DARK_PALETTES, PALETTES, THEME_ORDER, cssVarsForTheme, linkColorFor, onStatusColorFor, statusColorsFor } from "./palettes";
 
 function luminance(hex: string): number {
   const c = hex.replace("#", "");
@@ -35,6 +35,11 @@ describe("palettes", () => {
         const min = mode === "clair" ? 4.5 : 3.9;
         expect(contrast(p.textOnPrimary, p.primary)).toBeGreaterThanOrEqual(min);
         if (mode === "sombre") expect(contrast(p.primary, p.surface)).toBeGreaterThanOrEqual(min);
+        // Liens et petit texte d'action (text-link) : AA sur le fond et sur
+        // les cartes — text-accent n'y arrivait pas en clair (2,5 à 4,4:1).
+        const link = linkColorFor(p, mode === "clair" ? "light" : "dark");
+        expect(contrast(link, p.background)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(link, p.surface)).toBeGreaterThanOrEqual(4.5);
         // Badges : texte d'état sur son fond /15.
         const status = statusColorsFor(mode === "clair" ? "light" : "dark");
         for (const c of Object.values(status)) {
@@ -64,5 +69,38 @@ describe("palettes", () => {
   it("produit les variables CSS du mode demandé", () => {
     expect(cssVarsForTheme("marine", "dark")["--color-background"]).toBe("14, 22, 33");
     expect(cssVarsForTheme("marine")["--color-background"]).toBe("231, 236, 239");
+  });
+});
+
+describe("carte nuit du cheval vivant", () => {
+  it("texte, texte secondaire et liens lisibles (AA) sur le fond nuit", async () => {
+    const { colors } = await import("./tokens.cjs");
+    expect(contrast(colors.onNight, colors.night)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.onNightMuted, colors.night)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.nightAccent, colors.night)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("Indigo Lin (charte de la 1.4.0)", () => {
+  it("est la palette par défaut et la première proposée", async () => {
+    const { DEFAULT_THEME } = await import("./palettes");
+    expect(DEFAULT_THEME).toBe("indigo-lin");
+    expect(THEME_ORDER[0]).toBe("indigo-lin");
+  });
+
+  it("en sombre, le lien garde la couleur des actions (pervenche lisible) ; les autres palettes gardent l'accent", () => {
+    expect(linkColorFor(DARK_PALETTES["indigo-lin"], "dark")).toBe(DARK_PALETTES["indigo-lin"].primary);
+    expect(linkColorFor(DARK_PALETTES.marine, "dark")).toBe(DARK_PALETTES.marine.accent);
+  });
+
+  it("le texte d'accent (terracotta) reste lisible sur le lin et les cartes", () => {
+    const p = PALETTES["indigo-lin"];
+    expect(contrast(p.accent, p.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(p.accent, p.surface)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("les couleurs de catégorie existent en clair et en sombre", () => {
+    expect(cssVarsForTheme("indigo-lin", "light")["--color-cat-seance"]).toBe("94, 158, 110");
+    expect(cssVarsForTheme("indigo-lin", "dark")["--color-cat-journal"]).toBe("237, 196, 94");
   });
 });

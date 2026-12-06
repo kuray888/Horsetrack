@@ -1,9 +1,10 @@
-import { APPT_META, daysUntilLabel } from "@/agenda/meta";
+import { daysUntilLabel, dueLabel } from "@/agenda/meta";
 import { findNextDue, findNextCompetition } from "@/agenda/upcoming";
 import type { Appointment } from "@/agenda/store";
 import { recoveryAlertMessage } from "@/horses/injuries";
 import type { Horse } from "@/horses/store";
 import { t } from "@/i18n";
+import { HEALTH_WINDOW_DAYS } from "@/horses/healthTileTone";
 
 export type HorseAlert = {
   horseId: string;
@@ -14,7 +15,6 @@ export type HorseAlert = {
 
 /** Fenêtres du brief Accueil (cf. plan Phase 3 Étape 4 §6) : échéance santé
  * dans les 14 prochains jours, concours dans les 7 prochains jours. */
-const HEALTH_WINDOW_DAYS = 14;
 const CONCOURS_WINDOW_DAYS = 7;
 
 function daysUntil(today: Date, target: Date): number {
@@ -37,7 +37,7 @@ export function buildHorseAlerts(horses: Horse[], appointments: Appointment[], t
     if (nextDue) {
       const d = daysUntil(today, nextDue.nextDueDate!);
       if (d <= HEALTH_WINDOW_DAYS) {
-        candidates.push({ kind: "health", daysUntil: d, message: `${APPT_META[nextDue.type].label} ${daysUntilLabel(nextDue.nextDueDate!)}` });
+        candidates.push({ kind: "health", daysUntil: d, message: dueLabel(nextDue.type, nextDue.nextDueDate!) });
       }
     }
 

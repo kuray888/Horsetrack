@@ -1,4 +1,6 @@
+import { celebrateSave } from "@/today/saveRewardStore";
 import { useState } from "react";
+import { markFormSaved } from "@/lib/formSession";
 import { fetchWeatherSnapshot } from "@/lib/weather";
 import { chooseAndPersistImage } from "@/lib/imagePicker";
 import { daysFromNow, useAgenda, type ActivityType, type JournalEntry, type Mood } from "@/agenda/store";
@@ -100,7 +102,9 @@ export function useJournalForm({
           photoUri: journalForm.photoUri,
           videoUri: journalForm.videoUri,
         });
+        celebrateSave("memory", horse?.id);
       }
+      markFormSaved();
       cancelJournalForm();
     } finally {
       setSavingJournal(false);

@@ -1,5 +1,6 @@
 import { useRef, type ComponentProps, type ReactNode } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import ReanimatedSwipeable, { type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -107,8 +108,8 @@ function ActionPanel({
 
   const content = (
     <Animated.View style={[{ alignItems: "center", gap: 4 }, contentStyle]}>
-      <MaterialCommunityIcons name={action.icon} size={22} color={colors.textOnStatus} />
-      <Text className="text-xs font-bold text-on-status">{action.label}</Text>
+      <MaterialCommunityIcons name={action.icon} size={24} color={colors.textOnStatus} />
+      <Text className="text-footnote font-bold text-on-status">{action.label}</Text>
     </Animated.View>
   );
 

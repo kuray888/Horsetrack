@@ -54,7 +54,7 @@ export function PickerOverlaySlot() {
   const entry = useContext(PickerOverlayEntryContext);
   if (!entry) return null;
   return (
-    <Pressable onPress={entry.onRequestClose} className="absolute inset-0 z-50 items-center justify-center bg-black/40 p-6">
+    <Pressable accessible={false} onPress={entry.onRequestClose} className="absolute inset-0 z-50 items-center justify-center bg-black/40 p-6">
       {entry.content}
     </Pressable>
   );

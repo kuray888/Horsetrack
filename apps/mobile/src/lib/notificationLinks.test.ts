@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { appointmentReminderUrl, isInternalRoute, nextDueReminderUrl, WEEKLY_SUMMARY_URL } from "./notificationLinks";
+import { weeklySummaryUrl } from "./weeklySummaryLogic";
 
 describe("destinations des notifications", () => {
   it("mène un soin à la page Santé du cheval", () => {
@@ -21,6 +22,9 @@ describe("destinations des notifications", () => {
       appointmentReminderUrl("concours", "h1"),
       nextDueReminderUrl("h1"),
       WEEKLY_SUMMARY_URL,
+      // Identifiants réels : uuid serveur et identifiant local.
+      weeklySummaryUrl("3f2c1a9e-8b7d-4c6e-9f10-2a3b4c5d6e7f"),
+      weeklySummaryUrl("h1x9k2abc"),
     ]) {
       expect(isInternalRoute(url)).toBe(true);
     }

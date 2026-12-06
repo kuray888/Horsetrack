@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
@@ -26,11 +27,11 @@ export function HorseTargetNotice({ horseName }: { horseName: string | null | un
   if (!horseName || horses.length <= 1) return null;
   return (
     <View
-      className="flex-row items-center gap-1.5 rounded-card bg-highlight px-3 py-2"
+      className="flex-row items-center gap-2 rounded-card bg-highlight px-3 py-2"
       accessibilityLabel={t("Entrée pour {horseName}", { horseName: horseName })}
     >
       <MaterialCommunityIcons name="horse-variant" size={14} color={colors.primary} accessibilityElementsHidden />
-      <Text className="text-xs font-semibold text-primary">{t("Pour ")}{horseName}</Text>
+      <Text className="text-footnote font-semibold text-primary">{t("Pour ")}{horseName}</Text>
     </View>
   );
 }

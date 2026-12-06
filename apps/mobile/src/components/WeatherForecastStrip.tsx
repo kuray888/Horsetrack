@@ -1,4 +1,5 @@
-import { Linking, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Linking, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { weatherIconName } from "@/lib/weatherForecast";
 import { useWeather } from "@/weather/store";
 import { bestRideWindow, weatherAlerts, type WeatherAlert } from "@/weather/rideWindow";
@@ -34,7 +35,11 @@ const hourLabel = (d: Date) => d.toLocaleTimeString(LOCALE, { hour: "numeric" })
  * n'est pas disponible (permission refusée, etc.) plutôt que d'afficher un
  * état d'erreur — un bonus, jamais un blocage.
  */
-export function WeatherForecastStrip() {
+export function WeatherForecastStrip({ hideSetup = false }: {
+  /** Ne pas proposer d'activer la météo (une autre carte d'aide passe avant,
+   * cf. today/homeHelpCards.ts). Une météo déjà active s'affiche toujours. */
+  hideSetup?: boolean;
+} = {}) {
   const { forecast, hours, canEnable, enable } = useWeather();
   const colors = useThemeColors();
   const { isActiveOrTrialing } = useSubscription();
@@ -46,18 +51,18 @@ export function WeatherForecastStrip() {
   if (!forecast || forecast.length === 0) {
     // Localisation jamais demandée : on propose, et la demande système ne
     // part qu'au toucher, avec son contexte sous les yeux.
-    if (!canEnable) return null;
+    if (!canEnable || hideSetup) return null;
     return (
       <TouchableOpacity
         onPress={() => void enable()}
         activeOpacity={0.85}
         accessibilityRole="button"
-        className="flex-row items-center gap-3 rounded-card bg-surface p-4 shadow-card"
+        className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
       >
         <MaterialCommunityIcons name="weather-partly-cloudy" size={24} color={colors.primary} accessibilityElementsHidden />
         <View className="flex-1 gap-1">
-          <Text className="text-[15px] font-semibold text-text">{t("Afficher la météo")}</Text>
-          <Text className="text-[13px] text-muted">{t("Prévisions et meilleur moment pour monter, là où tu es.")}</Text>
+          <Text className="text-subhead font-semibold text-text">{t("Afficher la météo")}</Text>
+          <Text className="text-footnote text-muted">{t("Prévisions et meilleur moment pour monter, là où tu es.")}</Text>
         </View>
         <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} accessibilityElementsHidden />
       </TouchableOpacity>
@@ -74,7 +79,7 @@ export function WeatherForecastStrip() {
       horizontal
       showsHorizontalScrollIndicator={false}
       className="-mx-5 -my-2"
-      contentContainerClassName="gap-2.5 px-5 py-2"
+      contentContainerClassName="gap-3 px-5 py-2"
     >
       {forecast.map((day, i) => (
         <View
@@ -90,9 +95,9 @@ export function WeatherForecastStrip() {
                   tempMinC: day.tempMinC,
                 })
           }
-          className="w-[72px] items-center gap-1 rounded-card bg-surface p-3 shadow-card"
+          className="w-[72px] items-center gap-1 rounded-card border border-border bg-surface p-3 shadow-card"
         >
-          <Text className="text-xs font-semibold text-muted" numberOfLines={1}>
+          <Text className="text-footnote font-semibold text-muted" numberOfLines={1}>
             {dayLabel(day.date, i)}
           </Text>
           <MaterialCommunityIcons
@@ -103,8 +108,8 @@ export function WeatherForecastStrip() {
           />
           {/* Journée entamée (le soir) : il ne reste que quelques heures, le
               minimum ne décrirait pas la journée (« 9° 9° »). */}
-          <Text className="text-sm font-bold text-text">
-            {day.tempMaxC}°{day.partial ? null : <Text className="text-xs font-semibold text-muted"> {day.tempMinC}°</Text>}
+          <Text className="text-subhead font-bold text-text">
+            {day.tempMaxC}°{day.partial ? null : <Text className="text-footnote font-semibold text-muted"> {day.tempMinC}°</Text>}
           </Text>
         </View>
       ))}
@@ -113,9 +118,9 @@ export function WeatherForecastStrip() {
           compte gratuit voit qu'il existe et peut l'ouvrir ; les alertes
           ci-dessous restent gratuites (sécurité du cheval). */}
       {rideWindow && isActiveOrTrialing ? (
-        <View className="flex-row items-center gap-3 rounded-card bg-surface px-4 py-3 shadow-card">
+        <View className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card">
           <MaterialCommunityIcons name="horse-variant" size={20} color={colors.primary} accessibilityElementsHidden />
-          <Text className="flex-1 text-[15px] text-text">
+          <Text className="flex-1 text-subhead text-text">
             {t("Pour monter aujourd'hui : {from} – {to}, jusqu'à {temp}°", {
               from: hourLabel(rideWindow.start),
               to: hourLabel(rideWindow.end),
@@ -129,17 +134,17 @@ export function WeatherForecastStrip() {
           activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel={t("Voir le meilleur moment pour monter aujourd'hui, avec Premium")}
-          className="flex-row items-center gap-3 rounded-card bg-surface px-4 py-3 shadow-card"
+          className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card"
         >
           <MaterialCommunityIcons name="horse-variant" size={20} color={colors.primary} accessibilityElementsHidden />
-          <Text className="flex-1 text-[15px] text-text">{t("Le meilleur moment pour monter aujourd'hui")}</Text>
-          <MaterialCommunityIcons name="lock-outline" size={18} color={colors.textMuted} accessibilityElementsHidden />
+          <Text className="flex-1 text-subhead text-text">{t("Le meilleur moment pour monter aujourd'hui")}</Text>
+          <MaterialCommunityIcons name="lock-outline" size={20} color={colors.textMuted} accessibilityElementsHidden />
         </TouchableOpacity>
       ) : null}
       {alerts.map((a) => (
         <View key={a} className="flex-row items-center gap-3 rounded-card bg-warning/15 px-4 py-3">
           <MaterialCommunityIcons name={ALERTS[a].icon} size={20} color={colors.warning} accessibilityElementsHidden />
-          <Text className="flex-1 text-[15px] text-text">{ALERTS[a].text}</Text>
+          <Text className="flex-1 text-subhead text-text">{ALERTS[a].text}</Text>
         </View>
       ))}
       {/* Attribution exigée par la licence des données (CC BY 4.0). */}
@@ -149,7 +154,7 @@ export function WeatherForecastStrip() {
         hitSlop={8}
         className="self-start"
       >
-        <Text className="text-[11px] text-muted">{t("Prévisions : MET Norway")}</Text>
+        <Text className="text-caption text-muted">{t("Prévisions : MET Norway")}</Text>
       </TouchableOpacity>
     </View>
   );

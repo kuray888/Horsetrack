@@ -30,6 +30,14 @@ export type AnalyticsEvent =
   | "onboarding_step_viewed"
   | "onboarding_completed"
   | "onboarding_path_chosen"
+  /** Premier soin ou première séance choisi à l'onboarding (cf.
+   * (onboarding)/first-action.tsx), puis réellement créé à la fin. */
+  /** Besoins cochés à l'onboarding (identifiants seulement, cf.
+   * onboarding/needs.ts), ou question passée. */
+  | "onboarding_needs_chosen"
+  | "onboarding_first_action_saved"
+  | "onboarding_first_action_skipped"
+  | "onboarding_first_action_created"
   // Paywall
   | "paywall_viewed"
   | "paywall_plan_selected"
@@ -53,6 +61,14 @@ export type AnalyticsEvent =
   | "winback_offer_viewed"
   | "winback_offer_tapped"
   | "winback_offer_dismissed"
+  /** Promo de l'offering courante (cf. subscription/offeringPromo.ts) :
+   * bandeau du paywall, puis écran de l'offre (app/promo-offer.tsx), ouvert
+   * depuis le bandeau ou une fois à la sortie gratuite de l'onboarding. */
+  | "promo_banner_viewed"
+  | "promo_banner_tapped"
+  | "promo_offer_viewed"
+  | "promo_offer_accepted"
+  | "promo_offer_dismissed"
   // Synchronisation : profil serveur recréé (envoi de fin d'onboarding perdu,
   // cf. lib/sync/profileRepair.ts) — mesure combien de comptes étaient touchés.
   | "sync_profile_repaired"
@@ -85,15 +101,64 @@ export type AnalyticsEvent =
   | "share_invite_sent"
   | "invite_partner_card_tapped"
   | "share_invite_message_opened"
+  // Boucle d'invitation : un invité accepte (source : onboarding ou fenêtre
+  // des invitations), puis crée peut-être son propre cheval (horse_added
+  // avec shared_count > 0).
+  | "invite_accepted"
+  // Check-list d'un concours rangée au doigt (cf. components/ReorderableList).
+  | "checklist_reordered"
   | "horse_shared"
   | "monthly_recap_shared"
   | "milestone_shared"
   | "milestone_unlocked"
+  | "milestone_screen_viewed"
+  | "next_session_suggested"
+  | "next_session_planned"
+  | "trial_recap_viewed"
+  | "trial_recap_dismissed"
+  | "trial_recap_cta"
+  | "billing_issue_banner_viewed"
+  | "billing_issue_banner_tapped"
+  | "living_horse_viewed"
+  | "living_horse_cta"
+  | "living_horse_coat_set"
+  | "living_horse_gesture"
+  | "bravo_sent"
+  | "bravo_received_opened"
+  | "memory_viewed"
+  // « La semaine de {cheval} »
+  | "week_card_viewed"
+  | "week_need_tapped"
+  | "week_need_filled"
+  | "week_completed"
+  | "week_target_changed"
+  | "save_reward_shown"
+  | "session_quick_logged"
+  | "rosette_viewed"
+  | "onboarding_rhythm_chosen"
+  // Scan IA d'un document
+  | "scan_started"
+  | "scan_consent"
+  | "scan_result"
+  | "scan_applied"
+  // « Planifier ma semaine » (notification du dimanche)
+  | "week_plan_viewed"
+  | "week_planned"
+  // Carnet de santé « à jour »
+  | "care_book_viewed"
+  | "care_book_action"
+  | "memory_opened"
+  | "memory_dismissed"
+  | "todo_reordered"
   | "app_recommended"
   | "review_prompt_requested"
   | "support_contacted"
   | "data_exported"
   | "year_review_shared"
+  | "wrapped_opened"
+  | "wrapped_completed"
+  | "wrapped_shared"
+  | "paywall_all_plans_tapped"
   | "referral_shared"
   | "referral_claimed"
   | "calendar_event_added"
@@ -105,6 +170,12 @@ export type AnalyticsEvent =
   | "ride_started"
   | "ride_saved"
   | "ride_discarded"
+  /** Bilan du mois des sorties vu (Premium, masqué en gratuit), cf. RideMonthStatsCard. */
+  | "ride_stats_viewed"
+  // Gratuit resserré (1.3.0, cf. subscription/freeTier.ts)
+  | "history_limit_reached"
+  | "goal_limit_reached"
+  | "monthly_report_previewed"
   | "ride_safety_started"
   | "ride_safety_check"
   | "ride_safety_alert_sent"
@@ -113,6 +184,14 @@ export type AnalyticsEvent =
   | "session_reminder_action"
   // Usage (rétention : J1/J7/J30 se calculent sur app_opened dans PostHog)
   | "app_opened"
+  // Formulaires en feuille (FormSheet) et recherche, 1.4.0
+  | "create_started"
+  | "create_completed"
+  | "create_abandoned"
+  | "search_used"
+  | "near_goal_nudge_scheduled"
+  | "living_horse_opened"
+  | "living_horse_touched"
   | "session_created"
   // Suppression annulable (toast « Annuler ») : part des annulations = suppressions par erreur.
   | "item_deleted"
@@ -133,8 +212,21 @@ export type AnalyticsEvent =
   | "contact_route_opened"
   // Relecture d'une séance en direct (cf. app/ride-replay.tsx).
   | "ride_replay_opened"
+  // Langue de l'app choisie dans le Profil (cf. app/language.tsx) : choix et langue obtenue.
+  | "language_changed"
+  // Fond de carte choisi sous le tracé (relecture ou carte partagée, cf. mapViewLogic.ts).
+  | "ride_map_style_changed"
+  // Carte de la relecture ouverte en plein écran (cf. RideMapFullScreen).
+  | "ride_map_expanded"
   // Écran Progression de la fiche d'un cheval.
   | "horse_progress_viewed"
+  // Carnet de vie : l'historique d'un cheval en frise (1.4.0).
+  | "life_book_viewed"
+  // Évolution en photos d'un cheval (1.4.0).
+  | "photo_evolution_viewed"
+  | "photo_evolution_compared"
+  // Profil > Compte > Changer d'adresse e-mail (1.4.0) : lien envoyé.
+  | "email_change_requested"
   | "referral_nudge_viewed"
   | "referral_nudge_opened"
   | "referral_nudge_dismissed"
@@ -161,7 +253,11 @@ export type AnalyticsEvent =
   | "team_invite_sent"
   | "team_role_changed"
   | "team_member_revoked"
+  | "shared_horse_left"
   | "session_completed"
+  // Tâches « À faire » (cf. todos/)
+  | "todo_created"
+  | "todo_completed"
   // Tests A/B (cf. lib/experiments.ts)
   | "experiment_exposed";
 

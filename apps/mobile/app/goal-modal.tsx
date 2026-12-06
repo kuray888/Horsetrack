@@ -1,21 +1,25 @@
 import { useState } from "react";
-import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router, useLocalSearchParams } from "expo-router";
-import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { useLocalSearchParams } from "expo-router";
 import { PrimaryButton } from "@/components/onboarding";
 import { Field } from "@/components/Field";
 import { DatePickerField } from "@/components/DatePickerField";
 import { DropdownField } from "@/components/DropdownField";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { OTHER_OPTION, RIDER_GOALS } from "@/onboarding/options";
-import { colors } from "@/theme/colors";
 import type { RiderGoal } from "@/onboarding/store";
 import { useGoals } from "@/goals/store";
 import { useHorses } from "@/horses/store";
+import { useFreeTier } from "@/subscription/useFreeTier";
+import { openPaywall } from "@/subscription/paywall";
 import { t } from "@/i18n";
+import { KeyboardAvoider } from "@/components/KeyboardAvoider";
+import { ModalHeader } from "@/components/ModalHeader";
+import { sameDay, useDiscardGuard } from "@/components/useDiscardGuard";
 
-const INPUT = "rounded-card border border-border bg-surface p-4 text-base text-text";
+const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 /** Valeur locale au sélecteur de type, en plus des `RiderGoal` existants (cf.
  * garder les types existants) — même sentinelle `OTHER_OPTION` que
@@ -41,6 +45,10 @@ export default function GoalModal() {
   const { goals, addGoal, updateGoal, deleteGoal } = useGoals();
   const { horses } = useHorses();
   const editing = id ? goals.find((g) => g.id === id) : undefined;
+  // Gratuit resserré : un objectif à la fois (le Profil ouvre le paywall
+  // avant d'arriver ici ; garde-fou si l'écran est ouvert autrement).
+  const freeTier = useFreeTier();
+  const blocked = !editing && !freeTier.canAddGoal(goals.length);
 
   const [title, setTitle] = useState(editing?.title ?? "");
   // Un objectif édité avec un customType déjà renseigné (cf. sa persistance
@@ -56,9 +64,20 @@ export default function GoalModal() {
 
   const horseOptions = horses.map((h) => ({ value: h.id, label: h.name }));
   const canSave = title.trim().length > 0;
+  const dirty =
+    title !== (editing?.title ?? "") ||
+    type !== (editing?.customType ? OTHER_OPTION : editing?.type ?? null) ||
+    customType !== (editing?.customType ?? "") ||
+    !sameDay(targetDate, editing?.targetDate ?? null) ||
+    horseId !== (editing?.horseId ?? null);
+  const { leave } = useDiscardGuard(dirty);
 
   function submit() {
     if (!canSave) return;
+    if (blocked) {
+      openPaywall("goals", { feature: "goal_modal" });
+      return;
+    }
     const payload = {
       title: title.trim(),
       type: type === OTHER_OPTION ? null : type,
@@ -68,7 +87,7 @@ export default function GoalModal() {
     };
     if (editing) updateGoal(editing.id, payload);
     else addGoal(payload);
-    router.back();
+    leave();
   }
 
   function confirmDelete() {
@@ -80,7 +99,7 @@ export default function GoalModal() {
         style: "destructive",
         onPress: () => {
           deleteGoal(editing.id);
-          router.back();
+          leave();
         },
       },
     ]);
@@ -88,73 +107,70 @@ export default function GoalModal() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
-      <View className="flex-row items-center justify-between px-5 pt-2">
-        <Text className="text-2xl font-display tracking-tight text-text">
-          {editing ? t("Modifier l'objectif") : t("Nouvel objectif")}
-        </Text>
-        <TouchableOpacity onPress={() => router.back()} hitSlop={12} accessibilityLabel={t("Fermer")} accessibilityRole="button">
-          <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} accessibilityElementsHidden />
-        </TouchableOpacity>
-      </View>
+      <KeyboardAvoider>
+        <View className="px-5 pt-2">
+          <ModalHeader title={editing ? t("Modifier l'objectif") : t("Nouvel objectif")} />
+        </View>
 
-      <ScrollView
-        contentContainerClassName="gap-5 px-5 pt-6 pb-4"
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Field label={t("Titre")}>
-          <TextInput
-            className={INPUT}
-            placeholder={t("Ex : Réussir le concours de printemps")}
-            value={title}
-            onChangeText={setTitle}
-            autoCapitalize="sentences"
-          />
-        </Field>
-
-        <DropdownField
-          label={t("Type d'objectif (optionnel)")}
-          options={TYPE_OPTIONS}
-          value={type}
-          onChange={setType}
-          placeholder={t("Sélectionner un type")}
-        />
-
-        {type === OTHER_OPTION ? (
-          <Field label={t("Précisez votre objectif")}>
+        <ScrollView
+          contentContainerClassName="gap-5 px-5 pt-6 pb-4"
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Field label={t("Titre")}>
             <TextInput
               className={INPUT}
-              placeholder={t("Ex : Améliorer la souplesse à gauche")}
-              value={customType}
-              onChangeText={setCustomType}
+              placeholder={t("Ex : Réussir le concours de printemps")}
+              value={title}
+              onChangeText={setTitle}
               autoCapitalize="sentences"
             />
           </Field>
-        ) : null}
 
-        <DatePickerField label={t("Date cible (optionnel)")} value={targetDate} onChange={setTargetDate} />
-
-        {horseOptions.length > 0 ? (
           <DropdownField
-            label={t("Cheval concerné (optionnel)")}
-            options={horseOptions}
-            value={horseId}
-            onChange={setHorseId}
-            placeholder={t("Aucun cheval en particulier")}
+            label={t("Type d'objectif (optionnel)")}
+            options={TYPE_OPTIONS}
+            value={type}
+            onChange={setType}
+            placeholder={t("Sélectionner un type")}
           />
-        ) : null}
 
-        {editing ? (
-          <TouchableOpacity onPress={confirmDelete} activeOpacity={0.7} className="items-center py-2">
-            <Text className="text-sm font-semibold text-danger">{t("Supprimer cet objectif")}</Text>
-          </TouchableOpacity>
-        ) : null}
-      </ScrollView>
+          {type === OTHER_OPTION ? (
+            <Field label={t("Précisez votre objectif")}>
+              <TextInput
+                className={INPUT}
+                placeholder={t("Ex : Améliorer la souplesse à gauche")}
+                value={customType}
+                onChangeText={setCustomType}
+                autoCapitalize="sentences"
+              />
+            </Field>
+          ) : null}
 
-      <View className="px-5 pb-2 pt-3">
-        <PrimaryButton label={editing ? t("Enregistrer") : t("Ajouter")} disabled={!canSave} onPress={submit} />
-      </View>
-      <PickerOverlaySlot />
+          <DatePickerField label={t("Date cible (optionnel)")} value={targetDate} onChange={setTargetDate} />
+
+          {horseOptions.length > 0 ? (
+            <DropdownField
+              label={t("Cheval concerné (optionnel)")}
+              options={horseOptions}
+              value={horseId}
+              onChange={setHorseId}
+              placeholder={t("Aucun cheval en particulier")}
+            />
+          ) : null}
+
+          {editing ? (
+            <TouchableOpacity accessibilityRole="button" onPress={confirmDelete} activeOpacity={0.7} className="items-center py-2">
+              <Text className="text-subhead font-semibold text-danger">{t("Supprimer cet objectif")}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </ScrollView>
+
+        <View className="px-5 pb-2 pt-3">
+          <PrimaryButton label={editing ? t("Enregistrer") : t("Ajouter")} disabled={!canSave} onPress={submit} />
+        </View>
+        <PickerOverlaySlot />
+      </KeyboardAvoider>
     </SafeAreaView>
   );
 }

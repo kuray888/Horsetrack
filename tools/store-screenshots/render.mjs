@@ -78,8 +78,10 @@ function phone(item) {
 }
 
 /** Une carte découpée dans une capture, qui flotte en avant du téléphone. */
-function card(item) {
-  const [cx, cy, cw, ch] = item.crop;
+function card(item, locale = "fr") {
+  // crop : un tableau [x, y, l, h], ou { fr: [...], en: [...] } quand la mise en
+  // page de l'écran diffère d'une langue à l'autre (ex. réponse du coach).
+  const [cx, cy, cw, ch] = Array.isArray(item.crop) ? item.crop : (item.crop[locale] ?? item.crop.fr);
   const pad = 14;
   const iw = item.w - 2 * pad;
   const sc = iw / cw;
@@ -139,12 +141,12 @@ function html({ kicker, title, sub, chips = [], pill, theme, scene, images, firs
   const chipsHtml = chips.length ? `<div class="chips">${chips.map((x) => `<span>${escapeHtml(x)}</span>`).join("")}</div>` : "";
   const top = first ? 250 : 170;
   const shotCss = Object.entries(images).map(([name, b64]) => `.s-${name}{background-image:url(data:image/png;base64,${b64})}`).join("\n");
-  const items = scene.map((it) => (it.p ? phone(it) : card(it))).join("\n");
+  const items = scene.map((it) => (it.p ? phone(it) : card(it, locale))).join("\n");
   const deco = [
     ...sparkles.map((x) => sparkle(x, c.acc)),
     ...arrows.map((x) => arrow(x, c.acc)),
     badge ? laurel(badge, locale, c) : "",
-    ...stickers.map((x) => sticker(x, c)),
+    ...stickers.map((x) => sticker({ ...x, label: (locale === "en" && x.en) || x.label }, c)),
   ].join("\n");
   const grid =
     kind === "closing"
@@ -181,7 +183,7 @@ h1{color:${c.title};font-weight:800;font-size:122px;line-height:1.01;letter-spac
 p.sub{color:${c.sub};font-weight:500;font-size:46px;line-height:1.3;margin-top:50px;max-width:1000px}
 .chips{display:flex;flex-wrap:wrap;gap:16px;margin-top:40px}
 .chips span{color:${c.chipText};border:4px solid ${c.chip};border-radius:999px;padding:10px 30px;font-weight:800;font-size:38px;letter-spacing:.5px}
-.scene{position:absolute;inset:0;perspective:2600px;perspective-origin:50% 62%;transform-style:preserve-3d}
+.scene{position:absolute;inset:0;perspective:2600px;perspective-origin:50% 62%}
 .p3d{position:absolute;transform-style:preserve-3d}
 .edge{position:absolute;inset:0}
 .shadowlayer{background:#0b1522;box-shadow:0 120px 180px rgba(4,12,24,.5),0 30px 60px rgba(4,12,24,.35)}
@@ -212,6 +214,8 @@ let missing = 0;
 
 for (const locale of LOCALES) {
   for (const [setName, ids] of Object.entries(SETS)) {
+    // ONLY_SET=soins : ne rend que le jeu de la page par défaut (plus rapide).
+    if (process.env.ONLY_SET && setName !== process.env.ONLY_SET) continue;
     const dir = join(HERE, "out", locale, setName);
     mkdirSync(dir, { recursive: true });
     const row = [];

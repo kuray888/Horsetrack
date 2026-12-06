@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Share, Text, TouchableOpacity, View } from "react-native";
+import { Share, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import * as SecureStore from "expo-secure-store";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { FadeInView } from "@/components/FadeInView";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { track } from "@/lib/analytics";
+import { hapticTap } from "@/lib/haptics";
 import { DOWNLOAD_URL } from "@/lib/links";
 import { recordPositiveMoment } from "@/lib/reviewPrompt";
 import {
@@ -15,6 +17,7 @@ import {
   shouldShowMonthlyRecap,
 } from "@/lib/progress";
 import { t } from "@/i18n";
+import { useEngagementSlot } from "@/today/EngagementSlot";
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
@@ -47,6 +50,12 @@ function useDismissed(key: string): [boolean | undefined, () => void] {
  * que l'app apporte dès le premier jour (photo du cheval, première séance,
  * premier rendez-vous santé). Chaque étape se coche d'elle-même quand elle
  * est faite ; la carte disparaît une fois tout fait, ou si on la ferme.
+ *
+ * La première ligne, « {cheval} est dans ton écurie », est toujours cochée : le cheval
+ * existe déjà quand la carte s'affiche. Une liste déjà entamée (1/4, 2/4)
+ * se termine plus volontiers qu'une liste à zéro. Les événements
+ * analytiques comptent toujours les trois actions seules, pour rester
+ * comparables avec les versions précédentes.
  */
 export function FirstStepsCard({
   horseName,
@@ -69,6 +78,7 @@ export function FirstStepsCard({
   const [dismissed, dismiss] = useDismissed("first_steps_dismissed_v1");
 
   const steps: { key: string; done: boolean; icon: IconName; label: string; onPress: () => void }[] = [
+    { key: "horse", done: true, icon: "horse-variant", label: t("{horseName} est dans ton écurie", { horseName }), onPress: () => {} },
     { key: "photo", done: hasPhoto, icon: "camera-outline", label: t("Ajoute une photo de {horseName}", { horseName: horseName }), onPress: onAddPhoto },
     { key: "session", done: hasSession, icon: "horse-variant", label: t("Planifie ta première séance"), onPress: onPlanSession },
     {
@@ -80,25 +90,29 @@ export function FirstStepsCard({
     },
   ];
   const doneCount = steps.filter((s) => s.done).length;
-  if (dismissed !== false || doneCount === steps.length) return null;
+  /** Actions faites, sans la ligne du cheval (toujours cochée). */
+  const actionsDone = doneCount - 1;
+  // Une seule carte d'engagement à la fois sur l'Accueil (cf. engagementSlotLogic.ts).
+  const shown = useEngagementSlot("first_steps", dismissed === false && doneCount < steps.length);
+  if (!shown) return null;
 
   return (
     <FadeInView delay={57}>
-      <View className="gap-3 rounded-card bg-surface p-4 shadow-card">
+      <View className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card">
         <View className="flex-row items-center gap-2">
-          <Text className="flex-1 text-sm font-bold uppercase tracking-wide text-accent">
+          <Text className="flex-1 text-subhead font-bold uppercase tracking-wide text-link">
             {t("Premiers pas · ")}{doneCount}/{steps.length}
           </Text>
           <TouchableOpacity
             onPress={() => {
-              track("first_steps_dismissed", { done: doneCount });
+              track("first_steps_dismissed", { done: actionsDone });
               dismiss();
             }}
             hitSlop={12}
             accessibilityLabel={t("Masquer les premiers pas")}
             accessibilityRole="button"
           >
-            <MaterialCommunityIcons name="close" size={18} color={colors.textMuted} accessibilityElementsHidden />
+            <MaterialCommunityIcons name="close" size={20} color={colors.textMuted} accessibilityElementsHidden />
           </TouchableOpacity>
         </View>
         {steps.map((step) => (
@@ -106,6 +120,7 @@ export function FirstStepsCard({
             key={step.key}
             disabled={step.done}
             onPress={() => {
+              hapticTap();
               track("first_steps_action", { step: step.key });
               step.onPress();
             }}
@@ -123,10 +138,10 @@ export function FirstStepsCard({
                 color={step.done ? colors.success : colors.primary}
               />
             </View>
-            <Text className={`flex-1 text-[15px] ${step.done ? "text-muted line-through" : "font-semibold text-text"}`}>
+            <Text className={`flex-1 text-subhead ${step.done ? "text-muted line-through" : "font-semibold text-text"}`}>
               {step.label}
             </Text>
-            {!step.done ? <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textMuted} /> : null}
+            {!step.done ? <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} /> : null}
           </TouchableOpacity>
         ))}
       </View>
@@ -159,7 +174,8 @@ export function MonthlyRecapCard({
   const recap = useMemo(() => previousMonthRecap(sessions, appointments, horseId), [sessions, appointments, horseId]);
   const [dismissed, dismiss] = useDismissed(`monthly_recap_${recap.year}_${recap.month}_${horseId}`);
 
-  if (dismissed !== false || !shouldShowMonthlyRecap(recap)) return null;
+  const shown = useEngagementSlot("monthly_recap", dismissed === false && shouldShowMonthlyRecap(recap));
+  if (!shown) return null;
 
   async function share() {
     track("monthly_recap_shared", { sessions: recap.sessionsDone });
@@ -176,29 +192,29 @@ export function MonthlyRecapCard({
       <View className="gap-3 rounded-card bg-primary p-5">
         <View className="flex-row items-start gap-2">
           <View className="flex-1 gap-0.5">
-            <Text className="text-xs font-bold uppercase tracking-wide text-on-primary/80">{t("Ton bilan du mois")}</Text>
+            <Text className="text-footnote font-bold uppercase tracking-wide text-on-primary/80">{t("Ton bilan du mois")}</Text>
             <Text className="text-xl font-display text-on-primary">
               {monthName(recap.month)} {t(" avec ")}{horseName}
             </Text>
           </View>
           <TouchableOpacity onPress={dismiss} hitSlop={12} accessibilityLabel={t("Masquer le bilan")} accessibilityRole="button">
-            <MaterialCommunityIcons name="close" size={18} color={colors.textOnPrimary} accessibilityElementsHidden />
+            <MaterialCommunityIcons name="close" size={20} color={colors.textOnPrimary} accessibilityElementsHidden />
           </TouchableOpacity>
         </View>
         <View className="gap-1">
           {recapLines(recap).map((line) => (
-            <Text key={line} className="text-[15px] text-on-primary">
+            <Text key={line} className="text-subhead text-on-primary">
               • {line}
             </Text>
           ))}
         </View>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           onPress={share}
           activeOpacity={0.85}
           className="flex-row items-center gap-2 self-start rounded-full bg-on-primary/15 px-4 py-2"
         >
           <MaterialCommunityIcons name="share-variant-outline" size={16} color={colors.textOnPrimary} />
-          <Text className="text-sm font-bold text-on-primary">{t("Partager")}</Text>
+          <Text className="text-subhead font-bold text-on-primary">{t("Partager")}</Text>
         </TouchableOpacity>
       </View>
     </FadeInView>

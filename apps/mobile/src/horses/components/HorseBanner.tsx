@@ -1,4 +1,6 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { colors as staticColors } from "@/theme/colors";
+import { Text } from "@/components/AppText";
 import { Link } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -63,12 +65,15 @@ export function HorseBanner({
       )}
 
       {hasPhoto ? (
-        <View className="absolute inset-x-0 bottom-0 h-32" pointerEvents="none">
+        <View className="absolute inset-x-0 bottom-0 h-56" pointerEvents="none">
           <Svg width="100%" height="100%">
             <Defs>
+              {/* Dégradé indigo de la charte : le nom et les infos restent
+                  lisibles sur n'importe quelle photo. */}
               <LinearGradient id="horseBannerFade" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#000000" stopOpacity={0} />
-                <Stop offset="1" stopColor="#000000" stopOpacity={0.68} />
+                <Stop offset="0" stopColor={staticColors.primary} stopOpacity={0} />
+                <Stop offset="0.5" stopColor={staticColors.primary} stopOpacity={0.6} />
+                <Stop offset="1" stopColor={staticColors.primary} stopOpacity={0.94} />
               </LinearGradient>
             </Defs>
             <Rect x="0" y="0" width="100%" height="100%" fill="url(#horseBannerFade)" />
@@ -90,9 +95,9 @@ export function HorseBanner({
       ) : null}
 
       <View className="absolute inset-x-0 bottom-0 gap-1 p-4">
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <Text
-            className={`flex-1 text-2xl font-display-bold ${hasPhoto ? "text-white" : "text-text"}`}
+            className={`flex-1 text-title2 font-display-bold ${hasPhoto ? "text-white" : "text-text"}`}
             numberOfLines={1}
           >
             {horse.name}
@@ -108,19 +113,19 @@ export function HorseBanner({
               size={13}
               color={hasPhoto ? "#ffffff" : colors.accent}
             />
-            <Text className={`text-xs font-semibold ${hasPhoto ? "text-white/90" : "text-accent"}`}>
+            <Text className={`text-footnote font-semibold ${hasPhoto ? "text-white/90" : "text-link"}`}>
               {ROLE_LABEL[horse.sharedRole]}
             </Text>
           </View>
         ) : null}
-        <Text className={`text-sm ${hasPhoto ? "text-white/90" : "text-muted"}`} numberOfLines={1}>
+        <Text className={`text-subhead ${hasPhoto ? "text-white/90" : "text-muted"}`} numberOfLines={1}>
           {subtitle}
         </Text>
-        <Text className={`text-xs ${hasPhoto ? "text-white/75" : "text-muted"}`} numberOfLines={1}>
+        <Text className={`text-footnote ${hasPhoto ? "text-white/75" : "text-muted"}`} numberOfLines={1}>
           {details}
         </Text>
         {temperament ? (
-          <Text className={`text-xs ${hasPhoto ? "text-white/75" : "text-muted"}`} numberOfLines={1}>
+          <Text className={`text-footnote ${hasPhoto ? "text-white/75" : "text-muted"}`} numberOfLines={1}>
             {t("Tempérament : ")}{temperament}
           </Text>
         ) : null}

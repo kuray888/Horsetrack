@@ -1,10 +1,13 @@
-import { useMemo, useState } from "react";
-import { Alert, Text, TouchableOpacity, View } from "react-native";
+import { memo, useMemo, useState } from "react";
+import { sheetKind } from "@/lib/formSession";
+import { useStableCallbacks } from "@/hooks/useStableCallbacks";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useLocalSearchParams } from "expo-router";
-import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
+import { FormSheet } from "@/components/FormSheet";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { HorseNameBadge } from "@/horses/components/HorseFilterChips";
@@ -21,8 +24,28 @@ import { lazyTab } from "@/components/LazyTab";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { SwipeableRow } from "@/components/SwipeableRow";
 import { QuickAddSheet, openQuickAddFromTab, type QuickAddOption } from "@/components/QuickAddSheet";
-import { t } from "@/i18n";
+import { LOCALE, t } from "@/i18n";
+import { GroupLabel } from "@/components/SectionHeader";
+import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useToast } from "@/components/Toast";
+import { ShowMoreButton } from "@/components/ShowMoreButton";
+import { useFreeTier } from "@/subscription/useFreeTier";
+import { OlderHistoryCard } from "@/subscription/OlderHistoryCard";
+import { EmptyStateButton } from "@/components/EmptyStateButton";
+import { BackToHorseChip } from "@/horses/components/BackToHorseChip";
+import { EmptyIllustration } from "@/components/EmptyIllustration";
+
+function monthKey(d: Date): string {
+  return `${d.getFullYear()}-${d.getMonth()}`;
+}
+
+/** « Novembre 2026 · 2 souvenirs ». */
+function monthTitle(d: Date, all: { date: Date }[]): string {
+  const label = d.toLocaleDateString(LOCALE, { month: "long", year: "numeric" });
+  const n = all.filter((e) => monthKey(e.date) === monthKey(d)).length;
+  const month = label.charAt(0).toUpperCase() + label.slice(1);
+  return n === 1 ? t("{month} · 1 souvenir", { month }) : t("{month} · {n} souvenirs", { month, n });
+}
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
@@ -92,10 +115,22 @@ function JournalScreen() {
     onEditStart: () => setExpandedId(null),
   });
 
-  const sortedJournal = useMemo(() => {
+  // Gratuit resserré (cf. subscription/freeTier.ts) : les souvenirs de ses
+  // propres chevaux plus anciens que 90 jours sont gardés mais masqués ;
+  // ceux d'un cheval partagé restent tous affichés.
+  const freeTier = useFreeTier();
+  const { sortedJournal, olderHiddenCount } = useMemo(() => {
     const filtered = filterHorseId ? journal.filter((j) => j.horseId === filterHorseId) : journal;
-    return [...filtered].sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [journal, filterHorseId]);
+    const cutoff = freeTier.historyCutoff;
+    const sharedIds = new Set(horses.filter((h) => h.sharedRole).map((h) => h.id));
+    const kept = cutoff
+      ? filtered.filter((j) => j.date.getTime() >= cutoff.getTime() || (!!j.horseId && sharedIds.has(j.horseId)))
+      : filtered;
+    return {
+      sortedJournal: [...kept].sort((a, b) => b.date.getTime() - a.date.getTime()),
+      olderHiddenCount: filtered.length - kept.length,
+    };
+  }, [journal, filterHorseId, freeTier.historyCutoff, horses]);
 
   // Repart d'une page à chaque changement de filtre (même pattern
   // « ajuster pendant le rendu » que syncedHorseParam ci-dessus).
@@ -137,10 +172,19 @@ function JournalScreen() {
     else openQuickAddFromTab(option);
   }
 
+  // Identité stable : saisir dans le formulaire ne redessine plus toutes
+  // les cartes du Journal (cf. JournalRow, hooks/useStableCallbacks.ts).
+  const journalHandlers = useStableCallbacks({
+    onToggleExpand: (id: string) => setExpandedId((cur) => (cur === id ? null : id)),
+    onDelete: (entry: JournalEntry) => confirmDeleteJournalEntry(entry),
+    onEdit: (entry: JournalEntry) => startEditJournal(entry),
+  });
+
   return (
     <>
     <Screen>
       <FadeInView>
+        <BackToHorseChip />
         <ScreenTitle
           title={t("Journal")}
           subtitle={t("Le carnet de souvenirs de tes chevaux")}
@@ -173,8 +217,8 @@ function JournalScreen() {
           cheval qui recevra l'entrée s'affiche dans le formulaire (« Pour
           X »), là où la question se pose, plutôt qu'en permanence sous la
           liste. */}
-      {showJournalForm ? (
-        <FadeInView>
+      <FormSheet visible={showJournalForm} title={editingJournalId ? t("Modifier le souvenir") : t("Souvenir")} kind={sheetKind({ journal: true, editing: !!editingJournalId })}>
+        {showJournalForm ? (
           <JournalForm
             show={showJournalForm}
             form={journalForm}
@@ -187,74 +231,66 @@ function JournalScreen() {
             onSubmit={handleSubmitJournalEntry}
             onPickPhoto={handlePickJournalPhoto}
           />
-        </FadeInView>
-      ) : null}
+        ) : null}
+      </FormSheet>
 
       {sortedJournal.length === 0 ? (
         <FadeInView delay={120}>
-          <View className={`${CARD} items-center gap-2`}>
-            <View className="h-12 w-12 items-center justify-center rounded-full bg-border">
-              <MaterialCommunityIcons name="notebook-outline" size={22} color={colors.textMuted} />
-            </View>
-            <Text className="text-center text-sm text-muted">
+          <View className={`${CARD} items-center gap-3`}>
+            <EmptyIllustration art="journal" />
+            <Text className="text-center text-subhead text-muted">
               {filterHorse
                 ? t("Aucun souvenir pour {name} pour l'instant.", { name: filterHorse.name })
                 : t("Aucune entrée de journal pour l'instant.")}
             </Text>
             {!showJournalForm ? (
-              <TouchableOpacity accessibilityRole="button" onPress={() => setShowJournalForm(true)} activeOpacity={0.7}>
-                <Text className="text-sm font-semibold text-accent">{t("Ajouter un souvenir")}</Text>
-              </TouchableOpacity>
+              <EmptyStateButton label={t("Ajouter un souvenir")} onPress={() => setShowJournalForm(true)} />
             ) : null}
           </View>
         </FadeInView>
       ) : (
         visibleJournal.map((entry, i) => (
           <FadeInView key={entry.id} delay={120 + i * 60}>
-            <View className="gap-1.5">
-              {filterHorseId === null && horses.length > 1 ? (
-                <HorseNameBadge name={horseName(entry.horseId)} />
-              ) : null}
-              <SwipeableRow
-                trailing={!rights.journal(entry) ? null : {
-                  label: t("Supprimer"),
-                  icon: "trash-can-outline",
-                  color: colors.danger,
-                  onPress: () => confirmDeleteJournalEntry(entry),
-                }}
-              >
-                <JournalCard
-                  entry={entry}
-                  expanded={expandedId === entry.id}
-                  onToggleExpand={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
-                  onDelete={() => confirmDeleteJournalEntry(entry)}
-                  onEdit={() => startEditJournal(entry)}
-                  readOnly={!rights.journal(entry)}
-                />
-              </SwipeableRow>
-            </View>
+            {/* Titre de mois et nombre de souvenirs (charte Indigo Lin). */}
+            {i === 0 || monthKey(visibleJournal[i - 1].date) !== monthKey(entry.date) ? (
+              <View className={i === 0 ? "pb-2" : "pb-2 pt-4"}>
+                <GroupLabel>{monthTitle(entry.date, sortedJournal)}</GroupLabel>
+              </View>
+            ) : null}
+            <JournalRow
+              entry={entry}
+              badgeName={filterHorseId === null && horses.length > 1 ? horseName(entry.horseId) : null}
+              expanded={expandedId === entry.id}
+              readOnly={!rights.journal(entry)}
+              handlers={journalHandlers}
+            />
           </FadeInView>
         ))
       )}
-      {hiddenCount > 0 ? (
+      {sortedJournal.length > 0 && !showJournalForm ? (
         <TouchableOpacity
-          onPress={() => {
-            animateNextLayout();
-            setVisibleCount((n) => n + JOURNAL_PAGE_SIZE);
-          }}
-          activeOpacity={0.7}
           accessibilityRole="button"
-          className="items-center rounded-card border border-border py-3.5"
+          onPress={() => setShowJournalForm(true)}
+          activeOpacity={0.85}
+          className="flex-row items-center justify-center gap-2 rounded-card border-2 border-dashed border-primary/40 p-4"
         >
-          <Text className="text-sm font-semibold text-accent">
-            {hiddenCount === 1
-              ? t("Afficher le souvenir plus ancien")
-              : t("Afficher {v} souvenirs plus anciens", { v: Math.min(hiddenCount, JOURNAL_PAGE_SIZE) })}
-          </Text>
-          <Text className="text-xs text-muted">
-            {t("{n} restant{v}", { n: hiddenCount, v: hiddenCount > 1 ? "s" : "" })}
-          </Text>
+          <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
+          <Text className="text-subhead font-bold text-primary">{t("Ajouter un souvenir")}</Text>
         </TouchableOpacity>
+      ) : null}
+      {hiddenCount > 0 ? (
+        <ShowMoreButton
+          hidden={hiddenCount}
+          label={
+            hiddenCount === 1
+              ? t("Afficher le souvenir plus ancien")
+              : t("Afficher {v} souvenirs plus anciens", { v: Math.min(hiddenCount, JOURNAL_PAGE_SIZE) })
+          }
+          onPress={() => setVisibleCount((n) => n + JOURNAL_PAGE_SIZE)}
+        />
+      ) : null}
+      {hiddenCount === 0 && olderHiddenCount > 0 ? (
+        <OlderHistoryCard hiddenCount={olderHiddenCount} surface="journal" horseId={filterHorseId ?? undefined} />
       ) : null}
     </Screen>
     <PickerOverlaySlot />
@@ -264,3 +300,52 @@ function JournalScreen() {
 }
 
 export default lazyTab(JournalScreen);
+
+type JournalHandlers = {
+  onToggleExpand: (id: string) => void;
+  onDelete: (entry: JournalEntry) => void;
+  onEdit: (entry: JournalEntry) => void;
+};
+
+/** Une carte du Journal, redessinée seulement quand SES données changent. */
+const JournalRow = memo(function JournalRow({
+  entry,
+  badgeName,
+  expanded,
+  readOnly,
+  handlers,
+}: {
+  entry: JournalEntry;
+  badgeName: string | null;
+  expanded: boolean;
+  readOnly: boolean;
+  handlers: JournalHandlers;
+}) {
+  const colors = useThemeColors();
+  return (
+    <View className="gap-2">
+      {badgeName !== null ? <HorseNameBadge name={badgeName} /> : null}
+      <SwipeableRow
+        trailing={
+          readOnly
+            ? null
+            : {
+                label: t("Supprimer"),
+                icon: "trash-can-outline",
+                color: colors.danger,
+                onPress: () => handlers.onDelete(entry),
+              }
+        }
+      >
+        <JournalCard
+          entry={entry}
+          expanded={expanded}
+          onToggleExpand={() => handlers.onToggleExpand(entry.id)}
+          onDelete={() => handlers.onDelete(entry)}
+          onEdit={() => handlers.onEdit(entry)}
+          readOnly={readOnly}
+        />
+      </SwipeableRow>
+    </View>
+  );
+});

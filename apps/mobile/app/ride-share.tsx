@@ -1,5 +1,6 @@
-import { Text, TouchableOpacity, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
+import { useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
@@ -9,6 +10,7 @@ import { useHorses } from "@/horses/store";
 import { ACTIVITY_META } from "@/agenda/store";
 import { RideShareBlock, type ShareSource } from "@/rides/components/RideShareBlock";
 import { t } from "@/i18n";
+import { ModalHeader } from "@/components/ModalHeader";
 
 /** Partage d'une séance déjà enregistrée (carte story ou carré, cf. RideShareBlock). */
 export default function RideShareScreen() {
@@ -23,14 +25,7 @@ export default function RideShareScreen() {
   return (
     <Screen>
       <FadeInView>
-        <View className="flex-row items-center justify-between">
-          <Text className="flex-1 text-3xl font-display tracking-tight text-text" accessibilityRole="header">
-            {t("Partager ma séance")}
-          </Text>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("Fermer")} onPress={() => router.back()} hitSlop={10}>
-            <MaterialCommunityIcons name="close" size={24} color={colors.textMuted} />
-          </TouchableOpacity>
-        </View>
+        <ModalHeader title={t("Partager ma séance")} />
       </FadeInView>
       <FadeInView delay={40}>
         {session?.ride ? (
@@ -43,9 +38,9 @@ export default function RideShareScreen() {
             sessionId={session.id}
           />
         ) : (
-          <View className="items-center gap-3 rounded-card bg-surface p-5 shadow-card">
+          <View className="items-center gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
             <MaterialCommunityIcons name="map-marker-off-outline" size={28} color={colors.textMuted} />
-            <Text className="text-center text-[15px] text-muted">{t("Cette séance n'a pas de parcours à partager.")}</Text>
+            <Text className="text-center text-subhead text-muted">{t("Cette séance n'a pas de parcours à partager.")}</Text>
           </View>
         )}
       </FadeInView>

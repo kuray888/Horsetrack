@@ -1,8 +1,10 @@
+import { competitionDisciplineFromServer, reminderFromServer } from "./serverValues";
 import { supabase } from "@/lib/supabase";
 import { confirmWrite } from "@/lib/remoteIndex";
 import { parseServerDate, parseServerDateOrNull } from "@/lib/serverDate";
 import type { Appointment, CompetitionEntry } from "@/agenda/store";
 import { settleWrite } from "./shared";
+import { appointmentTypeFromServer } from "@/agenda/appointmentTypes";
 
 /** Rendez-vous, concours et épreuves.
  * Extrait de lib/cloudSync.ts (façade) sans changement de comportement. */
@@ -11,7 +13,7 @@ function appointmentTypeToDb(type: Appointment["type"]): string {
   return type.toUpperCase();
 }
 function appointmentTypeFromDb(type: string): Appointment["type"] {
-  return type.toLowerCase() as Appointment["type"];
+  return appointmentTypeFromServer(type);
 }
 /** Pas de push si l'entrée n'est pas encore rattachée à un cheval (cf.
  * agenda/store.tsx, backfill au chargement) — rien à synchroniser tant
@@ -106,7 +108,7 @@ export async function pullAppointments(): Promise<Appointment[] | null> {
     time: row.time,
     location: row.location,
     notes: row.notes,
-    reminder: row.reminder as Appointment["reminder"],
+    reminder: reminderFromServer(row.reminder),
     // Jamais synchronisés (cf. schema.prisma Appointment) : identifiants de
     // planification propres à l'appareil/au compte qui a créé le rappel.
     reminderNotificationId: null,
@@ -124,7 +126,7 @@ export async function pullAppointments(): Promise<Appointment[] | null> {
     competitionEntries: ((row.competition_entries ?? []) as RemoteCompetitionEntry[]).map((e) => ({
       id: e.id,
       name: e.name,
-      discipline: e.discipline as CompetitionEntry["discipline"],
+      discipline: competitionDisciplineFromServer(e.discipline),
       // Épreuve sans heure de passage : chaîne vide (cf. agenda/competitionEntry.ts).
       time: e.time ?? "",
       result: e.result ?? null,

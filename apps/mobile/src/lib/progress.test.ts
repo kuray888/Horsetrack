@@ -8,6 +8,8 @@ import {
   weekProgress,
   weekStart,
   weeklyStreak,
+  streakSummary,
+  STREAK_RULES,
 } from "./progress";
 
 const s = (date: Date, completed = true, durationMinutes: number | null = 45, horseId = "h1") => ({
@@ -53,6 +55,88 @@ describe("weeklyStreak", () => {
     const n = new Date(2026, 10, 4, 12);
     const sessions = [s(new Date(2026, 10, 3)), s(new Date(2026, 9, 27)), s(new Date(2026, 9, 20))];
     expect(weeklyStreak(sessions, "h1", n)).toBe(3);
+  });
+});
+
+describe("streakSummary : tout ce qu'on fait pour le cheval, fer porte-bonheur", () => {
+  // Lundi 2 novembre 2026, midi : semaine en cours = 2 nov.
+  const now = new Date(2026, 10, 4, 12);
+  const monday = (weeksAgo: number) => new Date(2026, 10, 2 - weeksAgo * 7, 10);
+  const care = (date: Date, type = "marechal", horseId = "h1") => ({ horseId, date, type });
+
+  it("un soin ou un souvenir compte autant qu'une séance", () => {
+    const r = streakSummary({
+      horseId: "h1",
+      sessions: [s(monday(0))],
+      appointments: [care(monday(1)), care(monday(2), "concours")],
+      journal: [{ horseId: "h1", date: monday(2) }],
+      now,
+    });
+    expect(r.current).toBe(3);
+  });
+
+  it("une semaine vide isolée est sauvée par un fer porte-bonheur", () => {
+    const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(2)), s(monday(3)), s(monday(4))], now });
+    expect(r).toEqual({ current: 5, best: 5, jokersInCurrent: 1, jokerHolding: false });
+  });
+
+  it("deux semaines vides de suite arrêtent la série", () => {
+    const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(3)), s(monday(4)), s(monday(5))], now });
+    expect(r.current).toBe(1);
+    expect(r.best).toBe(3);
+  });
+
+  it("un fer seulement après 3 semaines actives", () => {
+    expect(STREAK_RULES.activeWeeksBeforeJoker).toBe(3);
+    // Trous aux semaines -1 et -3 : la semaine -1 n'a qu'une semaine active avant elle.
+    const r = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(2)), s(monday(4)), s(monday(5)), s(monday(6))], now });
+    expect(r.current).toBe(1);
+    expect(r.best).toBe(5);
+    // Trous espacés de 4 semaines : deux fers.
+    const r2 = streakSummary({
+      horseId: "h1",
+      sessions: [0, 2, 3, 4, 5, 7, 8, 9].map((w) => s(monday(w))),
+      now,
+    });
+    expect(r2.current).toBe(10);
+    expect(r2.jokersInCurrent).toBe(2);
+  });
+
+  it("ajouter une donnée ne raccourcit jamais une série", () => {
+    const base = [0, 1, 2, 3, 5, 6, 7];
+    const before = streakSummary({ horseId: "h1", sessions: base.map((w) => s(monday(w))), now });
+    expect(before.current).toBe(8);
+    for (let extra = 0; extra <= 12; extra++) {
+      const after = streakSummary({ horseId: "h1", sessions: [...base, extra].map((w) => s(monday(w))), now });
+      expect(after.current).toBeGreaterThanOrEqual(before.current);
+      expect(after.best).toBeGreaterThanOrEqual(before.best);
+    }
+  });
+
+  it("la semaine dernière vide est sauvée tant que la semaine en cours n'est pas finie", () => {
+    const r = streakSummary({ horseId: "h1", sessions: [s(monday(2)), s(monday(3)), s(monday(4))], now });
+    expect(r.current).toBe(4);
+    expect(r.jokersInCurrent).toBe(1);
+    // Le fer tient la série : c'est le moment de le dire.
+    expect(r.jokerHolding).toBe(true);
+    // Une séance cette semaine : la série est gardée, plus rien à dire.
+    const kept = streakSummary({ horseId: "h1", sessions: [s(monday(0)), s(monday(2)), s(monday(3)), s(monday(4))], now });
+    expect(kept.jokerHolding).toBe(false);
+  });
+
+  it("ignore les soins futurs et ceux d'un autre cheval", () => {
+    const r = streakSummary({
+      horseId: "h1",
+      sessions: [],
+      appointments: [care(new Date(2026, 10, 20)), care(monday(1), "veto", "h2")],
+      now,
+    });
+    expect(r).toEqual({ current: 0, best: 0, jokersInCurrent: 0, jokerHolding: false });
+  });
+
+  it("traverse le changement d'heure (25 octobre 2026)", () => {
+    const r = streakSummary({ horseId: "h1", sessions: [monday(0), monday(1), monday(2)].map((d) => s(d)), now });
+    expect(r.current).toBe(3);
   });
 });
 

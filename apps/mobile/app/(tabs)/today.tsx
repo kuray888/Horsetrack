@@ -1,27 +1,42 @@
 import { useEffect, useMemo, useState } from "react";
-import { AppState, RefreshControl, Text, TouchableOpacity, View } from "react-native";
+import { preloadPaywallOffer } from "@/subscription/paywall";
+import { refreshNearGoalNudge } from "@/progress/nearGoalNudge";
+import { seasonRosette } from "@/progress/seasonRosette";
+import { rosetteTierOf } from "@/progress/rosetteText";
+import { weekKey } from "@/today/weekNeeds";
+import { computeMilestones, nextMilestone, remainingFor } from "@/horses/milestones";
+import { sheetKind } from "@/lib/formSession";
+import { recordedCareForm, withAppointmentType } from "@/agenda/formDefaults";
+import { AppState, RefreshControl } from "react-native";
 import { router } from "expo-router";
-import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { RideInProgressBanner } from "@/rides/components/RideInProgressBanner";
 import {
   getNotificationPermissionState,
   scheduleWeeklySummary,
   scheduleComebackReminders,
+  scheduleMonthlyReportReminder,
+  scheduleWrappedReminder,
   type NotificationPermissionState,
 } from "@/lib/notifications";
 import { FadeInView } from "@/components/FadeInView";
 import { WeatherForecastStrip } from "@/components/WeatherForecastStrip";
 import { useWeather } from "@/weather/store";
+import { homeHelpCards } from "@/today/homeHelpCards";
 import { sessionWeatherWarning } from "@/weather/sessionWeather";
 import { Screen } from "@/components/Screen";
 import { useRiderProfile } from "@/rider/store";
 import { useScrollToOnOpen } from "@/components/useScrollToOnOpen";
+import { FormSheet } from "@/components/FormSheet";
+import { SessionFormCard } from "@/planning/components/SessionFormCard";
+import { requestedSessionForm } from "@/planning/sessionForm";
+import { useSessionForm } from "@/sessions/useSessionForm";
+import { t } from "@/i18n";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { useSessions } from "@/sessions/store";
 import { SessionDonePrompt, useSessionDonePrompt } from "@/sessions/useSessionDonePrompt";
-import { useAgenda, type Appointment, type ExpenseCategory } from "@/agenda/store";
+import { ACTIVITY_META, useAgenda, type Appointment, type ExpenseCategory } from "@/agenda/store";
 import { suggestedAppointmentFor as findSuggestedAppointment } from "@/agenda/meta";
 import { useSubscription } from "@/subscription/store";
 import { HorseSwitcher } from "@/horses/components/HorseSwitcher";
@@ -30,23 +45,35 @@ import { QuickAddSheet, type QuickAddOption } from "@/components/QuickAddSheet";
 import { RemindersUpsellCard } from "@/subscription/RemindersUpsellCard";
 import { ReferralNudgeCard } from "@/components/ReferralNudgeCard";
 import { PremiumNudge } from "@/subscription/PremiumNudge";
-import { FirstStepsCard, MonthlyRecapCard } from "@/components/EngagementCards";
+import { MonthlyRecapCard } from "@/components/EngagementCards";
+import { TrialRecapCard } from "@/subscription/TrialRecapCard";
+import { MemoryCard } from "@/agenda/components/MemoryCard";
+import { BillingIssueBanner } from "@/subscription/BillingIssueBanner";
+import { LivingHorseCard } from "@/horses/components/LivingHorseCard";
+import { LIVING_HORSE_ENABLED, SCAN_ENABLED } from "@/lib/features";
+import { weekHighlight } from "@/lib/weeklySummaryLogic";
+import { useHorseRights } from "@/horses/useHorseRights";
 import { useCloudRefresh } from "@/lib/cloudRefresh";
 import { useAppointmentForm } from "@/agenda/hooks/useAppointmentForm";
 import { AppointmentForm } from "@/agenda/components/AppointmentForm";
 import { useExpenseForm } from "@/agenda/hooks/useExpenseForm";
+import { useScanFlow } from "@/scan/useScanFlow";
 import { ExpenseForm } from "@/agenda/components/ExpenseForm";
 import { useJournalForm } from "@/agenda/hooks/useJournalForm";
 import { JournalForm } from "@/agenda/components/JournalForm";
 import { lazyTab } from "@/components/LazyTab";
 import { WinbackCard } from "@/subscription/WinbackCard";
-import { t } from "@/i18n";
-import { featuredReviewYear } from "@/review/yearReview";
+import { computeYearReview, featuredReviewFor, hasYearReview } from "@/review/yearReview";
+import { wrappedSeasonYear } from "@/review/wrappedReminderLogic";
 import { useHorseDetails } from "@/extras/store";
 import { isPartnerDay } from "@/extras/model";
 import { useTodayOverview } from "@/today/useTodayOverview";
 import { CoachCard } from "@/coach/components/CoachCard";
+import { TodoCard } from "@/todos/components/TodoCard";
+import { useTodos } from "@/todos/todosStore";
 import { TodayHeader } from "@/today/components/TodayHeader";
+import { HomeDashboard } from "@/today/components/HomeDashboard";
+import { EngagementSlotProvider } from "@/today/EngagementSlot";
 import { SyncStatusBanners } from "@/today/components/SyncStatusBanners";
 import { TodaySection } from "@/today/components/TodaySection";
 import {
@@ -55,7 +82,6 @@ import {
   NotificationPrompt,
   UpcomingCard,
   WeatherWarningBanner,
-  WeekRecapCard,
   YearReviewBanner,
 } from "@/today/components/TodayCards";
 
@@ -76,6 +102,7 @@ function TodayScreen() {
   const { toggleSessionDone, prompted, dismissPrompt } = useSessionDonePrompt();
   const {
     appointments,
+    journal,
     saveFailed,
     addAppointment,
     updateAppointment,
@@ -88,6 +115,14 @@ function TodayScreen() {
   } = useAgenda();
   const subscription = useSubscription();
   const { isActiveOrTrialing } = subscription;
+  // Compte gratuit : l'offre se charge en arrière-plan quelques secondes
+  // après l'arrivée (sans gêner le démarrage), pour qu'un paywall ouvert
+  // ensuite affiche ses prix tout de suite.
+  useEffect(() => {
+    if (isActiveOrTrialing) return;
+    const timer = setTimeout(preloadPaywallOffer, 4000);
+    return () => clearTimeout(timer);
+  }, [isActiveOrTrialing]);
   const { riderProfile } = useRiderProfile();
   // Écritures cloud en attente d'un retour du réseau (cf. lib/syncQueue.ts).
   const pendingSync = usePendingSyncCount();
@@ -127,11 +162,23 @@ function TodayScreen() {
   }, [notifPermission]);
   const horse = selectedHorse;
 
-  // Une seule fois par montage, pas à chaque render (cf. audit perf du
-  // 2026-09-09) : "aujourd'hui" ne change de toute façon pas au sein d'une
-  // même session d'app, un `new Date()` frais à chaque render ne ferait que
-  // casser toute mémoïsation en aval sans rien apporter.
-  const today = useMemo(() => new Date(), []);
+  // Pas un `new Date()` à chaque render (cf. audit perf du 2026-09-09 : il
+  // casserait toute mémoïsation en aval), mais pas figé au montage non plus :
+  // une séance notée « aujourd'hui » après l'ouverture de l'Accueil tombait
+  // après ce « maintenant » et comptait comme à venir (« Bouger 0 jour »,
+  // badge non avancé, vu en recette le 2026-12-04). Rafraîchi quand les
+  // données changent et au retour au premier plan.
+  const [foregroundTick, setForegroundTick] = useState(0);
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") setForegroundTick((n) => n + 1);
+    });
+    return () => sub.remove();
+  }, []);
+  // Les dépendances ne sont pas lues : ce sont les moments où « maintenant »
+  // doit être relu.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const today = useMemo(() => new Date(), [sessions, appointments, journal, foregroundTick]);
 
   // Tirer pour rafraîchir : relit le serveur (rendez-vous ajoutés par la
   // demi-pension, modifications faites sur un autre appareil).
@@ -146,15 +193,17 @@ function TodayScreen() {
     horseSessions,
     horseAppointments,
     weekSessions,
-    weekDoneCount,
     streak,
-    hasHealthAppointment,
+    streakJokers,
     todayEvents,
     laterEvents,
     nextEvent,
     alerts,
-  } = useTodayOverview({ horse: horse ?? null, horses, sessions, appointments, today });
-  const reviewYear = featuredReviewYear(today);
+  } = useTodayOverview({ horse: horse ?? null, horses, sessions, appointments, journal, today });
+  const reviewYear = useMemo(
+    () => (horse ? featuredReviewFor({ horseId: horse.id, sessions, appointments, journal }, today) : null),
+    [horse, sessions, appointments, journal, today]
+  );
   // Jour de la demi-pension (cf. horse/[id]/demi-pension.tsx).
   const partnership = useHorseDetails(horse?.id)?.partnership ?? null;
   const partnerToday = partnership && isPartnerDay(partnership, today) ? partnership.riderName.trim() : null;
@@ -163,19 +212,68 @@ function TodayScreen() {
   // plus bas) et les séances aussi, mais il fallait faire le rapprochement
   // soi-même. Toutes les séances du cheval affiché, pas seulement celles du
   // jour — l'intérêt est justement d'anticiper (cf. weather/sessionWeather.ts).
-  const { forecast } = useWeather();
+  const { forecast, canEnable: weatherCanEnable } = useWeather();
   const weatherWarning = useMemo(
     () => sessionWeatherWarning(horseSessions, forecast, today),
     [horseSessions, forecast, today]
   );
+  const helpCards = homeHelpCards({
+    notificationPrompt: notifPermission === false,
+    weatherSetup: (!forecast || forecast.length === 0) && weatherCanEnable,
+    weekSessions: weekSessions.length,
+    streakWeeks: streak,
+  });
 
   // Programme (ou met à jour) le bilan du dimanche soir — seulement si les
   // notifications sont déjà autorisées, d'où `notifPermission` dans les
   // dépendances : le bilan se programme dès l'autorisation donnée.
+  // Jours actifs (séance faite ou repos) : le texte en tient compte.
+  const weekActiveDays = useMemo(
+    () => new Set(weekSessions.filter((s) => s.completed).map((s) => s.date.toDateString())).size,
+    [weekSessions]
+  );
+  // Activité la plus régulière, saluée dans la notification du dimanche.
+  const weekBest = useMemo(
+    () => weekHighlight(weekSessions.map((s) => ({ ...s, label: ACTIVITY_META[s.activityType]?.label ?? "" }))),
+    [weekSessions]
+  );
+  // Seulement pour un cheval dont on peut planifier les séances : un invité en
+  // lecture seule n'a rien à préparer.
+  const rights = useHorseRights();
+  const canPlanWeek = !!horse && (rights.can(horse.id, "manage_sessions") || rights.can(horse.id, "own_sessions"));
   useEffect(() => {
-    if (!horse || !notifPermission) return;
-    scheduleWeeklySummary(horse.name, weekDoneCount, weekSessions.length);
-  }, [horse?.id, horse?.name, weekDoneCount, weekSessions.length, notifPermission]);
+    if (!horse || !notifPermission || !canPlanWeek) return;
+    scheduleWeeklySummary(horse.id, horse.name, weekActiveDays, weekBest);
+    // weekBest se compare par son texte (objet recalculé à chaque rendu).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [horse?.id, horse?.name, weekActiveDays, notifPermission, canPlanWeek, weekBest ? `${weekBest.label}:${weekBest.count}` : ""]);
+
+  // Bilan du mois, le 1er à 10 h (cf. lib/monthlyReportReminderLogic.ts) :
+  // seulement pour un cheval dont on est propriétaire.
+  const reportHorseId = horse && !horse.sharedRole ? horse.id : null;
+  const reportHorseName = horse?.name ?? null;
+  useEffect(() => {
+    if (!reportHorseId || !reportHorseName || !notifPermission) return;
+    void scheduleMonthlyReportReminder(reportHorseId, reportHorseName);
+  }, [reportHorseId, reportHorseName, notifPermission]);
+
+  // « Ton année avec {cheval} est prête » : une fois par an, en décembre (cf.
+  // review/wrappedReminderLogic.ts), seulement si l'année a de quoi faire un
+  // bilan — jamais pour annoncer un écran vide.
+  const wrappedYear = wrappedSeasonYear(today);
+  // Calculé de novembre (programmation d'avance) au 10 janvier seulement.
+  const wrappedWindow = today.getMonth() >= 10 || (today.getMonth() === 0 && today.getDate() <= 10);
+  const wrappedReady = useMemo(
+    () =>
+      !!reportHorseId &&
+      wrappedWindow &&
+      hasYearReview(computeYearReview({ horseId: reportHorseId, sessions, appointments, journal }, wrappedYear, today)),
+    [reportHorseId, wrappedWindow, sessions, appointments, journal, wrappedYear, today]
+  );
+  useEffect(() => {
+    if (!reportHorseId || !reportHorseName || !notifPermission || !wrappedReady) return;
+    void scheduleWrappedReminder(reportHorseId, reportHorseName);
+  }, [reportHorseId, reportHorseName, notifPermission, wrappedReady]);
 
   // Relance d'inactivité (cf. lib/comebackReminderLogic.ts) : repoussée à
   // chaque affichage et à chaque retour au premier plan, elle ne part que si
@@ -189,6 +287,29 @@ function TodayScreen() {
     });
     return () => sub.remove();
   }, [horseName, notifPermission]);
+
+  // « Presque au palier » (test A/B near_goal_nudge, cf. progress/nearGoalNudge.ts) :
+  // reprogrammée à chaque ouverture, elle ne part que si on ne revient pas.
+  const nudgeHorseId = horse?.id ?? null;
+  useEffect(() => {
+    if (!nudgeHorseId || !horseName || !notifPermission) return;
+    const now = new Date();
+    const r = seasonRosette({ horseId: nudgeHorseId, sessions, appointments, journal, now });
+    const badge = nextMilestone(computeMilestones({ horseId: nudgeHorseId, sessions, appointments, journal, now }));
+    void refreshNearGoalNudge(nudgeHorseId, {
+      horseName,
+      rosette:
+        r.nextTierAt === null
+          ? null
+          : {
+              remaining: r.nextTierAt - r.ribbons.length,
+              tierName: rosetteTierOf(r.tier),
+              weekCounted: r.ribbons.some((x) => x.weekKey === weekKey(now)),
+              seasonEnd: r.season.end,
+            },
+      badge: badge ? { title: badge.title, remaining: remainingFor(badge) } : null,
+    });
+  }, [nudgeHorseId, horseName, notifPermission, sessions, appointments, journal]);
 
   // Ajout rapide (cf. plan Phase 3 Étape 4 §9) — mêmes hooks/formulaires que
   // Planning et le Horse Hub, rattachement automatique au cheval actif via
@@ -242,6 +363,31 @@ function TodayScreen() {
     horse: horse ?? null,
   });
 
+  // Séance (faite ou à planifier) par-dessus l'Accueil, cadrée sur le cheval
+  // affiché : même hook et même formulaire que le Planning.
+  const sessionHorses = useMemo(() => (horse ? [horse] : []), [horse]);
+  const sessionHorseIds = useMemo(() => (horse ? [horse.id] : []), [horse]);
+  const sessionForm = useSessionForm({
+    selectableHorses: sessionHorses,
+    defaultHorseIds: sessionHorseIds,
+    visibleHorseIds: sessionHorseIds,
+    targetHorse: horse ?? null,
+  });
+
+  // Scan IA d'un document : préremplit le formulaire de soin ou de dépense
+  // ci-dessus, que l'utilisateur vérifie (cf. scan/useScanFlow.tsx).
+  const scanFlow = useScanFlow({
+    keepPhoto: isActiveOrTrialing,
+    onAppointment: (v) => {
+      setApptForm((f) => ({ ...f, ...v }));
+      setShowApptForm(true);
+    },
+    onExpense: (v) => {
+      setExpenseForm((f) => ({ ...f, ...v }));
+      setShowExpenseForm(true);
+    },
+  });
+
   const {
     showJournalForm,
     setShowJournalForm,
@@ -262,9 +408,9 @@ function TodayScreen() {
 
   // Formulaires d'ajout en bas de l'écran : ouverts depuis plus haut (carte
   // Premiers pas), ils restaient hors de vue — cf. useScrollToOnOpen.
-  const { scrollRef, onAnchorLayout: onAddFormLayout } = useScrollToOnOpen(
-    showApptForm || showExpenseForm || showJournalForm
-  );
+  const { scrollRef } = useScrollToOnOpen(false);
+
+  const todos = useTodos();
 
   function handleQuickAdd(option: QuickAddOption) {
     setQuickAddVisible(false);
@@ -274,27 +420,22 @@ function TodayScreen() {
         router.push("/ride");
         return;
       case "seance":
-        // Pas de formulaire de séance natif sur Accueil (cf. planning.tsx) —
-        // même choix que le Horse Hub, pour ne pas dupliquer ce formulaire.
-        // ?openForm=session ouvre directement le formulaire de création dans
-        // Planning, déjà scoped au cheval actif (selectedHorse global). `ts`
-        // rend chaque appui unique (cf. son commentaire dans planning.tsx) :
-        // sans lui, un deuxième appui avec la même valeur "session" ne
-        // rouvrait pas le formulaire si Planning était déjà resté monté avec
-        // ce paramètre depuis la visite précédente (cf. audit crash du
-        // 2026-09-05, Bug 1).
-        router.push({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } });
+        // Par-dessus l'Accueil (1.4.0), comme le soin et le souvenir : le
+        // cheval réagit sur « La semaine de … » juste après l'enregistrement.
+        // Même formulaire que le Planning (cf. sessions/useSessionForm.ts).
+        sessionForm.openCreateForm(undefined, requestedSessionForm("1"));
         return;
       case "soin":
-        setApptForm((f) => ({ ...f, type: "veto" }));
+        // Un soin noté (« Enregistrer ») : daté d'aujourd'hui, cf. recordedCareForm.
+        setApptForm((f) => recordedCareForm(f, new Date()));
         setShowApptForm(true);
         return;
       case "rendezvous":
-        setApptForm((f) => ({ ...f, type: "autre" }));
+        setApptForm((f) => withAppointmentType(f, "autre"));
         setShowApptForm(true);
         return;
       case "concours":
-        setApptForm((f) => ({ ...f, type: "concours" }));
+        setApptForm((f) => withAppointmentType(f, "concours"));
         setShowApptForm(true);
         return;
       case "depense":
@@ -303,17 +444,30 @@ function TodayScreen() {
       case "journal":
         setShowJournalForm(true);
         return;
+      case "tache":
+        router.push("/todo-modal");
+        return;
+      case "scan":
+        void scanFlow.start();
+        return;
     }
   }
 
+  // Premiers pas retirés de l'Accueil en 1.4.0 : « La semaine de … » propose
+  // les mêmes gestes (séance, soin, photo par son portrait).
+
   return (
-    <>
+    <EngagementSlotProvider>
     <Screen
       scrollRef={scrollRef}
       refreshControl={<RefreshControl refreshing={pullRefreshing} onRefresh={onPullRefresh} tintColor={colors.primary} />}
     >
       <FadeInView>
-        <TodayHeader horse={horse ?? null} />
+        {/* Un seul formulaire à la fois : le « + » s'efface pendant un ajout. */}
+        <TodayHeader
+          horse={horse ?? null}
+          onAdd={showApptForm || showExpenseForm || showJournalForm ? undefined : () => setQuickAddVisible(true)}
+        />
       </FadeInView>
 
       {/* Sélecteur de cheval — visible seulement à partir de 2 chevaux dans
@@ -324,6 +478,8 @@ function TodayScreen() {
         </FadeInView>
       ) : null}
 
+      {/* Paiement refusé : en tête, avant tout (cf. subscription/BillingIssueBanner.tsx). */}
+      <BillingIssueBanner />
       <SyncStatusBanners
         saveFailed={saveFailed}
         pendingSync={pendingSync}
@@ -340,6 +496,28 @@ function TodayScreen() {
 
       {horse && reviewYear !== null ? <YearReviewBanner horse={horse} year={reviewYear} /> : null}
 
+      {/* Charte Indigo Lin : la scène du cheval vivant (1.5.0, éteinte par
+          défaut), puis le tableau de bord — bien-être du jour, série de la
+          semaine, prochain soin et dernière séance (cf. HomeDashboard). */}
+      {/* Rien de prévu : « Aujourd'hui » propose déjà de planifier, pas de doublon. */}
+      {LIVING_HORSE_ENABLED && horse ? <LivingHorseCard horse={horse} hideAction={todayEvents.length === 0 && !nextEvent} /> : null}
+      {horse ? (
+        <FadeInView delay={50}>
+          <HomeDashboard
+            horseId={horse.id}
+            horseName={horse.name}
+            horse={horse}
+            onWeekAction={(need) => handleQuickAdd(need === "bouger" ? "seance" : need === "soigner" ? "soin" : "journal")}
+            sessions={sessions}
+            appointments={appointments}
+            journal={journal}
+            streak={streak}
+            jokers={streakJokers}
+            now={today}
+          />
+        </FadeInView>
+      ) : null}
+
       <TodaySection
         todayEvents={todayEvents}
         alerts={alerts}
@@ -347,6 +525,22 @@ function TodayScreen() {
         partnerToday={partnerToday}
         onToggleDone={toggleSessionDone}
       />
+
+      {/* « À surveiller » et l'alerte météo juste sous « Aujourd'hui » : ce
+          qui demande une action passe avant tout le reste (2026-11-15). */}
+      {alerts.length > 0 ? <AlertsCard alerts={alerts} /> : null}
+      {weatherWarning ? <WeatherWarningBanner warning={weatherWarning} /> : null}
+
+
+
+      {/* « À faire » : le quotidien, juste après ce qui demande une action.
+          Vide, la carte reste cachée pour un cheval possédé (comme avant la
+          1.4.0) : « La semaine de … » porte déjà les appels à l'action. */}
+      {todos.length > 0 || !horse || !!horse.sharedRole ? (
+        <FadeInView delay={54}>
+          <TodoCard />
+        </FadeInView>
+      ) : null}
 
       {/* Ton coach : la prochaine séance, sous « Aujourd'hui » (cf. coach/). */}
       {horse ? <CoachCard horse={horse} /> : null}
@@ -356,16 +550,11 @@ function TodayScreen() {
           sauvegarde : celles-ci signalent une perte de données possible, et
           rien ne doit passer devant. Le bilan hebdomadaire, lui, reste en bas. */}
       <FadeInView delay={53}>
-        <WeatherForecastStrip />
+        <WeatherForecastStrip hideSetup={!helpCards.weatherSetup} />
       </FadeInView>
 
-      <DailyTipCard discipline={riderProfile.mainDiscipline} />
-
-      {/* Offre de retour — comptes redevenus gratuits uniquement, quand le
-          serveur en propose une (cf. subscription/WinbackCard.tsx). */}
-      <WinbackCard />
-
-      {weatherWarning ? <WeatherWarningBanner warning={weatherWarning} /> : null}
+      {/* Une seule carte d'aide à la fois (cf. today/homeHelpCards.ts). */}
+      {helpCards.dailyTip ? <DailyTipCard discipline={riderProfile.mainDiscipline} /> : null}
 
       {notifPermission === false ? (
         <NotificationPrompt
@@ -378,23 +567,16 @@ function TodayScreen() {
         />
       ) : null}
 
-      {alerts.length > 0 ? <AlertsCard alerts={alerts} /> : null}
-
-      {/* Premiers pas, bilan du mois, offre rappels — APRÈS « À surveiller » :
-          une alerte santé passe avant tout message d'engagement. Chacun se
-          masque seul une fois sans objet, ou à la demande. Premiers pas :
-          propriétaire seulement (un cheval partagé n'est pas à configurer). */}
-      {horse && !horse.sharedRole ? (
-        <FirstStepsCard
-          horseName={horse.name}
-          hasPhoto={!!horse.photoUrl}
-          hasSession={horseSessions.length > 0}
-          hasHealthAppointment={hasHealthAppointment}
-          onAddPhoto={() => router.push(`/edit-horse-modal?id=${horse.id}`)}
-          onPlanSession={() => handleQuickAdd("seance")}
-          onAddHealthAppointment={() => handleQuickAdd("soin")}
-        />
-      ) : null}
+      {/* Bilan du mois, offres et relances — APRÈS « À surveiller » : une
+          alerte santé passe avant tout message d'engagement. Chacun se masque
+          seul une fois sans objet, ou à la demande. */}
+      {/* Offre de retour — comptes redevenus gratuits uniquement, quand le
+          serveur en propose une (cf. subscription/WinbackCard.tsx). */}
+      <WinbackCard />
+      {/* Fin d'essai : les 3 derniers jours, ce que l'essai a apporté (cf.
+          subscription/trialRecap.ts). */}
+      <TrialRecapCard />
+      <MemoryCard />
       {horse ? (
         <MonthlyRecapCard horseId={horse.id} horseName={horse.name} sessions={sessions} appointments={appointments} />
       ) : null}
@@ -410,9 +592,34 @@ function TodayScreen() {
       {/* Ajout rapide (cf. plan Phase 3 Étape 4 §9) — le déclencheur cède la
           place au formulaire ouvert, même principe que Planning/Horse Hub
           (jamais les deux affichés en même temps). */}
-      <View onLayout={onAddFormLayout}>
-      <FadeInView delay={260}>
-        {showApptForm ? (
+      <FormSheet
+        visible={sessionForm.showForm || showApptForm || showExpenseForm || showJournalForm}
+        kind={sheetKind({
+          session: sessionForm.showForm,
+          appointment: showApptForm,
+          expense: showExpenseForm,
+          journal: showJournalForm,
+          editing: !!(sessionForm.editingId || editingApptId || editingExpenseId || editingJournalId),
+        })}
+        title={
+          sessionForm.showForm
+            ? t("Séance")
+            : showApptForm
+            ? editingApptId
+              ? t("Modifier le rendez-vous")
+              : t("Rendez-vous")
+            : showExpenseForm
+              ? editingExpenseId
+                ? t("Modifier la dépense")
+                : t("Dépense")
+              : editingJournalId
+                ? t("Modifier le souvenir")
+                : t("Souvenir")
+        }
+      >
+        {sessionForm.showForm ? (
+          <SessionFormCard {...sessionForm.cardProps} />
+        ) : showApptForm ? (
           <AppointmentForm
             show={showApptForm}
             form={apptForm}
@@ -454,25 +661,17 @@ function TodayScreen() {
             onSubmit={handleSubmitJournalEntry}
             onPickPhoto={handlePickJournalPhoto}
           />
-        ) : (
-          <TouchableOpacity accessibilityRole="button"
-            onPress={() => setQuickAddVisible(true)}
-            activeOpacity={0.85}
-            className="flex-row items-center justify-center gap-2 rounded-card border border-dashed border-primary p-4"
-          >
-            <MaterialCommunityIcons name="plus" size={18} color={colors.primary} />
-            <Text className="text-base font-semibold text-primary">{t("Ajouter")}</Text>
-          </TouchableOpacity>
-        )}
-      </FadeInView>
-      </View>
+        ) : null}
+      </FormSheet>
 
-      <WeekRecapCard done={weekDoneCount} total={weekSessions.length} streak={streak} horseName={horse?.name ?? null} />
+      {/* Le bilan de la semaine vit désormais dans la carte de série du
+          tableau de bord (jours de la semaine, série), en haut de l'écran. */}
 
     </Screen>
-    <QuickAddSheet visible={quickAddVisible} onClose={() => setQuickAddVisible(false)} onSelect={handleQuickAdd} />
+    <QuickAddSheet visible={quickAddVisible} onClose={() => setQuickAddVisible(false)} onSelect={handleQuickAdd} withScan={SCAN_ENABLED} />
+    {scanFlow.overlay}
     <PickerOverlaySlot />
-    </>
+    </EngagementSlotProvider>
   );
 }
 

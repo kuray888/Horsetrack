@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Text, View } from "react-native";
+import { streakSummary } from "@/lib/progress";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useLocalSearchParams } from "expo-router";
 import Svg, { Polyline, Rect, Circle } from "react-native-svg";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -9,9 +11,12 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { useWeight } from "@/horses/weightStore";
 import { useSessions } from "@/sessions/store";
+import { useAgenda } from "@/agenda/store";
+import { RosetteCard } from "@/progress/components/RosetteCard";
 import { barHeights, comparePeriods, linePoints, regularity, weeklySeries, weightTrend } from "@/progress/series";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
+import { SubScreenHeader } from "@/components/SubScreenHeader";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 const WEEKS = 12;
@@ -33,6 +38,7 @@ export default function HorseProgressionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { horses } = useHorses();
   const { sessions } = useSessions();
+  const { appointments, journal } = useAgenda();
   const { measurements } = useWeight();
   const horse = horses.find((h) => h.id === id);
   const [width, setWidth] = useState(0);
@@ -44,6 +50,13 @@ export default function HorseProgressionScreen() {
   const now = useMemo(() => new Date(), []);
   const points = useMemo(() => (horse ? weeklySeries(sessions, horse.id, now, WEEKS) : []), [sessions, horse, now]);
   const reg = useMemo(() => regularity(points), [points]);
+  // Série : la même que l'Accueil et la fiche (séances, repos, soins et
+  // souvenirs, fer porte-bonheur compris) — pas les seules séances, sinon le
+  // même cheval affichait deux séries différentes.
+  const streakWeeks = useMemo(
+    () => (horse ? streakSummary({ horseId: horse.id, sessions, appointments, journal, now }).current : 0),
+    [horse, sessions, appointments, journal, now]
+  );
   const cmp = useMemo(() => comparePeriods(points, 4), [points]);
   const weights = useMemo(
     () => (horse ? measurements.filter((m) => m.horseId === horse.id).map((m) => ({ date: m.date, weightKg: m.weightKg })) : []),
@@ -54,9 +67,10 @@ export default function HorseProgressionScreen() {
   if (!horse) {
     return (
       <Screen>
+        <SubScreenHeader title={t("Progression")} />
         <View className={`${CARD} items-center gap-2`}>
           <MaterialCommunityIcons name="horse-variant" size={28} color={colors.textMuted} />
-          <Text className="text-sm text-muted">{t("Ce cheval est introuvable.")}</Text>
+          <Text className="text-subhead text-muted">{t("Ce cheval est introuvable.")}</Text>
         </View>
       </Screen>
     );
@@ -69,8 +83,9 @@ export default function HorseProgressionScreen() {
   const line = width > 0 ? linePoints(sorted.map((w) => w.weightKg), width, 56) : [];
 
   const regularityText = t("{a} semaines sur {n} avec au moins une séance", { a: reg.activeWeeks, n: reg.totalWeeks });
+  // Comparaison douce : montrée seulement quand elle est stable ou en hausse.
   const compareText =
-    cmp.deltaPct === null
+    cmp.deltaPct === null || cmp.deltaPct < 0
       ? t("{m} sur les 4 dernières semaines", { m: formatMinutes(cmp.current) })
       : t("{m} sur les 4 dernières semaines, {d} % par rapport aux 4 d'avant", {
           m: formatMinutes(cmp.current),
@@ -80,17 +95,31 @@ export default function HorseProgressionScreen() {
   return (
     <Screen>
       <FadeInView>
-        <Text className="text-3xl font-display tracking-tight text-text" accessibilityRole="header">
-          {t("Progression de {name}", { name: horse.name })}
-        </Text>
-        <Text className="mt-1 text-[13px] text-muted">{t("Les {n} dernières semaines, d'après tes séances faites.", { n: WEEKS })}</Text>
+        <SubScreenHeader
+          title={t("Progression de {name}", { name: horse.name })}
+          subtitle={t("Les {n} dernières semaines, d'après tes séances faites.", { n: WEEKS })}
+        />
+      </FadeInView>
+
+      {/* Rosette de la saison (1.4.0) : elle remplace le défi du mois, qui
+          faisait doublon avec elle (décision du 2026-12-04). */}
+      <FadeInView delay={20}>
+        <RosetteCard
+          horseId={horse.id}
+          horseName={horse.name}
+          sessions={sessions}
+          appointments={appointments}
+          journal={journal}
+          now={now}
+          linkToProgression={false}
+        />
       </FadeInView>
 
       {totalSessions === 0 && !trend ? (
         <FadeInView delay={40}>
           <View className={`${CARD} items-center gap-3`}>
             <MaterialCommunityIcons name="chart-line" size={28} color={colors.textMuted} />
-            <Text className="text-center text-[15px] text-muted">
+            <Text className="text-center text-subhead text-muted">
               {t("Rien à montrer pour l'instant. Note tes séances comme faites, et la courbe apparaît ici.")}
             </Text>
           </View>
@@ -99,11 +128,11 @@ export default function HorseProgressionScreen() {
         <>
           <FadeInView delay={40}>
             <View className={`${CARD} gap-3`} accessible accessibilityLabel={`${t("Régularité")} : ${regularityText}`}>
-              <Text className="text-[17px] font-semibold text-text">{t("Régularité")}</Text>
-              <Text className="text-[15px] text-muted">{regularityText}</Text>
-              {reg.currentStreak > 1 ? (
-                <Text className="text-[13px] font-semibold text-primary">
-                  {t("{n} semaines d'affilée", { n: reg.currentStreak })}
+              <Text className="text-body font-semibold text-text">{t("Régularité")}</Text>
+              <Text className="text-subhead text-muted">{regularityText}</Text>
+              {streakWeeks > 1 ? (
+                <Text className="text-footnote font-semibold text-primary">
+                  {t("{n} semaines d'affilée", { n: streakWeeks })}
                 </Text>
               ) : null}
             </View>
@@ -111,8 +140,8 @@ export default function HorseProgressionScreen() {
 
           <FadeInView delay={80}>
             <View className={`${CARD} gap-3`} accessible accessibilityLabel={`${t("Temps de travail par semaine")} : ${compareText}`}>
-              <Text className="text-[17px] font-semibold text-text">{t("Temps de travail par semaine")}</Text>
-              <Text className="text-[15px] text-muted">{compareText}</Text>
+              <Text className="text-body font-semibold text-text">{t("Temps de travail par semaine")}</Text>
+              <Text className="text-subhead text-muted">{compareText}</Text>
               <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} style={{ height: CHART_H }}>
                 {width > 0 ? (
                   <Svg width={width} height={CHART_H} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -141,8 +170,8 @@ export default function HorseProgressionScreen() {
                 accessible
                 accessibilityLabel={t("Poids : {kg} kg, {d} kg en 3 mois", { kg: trend.lastKg, d: `${trend.deltaKg > 0 ? "+" : ""}${trend.deltaKg}` })}
               >
-                <Text className="text-[17px] font-semibold text-text">{t("Poids")}</Text>
-                <Text className="text-[15px] text-muted">
+                <Text className="text-body font-semibold text-text">{t("Poids")}</Text>
+                <Text className="text-subhead text-muted">
                   {t("{kg} kg, {d} kg en 3 mois", { kg: trend.lastKg, d: `${trend.deltaKg > 0 ? "+" : ""}${trend.deltaKg}` })}
                 </Text>
                 {line.length > 1 ? (

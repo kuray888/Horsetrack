@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { lookupGlossaryTerm } from "./terms";
 import { t } from "@/i18n";
 
@@ -43,12 +44,12 @@ export function GlossaryPopup() {
   if (activeTerm === null) return null;
 
   return (
-    <Pressable onPress={hide} className="absolute inset-0 z-50 items-center justify-center bg-black/50 px-8">
-      <View className="w-full gap-3 rounded-card bg-surface p-5 shadow-card">
-        <Text className="text-xs font-bold uppercase tracking-wide text-accent">{activeTerm}</Text>
-        <Text className="text-sm leading-5 text-text">{entry?.definition ?? t("Définition à venir.")}</Text>
-        <Pressable onPress={hide} hitSlop={8} className="self-end rounded-full bg-primary px-4 py-2">
-          <Text className="text-sm font-bold text-on-primary">{t("Fermer")}</Text>
+    <Pressable accessible={false} onPress={hide} className="absolute inset-0 z-50 items-center justify-center bg-black/50 px-8">
+      <View className="w-full gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
+        <Text className="text-footnote font-bold uppercase tracking-wide text-link">{activeTerm}</Text>
+        <Text className="text-subhead leading-5 text-text">{entry?.definition ?? t("Définition à venir.")}</Text>
+        <Pressable accessibilityRole="button" onPress={hide} hitSlop={8} className="self-end rounded-full bg-primary px-4 py-2">
+          <Text className="text-subhead font-bold text-on-primary">{t("Fermer")}</Text>
         </Pressable>
       </View>
     </Pressable>
