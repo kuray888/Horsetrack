@@ -206,6 +206,8 @@ ajouter une sans la placer dans ce tableau :
   seulement s'ils correspondent au prix du store) ; et UNE fois par appareil,
   l'écran de l'offre à la sortie gratuite de l'onboarding (montants vérifiés
   obligatoires). Fermeture visible immédiatement, jamais pour un abonné.
+  iOS seulement (code d'offre App Store) : Android ne la voit que si les
+  métadonnées portent `"platforms": ["ios", "android"]` avec un code Google.
 - Bilan de l'année (Wrapped, `YearReviewBanner`, carte de la fiche du
   cheval) : du 1er décembre au 15 janvier seulement
   (`featuredReviewYear`), aucune notification. Les écrans Premium du
