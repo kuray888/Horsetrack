@@ -57,7 +57,9 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   sortie gratuite visible ; page 2 = `PaywallView` inchangé. Fin partagée
   (`useFinishOnboarding`). Aperçu `horsetrack://dev-plan` (`?empty=1`). Les
   paywalls de limite restent sur une page et citent le cheval quand il est
-  connu (2e cheval : seulement `add_horse_limit`).
+  connu (2e cheval : seulement `add_horse_limit`). Mesure avant/après :
+  depuis « result » (ou `onboarding_completed` par `choice`), jamais depuis
+  `paywall_viewed` — ceux qui partent en page 1 ne le déclenchent pas.
 - Fermeture du paywall visible immédiatement ; sortie gratuite visible à
   l'onboarding ; aucun prix écrit en dur (prix en $ sur TestFlight : normal).
 - Jamais : faux compte à rebours, fausse rareté, avis ou chiffres inventés,
@@ -391,7 +393,8 @@ ajouter une sans la placer dans ce tableau :
 - Événements : `track()` de `lib/analytics.ts`, typés par `AnalyticsEvent`
   (ajouter le nom à l'union avant de l'utiliser). Jamais de donnée
   personnelle (email, nom de cheval) dans les propriétés.
-- Tunnel clé à préserver : `onboarding_step_viewed` → `onboarding_completed`
+- Tunnel clé à préserver : `onboarding_step_viewed` (dont « result » puis
+  « plan », 1.5.0) → `onboarding_completed`
   → `paywall_viewed` → `paywall_plan_selected` → `paywall_cta_tapped` →
   `purchase_completed` ; plus `paywall_dismissed`, `free_tier_chosen`, et
   l'usage des fonctionnalités (`session_created`, `reminder_created`,

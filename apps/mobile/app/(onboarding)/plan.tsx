@@ -65,7 +65,8 @@ export default function OnboardingPlanScreen() {
   function skip() {
     if (!guard.tryAdvance()) return;
     track("free_tier_chosen", { placement: "onboarding", page: "plan", seconds_on_screen: Math.round((Date.now() - openedAt) / 1000) });
-    void skipToFree();
+    // Échec (réseau) : le bouton se rouvre, la sortie gratuite reste utilisable.
+    skipToFree().catch(() => guard.reset());
   }
 
   return (
