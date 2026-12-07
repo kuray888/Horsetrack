@@ -162,7 +162,7 @@ export default function Result() {
   async function next() {
     if (!guard.tryAdvance()) return; // double toucher : un seul écran ouvert
     const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-    router.push(data.session ? "/(onboarding)/paywall" : "/(onboarding)/account");
+    router.push(data.session ? "/(onboarding)/plan" : "/(onboarding)/account");
   }
 
   const features = resultFeatures(needs);

@@ -59,7 +59,7 @@ développement, dont le menu est fermé automatiquement au premier chargement.
 `horse-basics-continue`, `first-action-care`, `first-action-session`,
 `first-care-<type>`, `first-care-date-<date>`, `first-session-<type>`,
 `first-session-date-<date>`, `first-action-save`, `onboarding-secondary`
-(« Plus tard »), `needs-continue` (« Passer »), `result-title`, `result-first-action`, `result-features`, `result-continue`,
+(« Plus tard »), `needs-continue` (« Passer »), `result-title`, `result-first-action`, `result-features`, `result-continue`, `plan-title`, `plan-weeks`, `plan-rosette`, `plan-continue`, `plan-skip`,
 `account-email`, `account-create`, `account-go-login`,
 `login-email`, `login-password`,
 `login-submit`, `profile-premium`, `paywall-close`, `paywall-plan-annual`,
