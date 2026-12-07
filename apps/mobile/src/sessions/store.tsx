@@ -13,6 +13,7 @@ import { keepLocalRide, reviveRide } from "@/rides/rideSync";
 import { useHorses } from "@/horses/store";
 import { recordPositiveMoment } from "@/lib/reviewPrompt";
 import { track } from "@/lib/analytics";
+import { sessionCreatedProps, type SessionCreateMeta } from "./sessionAnalytics";
 import { revokeLinksForSessions } from "@/rides/publicLink";
 
 /**
@@ -105,7 +106,9 @@ type SessionsContextValue = {
    * deuxième geste pour rien (cf. le choix « Déjà faite » du formulaire de
    * Planning). Même champ que `toggleCompleted`, aucun nouveau modèle. */
   /** Renvoie l'identifiant de la séance créée. */
-  addSession: (session: NewTrainingSession & { horseId?: string | null; completed?: boolean }) => string;
+  /** `meta` : d'où vient la séance, et sa place dans une saisie répétée
+   * (propriétés de `session_created`, cf. sessions/sessionAnalytics.ts). */
+  addSession: (session: NewTrainingSession & { horseId?: string | null; completed?: boolean }, meta: SessionCreateMeta) => string;
   updateSession: (session: TrainingSession) => void;
   /** Enregistre une séance faite en direct : complète la séance prévue
    * `sessionId` (cochée, durée réelle, parcours) ou en crée une, déjà faite.
@@ -209,7 +212,7 @@ export function SessionsProvider({ children }: { children: ReactNode }) {
   }, [sessions, loaded, loadFailed]);
 
   const addSession = useCallback(
-    (session: NewTrainingSession & { horseId?: string | null; completed?: boolean }) => {
+    (session: NewTrainingSession & { horseId?: string | null; completed?: boolean }, meta: SessionCreateMeta) => {
       const { horseId: explicitHorseId, completed, ...rest } = session;
       const next: TrainingSession = {
         ...rest,
@@ -219,7 +222,7 @@ export function SessionsProvider({ children }: { children: ReactNode }) {
       };
       setSessions((list) => [...list, next]);
       pushTrainingSession(next).catch(() => {});
-      track("session_created", { completed: next.completed, activity: next.activityType });
+      track("session_created", sessionCreatedProps(next, meta));
       return next.id;
     },
     [selectedHorse]
@@ -275,7 +278,7 @@ export function SessionsProvider({ children }: { children: ReactNode }) {
       .finally(() => {
         if (next.horseId) pushSessionRide(next.id, next.horseId, ride).catch(() => {});
       });
-    if (!existing) track("session_created", { completed: true, activity: next.activityType });
+    if (!existing) track("session_created", sessionCreatedProps(next, { source: "ride" }));
     if (!existing?.completed) {
       recordPositiveMoment("session_done");
       track("session_completed", { activity: next.activityType });

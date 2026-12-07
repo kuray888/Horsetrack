@@ -1,11 +1,12 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSegments } from "expo-router";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { AccentTitle } from "@/components/AccentTitle";
 import { prefersReducedMotion } from "@/lib/motion";
 import { track } from "@/lib/analytics";
-import { endFormSession, startFormSession } from "@/lib/formSession";
+import { endFormSession, formScreen, startFormSession } from "@/lib/formSession";
 
 /**
  * Feuille de formulaire (maquette de création Indigo Lin) : le formulaire
@@ -42,14 +43,23 @@ export function FormSheet({
     progress.setValue(0);
     Animated.timing(progress, { toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [visible, progress]);
+  // Écran d'ouverture (Accueil, Planning, fiche…), lu dans une référence :
+  // un changement de route ne doit pas clore la session du formulaire.
+  const screen = formScreen(useSegments());
+  const screenRef = useRef(screen);
+  // Déclaré avant l'effet de mesure : React les exécute dans cet ordre.
+  useEffect(() => {
+    screenRef.current = screen;
+  }, [screen]);
   // Mesure : ouverture, puis enregistrement ou abandon à la fermeture.
   useEffect(() => {
     if (!visible || !kind) return;
+    const screen = screenRef.current;
     startFormSession(kind);
-    track("create_started", { type: kind });
+    track("create_started", { type: kind, screen });
     return () => {
       const end = endFormSession();
-      if (end) track(end.outcome === "completed" ? "create_completed" : "create_abandoned", { type: end.kind, seconds: end.seconds });
+      if (end) track(end.outcome === "completed" ? "create_completed" : "create_abandoned", { type: end.kind, seconds: end.seconds, screen });
     };
   }, [visible, kind]);
   const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [600, 0] });

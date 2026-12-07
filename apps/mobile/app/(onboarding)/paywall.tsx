@@ -130,7 +130,7 @@ export default function OnboardingPaywall() {
         durationMinutes: null,
         intensity: null,
         notes: "",
-      });
+      }, { source: "onboarding" });
     }
     track("onboarding_first_action_created", { kind: action.kind });
   }

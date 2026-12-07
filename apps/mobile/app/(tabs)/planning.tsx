@@ -709,7 +709,7 @@ function PlanningScreen() {
       durationMinutes: session.durationMinutes,
       intensity: session.intensity,
       notes: session.notes,
-    });
+    }, { source: "duplicate" });
   }
 
   /** Nom à afficher en pastille sur un événement, en vue « Tous les

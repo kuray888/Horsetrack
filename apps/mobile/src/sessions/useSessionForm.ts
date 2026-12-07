@@ -197,6 +197,7 @@ export function useSessionForm({
         track("session_assigned", { account: !!rider.riderUserId, count: occurrenceDates.length });
       }
       const created: string[] = [];
+      const batchSize = sessionTargets.length * occurrenceDates.length;
       for (const sessionHorseId of sessionTargets) {
         for (const date of occurrenceDates) {
           created.push(
@@ -211,7 +212,7 @@ export function useSessionForm({
               intensity: form.intensity,
               notes: form.notes,
               completed: form.completed,
-            })
+            }, { source: "form", batchSize, batchIndex: created.length, recurring: occurrenceDates.length > 1 })
           );
         }
       }
