@@ -36,7 +36,7 @@ const HORSE_SYNC_WAIT_MS = 8000;
 
 /**
  * Fin de l'onboarding, partagée par la page « Le mois de … » (plan.tsx) et
- * le paywall (paywall.tsx), les deux pages du paywall d'onboarding (1.5.0) :
+ * le paywall (paywall.tsx), les deux pages du paywall d'onboarding (1.4.0) :
  * la sortie gratuite y est visible sur chacune et mène au même endroit.
  */
 export function useFinishOnboarding() {

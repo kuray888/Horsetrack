@@ -1,5 +1,5 @@
 /**
- * « Le mois de … » (1.5.0) : page 1 du paywall d'onboarding, juste avant les
+ * « Le mois de … » (1.4.0) : page 1 du paywall d'onboarding, juste avant les
  * formules. Les 4 prochaines semaines du cheval, construites UNIQUEMENT avec
  * les réponses de l'onboarding : l'objectif « Bouger » (rythme choisi, cf.
  * today/weekNeeds.ts) et le premier soin ou la première séance notés. Rien

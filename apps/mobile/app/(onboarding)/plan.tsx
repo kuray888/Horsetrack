@@ -15,7 +15,7 @@ import { preloadPaywallOffer } from "@/subscription/paywall";
 import { track } from "@/lib/analytics";
 
 /**
- * « Le mois de … » (1.5.0) : page 1 du paywall d'onboarding, après le compte
+ * « Le mois de … » (1.4.0) : page 1 du paywall d'onboarding, après le compte
  * et avant les formules (paywall.tsx). Superwall mesure de meilleurs résultats
  * pour un paywall d'onboarding en plusieurs pages (la valeur, puis le prix) ;
  * ici la valeur, c'est le plan du cheval tiré des réponses, avec le cheval en

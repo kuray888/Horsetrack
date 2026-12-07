@@ -267,7 +267,7 @@ describe("personalValueLines", () => {
   });
 });
 
-describe("paywallCopy : paywalls de limite qui citent le cheval (1.5.0)", () => {
+describe("paywallCopy : paywalls de limite qui citent le cheval (1.4.0)", () => {
   it("2e cheval : le cheval déjà suivi est nommé, jamais un nom inventé", () => {
     expect(paywallCopy("horses", ["Floy"]).title).toBe("Ajoute un cheval à côté de Floy.");
     expect(paywallCopy("horses", []).title).toBe("Toute ton écurie, au même endroit.");

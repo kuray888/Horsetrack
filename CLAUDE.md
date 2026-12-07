@@ -50,7 +50,7 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   aucun texte ne cite un prix avant ceux du store. Restaurer avec succès
   mène à la bienvenue Premium (ou termine l'onboarding). Aperçu en dev :
   `horsetrack://dev-paywall`.
-- **Paywall d'onboarding en 2 pages (1.5.0, `paywall_version` « v3 »)** :
+- **Paywall d'onboarding en 2 pages (1.4.0, `paywall_version` « v3 »)** :
   page 1 « Le mois de … » (`app/(onboarding)/plan.tsx`, `onboarding/plan.ts`) :
   le cheval en mascotte et ses 4 semaines tirées des seules réponses (rythme,
   première action, rosette de bronze si la saison le permet), aucun prix,
@@ -394,7 +394,7 @@ ajouter une sans la placer dans ce tableau :
   (ajouter le nom à l'union avant de l'utiliser). Jamais de donnée
   personnelle (email, nom de cheval) dans les propriétés.
 - Tunnel clé à préserver : `onboarding_step_viewed` (dont « result » puis
-  « plan », 1.5.0) → `onboarding_completed`
+  « plan », 1.4.0) → `onboarding_completed`
   → `paywall_viewed` → `paywall_plan_selected` → `paywall_cta_tapped` →
   `purchase_completed` ; plus `paywall_dismissed`, `free_tier_chosen`, et
   l'usage des fonctionnalités (`session_created`, `reminder_created`,

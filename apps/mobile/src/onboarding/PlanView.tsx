@@ -54,7 +54,7 @@ function ActionLine({ action, now }: { action: PlanViewAction; now: Date }) {
 }
 
 /**
- * « Le mois de … » (1.5.0) : page 1 du paywall d'onboarding. Le cheval en
+ * « Le mois de … » (1.4.0) : page 1 du paywall d'onboarding. Le cheval en
  * mascotte et ses 4 prochaines semaines, tirées des réponses (cf.
  * onboarding/plan.ts) ; aucun prix ici, les formules sont sur la page
  * suivante. La sortie gratuite est visible tout de suite.

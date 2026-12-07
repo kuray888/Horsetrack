@@ -7,7 +7,7 @@ import { useFinishOnboarding } from "@/onboarding/useFinishOnboarding";
  * de l'onboarding, mais reste "skippable" via onSkip — contrairement à
  * l'ancien palier unique, il existe un vrai palier gratuit permanent pour
  * continuer sans payer (cf. PaywallView "Continuer avec le palier gratuit").
- * Depuis la 1.5.0, page 2 du paywall d'onboarding, après « Le mois de … »
+ * Depuis la 1.4.0, page 2 du paywall d'onboarding, après « Le mois de … »
  * (plan.tsx) ; la fin du parcours est partagée (useFinishOnboarding). */
 export default function OnboardingPaywall() {
   const { submitting, subscribe, restoring, restore } = useSubscribeFlow();
