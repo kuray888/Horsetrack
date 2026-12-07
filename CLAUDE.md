@@ -50,6 +50,14 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   aucun texte ne cite un prix avant ceux du store. Restaurer avec succès
   mène à la bienvenue Premium (ou termine l'onboarding). Aperçu en dev :
   `horsetrack://dev-paywall`.
+- **Paywall d'onboarding en 2 pages (1.5.0, `paywall_version` « v3 »)** :
+  page 1 « Le mois de … » (`app/(onboarding)/plan.tsx`, `onboarding/plan.ts`) :
+  le cheval en mascotte et ses 4 semaines tirées des seules réponses (rythme,
+  première action, rosette de bronze si la saison le permet), aucun prix,
+  sortie gratuite visible ; page 2 = `PaywallView` inchangé. Fin partagée
+  (`useFinishOnboarding`). Aperçu `horsetrack://dev-plan` (`?empty=1`). Les
+  paywalls de limite restent sur une page et citent le cheval quand il est
+  connu (2e cheval : seulement `add_horse_limit`).
 - Fermeture du paywall visible immédiatement ; sortie gratuite visible à
   l'onboarding ; aucun prix écrit en dur (prix en $ sur TestFlight : normal).
 - Jamais : faux compte à rebours, fausse rareté, avis ou chiffres inventés,
