@@ -31,6 +31,8 @@ export type AnalyticsEvent =
   | "onboarding_step_viewed"
   | "onboarding_completed"
   | "onboarding_path_chosen"
+  /** « Comment as-tu connu Horsetrack ? » (onboarding/acquisition.ts). */
+  | "acquisition_source_chosen"
   /** Premier soin ou première séance choisi à l'onboarding (cf.
    * (onboarding)/first-action.tsx), puis réellement créé à la fin. */
   /** Besoins cochés à l'onboarding (identifiants seulement, cf.
@@ -266,7 +268,9 @@ export type AnalyticsEvent =
   // Tests A/B (cf. lib/experiments.ts)
   | "experiment_exposed";
 
-type Props = Record<string, string | number | boolean | null | undefined>;
+/** Valeurs simples ; `$set` (objet) pose des propriétés sur la personne
+ * PostHog, jamais une donnée personnelle (cf. acquisition_source). */
+type Props = Record<string, string | number | boolean | null | undefined | Record<string, string>>;
 
 type QueuedEvent = { event: string; distinct_id: string; timestamp: string; properties: Props };
 
