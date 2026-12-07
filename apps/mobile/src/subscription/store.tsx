@@ -11,6 +11,7 @@ import { track } from "@/lib/analytics";
 import { hapticSuccess } from "@/lib/haptics";
 import { appStoreOfferCodeUrl } from "@/lib/links";
 import { invalidatePaywallOffer } from "./paywall";
+import { isSandboxCustomer } from "./sandbox";
 import { requestServerSubscriptionSync } from "@/lib/subscriptionSync";
 import {
   ENTITLEMENT_ID,
@@ -531,8 +532,10 @@ export function useSubscribeFlow() {
         // verrou, cette lecture pouvait renvoyer l'état d'avant l'achat et
         // l'appliquer APRÈS lui : Premium repassait en gratuit juste après
         // l'achat, jusqu'au retour suivant dans l'app.
+        let sandbox = false;
         const persisted = await withKeyLock("revenuecat", async () => {
           const { customerInfo } = await runNativeInteraction(() => Purchases!.purchasePackage(pkg));
+          sandbox = isSandboxCustomer(customerInfo);
           const next = await persistedFromCustomerInfo(customerInfo);
           // L'éligibilité à l'essai vient d'être consommée : l'offre en cache
           // (cf. usePaywallOffer) ne doit plus la promettre.
@@ -548,7 +551,7 @@ export function useSubscribeFlow() {
         // "free") au moment de son exécution — bug constaté : chevaux ajoutés
         // pendant l'onboarding supprimés juste après un abonnement Premium
         // réussi, car maxHorses() lisait encore l'état pré-achat.
-        track("purchase_completed", { period, placement, plan, status: persisted.status, ...promoAnalyticsProps(getPromoContext()) });
+        track("purchase_completed", { period, placement, plan, status: persisted.status, sandbox, ...promoAnalyticsProps(getPromoContext()) });
         await onSuccess(persisted);
       } catch (e) {
         if ((e as { userCancelled?: boolean })?.userCancelled) {

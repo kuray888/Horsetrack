@@ -3,6 +3,7 @@ import Constants from "expo-constants";
 import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
 import { supabase } from "@/lib/supabase";
+import { resolveBuildChannel } from "@/lib/analyticsContext";
 
 /**
  * Analytics produit first-party (entonnoir onboarding → paywall → essai →
@@ -298,6 +299,9 @@ const baseProps: Props = {
   $lib: "horsetrack-mobile",
   platform: Platform.OS,
   app_version: Constants.expoConfig?.version ?? null,
+  // Build de production, preview, simulateur ou développement : écarte les
+  // builds internes des tunnels (filtre « comptes de test » de PostHog).
+  build_channel: resolveBuildChannel(process.env.EXPO_PUBLIC_BUILD_CHANNEL, __DEV__),
 };
 
 /** Propriétés ajoutées à tous les événements suivants (variantes des tests

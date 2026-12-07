@@ -7,7 +7,10 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_BUILD_CHANNEL": "development"
+      }
     },
     "simulator": {
       "distribution": "internal",
@@ -22,6 +25,7 @@
         "EXPO_PUBLIC_REVENUECAT_ANDROID_KEY": "goog_wbmEXEylIiYbkSAopWLJmkozZcB",
         "EXPO_PUBLIC_APP_STORE_ID": "6786889092",
         "EXPO_PUBLIC_POSTHOG_KEY": "phc_kn7jNyodCfpLTT43RD47Mi4Th9TwCKCXTPWcGsnpz5Pe",
+        "EXPO_PUBLIC_BUILD_CHANNEL": "simulator",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
@@ -35,6 +39,7 @@
         "EXPO_PUBLIC_REVENUECAT_ANDROID_KEY": "goog_wbmEXEylIiYbkSAopWLJmkozZcB",
         "EXPO_PUBLIC_APP_STORE_ID": "6786889092",
         "EXPO_PUBLIC_POSTHOG_KEY": "phc_kn7jNyodCfpLTT43RD47Mi4Th9TwCKCXTPWcGsnpz5Pe",
+        "EXPO_PUBLIC_BUILD_CHANNEL": "preview",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
@@ -48,6 +53,7 @@
         "EXPO_PUBLIC_REVENUECAT_ANDROID_KEY": "goog_wbmEXEylIiYbkSAopWLJmkozZcB",
         "EXPO_PUBLIC_APP_STORE_ID": "6786889092",
         "EXPO_PUBLIC_POSTHOG_KEY": "phc_kn7jNyodCfpLTT43RD47Mi4Th9TwCKCXTPWcGsnpz5Pe",
+        "EXPO_PUBLIC_BUILD_CHANNEL": "production",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     }
