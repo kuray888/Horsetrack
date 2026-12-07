@@ -3,7 +3,7 @@ import Constants from "expo-constants";
 import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
 import { supabase } from "@/lib/supabase";
-import { resolveBuildChannel } from "@/lib/analyticsContext";
+import { nextAnalyticsSession, resolveBuildChannel, uuidv7, type AnalyticsSession } from "@/lib/analyticsContext";
 
 /**
  * Analytics produit first-party (entonnoir onboarding → paywall → essai →
@@ -304,6 +304,15 @@ const baseProps: Props = {
   build_channel: resolveBuildChannel(process.env.EXPO_PUBLIC_BUILD_CHANNEL, __DEV__),
 };
 
+/** Session d'usage en cours (`$session_id`, UUIDv7), renouvelée après 30 min
+ * sans événement (cf. lib/analyticsContext.ts). */
+let session: AnalyticsSession | null = null;
+
+function sessionIdAt(now: number): string {
+  session = nextAnalyticsSession(session, now, (t) => uuidv7(t, Crypto.getRandomBytes(10)));
+  return session.id;
+}
+
 /** Propriétés ajoutées à tous les événements suivants (variantes des tests
  * A/B, cf. lib/experiments.ts). Le temps de la session seulement. */
 const superProps: Props = {};
@@ -318,11 +327,18 @@ export function track(event: AnalyticsEvent, props: Props = {}): void {
     if (__DEV__) console.log(`[analytics] ${event}`, props);
     return;
   }
-  const timestamp = new Date().toISOString();
+  const now = Date.now();
+  const timestamp = new Date(now).toISOString();
+  let $session_id: string | undefined;
+  try {
+    $session_id = sessionIdAt(now);
+  } catch {
+    // Aléa indisponible : l'événement part sans session plutôt que pas du tout.
+  }
   void (async () => {
     try {
       const id = distinctId ?? (await getAnonId());
-      queue.push({ event, distinct_id: id, timestamp, properties: { ...baseProps, ...superProps, ...props } });
+      queue.push({ event, distinct_id: id, timestamp, properties: { ...baseProps, ...superProps, ...props, $session_id } });
       if (queue.length >= FLUSH_AT) void flush();
     } catch {
       // best-effort
