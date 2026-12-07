@@ -280,3 +280,10 @@ describe("paywallCopy : paywalls de limite qui citent le cheval (1.4.0)", () => 
     expect(paywallCopy("vault", []).title).toBe("Ordonnances, factures, carnet : tout est rangé.");
   });
 });
+
+describe("prix du 1er janvier 2027 (6,99 €/mois, 49,99 €/an)", () => {
+  it("l'annuel affiche 4 mois offerts et 40 % d'économie, jamais surestimés", () => {
+    expect(annualFreeMonths(6.99, 49.99)).toEqual({ months: 4, approx: false });
+    expect(annualSavingsPercent(6.99, 49.99)).toBe(40);
+  });
+});

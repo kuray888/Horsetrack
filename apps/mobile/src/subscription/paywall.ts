@@ -25,8 +25,8 @@ const OFFER_TIMEOUT_MS = 6000;
  * locale d'essai d'1 mois (cf. useSubscribeFlow, __DEV__ uniquement) pour
  * pouvoir relire le paywall complet dans Expo Go. */
 const DEV_OFFER: PaywallOffer = {
-  MONTHLY: { price: 3.99, priceString: "3,99 €", currencyCode: "EUR", storefrontCountry: "FRA", pricePerMonthString: "3,99 €", trialEligible: true, hasFreeTrialOffer: true, trialUnit: "MONTH", trialCount: 1 },
-  ANNUAL: { price: 39.99, priceString: "39,99 €", currencyCode: "EUR", storefrontCountry: "FRA", pricePerMonthString: "3,33 €", trialEligible: true, hasFreeTrialOffer: true, trialUnit: "MONTH", trialCount: 1 },
+  MONTHLY: { price: 6.99, priceString: "6,99 €", currencyCode: "EUR", storefrontCountry: "FRA", pricePerMonthString: "6,99 €", trialEligible: true, hasFreeTrialOffer: true, trialUnit: "MONTH", trialCount: 1 },
+  ANNUAL: { price: 49.99, priceString: "49,99 €", currencyCode: "EUR", storefrontCountry: "FRA", pricePerMonthString: "4,16 €", trialEligible: true, hasFreeTrialOffer: true, trialUnit: "MONTH", trialCount: 1 },
 };
 
 /** Une offre en cache par formule (Premium, Écurie Pro). */
@@ -62,7 +62,7 @@ function devOfferingInfo(): OfferingInfo {
       ends_at: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(),
       currency: "EUR",
       promo_price: 24.99,
-      reference_price: 39.99,
+      reference_price: 49.99,
     },
   };
 }
