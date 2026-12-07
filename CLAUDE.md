@@ -391,7 +391,9 @@ ajouter une sans la placer dans ce tableau :
   événement d'usage.
 - Chaque événement porte `build_channel` (profil EAS, `development` sous
   Metro) et `$session_id` (UUIDv7, `lib/analyticsContext.ts`) : toute
-  analyse PostHog filtre `build_channel = production`. `session_created`
+  analyse PostHog EXCLUT `build_channel` ∈ development, preview, simulator,
+  unknown (jamais « = production » : les versions d'avant la 1.4.0
+  n'envoient pas la propriété). `session_created`
   exige sa `source` et compte une saisie par `batch_index = 0` ; les
   plantages partent en `app_crashed` (jamais le message), Sentry n'a pas
   de clé.
