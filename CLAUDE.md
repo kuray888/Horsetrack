@@ -389,6 +389,12 @@ ajouter une sans la placer dans ce tableau :
   l'usage des fonctionnalités (`session_created`, `reminder_created`,
   `coach_question_asked`…). Toute nouvelle fonctionnalité envoie au moins un
   événement d'usage.
+- Chaque événement porte `build_channel` (profil EAS, `development` sous
+  Metro) et `$session_id` (UUIDv7, `lib/analyticsContext.ts`) : toute
+  analyse PostHog filtre `build_channel = production`. `session_created`
+  exige sa `source` et compte une saisie par `batch_index = 0` ; les
+  plantages partent en `app_crashed` (jamais le message), Sentry n'a pas
+  de clé.
 - Tests A/B d'interface : déclarer l'expérience dans `EXPERIMENTS`
   (`lib/experiments.ts`), lire `variant("clé")` dans le composant, livrer
   `enabled: false` puis allumer. Le témoin est toujours la première variante
