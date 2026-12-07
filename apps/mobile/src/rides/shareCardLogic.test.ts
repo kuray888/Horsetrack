@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cardSize, maskRouteEnds, shareLabel, shareRoute, gaitShares } from "./shareCardLogic";
+import { appendReferral, cardSize, maskRouteEnds, shareLabel, shareRoute, gaitShares } from "./shareCardLogic";
 
 // ~11 m entre deux points (0.0001° de latitude).
 const ROUTE = Array.from({ length: 101 }, (_, i) => ({ lat: 48 + i * 0.0001, lng: 2 }));
@@ -62,5 +62,15 @@ describe("gaitShares", () => {
   });
   it("aucune allure : liste vide", () => {
     expect(gaitShares({ walkSeconds: 0, trotSeconds: 0, canterSeconds: 0 })).toEqual([]);
+  });
+});
+
+describe("appendReferral (badges, bilan du mois)", () => {
+  it("ajoute le code de parrainage en dernière ligne", () => {
+    expect(appendReferral("Floy et moi : 10 séances", "AMI-1234")).toBe("Floy et moi : 10 séances\nMon code : AMI-1234");
+  });
+
+  it("sans code (hors ligne, pas de compte) : le texte reste tel quel", () => {
+    expect(appendReferral("Floy et moi : 10 séances", null)).toBe("Floy et moi : 10 séances");
   });
 });

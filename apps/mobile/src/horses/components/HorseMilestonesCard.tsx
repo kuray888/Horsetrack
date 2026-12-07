@@ -6,6 +6,8 @@ import { computeMilestones, nextMilestone, topTierPerFamily, type BadgeArt, type
 import { Image } from "@/components/AppImage";
 import { DOWNLOAD_URL } from "@/lib/links";
 import { track } from "@/lib/analytics";
+import { referralCodeForShare } from "@/lib/referral";
+import { appendReferral } from "@/rides/shareCardLogic";
 import { t } from "@/i18n";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 
@@ -62,11 +64,11 @@ export function HorseMilestonesCard({ horseName, ...input }: MilestoneInput & { 
   const next = nextMilestone(milestones);
   const secretsLeft = milestones.filter((m) => m.secret && !m.unlocked).length;
 
-  function share(title: string, emoji: string) {
-    track("milestone_shared", { milestone: title });
-    Share.share({
-      message: t("{horseName} et moi : {v} {emoji}\nSuivi sur Horsetrack{v2}", { horseName: horseName, v: title.toLowerCase(), emoji: emoji, v2: DOWNLOAD_URL ? ` — ${DOWNLOAD_URL}` : "" }),
-    }).catch(() => {});
+  async function share(title: string, emoji: string) {
+    const code = await referralCodeForShare();
+    track("milestone_shared", { milestone: title, with_code: !!code });
+    const message = t("{horseName} et moi : {v} {emoji}\nSuivi sur Horsetrack{v2}", { horseName: horseName, v: title.toLowerCase(), emoji: emoji, v2: DOWNLOAD_URL ? ` — ${DOWNLOAD_URL}` : "" });
+    Share.share({ message: appendReferral(message, code) }).catch(() => {});
   }
 
   return (
