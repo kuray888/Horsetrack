@@ -34,7 +34,7 @@ if (process.env.EXPO_PUBLIC_SENTRY_DSN) {
   });
 }
 
-import { installGlobalErrorHandler, recordCrash } from "@/lib/crashLog";
+import { installGlobalErrorHandler, recordCrash, reportPendingCrash } from "@/lib/crashLog";
 import { LastCrashNotice } from "@/components/LastCrashNotice";
 
 // Complément à Sentry.ErrorBoundary ci-dessous : capture les exceptions
@@ -72,6 +72,8 @@ import { initRideSafety } from "@/rides/safety";
 
 // Analytics produit (cf. lib/analytics.ts) : inactives sans clé PostHog.
 startAnalytics();
+// Plantage fatal du lancement précédent : envoyé maintenant (app_crashed).
+void reportPendingCrash();
 markFirstSeen();
 markReferralFirstSeen();
 
@@ -175,7 +177,7 @@ function RootLayout() {
   return (
     <Sentry.ErrorBoundary
       fallback={({ error, resetError }) => <CrashFallback error={error} resetError={resetError} />}
-      onError={(error) => recordCrash(error, false)}
+      onError={(error) => recordCrash(error, false, "render")}
     >
     {/* Racine des gestes (balayage des cartes, cf. components/SwipeableRow) :
         doit envelopper tout l'arbre pour que les gestes y soient reconnus. */}

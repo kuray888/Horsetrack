@@ -185,6 +185,10 @@ export type AnalyticsEvent =
   | "session_reminder_action"
   // Usage (rétention : J1/J7/J30 se calculent sur app_opened dans PostHog)
   | "app_opened"
+  /** Plantage JS (rendu ou erreur globale) : type et emplacement seulement,
+   * jamais le message (cf. lib/crashReport.ts). Un fatal part au lancement
+   * suivant (previous_launch). */
+  | "app_crashed"
   // Formulaires en feuille (FormSheet) et recherche, 1.4.0
   | "create_started"
   | "create_completed"
