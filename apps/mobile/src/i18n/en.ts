@@ -3159,4 +3159,7 @@ export const EN: Record<string, string> = {
   "Ensuite": "Next",
   "4 semaines actives : sa rosette de bronze": "4 active weeks: a bronze rosette",
   "Une séance, un soin ou un souvenir avec {name} dans la semaine : un ruban de plus.": "A session, a care or a memory with {name} during the week: one more ribbon.",
+  "Ajoute un cheval à côté de {first}.": "Add a horse alongside {first}.",
+  "Laisse Horsetrack se souvenir des rendez-vous de {first}.": "Let Horsetrack remember {first}'s appointments.",
+  "Ordonnances, factures, carnet de {first} : tout est rangé.": "{first}'s prescriptions, invoices, records: all in one place.",
 };

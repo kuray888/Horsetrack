@@ -16,7 +16,7 @@ import { t } from "@/i18n";
  * subscription/paywall.ts) avec son contexte dans `from` — et, quand il porte
  * sur un cheval précis (partage, budget), son `horseId` pour le citer. */
 export default function AppPaywall() {
-  const params = useLocalSearchParams<{ from?: string; horseId?: string }>();
+  const params = useLocalSearchParams<{ from?: string; horseId?: string; feature?: string }>();
   const placement = parsePlacement(params.from);
   const { horses, selectedHorse } = useHorses();
   const { submitting, subscribe, restoring, restore } = useSubscribeFlow();
@@ -40,7 +40,10 @@ export default function AppPaywall() {
   }, [isActiveOrTrialing, promotional]);
 
   const horse = (params.horseId ? horses.find((h) => h.id === params.horseId) : null) ?? selectedHorse;
-  const horseNames = horse?.name ? [horse.name] : [];
+  // « Ajoute un cheval à côté de … » seulement quand on ajoute un cheval :
+  // un cheval verrouillé (bandeau, sélecteur) ne parle pas d'en ajouter un.
+  const namesHorse = placement !== "horses" || params.feature === "add_horse_limit";
+  const horseNames = horse?.name && namesHorse ? [horse.name] : [];
   // Prochain soin prévu pour ce cheval (jamais un concours), cité dans
   // « Ce que Premium change pour … » : sa vraie donnée, pas un exemple.
   const { appointments } = useAgenda();

@@ -172,19 +172,25 @@ export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = 
     case "horses":
       return {
         icon: "horse-variant",
-        title: tr("Toute ton écurie, au même endroit."),
+        // Le cheval déjà suivi (celui de l'app), jamais le nouveau : son nom
+        // n'est pas encore connu quand la limite est touchée.
+        title: names.length ? tr("Ajoute un cheval à côté de {first}.", { first }) : tr("Toute ton écurie, au même endroit."),
         subtitle: tr("Ajoute autant de chevaux que tu veux, chacun avec son planning, sa santé et son budget."),
       };
     case "reminders":
       return {
         icon: "bell-ring-outline",
-        title: tr("Laisse Horsetrack se souvenir du prochain rendez-vous."),
+        title: names.length
+          ? tr("Laisse Horsetrack se souvenir des rendez-vous de {first}.", { first })
+          : tr("Laisse Horsetrack se souvenir du prochain rendez-vous."),
         subtitle: tr("Une notification avant chaque véto, maréchal, vaccin ou dentiste."),
       };
     case "vault":
       return {
         icon: "folder-lock-outline",
-        title: tr("Ordonnances, factures, carnet : tout est rangé."),
+        title: names.length
+          ? tr("Ordonnances, factures, carnet de {first} : tout est rangé.", { first })
+          : tr("Ordonnances, factures, carnet : tout est rangé."),
         subtitle: tr("Retrouve n'importe quel papier en deux secondes, même à l'écurie."),
       };
     case "sharing":

@@ -12,7 +12,10 @@ import type { PaywallPlacement } from "./paywallLogic";
  * plus aucun `router.push("/paywall")` nu dans l'app.
  */
 export function openPaywall(placement: PaywallPlacement, extra: { feature?: string; horseId?: string } = {}): void {
-  router.push({ pathname: "/paywall", params: { from: placement, ...(extra.horseId ? { horseId: extra.horseId } : {}) } });
+  router.push({
+    pathname: "/paywall",
+    params: { from: placement, ...(extra.horseId ? { horseId: extra.horseId } : {}), ...(extra.feature ? { feature: extra.feature } : {}) },
+  });
   if (extra.feature) track("locked_feature_tapped", { feature: extra.feature, placement });
 }
 
