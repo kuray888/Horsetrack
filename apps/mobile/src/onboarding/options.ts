@@ -38,7 +38,9 @@ export type OnboardingStepId =
   /** « Voici le suivi de … », résultat personnalisé avant le compte, 1.4.0. */
   | "result"
   /** Rythme de la semaine du cheval (objectif « Bouger »), test A/B 1.4.0. */
-  | "horse_rhythm";
+  | "horse_rhythm"
+  /** « Le mois de … », page 1 du paywall d'onboarding, 1.4.0. */
+  | "plan";
 
 /** Valeur sentinelle UI pour "option non listée" (race, type de blessure...) — jamais persistée telle quelle. */
 export const OTHER_OPTION = "__OTHER__";

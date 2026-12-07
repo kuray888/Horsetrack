@@ -16,6 +16,8 @@ import { hapticSuccess } from "@/lib/haptics";
 import { recordPositiveMoment } from "@/lib/reviewPrompt";
 import { DOWNLOAD_URL } from "@/lib/links";
 import { track } from "@/lib/analytics";
+import { referralCodeForShare } from "@/lib/referral";
+import { appendReferral } from "@/rides/shareCardLogic";
 import { t } from "@/i18n";
 
 /**
@@ -65,18 +67,18 @@ export default function BadgeUnlocked() {
     );
   }
 
-  function share() {
+  async function share() {
     if (!milestone) return;
-    track("milestone_shared", { milestone: milestone.title });
+    const code = await referralCodeForShare();
+    track("milestone_shared", { milestone: milestone.title, with_code: !!code });
     recordPositiveMoment("recap_shared");
-    Share.share({
-      message: t("{horseName} et moi : {v} {emoji}\nSuivi sur Horsetrack{v2}", {
-        horseName: horse?.name ?? "",
-        v: milestone.title.toLowerCase(),
-        emoji: milestone.emoji,
-        v2: DOWNLOAD_URL ? ` — ${DOWNLOAD_URL}` : "",
-      }),
-    }).catch(() => {});
+    const message = t("{horseName} et moi : {v} {emoji}\nSuivi sur Horsetrack{v2}", {
+      horseName: horse?.name ?? "",
+      v: milestone.title.toLowerCase(),
+      emoji: milestone.emoji,
+      v2: DOWNLOAD_URL ? ` — ${DOWNLOAD_URL}` : "",
+    });
+    Share.share({ message: appendReferral(message, code) }).catch(() => {});
   }
 
   const spin = rotate.interpolate({ inputRange: [-1, 0], outputRange: ["-25deg", "0deg"] });

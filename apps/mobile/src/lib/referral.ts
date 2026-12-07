@@ -38,3 +38,20 @@ export async function claimReferralCode(code: string): Promise<ClaimResult> {
   const json = (await res.json().catch(() => null)) as { result?: ClaimResult } | null;
   return json?.result ?? "invalid";
 }
+
+const SHARE_CODE_WAIT_MS = 1500;
+let shareCode: Promise<string | null> | null = null;
+
+/** Code de parrainage à joindre à un partage (badge, bilan du mois), lu une
+ * fois par lancement. Jamais plus de 1,5 s d'attente : sans réseau, le
+ * partage part sans code plutôt que de faire patienter. */
+export function referralCodeForShare(): Promise<string | null> {
+  shareCode ??= fetchReferral()
+    .then((info) => info?.code ?? null)
+    .catch(() => null)
+    .then((code) => {
+      if (!code) shareCode = null; // réessaie au prochain partage
+      return code;
+    });
+  return Promise.race([shareCode, new Promise<null>((resolve) => setTimeout(() => resolve(null), SHARE_CODE_WAIT_MS))]);
+}

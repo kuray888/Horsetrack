@@ -266,3 +266,24 @@ describe("personalValueLines", () => {
     expect(lines[1].text).toContain("3");
   });
 });
+
+describe("paywallCopy : paywalls de limite qui citent le cheval (1.4.0)", () => {
+  it("2e cheval : le cheval déjà suivi est nommé, jamais un nom inventé", () => {
+    expect(paywallCopy("horses", ["Floy"]).title).toBe("Ajoute un cheval à côté de Floy.");
+    expect(paywallCopy("horses", []).title).toBe("Toute ton écurie, au même endroit.");
+  });
+
+  it("rappels et documents : au nom du cheval quand on le connaît", () => {
+    expect(paywallCopy("reminders", ["Floy"]).title).toBe("Laisse Horsetrack se souvenir des rendez-vous de Floy.");
+    expect(paywallCopy("reminders", []).title).toBe("Laisse Horsetrack se souvenir du prochain rendez-vous.");
+    expect(paywallCopy("vault", ["Floy"]).title).toBe("Ordonnances, factures, carnet de Floy : tout est rangé.");
+    expect(paywallCopy("vault", []).title).toBe("Ordonnances, factures, carnet : tout est rangé.");
+  });
+});
+
+describe("prix du 1er janvier 2027 (6,99 €/mois, 49,99 €/an)", () => {
+  it("l'annuel affiche 4 mois offerts et 40 % d'économie, jamais surestimés", () => {
+    expect(annualFreeMonths(6.99, 49.99)).toEqual({ months: 4, approx: false });
+    expect(annualSavingsPercent(6.99, 49.99)).toBe(40);
+  });
+});

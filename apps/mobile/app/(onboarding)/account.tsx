@@ -139,10 +139,10 @@ export default function OnboardingAccount() {
    * fictif avant de pouvoir accéder à ce pour quoi il s'est inscrit (cf.
    * (onboarding)/pending-invites.tsx et audit produit du 2026-09-08). */
   async function continueAfterAuth() {
-    // Cheval déjà saisi : droit au paywall. Les invitations éventuelles
+    // Cheval déjà saisi : droit au paywall (page 1, « Le mois de … »). Les invitations éventuelles
     // s'ouvrent juste après (cf. (onboarding)/paywall.tsx, invites-modal).
     if (ownerDraftRef.current) {
-      router.replace("/(onboarding)/paywall");
+      router.replace("/(onboarding)/plan");
       return;
     }
     const invites = await pullPendingInvites().catch(() => []);

@@ -50,6 +50,16 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   aucun texte ne cite un prix avant ceux du store. Restaurer avec succès
   mène à la bienvenue Premium (ou termine l'onboarding). Aperçu en dev :
   `horsetrack://dev-paywall`.
+- **Paywall d'onboarding en 2 pages (1.4.0, `paywall_version` « v3 »)** :
+  page 1 « Le mois de … » (`app/(onboarding)/plan.tsx`, `onboarding/plan.ts`) :
+  le cheval en mascotte et ses 4 semaines tirées des seules réponses (rythme,
+  première action, rosette de bronze si la saison le permet), aucun prix,
+  sortie gratuite visible ; page 2 = `PaywallView` inchangé. Fin partagée
+  (`useFinishOnboarding`). Aperçu `horsetrack://dev-plan` (`?empty=1`). Les
+  paywalls de limite restent sur une page et citent le cheval quand il est
+  connu (2e cheval : seulement `add_horse_limit`). Mesure avant/après :
+  depuis « result » (ou `onboarding_completed` par `choice`), jamais depuis
+  `paywall_viewed` — ceux qui partent en page 1 ne le déclenchent pas.
 - Fermeture du paywall visible immédiatement ; sortie gratuite visible à
   l'onboarding ; aucun prix écrit en dur (prix en $ sur TestFlight : normal).
 - Jamais : faux compte à rebours, fausse rareté, avis ou chiffres inventés,
@@ -206,6 +216,8 @@ ajouter une sans la placer dans ce tableau :
   seulement s'ils correspondent au prix du store) ; et UNE fois par appareil,
   l'écran de l'offre à la sortie gratuite de l'onboarding (montants vérifiés
   obligatoires). Fermeture visible immédiatement, jamais pour un abonné.
+  iOS seulement (code d'offre App Store) : Android ne la voit que si les
+  métadonnées portent `"platforms": ["ios", "android"]` avec un code Google.
 - Bilan de l'année (Wrapped, `YearReviewBanner`, carte de la fiche du
   cheval) : du 1er décembre au 15 janvier seulement
   (`featuredReviewYear`), aucune notification. Les écrans Premium du
@@ -381,12 +393,21 @@ ajouter une sans la placer dans ce tableau :
 - Événements : `track()` de `lib/analytics.ts`, typés par `AnalyticsEvent`
   (ajouter le nom à l'union avant de l'utiliser). Jamais de donnée
   personnelle (email, nom de cheval) dans les propriétés.
-- Tunnel clé à préserver : `onboarding_step_viewed` → `onboarding_completed`
+- Tunnel clé à préserver : `onboarding_step_viewed` (dont « result » puis
+  « plan », 1.4.0) → `onboarding_completed`
   → `paywall_viewed` → `paywall_plan_selected` → `paywall_cta_tapped` →
   `purchase_completed` ; plus `paywall_dismissed`, `free_tier_chosen`, et
   l'usage des fonctionnalités (`session_created`, `reminder_created`,
   `coach_question_asked`…). Toute nouvelle fonctionnalité envoie au moins un
   événement d'usage.
+- Chaque événement porte `build_channel` (profil EAS, `development` sous
+  Metro) et `$session_id` (UUIDv7, `lib/analyticsContext.ts`) : toute
+  analyse PostHog EXCLUT `build_channel` ∈ development, preview, simulator,
+  unknown (jamais « = production » : les versions d'avant la 1.4.0
+  n'envoient pas la propriété). `session_created`
+  exige sa `source` et compte une saisie par `batch_index = 0` ; les
+  plantages partent en `app_crashed` (jamais le message), Sentry n'a pas
+  de clé.
 - Tests A/B d'interface : déclarer l'expérience dans `EXPERIMENTS`
   (`lib/experiments.ts`), lire `variant("clé")` dans le composant, livrer
   `enabled: false` puis allumer. Le témoin est toujours la première variante

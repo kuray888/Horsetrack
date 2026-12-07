@@ -683,7 +683,8 @@ export function PaywallView({
     track("paywall_viewed", {
       placement,
       // Paywall v2 (1.3.2) : valeur personnelle, frise compacte, mode compact.
-      paywall_version: "v2",
+      // v3 (1.4.0) : paywall d'onboarding en 2 pages, après « Le mois de … ».
+      paywall_version: placement === "onboarding" ? "v3" : "v2",
       compact,
       personal_lines: valueLines.filter((l) => l.key === "care" || l.key === "horses").length,
       // Offering servie (standard, promo…) et promo affichée : pour séparer

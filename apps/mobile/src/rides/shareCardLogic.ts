@@ -78,3 +78,10 @@ export function gaitShares(ride: { walkSeconds: number; trotSeconds: number; can
 export function shareLabel(code: string | null): string | null {
   return code ? t("Mon code : {code}", { code }) : null;
 }
+
+/** Texte d'un partage (badge, bilan du mois) suivi du code de parrainage,
+ * comme la story du Wrapped : chaque partage devient une invitation. */
+export function appendReferral(message: string, code: string | null): string {
+  const label = shareLabel(code);
+  return label ? `${message}\n${label}` : message;
+}

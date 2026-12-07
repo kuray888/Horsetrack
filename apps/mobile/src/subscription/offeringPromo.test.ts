@@ -99,3 +99,18 @@ describe("shouldShowExitOffer", () => {
     expect(shouldShowExitOffer({ banner: { ...banner!, amounts: null }, alreadyShown: false })).toBe(false);
   });
 });
+
+describe("parseOfferingPromo selon la plateforme", () => {
+  it("iOS : la promo s'applique (code d'offre App Store)", () => {
+    expect(parseOfferingPromo(META, "ios")).not.toBeNull();
+  });
+
+  it("Android : aucune promo par défaut, le code NOEL n'existe pas sur Google Play", () => {
+    expect(parseOfferingPromo(META, "android")).toBeNull();
+  });
+
+  it("Android : seulement si les métadonnées le déclarent", () => {
+    expect(parseOfferingPromo({ ...META, platforms: ["ios", "android"] }, "android")).not.toBeNull();
+    expect(parseOfferingPromo({ ...META, platforms: ["ios"] }, "android")).toBeNull();
+  });
+});

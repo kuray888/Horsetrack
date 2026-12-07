@@ -25,6 +25,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { preloadPaywallOffer } from "@/subscription/paywall";
 import { supabase } from "@/lib/supabase";
+import { AcquisitionQuestion } from "@/onboarding/AcquisitionQuestion";
 import { t } from "@/i18n";
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
@@ -162,7 +163,7 @@ export default function Result() {
   async function next() {
     if (!guard.tryAdvance()) return; // double toucher : un seul écran ouvert
     const { data } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-    router.push(data.session ? "/(onboarding)/paywall" : "/(onboarding)/account");
+    router.push(data.session ? "/(onboarding)/plan" : "/(onboarding)/account");
   }
 
   const features = resultFeatures(needs);
@@ -262,6 +263,10 @@ export default function Result() {
               </View>
             ) : null}
           </View>
+        </FadeInView>
+
+        <FadeInView delay={400}>
+          <AcquisitionQuestion />
         </FadeInView>
       </ScrollView>
 

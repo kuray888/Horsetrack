@@ -3,6 +3,7 @@ import Constants from "expo-constants";
 import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
 import { supabase } from "@/lib/supabase";
+import { nextAnalyticsSession, resolveBuildChannel, uuidv7, type AnalyticsSession } from "@/lib/analyticsContext";
 
 /**
  * Analytics produit first-party (entonnoir onboarding → paywall → essai →
@@ -30,6 +31,8 @@ export type AnalyticsEvent =
   | "onboarding_step_viewed"
   | "onboarding_completed"
   | "onboarding_path_chosen"
+  /** « Comment as-tu connu Horsetrack ? » (onboarding/acquisition.ts). */
+  | "acquisition_source_chosen"
   /** Premier soin ou première séance choisi à l'onboarding (cf.
    * (onboarding)/first-action.tsx), puis réellement créé à la fin. */
   /** Besoins cochés à l'onboarding (identifiants seulement, cf.
@@ -184,6 +187,10 @@ export type AnalyticsEvent =
   | "session_reminder_action"
   // Usage (rétention : J1/J7/J30 se calculent sur app_opened dans PostHog)
   | "app_opened"
+  /** Plantage JS (rendu ou erreur globale) : type et emplacement seulement,
+   * jamais le message (cf. lib/crashReport.ts). Un fatal part au lancement
+   * suivant (previous_launch). */
+  | "app_crashed"
   // Formulaires en feuille (FormSheet) et recherche, 1.4.0
   | "create_started"
   | "create_completed"
@@ -261,7 +268,9 @@ export type AnalyticsEvent =
   // Tests A/B (cf. lib/experiments.ts)
   | "experiment_exposed";
 
-type Props = Record<string, string | number | boolean | null | undefined>;
+/** Valeurs simples ; `$set` (objet) pose des propriétés sur la personne
+ * PostHog, jamais une donnée personnelle (cf. acquisition_source). */
+type Props = Record<string, string | number | boolean | null | undefined | Record<string, string>>;
 
 type QueuedEvent = { event: string; distinct_id: string; timestamp: string; properties: Props };
 
@@ -298,7 +307,19 @@ const baseProps: Props = {
   $lib: "horsetrack-mobile",
   platform: Platform.OS,
   app_version: Constants.expoConfig?.version ?? null,
+  // Build de production, preview, simulateur ou développement : écarte les
+  // builds internes des tunnels (filtre « comptes de test » de PostHog).
+  build_channel: resolveBuildChannel(process.env.EXPO_PUBLIC_BUILD_CHANNEL, __DEV__),
 };
+
+/** Session d'usage en cours (`$session_id`, UUIDv7), renouvelée après 30 min
+ * sans événement (cf. lib/analyticsContext.ts). */
+let session: AnalyticsSession | null = null;
+
+function sessionIdAt(now: number): string {
+  session = nextAnalyticsSession(session, now, (t) => uuidv7(t, Crypto.getRandomBytes(10)));
+  return session.id;
+}
 
 /** Propriétés ajoutées à tous les événements suivants (variantes des tests
  * A/B, cf. lib/experiments.ts). Le temps de la session seulement. */
@@ -314,11 +335,18 @@ export function track(event: AnalyticsEvent, props: Props = {}): void {
     if (__DEV__) console.log(`[analytics] ${event}`, props);
     return;
   }
-  const timestamp = new Date().toISOString();
+  const now = Date.now();
+  const timestamp = new Date(now).toISOString();
+  let $session_id: string | undefined;
+  try {
+    $session_id = sessionIdAt(now);
+  } catch {
+    // Aléa indisponible : l'événement part sans session plutôt que pas du tout.
+  }
   void (async () => {
     try {
       const id = distinctId ?? (await getAnonId());
-      queue.push({ event, distinct_id: id, timestamp, properties: { ...baseProps, ...superProps, ...props } });
+      queue.push({ event, distinct_id: id, timestamp, properties: { ...baseProps, ...superProps, ...props, $session_id } });
       if (queue.length >= FLUSH_AT) void flush();
     } catch {
       // best-effort

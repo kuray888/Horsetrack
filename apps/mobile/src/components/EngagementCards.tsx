@@ -16,6 +16,8 @@ import {
   recapShareText,
   shouldShowMonthlyRecap,
 } from "@/lib/progress";
+import { referralCodeForShare } from "@/lib/referral";
+import { appendReferral } from "@/rides/shareCardLogic";
 import { t } from "@/i18n";
 import { useEngagementSlot } from "@/today/EngagementSlot";
 
@@ -178,9 +180,10 @@ export function MonthlyRecapCard({
   if (!shown) return null;
 
   async function share() {
-    track("monthly_recap_shared", { sessions: recap.sessionsDone });
+    const code = await referralCodeForShare();
+    track("monthly_recap_shared", { sessions: recap.sessionsDone, with_code: !!code });
     try {
-      const result = await Share.share({ message: recapShareText(recap, horseName, DOWNLOAD_URL) });
+      const result = await Share.share({ message: appendReferral(recapShareText(recap, horseName, DOWNLOAD_URL), code) });
       if (result.action === Share.sharedAction) recordPositiveMoment("recap_shared");
     } catch {
       // partage annulé ou indisponible : rien à signaler

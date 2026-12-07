@@ -107,7 +107,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
   function plan() {
     const session = plannedSessionFromSuggestion(s);
     if (!session || planned) return;
-    addSession({ ...session, horseId: horse.id, time: "", customActivityLabel: null });
+    addSession({ ...session, horseId: horse.id, time: "", customActivityLabel: null }, { source: "coach" });
     hapticSuccess();
     animateNextLayout();
     setPlanned(true);

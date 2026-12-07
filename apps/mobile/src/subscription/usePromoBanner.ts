@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Platform } from "react-native";
 import { usePaywallOffer, useOfferingInfo } from "./paywall";
 import { parseOfferingPromo, promoBannerState, type PromoBannerState } from "./offeringPromo";
 
@@ -13,6 +14,6 @@ export function usePromoBanner(): PromoBannerState | null | undefined {
     const annual = offer.ANNUAL
       ? { price: offer.ANNUAL.price, currencyCode: offer.ANNUAL.currencyCode, priceString: offer.ANNUAL.priceString }
       : undefined;
-    return promoBannerState(parseOfferingPromo(info?.metadata), annual);
+    return promoBannerState(parseOfferingPromo(info?.metadata, Platform.OS === "android" ? "android" : "ios"), annual);
   }, [offer, info]);
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { endFormSession, markFormSaved, sheetKind, startFormSession } from "./formSession";
+import { endFormSession, formScreen, markFormSaved, sheetKind, startFormSession } from "./formSession";
 
 describe("formSession", () => {
   it("enregistré : completed, avec la durée", () => {
@@ -26,5 +26,16 @@ describe("sheetKind", () => {
     expect(sheetKind({ appointment: true, editing: false })).toBe("rendez_vous");
     expect(sheetKind({ expense: true, editing: true })).toBeUndefined();
     expect(sheetKind({ editing: false })).toBeUndefined();
+  });
+});
+
+describe("formScreen", () => {
+  it("chemin de la route sans les groupes ni les identifiants", () => {
+    expect(formScreen(["(tabs)", "today"])).toBe("today");
+    expect(formScreen(["horse", "[id]", "sante"])).toBe("horse/[id]/sante");
+  });
+
+  it("aucun segment : unknown", () => {
+    expect(formScreen([])).toBe("unknown");
   });
 });

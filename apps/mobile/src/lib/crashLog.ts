@@ -1,4 +1,6 @@
 import * as SecureStore from "expo-secure-store";
+import { flush, track } from "@/lib/analytics";
+import { crashEventProps, type CrashSource } from "@/lib/crashReport";
 
 /**
  * Filet de diagnostic minimal en l'absence de Sentry configuré (cf.
@@ -17,16 +19,31 @@ export type CrashRecord = {
   stack: string | null;
   isFatal: boolean;
   at: string;
+  /** Type d'erreur (TypeError…), absent des enregistrements d'avant la 1.4.0. */
+  name?: string | null;
+  source?: CrashSource;
+  /** `app_crashed` déjà envoyé ? Faux pour un plantage fatal : l'app se
+   * ferme avant l'envoi, il part au lancement suivant (cf.
+   * reportPendingCrash). */
+  reported?: boolean;
 };
 
-export async function recordCrash(error: unknown, isFatal: boolean): Promise<void> {
+export async function recordCrash(error: unknown, isFatal: boolean, source: CrashSource): Promise<void> {
   try {
     const record: CrashRecord = {
       message: error instanceof Error ? error.message : String(error),
       stack: error instanceof Error ? (error.stack ?? null) : null,
       isFatal,
       at: new Date().toISOString(),
+      name: error instanceof Error ? error.name : null,
+      source,
+      reported: !isFatal,
     };
+    // Non fatal : l'app continue, l'événement part tout de suite.
+    if (!isFatal) {
+      track("app_crashed", crashEventProps(record, source));
+      void flush();
+    }
     await SecureStore.setItemAsync(KEY, JSON.stringify(record));
   } catch {
     // Best-effort : ne doit jamais elle-même faire échouer la gestion
@@ -40,6 +57,19 @@ export async function getLastCrash(): Promise<CrashRecord | null> {
     return raw ? (JSON.parse(raw) as CrashRecord) : null;
   } catch {
     return null;
+  }
+}
+
+/** Au lancement : envoie le plantage fatal de la session précédente, une
+ * seule fois. L'enregistrement reste pour LastCrashNotice. */
+export async function reportPendingCrash(): Promise<void> {
+  try {
+    const crash = await getLastCrash();
+    if (!crash || crash.reported !== false) return;
+    track("app_crashed", { ...crashEventProps(crash, crash.source ?? "global"), previous_launch: true });
+    await SecureStore.setItemAsync(KEY, JSON.stringify({ ...crash, reported: true }));
+  } catch {
+    // Best-effort.
   }
 }
 
@@ -68,6 +98,6 @@ export function installGlobalErrorHandler(): void {
   if (!g.ErrorUtils) return;
   const previousHandler = g.ErrorUtils.getGlobalHandler();
   g.ErrorUtils.setGlobalHandler((error, isFatal) => {
-    recordCrash(error, !!isFatal).finally(() => previousHandler(error, isFatal));
+    recordCrash(error, !!isFatal, "global").finally(() => previousHandler(error, isFatal));
   });
 }

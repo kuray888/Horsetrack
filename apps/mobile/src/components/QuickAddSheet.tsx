@@ -110,7 +110,7 @@ export function QuickAddSheet({
       intensity: usual.intensity as TrainingSession["intensity"],
       notes: "",
       completed: true,
-    });
+    }, { source: "quick_add" });
     track("session_quick_logged", { activity: usual.activityType });
     recordQuickAddPick("seance");
     onClose();

@@ -51,7 +51,7 @@ export default function PlanWeekScreen() {
     if (!horse || chosen.length === 0) return;
     // addSession met la liste à jour par fonction : un appel par séance est sûr,
     // et l'écriture locale se fait une fois, après coup (cf. sessions/store.tsx).
-    for (const p of chosen) {
+    for (const [index, p] of chosen.entries()) {
       addSession({
         horseId: horse.id,
         activityType: p.activityType as TrainingSession["activityType"],
@@ -61,7 +61,7 @@ export default function PlanWeekScreen() {
         durationMinutes: p.durationMinutes,
         intensity: p.intensity as TrainingSession["intensity"],
         notes: "",
-      });
+      }, { source: "plan_week", batchSize: chosen.length, batchIndex: index });
     }
     hapticSuccess();
     toast.show(chosen.length === 1 ? t("1 séance planifiée") : t("{n} séances planifiées", { n: chosen.length }));

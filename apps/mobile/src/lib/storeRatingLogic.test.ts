@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatRating, ratingFromLookup } from "./storeRatingLogic";
+import { formatRating, ratingFromLookup, showsStoreRating } from "./storeRatingLogic";
 
 const lookup = (averageUserRating: unknown, userRatingCount: unknown) => ({ results: [{ averageUserRating, userRatingCount }] });
 
@@ -23,5 +23,12 @@ describe("formatRating", () => {
     expect(formatRating(5, "fr")).toBe("5,0");
     expect(formatRating(4.86, "fr")).toBe("4,8");
     expect(formatRating(4.86, "en")).toBe("4.8");
+  });
+});
+
+describe("showsStoreRating", () => {
+  it("note de l'App Store : sur iPhone seulement, jamais dans l'app Android", () => {
+    expect(showsStoreRating("ios")).toBe(true);
+    expect(showsStoreRating("android")).toBe(false);
   });
 });

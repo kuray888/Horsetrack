@@ -41,3 +41,11 @@ export function sheetKind(o: {
   if (o.journal) return "journal";
   return undefined;
 }
+
+/** Écran où s'ouvre la feuille, pour `create_*` : segments de la route
+ * expo-router sans les groupes (`(tabs)`) ; les paramètres restent sous leur
+ * nom (`[id]`), jamais leur valeur. */
+export function formScreen(segments: readonly string[]): string {
+  const path = segments.filter((s) => !(s.startsWith("(") && s.endsWith(")"))).join("/");
+  return path || "unknown";
+}

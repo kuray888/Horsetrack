@@ -128,7 +128,7 @@ export default function LibraryScreen() {
           durationMinutes: SESSION_META[e.type].baseDurationMin,
           intensity: null,
           notes: line,
-        });
+        }, { source: "library" });
         done("new");
       },
     });
