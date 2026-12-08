@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { weekPlan, type WeekPlanDay } from "@/coach/weekPlan";
+import { mergeWeek, weekPlan, weekRequestBody, type WeekPlanDay } from "@/coach/weekPlan";
 import { EVAL_NOW, baseContext } from "@/coach/eval/scenarios";
 import { addDays, isHard, MAX_HARD_SESSIONS_3D } from "@/coach/facts";
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
@@ -111,5 +111,43 @@ describe("weekPlan (la semaine préparée pour le cheval)", () => {
     });
     if (plan.status !== "ok") throw new Error("plan attendu");
     expect(sessionsOf(plan.days)).toHaveLength(0);
+  });
+});
+
+describe("semaine composée par le coach (Premium) : requête et fusion", () => {
+  const plan = () => {
+    const p = weekPlan(baseContext({ sessions: [] }), { weekStart: MONDAY, availability: { weekdays: ALL_DAYS, minutes: 60, target: 3 } });
+    if (p.status !== "ok") throw new Error("plan attendu");
+    return p;
+  };
+
+  it("la requête porte chaque jour de séance avec SES contraintes, et les exercices autorisés", () => {
+    const body = weekRequestBody(plan(), { horseId: "h1", lang: "fr", weekStart: MONDAY });
+    expect(body.days.map((d) => d.targetDate)).toEqual(["2026-10-28", "2026-10-30", "2026-11-01"]);
+    expect(body.days.every((d) => d.constraints.allowedTypes.length > 0)).toBe(true);
+    const ids = new Set(body.allowedExercises.map((e) => e.id));
+    expect(body.days.every((d) => d.fallback.exerciseIds.every((id) => ids.has(id)))).toBe(true);
+    expect(body.weekStart).toBe("2026-10-26");
+    // Rien qui identifie le cheval dans les faits envoyés.
+    expect(JSON.stringify(body.facts)).not.toMatch(/Éclair|Ulysse/);
+  });
+
+  it("fusion : les jours du coach remplacent ceux du code, le reste ne bouge pas", () => {
+    const p = plan();
+    const first = p.days.find((d) => d.kind === "session");
+    if (first?.kind !== "session") throw new Error("séance attendue");
+    const ai = { ...first.suggestion, reason: "Choisi par le coach.", source: "ai" as const };
+    const merged = mergeWeek(p, [ai]);
+    const after = merged.days.find((d) => d.date.getTime() === first.date.getTime());
+    expect(after?.kind === "session" && after.suggestion.reason).toBe("Choisi par le coach.");
+    expect(merged.days.filter((d) => d.kind === "session").length).toBe(p.days.filter((d) => d.kind === "session").length);
+  });
+
+  it("un jour « repos » du coach ne remplace pas une séance (les jours restent ceux du code)", () => {
+    const p = plan();
+    const first = p.days.find((d) => d.kind === "session");
+    if (first?.kind !== "session") throw new Error("séance attendue");
+    const merged = mergeWeek(p, [{ ...first.suggestion, rest: true, sessionType: null, source: "ai" }]);
+    expect(merged.days.find((d) => d.date.getTime() === first.date.getTime())?.kind).toBe("session");
   });
 });

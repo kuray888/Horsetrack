@@ -10,7 +10,9 @@ import { categoryColorsFor } from "@/theme/palettes";
 import { SESSION_META } from "@/lib/sessionContent";
 import { exerciseById } from "@/coach/exerciseLibrary";
 import { isoDate, type CoachContext } from "@/coach/facts";
-import { weekPlan, type WeekPlanDay } from "@/coach/weekPlan";
+import { mergeWeek, weekPlan, weekRequestBody, type WeekPlanDay } from "@/coach/weekPlan";
+import { requestCoachWeek } from "@/coach/coachApi";
+import type { CoachSuggestion } from "@/coach/suggestion";
 import { plannedSessionFromSuggestion } from "@/coach/suggestion";
 import { availabilityFor, MINUTES_CHOICES, offeredDay } from "@/coach/availability";
 import { markFreeOfferUsed, setCoachAvailability, useCoachAvailabilityState } from "@/coach/availabilityStore";
@@ -19,7 +21,7 @@ import { hapticSelection } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { openPaywall } from "@/subscription/paywall";
 import { track } from "@/lib/analytics";
-import { LOCALE, t } from "@/i18n";
+import { LANG, LOCALE, t } from "@/i18n";
 
 const CARD = "gap-3 rounded-card border border-border bg-surface p-4 shadow-card";
 
@@ -69,10 +71,32 @@ export function WeekPlanCard({
   const [unchecked, setUnchecked] = useState<ReadonlySet<number>>(new Set());
   const [open, setOpen] = useState<number | null>(null);
 
-  const plan = useMemo(
+  const codePlan = useMemo(
     () => weekPlan(ctx, { weekStart, availability: { ...availability, target } }),
     [ctx, weekStart, availability, target]
   );
+  // Premium : la semaine composée par le coach (Claude, une fois par cheval
+  // et par semaine, côté serveur) remplace les séances du code jour par jour
+  // dès qu'elle arrive. Les jours et les règles de sécurité restent ceux du
+  // code ; sans accord pour l'IA, rien n'est envoyé.
+  const [aiDays, setAiDays] = useState<CoachSuggestion[]>([]);
+  const datesKey = codePlan.status === "ok" ? codePlan.days.filter((d) => d.kind === "session").map((d) => d.date.getTime()).join(",") : "";
+  useEffect(() => {
+    if (!isPremium || codePlan.status !== "ok" || !datesKey) return;
+    let cancelled = false;
+    void requestCoachWeek(weekRequestBody(codePlan, { horseId: horse.id, lang: LANG, weekStart })).then((r) => {
+      if (cancelled) return;
+      setAiDays(r.status === "ok" ? r.days : []);
+      track("coach_week_ai", { status: r.status, ai_days: r.days.filter((d) => d.source === "ai").length });
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Une fois par jeu de jours (le plan du code ne change pas d'un rendu à l'autre).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPremium, horse.id, datesKey]);
+  const plan = useMemo(() => (codePlan.status === "ok" && aiDays.length ? mergeWeek(codePlan, aiDays) : codePlan), [codePlan, aiDays]);
+  const composed = aiDays.some((d) => d.source === "ai");
   const weekKey = isoDate(weekStart);
   const sessions = plan.status === "ok" ? plan.days.filter((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session") : [];
   const offeredIso = isPremium ? null : offeredDay(offer, weekKey, sessions.map((d) => isoDate(d.date)));
@@ -146,7 +170,9 @@ export function WeekPlanCard({
     <View className="gap-3">
       <View className={CARD}>
         <View className="flex-row items-center gap-2">
-          <Text className="flex-1 text-caption font-bold uppercase tracking-wide text-muted">{t("Préparée pour {name}", { name: horse.name })}</Text>
+          <Text className="flex-1 text-caption font-bold uppercase tracking-wide text-muted">
+            {composed ? t("Composée par ton coach") : t("Préparée pour {name}", { name: horse.name })}
+          </Text>
           <TouchableOpacity
             onPress={() => {
               hapticSelection();

@@ -1,6 +1,6 @@
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
-import { buildConstraints } from "@/coach/constraints";
-import { addDays, buildCoachFacts, dayDiff, isWork, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
+import { allowedExercises, buildConstraints, type AllowedExercise, type CoachConstraints } from "@/coach/constraints";
+import { addDays, buildCoachFacts, dayDiff, isoDate, isWork, startOfDay, type CoachContext, type CoachFacts, type CoachSessionInput } from "@/coach/facts";
 import { codeSuggestion, type CoachSuggestion } from "@/coach/suggestion";
 import { t } from "@/i18n";
 
@@ -29,7 +29,9 @@ export type WeekPlanDay =
   | { date: Date; kind: "past" }
   /** Une séance déjà prévue ou faite : comptée, jamais doublée. */
   | { date: Date; kind: "planned" }
-  | { date: Date; kind: "session"; suggestion: CoachSuggestion }
+  /** `facts` et `constraints` : ceux de ce jour, envoyés au coach (Premium)
+   * pour qu'il compose la semaine et que le serveur revérifie chaque jour. */
+  | { date: Date; kind: "session"; suggestion: CoachSuggestion; facts: CoachFacts; constraints: CoachConstraints }
   /** Jour de concours : pas de séance de travail en plus. */
   | { date: Date; kind: "competition" }
   /** Jour choisi mais où les règles imposent le repos (charge…). */
@@ -105,7 +107,7 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
     }
     const durationMin = Math.max(Math.min(s.durationMin, opts.availability.minutes), Math.min(constraints.minDurationMin, opts.availability.minutes));
     const suggestion = { ...s, durationMin };
-    result.set(day.getTime(), { date: day, kind: "session", suggestion });
+    result.set(day.getTime(), { date: day, kind: "session", suggestion, facts, constraints });
     planned.push({
       date: day,
       activityType: SESSION_TYPE_INFO[s.sessionType].activity,
@@ -124,6 +126,51 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
       if (competitionOn(day)) return { date: day, kind: "competition" };
       if (sessionOn(day)) return { date: day, kind: "planned" };
       return { date: day, kind: "free" };
+    }),
+  };
+}
+
+// --- Semaine composée par le coach (Premium) --------------------------------
+
+/** Corps de /api/coach/week : les jours de séance du code, chacun avec SES
+ * contraintes et sa séance de repli, les faits du premier jour (sans nom ni
+ * texte libre, cf. coach/facts.ts) et les exercices autorisés de la semaine. */
+export function weekRequestBody(plan: Extract<WeekPlan, { status: "ok" }>, opts: { horseId: string; lang: "fr" | "en"; weekStart: Date }) {
+  const sessions = plan.days.filter((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session");
+  const exercises = new Map<string, AllowedExercise>();
+  for (const d of sessions) for (const e of allowedExercises(d.constraints)) exercises.set(e.id, e);
+  return {
+    horseId: opts.horseId,
+    lang: opts.lang,
+    weekStart: isoDate(opts.weekStart),
+    facts: sessions[0]?.facts ?? {},
+    days: sessions.map((d) => ({
+      targetDate: d.suggestion.targetDate,
+      constraints: {
+        restRequired: d.constraints.restRequired,
+        allowedTypes: d.constraints.allowedTypes,
+        maxIntensity: d.constraints.maxIntensity,
+        minDurationMin: d.constraints.minDurationMin,
+        maxDurationMin: d.constraints.maxDurationMin,
+        rules: d.constraints.rules.map((r) => r.text),
+      },
+      fallback: d.suggestion,
+    })),
+    allowedExercises: [...exercises.values()],
+  };
+}
+
+/** Les séances composées par le coach remplacent celles du code, jour par
+ * jour. Les jours restent ceux du code : un « repos » du coach ne retire
+ * jamais une séance que le cavalier a prévu de faire. */
+export function mergeWeek(plan: Extract<WeekPlan, { status: "ok" }>, aiDays: CoachSuggestion[]): Extract<WeekPlan, { status: "ok" }> {
+  const byDate = new Map(aiDays.filter((d) => d.source === "ai" && !d.rest && d.sessionType).map((d) => [d.targetDate, d]));
+  return {
+    ...plan,
+    days: plan.days.map((d) => {
+      if (d.kind !== "session") return d;
+      const ai = byDate.get(d.suggestion.targetDate);
+      return ai ? { ...d, suggestion: ai } : d;
     }),
   };
 }

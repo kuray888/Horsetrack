@@ -123,3 +123,21 @@ export async function requestMonthSummary(
   const data = await json<{ status: SummaryStatus; summary: string | null }>(res);
   return data ?? { status: "network", summary: null };
 }
+
+/** Semaine composée par le coach (Premium, 1.4.0) : les séances de chaque
+ * jour, revérifiées par le serveur. `days` est toujours présent sauf
+ * « premium », « consent » et « network » (l'app garde alors son plan). */
+export type WeekResponse = {
+  status: "ok" | "unavailable" | "quota" | "premium" | "network" | "consent";
+  days: CoachSuggestion[];
+};
+
+export async function requestCoachWeek(body: unknown): Promise<WeekResponse> {
+  const res = await call("/week", { method: "POST", body: JSON.stringify(body) });
+  if (res === NO_CONSENT) return { status: "consent", days: [] };
+  if (!res) return { status: "network", days: [] };
+  if (res.status === 403) return { status: "premium", days: [] };
+  if (!res.ok) return { status: "network", days: [] };
+  const data = await json<{ status: WeekResponse["status"]; days: CoachSuggestion[] }>(res);
+  return data ? { status: data.status, days: Array.isArray(data.days) ? data.days : [] } : { status: "network", days: [] };
+}
