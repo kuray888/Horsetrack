@@ -6,9 +6,12 @@ describe("interrupteurs de fonctionnalités", () => {
     expect(MEMORIES_ENABLED).toBe(true);
   });
 
-  it("les bravos de l'équipe sont allumés seuls en 1.4.0, et l'écran de la robe aussi : le cheval est la mascotte", () => {
+  it("les bravos de l'équipe sont allumés seuls en 1.4.0", () => {
     expect(LIVING_HORSE_ENABLED).toBe(false);
     expect(TEAM_BRAVO_ENABLED).toBe(true);
-    expect(COAT_STEP_ENABLED).toBe(true);
+  });
+
+  it("l'écran de la robe est éteint : sans dessin, il ne sert plus qu'à colorer le médaillon (2026-12-08)", () => {
+    expect(COAT_STEP_ENABLED).toBe(false);
   });
 });

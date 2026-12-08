@@ -26,9 +26,10 @@ export const LIVING_HORSE_ENABLED: boolean =
 export const TEAM_BRAVO_ENABLED = true;
 
 /** Écran « la robe » de l'onboarding (app/(onboarding)/horse-coat.tsx) :
- * allumé en 1.4.0 (décision du 2026-12-04) pour que le cheval dessiné de
- * « La semaine de … » ait la robe du vrai cheval. Un toucher, facultatif. */
-export const COAT_STEP_ENABLED = true;
+ * allumé le 2026-12-04 pour le cheval dessiné, ÉTEINT le 2026-12-08 : plus
+ * de dessin, il ne colorait plus que le médaillon (la robe se règle depuis
+ * la fiche). Un écran de moins avant la valeur. */
+export const COAT_STEP_ENABLED = false;
 
 /** Souvenirs « Il y a un an… » sur l'Accueil (cf. agenda/memories.ts) :
  * allumés seuls en 1.4.0, indépendamment du cheval vivant. */
