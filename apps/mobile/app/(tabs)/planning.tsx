@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sheetKind } from "@/lib/formSession";
 import { recordedCareForm, withAppointmentType } from "@/agenda/formDefaults";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import { WeekStrip } from "@/planning/components/WeekStrip";
 import { weekStripDays } from "@/planning/weekStrip";
 import { ActionSheetIOS, Alert, Platform, TouchableOpacity, View } from "react-native";
@@ -16,7 +17,7 @@ import { useScrollToOnOpen } from "@/components/useScrollToOnOpen";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { FormSheet } from "@/components/FormSheet";
 import { animateNextLayout } from "@/lib/motion";
-import { hapticSelection, hapticTap } from "@/lib/haptics";
+import { hapticTap } from "@/lib/haptics";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { formatDuration } from "@/lib/dateFormat";
 import { useHorses } from "@/horses/store";
@@ -857,34 +858,14 @@ function PlanningScreen() {
       ) : null}
 
       <FadeInView delay={20}>
-        {/* Sélecteur segmenté pleine largeur, 44 pt de haut (cible iOS). */}
-        <View className="flex-row gap-1 rounded-full bg-highlight p-1" accessibilityRole="tablist">
-          {(["list", "month"] as const).map((mode) => (
-            <TouchableOpacity
-              key={mode}
-              onPress={() => {
-                if (viewMode !== mode) hapticSelection();
-                setViewMode(mode);
-              }}
-              activeOpacity={0.85}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: viewMode === mode }}
-              // Ombre en style en ligne, jamais en classe `shadow-card`
-              // alternée : NativeWind plante (« navigation context ») quand
-              // cette classe apparaît puis disparaît au toucher.
-              style={
-                viewMode === mode
-                  ? { shadowColor: colors.text, shadowOpacity: 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } }
-                  : undefined
-              }
-              className={`min-h-9 flex-1 items-center justify-center rounded-full ${viewMode === mode ? "bg-surface" : ""}`}
-            >
-              <Text className={`text-subhead font-semibold ${viewMode === mode ? "text-text" : "text-muted"}`}>
-                {mode === "list" ? t("Liste") : t("Mois")}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <SegmentedControl
+          options={[
+            { key: "list", label: t("Liste") },
+            { key: "month", label: t("Mois") },
+          ]}
+          value={viewMode}
+          onChange={setViewMode}
+        />
       </FadeInView>
 
       {/* Bandeau de la semaine (charte Indigo Lin) : un coup d'œil sur les

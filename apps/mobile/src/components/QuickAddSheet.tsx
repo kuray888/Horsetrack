@@ -1,5 +1,8 @@
-import { useEffect, useState } from "react";
-import { Animated, Easing, Modal, Pressable, TouchableOpacity, View } from "react-native";
+import { useEffect } from "react";
+import { Modal, Pressable, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { Text } from "@/components/AppText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -19,6 +22,7 @@ import { formatDuration } from "@/lib/dateFormat";
 import { celebrateSave } from "@/today/saveRewardStore";
 import { track } from "@/lib/analytics";
 import { prefersReducedMotion } from "@/lib/motion";
+import { shouldDismissSheet } from "@/lib/motionLogic";
 import { orderByUsage } from "@/components/quickAddOrder";
 import { recordQuickAddPick, useQuickAddUsage } from "@/components/quickAddUsageStore";
 
@@ -121,40 +125,67 @@ export function QuickAddSheet({
     recordQuickAddPick(value);
     onSelect(value);
   };
-  // Fond en fondu, feuille qui glisse : avec animationType="slide", le voile
-  // sombre montait avec la feuille, comme un bloc.
+  // Fond en fondu, feuille qui glisse (Reanimated, fil d'interface) : avec
+  // animationType="slide", le voile sombre montait avec la feuille, comme un
+  // bloc. La feuille se tire vers le bas pour la fermer, comme une feuille
+  // iOS, et se referme en glissant (Annuler, toucher le fond).
   const insets = useSafeAreaInsets();
-  const [progress] = useState(() => new Animated.Value(0));
+  const progress = useSharedValue(0);
+  const drag = useSharedValue(0);
+  const closing = useSharedValue(false);
   useEffect(() => {
     if (!visible) return;
+    closing.set(false);
+    drag.set(0);
     if (prefersReducedMotion()) {
-      progress.setValue(1);
+      progress.set(1);
       return;
     }
-    progress.setValue(0);
-    Animated.timing(progress, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [visible, progress]);
-  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [360, 0] });
+    progress.set(0);
+    progress.set(withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) }));
+  }, [visible, progress, drag, closing]);
+  function dismiss() {
+    if (closing.get()) return;
+    closing.set(true);
+    if (prefersReducedMotion()) {
+      onClose();
+      return;
+    }
+    progress.set(withTiming(0, { duration: 200, easing: Easing.in(Easing.cubic) }));
+    setTimeout(onClose, 200);
+  }
+  const pan = Gesture.Pan()
+    .activeOffsetY(10)
+    .failOffsetX([-20, 20])
+    .onUpdate((e) => {
+      drag.set(Math.max(0, e.translationY));
+    })
+    .onEnd((e) => {
+      if (shouldDismissSheet(e.translationY, e.velocityY)) scheduleOnRN(dismiss);
+      else drag.set(withSpring(0, { damping: 20, stiffness: 260 }));
+    });
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.get() * (1 - Math.min(drag.get() / 400, 0.6)) }));
+  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - progress.get()) * 420 + drag.get() }] }));
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="none" onRequestClose={dismiss}>
+      {/* Racine des gestes propre à la fenêtre du Modal (iOS). */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <View className="flex-1 justify-end">
         {/* Fond séparé de la feuille (et non plus parent de celle-ci) : un
             bouton qui en contient d'autres devient UN seul élément pour
             VoiceOver, et les options de la feuille étaient inatteignables. */}
-        <Animated.View style={{ opacity: progress }} className="absolute inset-0">
+        <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
           <Pressable
-            onPress={onClose}
+            onPress={dismiss}
             accessibilityRole="button"
             accessibilityLabel={t("Fermer")}
             className="flex-1 bg-black/40"
           />
         </Animated.View>
-        <Animated.View
-          style={{ transform: [{ translateY }], paddingBottom: Math.max(insets.bottom, 16) + 8 }}
-          className="rounded-t-[30px] bg-surface px-4 pt-3"
-          accessibilityViewIsModal
-        >
+        <GestureDetector gesture={pan}>
+        <Animated.View style={sheetStyle} accessibilityViewIsModal>
+        <View style={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }} className="rounded-t-[30px] bg-surface px-4 pt-3">
           {/* Poignée : la feuille se lit comme une feuille iOS. */}
           <View className="mb-2 h-1 w-10 self-center rounded-full bg-border" accessibilityElementsHidden />
           <Text className="mb-2 text-center text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
@@ -273,15 +304,18 @@ export function QuickAddSheet({
             </>
           ) : null}
           <TouchableOpacity
-            onPress={onClose}
+            onPress={dismiss}
             activeOpacity={0.8}
             accessibilityRole="button"
             className="mt-4 min-h-[44px] items-center justify-center rounded-full border border-border bg-surface"
           >
             <Text className="text-body font-semibold text-text">{t("Annuler")}</Text>
           </TouchableOpacity>
+        </View>
         </Animated.View>
+        </GestureDetector>
       </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

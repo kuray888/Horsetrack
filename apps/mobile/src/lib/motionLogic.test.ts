@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barFraction, ribbonDelay, shouldPop } from "./motionLogic";
+import { barFraction, ribbonDelay, segmentOffset, shouldDismissSheet, shouldPop } from "./motionLogic";
 
 describe("barFraction (barres de progression animées)", () => {
   it("rapport borné entre un minimum visible et 1", () => {
@@ -40,5 +40,29 @@ describe("ribbonDelay (les rubans du flot apparaissent un par un)", () => {
   it("une saison pleine reste courte : le dernier ruban part avant 600 ms", () => {
     expect(ribbonDelay(12, 13)).toBeLessThanOrEqual(600);
     expect(ribbonDelay(12, 13)).toBeGreaterThan(ribbonDelay(11, 13));
+  });
+});
+
+describe("shouldDismissSheet (la feuille du « + » se ferme en la tirant vers le bas)", () => {
+  it("tirée franchement ou lancée vers le bas : elle se ferme", () => {
+    expect(shouldDismissSheet(140, 0)).toBe(true);
+    expect(shouldDismissSheet(40, 1200)).toBe(true);
+  });
+
+  it("à peine tirée, ou un tremblement rapide sans distance : elle revient", () => {
+    expect(shouldDismissSheet(60, 200)).toBe(false);
+    expect(shouldDismissSheet(8, 1500)).toBe(false);
+    expect(shouldDismissSheet(-50, -900)).toBe(false);
+  });
+});
+
+describe("segmentOffset (la pastille du sélecteur glisse sous l'onglet choisi)", () => {
+  it("deux onglets dans 300 pt, marge et écart de 4 pt", () => {
+    expect(segmentOffset(0, 300, 2)).toEqual({ x: 4, width: 144 });
+    expect(segmentOffset(1, 300, 2)).toEqual({ x: 152, width: 144 });
+  });
+
+  it("largeur pas encore mesurée : rien de faux", () => {
+    expect(segmentOffset(1, 0, 2)).toEqual({ x: 4, width: 0 });
   });
 });

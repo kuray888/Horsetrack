@@ -25,3 +25,20 @@ export function ribbonDelay(index: number, count: number): number {
   const step = count > 1 ? Math.min(70, 600 / (count - 1)) : 0;
   return Math.round(index * step);
 }
+
+/** Feuille tirée vers le bas puis lâchée : se ferme-t-elle ? Assez tirée
+ * (120 pt), ou lancée vite après un vrai début de geste (20 pt). Fonction
+ * appelée sur le fil d'interface (geste) : marquée worklet. */
+export function shouldDismissSheet(dy: number, vy: number): boolean {
+  "worklet";
+  return dy > 120 || (dy > 20 && vy > 900);
+}
+
+/** Position et largeur de la pastille d'un sélecteur segmenté (`count`
+ * onglets égaux dans `width`, marge intérieure et écart de 4 pt). */
+export function segmentOffset(index: number, width: number, count: number): { x: number; width: number } {
+  const pad = 4;
+  const gap = 4;
+  const w = width > 0 ? (width - pad * 2 - gap * (count - 1)) / count : 0;
+  return { x: w > 0 ? pad + index * (w + gap) : pad, width: w };
+}
