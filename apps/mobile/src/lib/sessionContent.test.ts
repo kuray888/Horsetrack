@@ -71,6 +71,18 @@ describe("buildExercises", () => {
     expect(first[0].title).not.toBe(second[0].title);
   });
 
+  it("au moins 4 variantes par type (coach de la semaine : moins de répétitions), bien construites", () => {
+    for (const type of Object.keys(SESSION_META) as (keyof typeof SESSION_META)[]) {
+      const variants = SESSION_META[type].exerciseVariants;
+      expect(variants.length, type).toBeGreaterThanOrEqual(4);
+      for (const v of variants) {
+        expect(v[0].phase, type).toBe("ECHAUFFEMENT");
+        expect(v.at(-1)?.phase, type).toBe("RETOUR_AU_CALME");
+        expect(v.some((x) => x.phase === "CORPS_DE_SEANCE"), type).toBe(true);
+      }
+    }
+  });
+
   it("chaque type de séance a un contenu et un matériel définis", () => {
     for (const type of Object.keys(SESSION_META) as (keyof typeof SESSION_META)[]) {
       expect(SESSION_META[type].exerciseVariants.length).toBeGreaterThan(0);

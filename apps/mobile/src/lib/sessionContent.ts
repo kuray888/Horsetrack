@@ -41,7 +41,8 @@ export type ExerciseStep = {
 
 type ExerciseStepDraft = { phase: SessionStepPhase; title: string; description: string };
 
-/** 3 variantes par type pour qu'une même séance ne soit pas identique à
+/** 4 variantes par type (la 4e ajoutée le 2026-12-08 pour le coach de la
+ * semaine) pour qu'une même séance ne soit pas identique à
  * chaque occurrence dans le programme — la rotation se fait sur le nombre de
  * fois où CE type a déjà été programmé (cf. `buildExercises`), pas sur le
  * numéro de semaine brut, donc même un cheval qui voit le même type revenir
@@ -123,6 +124,28 @@ export const SESSION_META: Record<
           description: t("Termine par 5 min de pas en longues rênes, en sortant si possible du cadre habituel de travail (changement de terrain), pour décompresser mentalement autant que physiquement."),
         },
       ],
+      [
+        {
+          phase: "ECHAUFFEMENT",
+          title: t("10 min pas rênes longues puis trot sur grandes courbes"),
+          description: t("10 min de pas dont 5 en **rênes longues**, puis du **trot enlevé** sur des voltes de 20 m et des diagonales, pour décontracter le dos avant de demander du contact."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Pas - trot - pas toutes les 10 foulées, 2 mains"),
+          description: t("Enchaîne des **transitions** pas → trot → pas toutes les 10 foulées environ, en comptant tes foulées. Le cheval doit répondre à une aide légère et rester droit : si la transition s'écrase, reprends 3 foulées plus tôt la fois suivante."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Cession à la jambe sur la diagonale, au pas puis au trot"),
+          description: t("Sur la diagonale, demande une **cession à la jambe** : le cheval avance en se décalant de côté, l'encolure presque droite. Commence au pas, puis au trot quand c'est fluide. 2 à 3 fois par main suffisent."),
+        },
+        {
+          phase: "RETOUR_AU_CALME",
+          title: t("6 min pas en descente d'encolure"),
+          description: t("Termine par 6 min de pas en laissant le cheval **descendre l'encolure** vers le sol, rênes allongées progressivement, pour étirer le dos."),
+        },
+      ],
     ],
   },
   ASSOUPLISSEMENT: {
@@ -194,6 +217,28 @@ export const SESSION_META: Record<
           phase: "RETOUR_AU_CALME",
           title: t("5 min pas, flexions latérales à l'arrêt"),
           description: t("Termine à l'arrêt par quelques flexions latérales douces de chaque côté, pour finir sur une décontraction complète de la mâchoire et de l'encolure."),
+        },
+      ],
+      [
+        {
+          phase: "ECHAUFFEMENT",
+          title: t("10 min pas avec cercles et changements de main"),
+          description: t("10 min de pas en enchaînant des cercles de 15 à 20 m et des changements de main, pour mobiliser les épaules et les hanches en douceur."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Épaule en dedans au pas, 3 longueurs par main"),
+          description: t("Sur le grand côté, au pas, demande une **épaule en dedans** : les épaules sont légèrement ramenées vers l'intérieur, la jambe intérieure pousse vers la rêne extérieure. Une longueur, puis tout droit, 3 fois par main."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Trot sur un 8 de chiffre, changement d'incurvation au centre"),
+          description: t("Au trot, trace un **8** fait de deux cercles de 20 m. Au centre, passe 2 à 3 foulées tout droit avant de changer d'**incurvation** : c'est là que se joue la souplesse."),
+        },
+        {
+          phase: "RETOUR_AU_CALME",
+          title: t("5 min pas, mâchoire et nuque détendues"),
+          description: t("Termine par 5 min de pas, rênes longues, en laissant le cheval mâchonner et étirer sa nuque."),
         },
       ],
     ],
@@ -269,6 +314,28 @@ export const SESSION_META: Record<
           description: t("Termine au pas en valorisant largement le travail de précision accompli, pour ancrer une fin de séance positive."),
         },
       ],
+      [
+        {
+          phase: "ECHAUFFEMENT",
+          title: t("10 min pas et trot, une barre seule au passage"),
+          description: t("10 min de pas puis de trot ; passe une **barre au sol** seule au pas puis au trot, sur les deux mains, pour que le cheval la regarde sans s'en inquiéter."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Éventail de 4 barres sur un cercle, au trot"),
+          description: t("Pose 4 barres en **éventail** sur un cercle de 20 m (environ 1,3 m entre elles au milieu). Passe au trot sur le milieu, puis vers l'extérieur pour allonger la foulée et vers l'intérieur pour la raccourcir."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Ligne de 4 barres au trot, 2 mains"),
+          description: t("Une ligne de 4 barres espacées d'environ 1,3 m pour un cheval (1 m pour un poney). Aborde-la droit et au centre, 4 à 6 passages par main, en gardant une cadence régulière."),
+        },
+        {
+          phase: "RETOUR_AU_CALME",
+          title: t("5 min pas, rênes longues"),
+          description: t("Termine par 5 min de pas en **rênes longues**, après avoir rangé les barres ensemble si possible : le cheval récupère pendant ce temps."),
+        },
+      ],
     ],
   },
   OBSTACLE: {
@@ -340,6 +407,28 @@ export const SESSION_META: Record<
           phase: "RETOUR_AU_CALME",
           title: t("5 min pas, retour calme"),
           description: t("Termine par un retour au pas, rênes détendues, en valorisant le cheval pour le travail technique fourni."),
+        },
+      ],
+      [
+        {
+          phase: "ECHAUFFEMENT",
+          title: t("12 min pas, trot et galop avant de sauter"),
+          description: t("12 min pour chauffer : pas actif, trot enlevé sur les deux mains, puis 2 à 3 tours de galop par main. Un cheval bien échauffé saute mieux et se blesse moins."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Croisillon puis vertical en ligne, au trot"),
+          description: t("Commence par un **croisillon** abordé au trot, 3 à 4 fois. Monte ensuite un petit **vertical** à la sortie d'une ligne de 2 barres au sol : le cheval arrive droit et au bon endroit."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Doubler une ligne à 5 foulées au galop"),
+          description: t("Deux petits obstacles à environ 22 m : une **ligne** à 5 foulées. Saute-la au galop en gardant la même cadence du début à la fin, sans pousser ni retenir au dernier moment."),
+        },
+        {
+          phase: "RETOUR_AU_CALME",
+          title: t("8 min pas, puis trot léger rênes longues"),
+          description: t("Termine par un peu de trot léger rênes longues, puis 8 min de pas jusqu'à ce que la respiration soit revenue au calme."),
         },
       ],
     ],
@@ -415,6 +504,28 @@ export const SESSION_META: Record<
           description: t("Termine par 10 min de marche tranquille en revenant progressivement vers un terrain connu, pour une fin de sortie sereine."),
         },
       ],
+      [
+        {
+          phase: "ECHAUFFEMENT",
+          title: t("10 min pas, rênes souples, terrain connu"),
+          description: t("Pars au pas sur un terrain que le cheval connaît, rênes souples, pendant 10 min. Laisse-le regarder autour de lui avant de lui demander davantage."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Montées et descentes au pas"),
+          description: t("Choisis un chemin avec quelques **côtes** et descends-les au pas, le cheval libre de la tête. Les montées au pas renforcent l'arrière-main et le dos sans fatiguer les membres."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("2 reprises de trot de 5 min sur terrain souple"),
+          description: t("Sur un chemin plat et souple, deux reprises de 5 min de **trot enlevé**, en changeant de diagonale à mi-parcours, avec du pas entre les deux."),
+        },
+        {
+          phase: "RETOUR_AU_CALME",
+          title: t("10 min de pas pour rentrer"),
+          description: t("Rentre toujours au pas, au moins les 10 dernières minutes, pour que le cheval arrive sec et calme à l'écurie."),
+        },
+      ],
     ],
   },
   TRAVAIL_A_PIED: {
@@ -486,6 +597,28 @@ export const SESSION_META: Record<
           phase: "RETOUR_AU_CALME",
           title: t("5 min détente, retour au calme"),
           description: t("Termine par 5 minutes de présence calme, sans exigence, pour clore la séance sur une note détendue."),
+        },
+      ],
+      [
+        {
+          phase: "ECHAUFFEMENT",
+          title: t("5 min de marche en main, arrêts et départs"),
+          description: t("Marche 5 min à côté du cheval en main, en demandant des arrêts et des départs à la voix et au geste, épaule à sa hauteur."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Reculer de 4 pas puis avancer, 5 fois"),
+          description: t("Demande au cheval de **reculer** de 4 pas avec une légère pression sur la longe et la voix, puis d'avancer. Récompense dès qu'il cède : c'est le respect de l'espace qui se travaille."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Déplacer les hanches puis les épaules, 2 côtés"),
+          description: t("Fais pivoter les **hanches** du cheval autour des antérieurs, puis les **épaules** autour des postérieurs, quelques pas de chaque côté, avec une pression légère et un relâchement immédiat."),
+        },
+        {
+          phase: "RETOUR_AU_CALME",
+          title: t("Pansage calme et grattouilles"),
+          description: t("Termine par un pansage tranquille et quelques grattouilles au garrot : la séance finit sur un moment agréable."),
         },
       ],
     ],
@@ -561,6 +694,28 @@ export const SESSION_META: Record<
           description: t("Termine par 5 minutes au pas en laissant le cheval étirer son encolure, pour relâcher les muscles sollicités."),
         },
       ],
+      [
+        {
+          phase: "ECHAUFFEMENT",
+          title: t("12 min pas actif puis trot de mise en route"),
+          description: t("12 min : pas actif d'abord, puis trot régulier sur les deux mains, pour échauffer les muscles avant l'effort."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Transitions trot-galop-trot sur un cercle de 20 m"),
+          description: t("Sur un cercle de 20 m, galop pendant un demi-tour puis trot pendant un demi-tour, 6 fois par main. Les **transitions** fréquentes font travailler l'arrière-main."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Barres au sol surélevées au pas, 6 passages"),
+          description: t("4 barres légèrement **surélevées** (10 à 15 cm) espacées d'environ 0,9 m, passées au pas : le cheval lève les membres et travaille le dos. 6 passages en tout."),
+        },
+        {
+          phase: "RETOUR_AU_CALME",
+          title: t("8 min de pas en étirement"),
+          description: t("Termine par 8 min de pas, l'encolure allongée vers le bas, jusqu'à ce que la respiration soit normale."),
+        },
+      ],
     ],
   },
   RECUPERATION: {
@@ -632,6 +787,28 @@ export const SESSION_META: Record<
           phase: "RETOUR_AU_CALME",
           title: t("Pas de sollicitation supplémentaire"),
           description: t("Ne rajoute aucune sollicitation supplémentaire ce jour-là — la récupération prime sur toute idée de progression."),
+        },
+      ],
+      [
+        {
+          phase: "ECHAUFFEMENT",
+          title: t("10 min de marche en main ou au pas"),
+          description: t("10 min de marche en main ou au pas monté, très tranquillement, sans rien demander d'autre que d'avancer."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("15 min de pas en extérieur ou au paddock"),
+          description: t("15 min de pas sur un terrain souple et plat, ou une sortie au paddock : le mouvement doux entretient la circulation sans charger le cheval."),
+        },
+        {
+          phase: "CORPS_DE_SEANCE",
+          title: t("Étirements doux avec une friandise"),
+          description: t("Propose une friandise que le cheval va chercher vers son épaule puis entre ses antérieurs, 3 fois de chaque côté, pour des **étirements** doux de l'encolure et du dos."),
+        },
+        {
+          phase: "RETOUR_AU_CALME",
+          title: t("Pansage et vérification des membres"),
+          description: t("Termine par un pansage et un passage de la main sur les membres : chaleur ou gonflement inhabituels se signalent au vétérinaire."),
         },
       ],
     ],
