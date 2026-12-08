@@ -4,10 +4,9 @@ import { router } from "expo-router";
 import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { medalColor } from "@/theme/medals";
 import { seasonRosette } from "@/progress/seasonRosette";
 import { carnetLine, rosetteProgressLine, seasonShort, seasonTitle } from "@/progress/rosetteText";
-import { RosetteArt } from "@/progress/components/RosetteArt";
+import { FlotIcon, FlotTrack } from "@/progress/components/FlotTrack";
 import { track } from "@/lib/analytics";
 import { HEALTH_APPOINTMENT_TYPES } from "@/lib/progress";
 import { t } from "@/i18n";
@@ -17,9 +16,10 @@ type AppointmentLike = { horseId: string | null; date: Date; type: string };
 type JournalLike = { horseId: string | null; date: Date; photoUri?: string | null };
 
 /**
- * Rosette de la saison, au centre de la fiche du cheval (1.4.0, cf.
- * progress/seasonRosette.ts) : elle s'enrichit d'un ruban par semaine active,
- * passe bronze, argent puis or, et rejoint la vitrine en fin de saison. En
+ * Flot de la saison, en tête de la fiche du cheval (1.4.0, cf.
+ * progress/seasonRosette.ts) : une frise d'un ruban par semaine active,
+ * fermée par les flots de bronze, d'argent et d'or (décision du 2026-12-08 :
+ * plus lisible que l'anneau), et la vitrine des saisons passées. En
  * pied, ce que le carnet du cheval a accumulé (tout, pas seulement ce que
  * le gratuit affiche : ce sont des totaux). Toucher : la progression.
  */
@@ -67,16 +67,21 @@ export function RosetteCard({
         activeOpacity={0.85}
         disabled={!linkToProgression}
         onPress={() => router.push(`/horse/${horseId}/progression`)}
-        className="flex-row items-center gap-4"
+        className="gap-3"
         accessibilityRole={linkToProgression ? "button" : undefined}
         accessibilityLabel={`${title}, ${horseName}. ${progress}`}
         accessibilityHint={linkToProgression ? t("Ouvre la progression du cheval") : undefined}
       >
-        <RosetteArt ribbons={r.ribbons} tier={r.tier} size={120} animate />
-        <View className="flex-1 gap-1">
-          <Text className="text-caption font-bold uppercase tracking-wide text-muted">{t("Saison en cours")}</Text>
-          <Text className="font-display text-title3 text-text">{title}</Text>
-          <Text className="text-footnote text-muted">{progress}</Text>
+        <View className="flex-row items-center gap-3">
+          <FlotIcon tier={Math.max(r.tier, 1)} reached={r.tier >= 1} size={36} />
+          <View className="flex-1 gap-1">
+            <Text className="text-caption font-bold uppercase tracking-wide text-muted">{t("Saison en cours")}</Text>
+            <Text className="font-display text-title3 text-text">{title}</Text>
+          </View>
+        </View>
+        <FlotTrack ribbons={r.ribbons.length} />
+        <View className="gap-1">
+          <Text className="text-subhead font-semibold text-text">{progress}</Text>
           <Text className="text-caption text-muted">{t("Une semaine active, un ruban : séance, repos, soin ou souvenir.")}</Text>
         </View>
       </TouchableOpacity>
@@ -86,7 +91,6 @@ export function RosetteCard({
           <Text className="text-caption font-bold uppercase tracking-wide text-muted">{t("Vitrine")}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {r.past.slice(0, 8).map((p) => {
-              const medal = medalColor(p.tier);
               const label = seasonShort(p.quarter, p.year);
               return (
                 <View
@@ -95,7 +99,7 @@ export function RosetteCard({
                   accessible
                   accessibilityLabel={`${label}, ${p.ribbons === 1 ? t("1 ruban") : t("{n} rubans", { n: p.ribbons })}`}
                 >
-                  <MaterialCommunityIcons name={medal ? "medal" : "circle-outline"} size={16} color={medal ?? colors.textMuted} />
+                  <FlotIcon tier={Math.max(p.tier, 1)} reached={p.tier >= 1} size={14} />
                   <Text className="text-caption font-semibold text-text">
                     {label} · {p.ribbons}
                   </Text>

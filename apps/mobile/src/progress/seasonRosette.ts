@@ -37,6 +37,16 @@ export function seasonOf(d: Date): Season {
   return { year: d.getFullYear(), quarter: (q + 1) as Season["quarter"], start: new Date(d.getFullYear(), q * 3, 1), end: new Date(d.getFullYear(), q * 3 + 3, 1) };
 }
 
+/** Frise du flot (fiche du cheval) : un groupe de cases par palier (4, 8,
+ * 12 rubans), chacun fermé par son flot (bronze, argent, or). */
+export function flotSegments(ribbons: number): { tier: number; filled: number; reached: boolean }[] {
+  return ROSETTE_TIERS.map((at, i) => {
+    const from = i === 0 ? 0 : ROSETTE_TIERS[i - 1];
+    const size = at - from;
+    return { tier: i + 1, filled: Math.max(0, Math.min(size, ribbons - from)), reached: ribbons >= at };
+  });
+}
+
 export function tierFor(ribbons: number): number {
   return ROSETTE_TIERS.filter((n) => ribbons >= n).length;
 }

@@ -120,13 +120,14 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
 - **Un seul système de progression** : noter en 2 touchers → le cheval
   réagit (récompense) → la semaine se remplit → le flot de la saison et les
   badges → l'équipe applaudit. Le cheval de l'utilisateur est la MASCOTTE
-  (pas de personnage inventé) : sa photo, sinon un seul dessin par robe
-  (`neoArtKey`, `assets/living/neo`), l'humeur passant par l'animation de
-  `WeekHorsePortrait` (respire, scintille, sautille quand un besoin se
-  remplit) ; aussi dans la récompense et la carte du nouveau badge
-  (`celebrateBadge`, même file que la récompense : jamais deux cartes).
-  « Ajoute une photo » pour qui peut modifier le cheval. Pas de nouvelles
-  images par humeur ; un cheval en calques ou Rive seulement si les données
+  (pas de personnage inventé) : sa photo, sinon son médaillon — initiale
+  sur la couleur de sa robe (`HorseMonogram`, `theme/coats.ts`, contraste
+  AA testé ; décision du 2026-12-08 : plus de dessin par robe, jugés
+  « bizarres ») ; il scintille et sautille dans `WeekHorsePortrait` quand
+  un besoin se remplit ; aussi dans la récompense et la carte du nouveau
+  badge (`celebrateBadge`, même file que la récompense : jamais deux cartes).
+  « Ajoute une photo » pour qui peut modifier le cheval. Pas d'illustration
+  de cheval ; un cheval en calques ou Rive seulement si les données
   montrent que les comptes sans photo décrochent. Badges : un dessin par
   famille, anneau au métal du palier (`Milestone.tier`, `BadgeMedal` :
   bronze, argent, or étalés dans la famille ; terracotta pour un secret) ;
@@ -306,9 +307,12 @@ ajouter une sans la placer dans ce tableau :
   (jamais de faux tampons) ; un palier atteint reste acquis.
 - **Flot de la saison** (« rosette » en anglais et dans le code,
   identifiants `rosette-*` inchangés ; `progress/seasonRosette.ts`,
-  `RosetteCard` en tête de la fiche, en SVG) : saison = trimestre civil, un
-  ruban par semaine active (mêmes règles que la série), rayé des catégories
-  de la semaine ; bronze 4, argent 8, or 12 ; vitrine des saisons passées ;
+  `RosetteCard` en tête de la fiche) : une FRISE lisible (`FlotTrack`,
+  décision du 2026-12-08, l'anneau à pétales ne se comprenait pas) : une
+  case par semaine active, groupées par 4 et fermées par un flot dessiné en
+  SVG (`FlotIcon`) au métal du palier, pâle tant qu'il n'est pas gagné ;
+  saison = trimestre civil, mêmes règles que la série ; bronze 4, argent 8,
+  or 12 ; vitrine des saisons passées ;
   calculé des données synchronisées (jamais local), aucun trou pour une
   semaine vide. Badges « Flot de bronze/d'argent/d'or » sur la meilleure
   saison.

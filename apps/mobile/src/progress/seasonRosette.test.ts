@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ROSETTE_TIERS, seasonOf, seasonRosette } from "./seasonRosette";
+import { ROSETTE_TIERS, flotSegments, seasonOf, seasonRosette } from "./seasonRosette";
 
 const H = "h1";
 const s = (date: Date, activityType = "dressage", completed = true, horseId = H) => ({ horseId, date, completed, activityType, durationMinutes: 45 });
@@ -64,5 +64,27 @@ describe("rosette de la saison", () => {
       { year: 2026, quarter: 3, ribbons: 5, tier: 1 },
       { year: 2026, quarter: 1, ribbons: 1, tier: 0 },
     ]);
+  });
+});
+
+describe("flotSegments (frise du flot : 3 groupes de 4 semaines)", () => {
+  it("2 rubans : 2 cases pleines dans le bronze, rien de gagné", () => {
+    expect(flotSegments(2)).toEqual([
+      { tier: 1, filled: 2, reached: false },
+      { tier: 2, filled: 0, reached: false },
+      { tier: 3, filled: 0, reached: false },
+    ]);
+  });
+
+  it("9 rubans : bronze et argent gagnés, une case dans l'or", () => {
+    expect(flotSegments(9).map((s) => [s.filled, s.reached])).toEqual([
+      [4, true],
+      [4, true],
+      [1, false],
+    ]);
+  });
+
+  it("13 rubans (saison pleine) : tout est rempli, jamais plus de 4 par groupe", () => {
+    expect(flotSegments(13).every((s) => s.filled === 4 && s.reached)).toBe(true);
   });
 });
