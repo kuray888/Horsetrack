@@ -4,6 +4,11 @@
  * fois à partir du code, puis tenu à la main : ajoute ici chaque nouveau `t("…")`.
  */
 export const EN: Record<string, string> = {
+  "Composée par ton coach": "Put together by your coach",
+  "Écran noir qui ignore les touchers ; appui long pour revenir.": "Black screen that ignores touches; long-press to come back.",
+  "Téléphone dans la poche": "Phone in my pocket",
+  "Mode poche. Appui long pour revenir à la séance.": "Pocket mode. Long-press to go back to the session.",
+  "Appui long pour revenir": "Long-press to come back",
   "10 min pas rênes longues puis trot sur grandes courbes": "10 min walk on a long rein, then trot on large curves",
   "10 min de pas dont 5 en **rênes longues**, puis du **trot enlevé** sur des voltes de 20 m et des diagonales, pour décontracter le dos avant de demander du contact.": "10 min of walk, 5 of them on a **long rein**, then **rising trot** on 20 m circles and diagonals, to relax the back before asking for contact.",
   "Pas - trot - pas toutes les 10 foulées, 2 mains": "Walk - trot - walk every 10 strides, both reins",

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { Pressable, TouchableOpacity, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useKeepAwake } from "expo-keep-awake";
@@ -46,6 +46,9 @@ export default function GuidedSessionScreen() {
   const [running, setRunning] = useState(true);
   const [remaining, setRemaining] = useState(steps[0]?.seconds ?? 0);
   const [done, setDone] = useState(false);
+  // Mode poche : écran noir qui ignore les touchers (téléphone dans la
+  // poche), déverrouillé par un appui long. Minuteur et voix continuent.
+  const [pocket, setPocket] = useState(false);
   const endsAt = useRef<number | null>(null);
   const warned = useRef(false);
   const step = steps[index];
@@ -191,6 +194,20 @@ export default function GuidedSessionScreen() {
         </View>
       </View>
 
+      <TouchableOpacity
+        onPress={() => {
+          hapticTap();
+          track("guided_session_pocket", { voice });
+          setPocket(true);
+        }}
+        accessibilityRole="button"
+        accessibilityHint={t("Écran noir qui ignore les touchers ; appui long pour revenir.")}
+        className="mx-5 mb-3 min-h-11 flex-row items-center justify-center gap-2"
+      >
+        <MaterialCommunityIcons name="cellphone-lock" size={20} color={colors.primary} />
+        <Text className="text-subhead font-semibold text-link">{t("Téléphone dans la poche")}</Text>
+      </TouchableOpacity>
+
       <View className="flex-row items-center gap-3 px-5 pb-2">
         <TouchableOpacity
           onPress={() => go(-1)}
@@ -213,6 +230,22 @@ export default function GuidedSessionScreen() {
           <MaterialCommunityIcons name="skip-next" size={24} color={colors.text} />
         </TouchableOpacity>
       </View>
+
+      {pocket ? (
+        <Pressable
+          onLongPress={() => {
+            hapticSuccess();
+            setPocket(false);
+          }}
+          delayLongPress={800}
+          accessibilityRole="button"
+          accessibilityLabel={t("Mode poche. Appui long pour revenir à la séance.")}
+          className="absolute inset-0 items-center justify-center gap-3 bg-night"
+        >
+          <Text className="font-display text-title2 text-on-night-muted">{clock(remaining)}</Text>
+          <Text className="text-footnote text-on-night-muted">{t("Appui long pour revenir")}</Text>
+        </Pressable>
+      ) : null}
     </SafeAreaView>
   );
 }
