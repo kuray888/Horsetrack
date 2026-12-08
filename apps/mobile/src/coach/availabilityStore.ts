@@ -1,24 +1,25 @@
 import { useSyncExternalStore } from "react";
 import { readJson, writeJson } from "@/lib/localStore";
-import { withAvailability, type Availability, type AvailabilityState } from "@/coach/availability";
+import { withAvailability, type Availability, type AvailabilityState, type FreeOffer } from "@/coach/availability";
 
 /** Disponibilités du cavalier par cheval et séance offerte (compte gratuit),
  * sur l'appareil. Même modèle que today/weekNeedsStore.ts. */
 
 const KEY = "coach_availability_v1";
-const OFFER_KEY = "coach_free_offer_week_v1";
-type Stored = { availability: AvailabilityState; offerWeek: string | null };
-let state: Stored = { availability: {}, offerWeek: null };
+const OFFER_KEY = "coach_free_offer_v2";
+type Stored = { availability: AvailabilityState; offer: FreeOffer | null };
+let state: Stored = { availability: {}, offer: null };
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 function load(): Promise<void> {
   if (!loading) {
-    loading = Promise.all([readJson<AvailabilityState>(KEY, {}), readJson<string | null>(OFFER_KEY, null)]).then(([a, w]) => {
+    loading = Promise.all([readJson<AvailabilityState>(KEY, {}), readJson<FreeOffer | null>(OFFER_KEY, null)]).then(([a, o]) => {
+      const stored = o && typeof o.week === "string" && typeof o.day === "string" ? o : null;
       state = {
         availability: { ...(a && typeof a === "object" ? a : {}), ...state.availability },
-        offerWeek: state.offerWeek ?? (typeof w === "string" ? w : null),
+        offer: state.offer ?? stored,
       };
       emit();
     });
@@ -49,17 +50,17 @@ export function setCoachAvailability(horseId: string, a: Availability) {
   void load().then(() => writeJson(KEY, state.availability));
 }
 
-/** La séance offerte vient d'être montrée : elle reste celle de cette semaine. */
-export function markFreeOfferUsed(weekKey: string) {
-  if (state.offerWeek) return;
-  state = { ...state, offerWeek: weekKey };
+/** La séance offerte vient d'être montrée : ce jour-là, pour de bon. */
+export function markFreeOfferUsed(offer: FreeOffer) {
+  if (state.offer) return;
+  state = { ...state, offer };
   emit();
-  void load().then(() => writeJson(OFFER_KEY, weekKey));
+  void load().then(() => writeJson(OFFER_KEY, offer));
 }
 
 /** Changement de compte : rien ne suit. */
 export async function clearCoachAvailability(): Promise<void> {
-  state = { availability: {}, offerWeek: null };
+  state = { availability: {}, offer: null };
   emit();
   await Promise.all([writeJson(KEY, {}), writeJson(OFFER_KEY, null)]);
 }

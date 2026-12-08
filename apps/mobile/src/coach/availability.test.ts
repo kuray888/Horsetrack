@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_AVAILABILITY, availabilityFor, freeOfferAvailable, withAvailability } from "./availability";
+import { DEFAULT_AVAILABILITY, availabilityFor, offeredDay, withAvailability, workloadFromDays } from "./availability";
 
 describe("disponibilités du cavalier (jours et durée), par cheval", () => {
   it("par défaut : tous les jours, 45 min", () => {
@@ -17,12 +17,30 @@ describe("disponibilités du cavalier (jours et durée), par cheval", () => {
   });
 });
 
-describe("séance offerte (compte gratuit) : une seule, visible toute sa semaine", () => {
-  it("jamais utilisée : disponible", () => {
-    expect(freeOfferAvailable(null, "2026-W44")).toBe(true);
+describe("séance offerte (compte gratuit) : un seul jour, jamais une autre", () => {
+  const week = "2026-12-07";
+  it("jamais offerte : la première séance proposée l'est", () => {
+    expect(offeredDay(null, week, ["2026-12-08", "2026-12-10"])).toBe("2026-12-08");
   });
-  it("utilisée cette semaine : toujours visible ; une autre semaine : plus offerte", () => {
-    expect(freeOfferAvailable("2026-W44", "2026-W44")).toBe(true);
-    expect(freeOfferAvailable("2026-W44", "2026-W45")).toBe(false);
+  it("déjà offerte cette semaine : toujours ce jour-là, même quand il n'est plus proposé", () => {
+    const used = { week, day: "2026-12-08" };
+    expect(offeredDay(used, week, ["2026-12-08", "2026-12-10"])).toBe("2026-12-08");
+    expect(offeredDay(used, week, ["2026-12-10"])).toBeNull();
+  });
+  it("une autre semaine : plus rien d'offert", () => {
+    expect(offeredDay({ week, day: "2026-12-08" }, "2026-12-14", ["2026-12-15"])).toBeNull();
+  });
+  it("aucune séance proposée : rien", () => {
+    expect(offeredDay(null, week, [])).toBeNull();
+  });
+});
+
+describe("rythme de la semaine déduit des jours cochés (onboarding avec le coach)", () => {
+  it("1-2 jours, 3-4, 5-6, tous les jours", () => {
+    expect(workloadFromDays(2)).toBe("ONE_TO_TWO");
+    expect(workloadFromDays(3)).toBe("THREE_TO_FOUR");
+    expect(workloadFromDays(4)).toBe("THREE_TO_FOUR");
+    expect(workloadFromDays(6)).toBe("FIVE_TO_SIX");
+    expect(workloadFromDays(7)).toBe("DAILY");
   });
 });

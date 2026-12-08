@@ -12,7 +12,7 @@ import { exerciseById } from "@/coach/exerciseLibrary";
 import { isoDate, type CoachContext } from "@/coach/facts";
 import { weekPlan, type WeekPlanDay } from "@/coach/weekPlan";
 import { plannedSessionFromSuggestion } from "@/coach/suggestion";
-import { availabilityFor, freeOfferAvailable, MINUTES_CHOICES } from "@/coach/availability";
+import { availabilityFor, MINUTES_CHOICES, offeredDay } from "@/coach/availability";
 import { markFreeOfferUsed, setCoachAvailability, useCoachAvailabilityState } from "@/coach/availabilityStore";
 import { formatDuration, DAY_LABELS } from "@/lib/dateFormat";
 import { hapticSelection } from "@/lib/haptics";
@@ -63,7 +63,7 @@ export function WeekPlanCard({
 }) {
   const colors = useThemeColors();
   const cat = categoryColorsFor(useTheme().scheme);
-  const { availability: allAvailability, offerWeek } = useCoachAvailabilityState();
+  const { availability: allAvailability, offer } = useCoachAvailabilityState();
   const availability = availabilityFor(allAvailability, horse.id);
   const [editing, setEditing] = useState(false);
   const [unchecked, setUnchecked] = useState<ReadonlySet<number>>(new Set());
@@ -75,12 +75,13 @@ export function WeekPlanCard({
   );
   const weekKey = isoDate(weekStart);
   const sessions = plan.status === "ok" ? plan.days.filter((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session") : [];
-  const offered = !isPremium && freeOfferAvailable(offerWeek, weekKey) ? (sessions[0]?.date.getTime() ?? null) : null;
+  const offeredIso = isPremium ? null : offeredDay(offer, weekKey, sessions.map((d) => isoDate(d.date)));
+  const offered = offeredIso ? (sessions.find((d) => isoDate(d.date) === offeredIso)?.date.getTime() ?? null) : null;
   const detailed = (d: Date) => isPremium || d.getTime() === offered;
 
   useEffect(() => {
-    if (offered !== null) markFreeOfferUsed(weekKey);
-  }, [offered, weekKey]);
+    if (offeredIso) markFreeOfferUsed({ week: weekKey, day: offeredIso });
+  }, [offeredIso, weekKey]);
 
   useEffect(() => {
     track("coach_week_viewed", { status: plan.status, sessions: sessions.length, premium: isPremium });
@@ -126,7 +127,7 @@ export function WeekPlanCard({
                 return;
               }
               // La reprise d'un cheval blessé, c'est le vétérinaire qui la décide.
-              Alert.alert(t("Le vétérinaire a autorisé la reprise ?"), t("Ses séances reprendront en douceur, sans saut ni côte, et sa blessure restera « à surveiller »."), [
+              Alert.alert(t("Le vétérinaire a autorisé la reprise ?"), t("Ses séances reprendront en douceur : 40 minutes au plus, sans saut ni côte, le temps de la reprise."), [
                 { text: t("Pas encore"), style: "cancel" },
                 { text: t("Oui, il reprend"), onPress: onResume },
               ]);

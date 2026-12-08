@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { enableTabTips } from "@/onboarding/tabTipsStore";
 import { getCoachAvailability, markFreeOfferUsed, setCoachAvailability } from "@/coach/availabilityStore";
 import { DEFAULT_AVAILABILITY, ONBOARDING_AVAILABILITY_KEY } from "@/coach/availability";
 import { onboardingFirstWeek } from "@/onboarding/firstWeek";
@@ -158,7 +159,7 @@ export function useFinishOnboarding() {
       },
       { source: "coach" }
     );
-    markFreeOfferUsed(isoDate(weekStart));
+    markFreeOfferUsed({ week: isoDate(weekStart), day: isoDate(planned.date) });
   }
 
   async function finish(justSubscribed?: Persisted, promoNext?: PromoOfferSource) {
@@ -269,6 +270,8 @@ export function useFinishOnboarding() {
     // session n'existe pas encore et le push échoue silencieusement — il sera
     // retenté à la prochaine modification, ou au prochain login.
     await markOnboardingCompleted();
+    // Compte qui découvre l'app : une bulle d'aide par onglet, une fois.
+    enableTabTips();
     // Signale une éventuelle invitation reçue avant l'inscription (cf.
     // lib/sharing.ts) — le cheval partagé lui-même n'apparaîtra qu'à la
     // prochaine connexion (cf. (auth)/login.tsx, qui fusionne pullSharedHorses

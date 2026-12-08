@@ -4,14 +4,15 @@ import type { TabKey } from "@/onboarding/tabTips";
 
 /** Bulles d'aide déjà fermées, sur l'appareil (cf. onboarding/tabTips.ts). */
 const KEY = "tab_tips_seen_v1";
-let state: { loaded: boolean; seen: string[] } = { loaded: false, seen: [] };
+const ENABLED_KEY = "tab_tips_enabled_v1";
+let state: { loaded: boolean; enabled: boolean; seen: string[] } = { loaded: false, enabled: false, seen: [] };
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 function load() {
-  loading ??= readJson<string[]>(KEY, []).then((v) => {
-    state = { loaded: true, seen: [...new Set([...(Array.isArray(v) ? v : []), ...state.seen])] };
+  loading ??= Promise.all([readJson<string[]>(KEY, []), readJson<boolean>(ENABLED_KEY, false)]).then(([v, e]) => {
+    state = { loaded: true, enabled: state.enabled || e === true, seen: [...new Set([...(Array.isArray(v) ? v : []), ...state.seen])] };
     emit();
   });
   return loading;
@@ -33,4 +34,12 @@ export function dismissTabTip(tab: TabKey) {
   state = { ...state, seen: [...state.seen, tab] };
   emit();
   void load().then(() => writeJson(KEY, state.seen));
+}
+
+/** Fin de l'onboarding (compte qui découvre l'app) : les bulles s'allument. */
+export function enableTabTips() {
+  if (state.enabled) return;
+  state = { ...state, enabled: true };
+  emit();
+  void load().then(() => writeJson(ENABLED_KEY, true));
 }

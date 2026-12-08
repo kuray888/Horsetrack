@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { TabTip } from "@/onboarding/components/TabTip";
+import { shouldShowTabTip } from "@/onboarding/tabTips";
+import { useTabTipsState } from "@/onboarding/tabTipsStore";
 import { preloadPaywallOffer } from "@/subscription/paywall";
 import { refreshNearGoalNudge } from "@/progress/nearGoalNudge";
 import { seasonRosette } from "@/progress/seasonRosette";
@@ -217,7 +219,9 @@ function TodayScreen() {
     () => sessionWeatherWarning(horseSessions, forecast, today),
     [horseSessions, forecast, today]
   );
+  const tabTips = useTabTipsState();
   const helpCards = homeHelpCards({
+    tabTip: shouldShowTabTip(tabTips, "today"),
     notificationPrompt: notifPermission === false,
     weatherSetup: (!forecast || forecast.length === 0) && weatherCanEnable,
     weekSessions: weekSessions.length,
@@ -480,7 +484,7 @@ function TodayScreen() {
 
       {/* Paiement refusé : en tête, avant tout (cf. subscription/BillingIssueBanner.tsx). */}
       <BillingIssueBanner />
-      <TabTip tab="today" />
+      {helpCards.tabTip ? <TabTip tab="today" /> : null}
       <SyncStatusBanners
         saveFailed={saveFailed}
         pendingSync={pendingSync}
@@ -556,7 +560,7 @@ function TodayScreen() {
       {/* Une seule carte d'aide à la fois (cf. today/homeHelpCards.ts). */}
       {helpCards.dailyTip ? <DailyTipCard discipline={riderProfile.mainDiscipline} /> : null}
 
-      {notifPermission === false ? (
+      {helpCards.notificationPrompt ? (
         <NotificationPrompt
           state={notifState}
           horseName={horse?.name ?? null}

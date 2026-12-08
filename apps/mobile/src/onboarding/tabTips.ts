@@ -16,6 +16,8 @@ export const TAB_TIPS: Record<TabKey, { icon: string; text: () => string }> = {
   profile: { icon: "account-circle-outline", text: () => t("Tes réglages, ton abonnement, et inviter ton équipe autour de ton cheval.") },
 };
 
-export function shouldShowTabTip(state: { loaded: boolean; seen: string[] }, tab: TabKey): boolean {
-  return state.loaded && !state.seen.includes(tab);
+/** `enabled` : allumé à la fin de l'onboarding (useFinishOnboarding) ; un
+ * compte existant qui met l'app à jour ne voit aucune bulle. */
+export function shouldShowTabTip(state: { loaded: boolean; enabled: boolean; seen: string[] }, tab: TabKey): boolean {
+  return state.loaded && state.enabled && !state.seen.includes(tab);
 }

@@ -89,7 +89,7 @@ export const EN: Record<string, string> = {
   "Essayer pas à pas": "Try it step by step",
   "Suivre la séance pas à pas": "Follow the session step by step",
   "Le vétérinaire a autorisé la reprise ?": "Has the vet cleared a return to work?",
-  "Ses séances reprendront en douceur, sans saut ni côte, et sa blessure restera « à surveiller ».": "Sessions will restart gently, with no jumping or hills, and the injury will stay \"to monitor\".",
+  "Ses séances reprendront en douceur : 40 minutes au plus, sans saut ni côte, le temps de la reprise.": "Sessions will restart gently: 40 minutes at most, no jumping or hills, while getting back into work.",
   "Pas encore": "Not yet",
   "Oui, il reprend": "Yes, back to work",
   "Il reprend le travail": "Back to work",

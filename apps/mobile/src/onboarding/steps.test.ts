@@ -14,9 +14,15 @@ describe("numéros des étapes d'onboarding", () => {
     });
   });
 
-  it("avec le coach (1.4.0) : son état, puis tes jours, juste après le cheval", () => {
-    expect(onboardingSteps({ livingHorse: false, rhythm: true, coach: true })).toEqual({
-      total: 7, coat: null, status: 3, schedule: 4, rhythm: 5, needs: 6, firstAction: 7,
+  it("avec le coach (1.4.0) : son état, puis tes jours ; le rythme se déduit des jours (plus d'écran rythme)", () => {
+    expect(onboardingSteps({ livingHorse: false, rhythm: true, coach: true, canPlan: true })).toEqual({
+      total: 6, coat: null, status: 3, schedule: 4, rhythm: null, needs: 5, firstAction: 6,
+    });
+  });
+
+  it("avec le coach, cheval blessé ou au repos : pas d'écran des jours, la barre compte juste", () => {
+    expect(onboardingSteps({ livingHorse: false, rhythm: true, coach: true, canPlan: false })).toEqual({
+      total: 5, coat: null, status: 3, schedule: null, rhythm: null, needs: 4, firstAction: 5,
     });
   });
 

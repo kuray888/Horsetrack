@@ -5,6 +5,8 @@
  * availabilityStore.ts.
  */
 
+import type { HorseWorkload } from "@/onboarding/store";
+
 export type Availability = { weekdays: number[]; minutes: number };
 export type AvailabilityState = Record<string, Availability>;
 
@@ -23,15 +25,29 @@ export function withAvailability(state: AvailabilityState, horseId: string, a: A
   };
 }
 
+/** Séance offerte d'un compte gratuit, une fois pour toutes. */
+export type FreeOffer = { week: string; day: string };
+
 /**
- * Séance offerte à un compte gratuit (décision du 2026-12-08) : UNE, la
- * première préparée, visible en détail toute la semaine où elle a été
- * offerte. `usedWeek` : clé de cette semaine-là, null si jamais offerte.
+ * Jour de la séance offerte à un compte gratuit (décision du 2026-12-08) :
+ * UNE, la première préparée, visible en détail toute sa semaine. Le jour est
+ * retenu : planifier la séance offerte ne doit jamais en « offrir » une
+ * autre. `proposed` : jours (ISO) des séances proposées cette semaine.
  */
-export function freeOfferAvailable(usedWeek: string | null, currentWeek: string): boolean {
-  return usedWeek === null || usedWeek === currentWeek;
+export function offeredDay(used: FreeOffer | null, week: string, proposed: string[]): string | null {
+  if (!used) return proposed[0] ?? null;
+  if (used.week !== week) return null;
+  return proposed.includes(used.day) ? used.day : null;
 }
 
 /** Disponibilités saisies pendant l'onboarding, avant que le cheval ait son
  * identifiant : recopiées sur le cheval créé à la fin (useFinishOnboarding). */
 export const ONBOARDING_AVAILABILITY_KEY = "onboarding";
+
+/** Rythme de la semaine (objectif « Bouger ») déduit des jours cochés. */
+export function workloadFromDays(days: number): HorseWorkload {
+  if (days >= 7) return "DAILY";
+  if (days >= 5) return "FIVE_TO_SIX";
+  if (days >= 3) return "THREE_TO_FOUR";
+  return "ONE_TO_TWO";
+}

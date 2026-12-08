@@ -15,12 +15,25 @@ export type OnboardingSteps = {
   firstAction: number;
 };
 
-export function onboardingSteps({ livingHorse, rhythm, coach }: { livingHorse: boolean; rhythm: boolean; coach: boolean }): OnboardingSteps {
+/** `coach` : l'état du cheval, puis tes jours (seulement si le coach peut
+ * préparer ses séances, `canPlan`) ; le rythme se déduit alors des jours
+ * cochés, l'écran rythme disparaît (il pouvait contredire les jours). */
+export function onboardingSteps({
+  livingHorse,
+  rhythm,
+  coach,
+  canPlan = true,
+}: {
+  livingHorse: boolean;
+  rhythm: boolean;
+  coach: boolean;
+  canPlan?: boolean;
+}): OnboardingSteps {
   let n = 2;
   const coat = livingHorse ? ++n : null;
   const status = coach ? ++n : null;
-  const schedule = coach ? ++n : null;
-  const rhythmStep = rhythm ? ++n : null;
+  const schedule = coach && canPlan ? ++n : null;
+  const rhythmStep = rhythm && !coach ? ++n : null;
   const needs = ++n;
   const firstAction = ++n;
   return { total: firstAction, coat, status, schedule, rhythm: rhythmStep, needs, firstAction };

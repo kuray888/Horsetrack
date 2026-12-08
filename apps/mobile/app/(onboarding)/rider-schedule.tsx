@@ -6,7 +6,7 @@ import { useOnboardingSteps } from "@/onboarding/useOnboardingSteps";
 import { useOnboarding, type RiderLevel } from "@/onboarding/store";
 import { RIDER_LEVELS } from "@/onboarding/options";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
-import { DEFAULT_AVAILABILITY, MINUTES_CHOICES, ONBOARDING_AVAILABILITY_KEY, availabilityFor } from "@/coach/availability";
+import { DEFAULT_AVAILABILITY, MINUTES_CHOICES, ONBOARDING_AVAILABILITY_KEY, availabilityFor, workloadFromDays } from "@/coach/availability";
 import { setCoachAvailability, useCoachAvailabilityState } from "@/coach/availabilityStore";
 import { DAY_LABELS, formatDuration } from "@/lib/dateFormat";
 import { hapticSelection } from "@/lib/haptics";
@@ -55,7 +55,7 @@ const WEEKDAY_NAMES = () => [t("lundi"), t("mardi"), t("mercredi"), t("jeudi"), 
  */
 export default function RiderScheduleStep() {
   const steps = useOnboardingSteps();
-  const { rider, setRider, editingHorse } = useOnboarding();
+  const { rider, setRider, editingHorse, updateEditingHorse } = useOnboarding();
   const name = editingHorse.name.trim() || t("ton cheval");
   const guard = useAdvanceGuard();
   const { availability: all } = useCoachAvailabilityState();
@@ -69,6 +69,9 @@ export default function RiderScheduleStep() {
   function next(skipped: boolean) {
     if (!guard.tryAdvance()) return;
     if (skipped) setCoachAvailability(ONBOARDING_AVAILABILITY_KEY, DEFAULT_AVAILABILITY);
+    // Le rythme de la semaine (objectif « Bouger ») vient des jours cochés :
+    // plus d'écran rythme qui pourrait les contredire.
+    else updateEditingHorse({ workload: workloadFromDays(days.length) });
     track("onboarding_rider_schedule", { days: skipped ? 0 : days.length, minutes, level: rider.level ?? "", skipped });
     router.push(steps.withRhythm ? "/(onboarding)/horse-rhythm" : "/(onboarding)/needs");
   }
