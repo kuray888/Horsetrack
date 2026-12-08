@@ -49,8 +49,7 @@ import { MonthlyRecapCard } from "@/components/EngagementCards";
 import { TrialRecapCard } from "@/subscription/TrialRecapCard";
 import { MemoryCard } from "@/agenda/components/MemoryCard";
 import { BillingIssueBanner } from "@/subscription/BillingIssueBanner";
-import { LivingHorseCard } from "@/horses/components/LivingHorseCard";
-import { LIVING_HORSE_ENABLED, SCAN_ENABLED } from "@/lib/features";
+import { SCAN_ENABLED } from "@/lib/features";
 import { weekHighlight } from "@/lib/weeklySummaryLogic";
 import { useHorseRights } from "@/horses/useHorseRights";
 import { useCloudRefresh } from "@/lib/cloudRefresh";
@@ -500,7 +499,6 @@ function TodayScreen() {
           défaut), puis le tableau de bord — bien-être du jour, série de la
           semaine, prochain soin et dernière séance (cf. HomeDashboard). */}
       {/* Rien de prévu : « Aujourd'hui » propose déjà de planifier, pas de doublon. */}
-      {LIVING_HORSE_ENABLED && horse ? <LivingHorseCard horse={horse} hideAction={todayEvents.length === 0 && !nextEvent} /> : null}
       {horse ? (
         <FadeInView delay={50}>
           <HomeDashboard

@@ -116,7 +116,8 @@ export function coatArt(coat: string | null | undefined): CoatArt {
   return "bai";
 }
 
-/** Robes des illustrations « néo » (cf. assets/living/neo) : les 7 de
+/** Robes reconnues (ex-illustrations « néo », retirées le 2026-12-08 ; sert
+ * aux couleurs du médaillon, theme/coats.ts) : les 7 de
  * base, plus celles qu'on ne pouvait pas dessiner avant (pie, appaloosa,
  * rouan, gris pommelé, alezan aux crins lavés). */
 export type NeoCoat = CoatArt | "alezan_crins_laves" | "appaloosa" | "gris_pommele" | "pie" | "rouan";
