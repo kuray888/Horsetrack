@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { Alert, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { IconChip } from "@/components/IconChip";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -47,6 +47,7 @@ export function WeekPlanCard({
   isPremium,
   canPlan,
   onPlan,
+  onResume,
 }: {
   horse: { id: string; name: string };
   ctx: CoachContext;
@@ -55,6 +56,9 @@ export function WeekPlanCard({
   isPremium: boolean;
   canPlan: boolean;
   onPlan: (sessions: PlannedFromCoach[]) => void;
+  /** « Il reprend le travail » (cheval blessé ou au repos) ; absent si
+   * l'utilisateur ne peut pas modifier le cheval. */
+  onResume?: () => void;
 }) {
   const colors = useThemeColors();
   const cat = categoryColorsFor(useTheme().scheme);
@@ -105,10 +109,31 @@ export function WeekPlanCard({
   }
 
   if (plan.status !== "ok") {
+    const vet = plan.status === "vet";
     return (
       <View className={`${CARD} items-center`}>
-        <IconChip name={plan.status === "vet" ? "medical-bag" : "sofa-outline"} color={cat.soin} size={44} />
+        <IconChip name={vet ? "medical-bag" : "sofa-outline"} color={cat.soin} size={44} />
         <Text className="text-center text-subhead text-text">{plan.reason}</Text>
+        {onResume ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            className="min-h-11 items-center justify-center"
+            onPress={() => {
+              hapticSelection();
+              if (!vet) {
+                onResume();
+                return;
+              }
+              // La reprise d'un cheval blessé, c'est le vétérinaire qui la décide.
+              Alert.alert(t("Le vétérinaire a autorisé la reprise ?"), t("Ses séances reprendront en douceur, sans saut ni côte, et sa blessure restera « à surveiller »."), [
+                { text: t("Pas encore"), style: "cancel" },
+                { text: t("Oui, il reprend"), onPress: onResume },
+              ]);
+            }}
+          >
+            <Text className="text-subhead font-semibold text-link">{t("Il reprend le travail")}</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
     );
   }

@@ -4,6 +4,11 @@
  * fois à partir du code, puis tenu à la main : ajoute ici chaque nouveau `t("…")`.
  */
 export const EN: Record<string, string> = {
+  "Le vétérinaire a autorisé la reprise ?": "Has the vet cleared a return to work?",
+  "Ses séances reprendront en douceur, sans saut ni côte, et sa blessure restera « à surveiller ».": "Sessions will restart gently, with no jumping or hills, and the injury will stay \"to monitor\".",
+  "Pas encore": "Not yet",
+  "Oui, il reprend": "Yes, back to work",
+  "Il reprend le travail": "Back to work",
   "Voir toute sa semaine": "See their whole week",
   "Ton coach : toute sa semaine préparée, séance par séance, tes questions sur ton cheval, le résumé du mois": "Your coach: their whole week prepared, session by session, your questions about your horse, the monthly summary",
   "Sa semaine préparée, séance par séance": "Their week prepared, session by session",

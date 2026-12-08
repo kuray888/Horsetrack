@@ -1,6 +1,10 @@
 import { useRef } from "react";
-import { getCoachAvailability, setCoachAvailability } from "@/coach/availabilityStore";
-import { ONBOARDING_AVAILABILITY_KEY } from "@/coach/availability";
+import { getCoachAvailability, markFreeOfferUsed, setCoachAvailability } from "@/coach/availabilityStore";
+import { DEFAULT_AVAILABILITY, ONBOARDING_AVAILABILITY_KEY } from "@/coach/availability";
+import { onboardingFirstWeek } from "@/onboarding/firstWeek";
+import { plannedSessionFromSuggestion } from "@/coach/suggestion";
+import { isoDate } from "@/coach/facts";
+import { WEEK_COACH_ENABLED } from "@/lib/features";
 import { enterApp } from "@/lib/enterApp";
 import { readJson } from "@/lib/localStore";
 import { usePromoBanner } from "@/subscription/usePromoBanner";
@@ -132,6 +136,31 @@ export function useFinishOnboarding() {
     track("onboarding_first_action_created", { kind: action.kind });
   }
 
+  /** Séance offerte de « Sa première semaine », créée pour de vrai (avec
+   * ses exercices), une fois le cheval connu du serveur. */
+  async function createOfferedSession(horse: (typeof horses)[number], horseId: string, synced: Promise<unknown>) {
+    const now = new Date();
+    const schedule = getCoachAvailability(ONBOARDING_AVAILABILITY_KEY) ?? DEFAULT_AVAILABILITY;
+    const { first, weekStart } = onboardingFirstWeek({ horse, rider, firstAction, availability: schedule, now });
+    const planned = first ? plannedSessionFromSuggestion(first.suggestion) : null;
+    if (!planned) return;
+    await Promise.race([synced, new Promise((resolve) => setTimeout(resolve, HORSE_SYNC_WAIT_MS))]);
+    addSession(
+      {
+        horseId,
+        activityType: planned.activityType,
+        customActivityLabel: null,
+        date: planned.date,
+        time: "",
+        durationMinutes: planned.durationMinutes,
+        intensity: planned.intensity,
+        notes: planned.notes,
+      },
+      { source: "coach" }
+    );
+    markFreeOfferUsed(isoDate(weekStart));
+  }
+
   async function finish(justSubscribed?: Persisted, promoNext?: PromoOfferSource) {
     if (finishing.current) return;
     finishing.current = true;
@@ -220,6 +249,12 @@ export function useFinishOnboarding() {
       // identifiant (rider-schedule.tsx) : recopiés sur lui pour le coach.
       const onboardingSchedule = getCoachAvailability(ONBOARDING_AVAILABILITY_KEY);
       if (primaryId && onboardingSchedule) setCoachAvailability(primaryId, onboardingSchedule);
+      // La séance « Offerte » montrée sur « Sa première semaine » (plan.tsx)
+      // devient une vraie séance prévue : premier lancement = premier succès.
+      const primaryDraft = withinLimit.find((h) => h.isPrimary) ?? withinLimit[0];
+      if (WEEK_COACH_ENABLED && primaryId && primaryDraft) {
+        void createOfferedSession(primaryDraft, primaryId, synced).catch(() => {});
+      }
       const primaryName = withinLimit.find((h) => h.isPrimary)?.name.trim() ?? withinLimit[0]?.name.trim() ?? "";
       if (firstAction && primaryId) void createFirstAction(firstAction, primaryId, primaryName, synced).catch(() => {});
       if (withinLimit.length < horsesWithSportProfile.length) {

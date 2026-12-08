@@ -30,6 +30,7 @@ import { useSubscription } from "@/subscription/store";
 import { useWeekNeedsState } from "@/today/weekNeedsStore";
 import { targetFor } from "@/today/weekNeedsState";
 import { defaultWeeklyTarget } from "@/today/weekNeeds";
+import { resumeWorkPatch } from "@/coach/resumeWork";
 
 const CARD = "gap-3 rounded-card border border-border bg-surface p-4 shadow-card";
 
@@ -141,6 +142,9 @@ function CoachWeek({
   onAddOne: () => void;
 }) {
   const ctx = useCoachContext(horse);
+  const { updateHorse } = useHorses();
+  const rights = useHorseRights();
+  const canEdit = rights.can(horse.id, "edit_details") && !horse.sharedRole;
   const { isActiveOrTrialing } = useSubscription();
   const weekNeeds = useWeekNeedsState();
   const start = useMemo(() => targetWeekStart(now), [now]);
@@ -157,7 +161,23 @@ function CoachWeek({
       ) : null}
       {ctx ? (
         <FadeInView delay={40}>
-          <WeekPlanCard horse={horse} ctx={ctx} weekStart={start} target={target} isPremium={isActiveOrTrialing} canPlan={canPlan} onPlan={onPlan} />
+          <WeekPlanCard
+            horse={horse}
+            ctx={ctx}
+            weekStart={start}
+            target={target}
+            isPremium={isActiveOrTrialing}
+            canPlan={canPlan}
+            onPlan={onPlan}
+            onResume={
+              canEdit
+                ? () => {
+                    track("coach_resume_work", { from: horse.fitnessLevel ?? "injured" });
+                    updateHorse(horse.id, { ...horse, ...resumeWorkPatch(horse) });
+                  }
+                : undefined
+            }
+          />
         </FadeInView>
       ) : null}
       {canPlan ? (
