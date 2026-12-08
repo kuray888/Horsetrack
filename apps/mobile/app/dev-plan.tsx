@@ -1,7 +1,5 @@
 import { Alert } from "react-native";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { neoArt } from "@/horses/livingArt";
-import { onboardingCoatArt } from "@/onboarding/coats";
 import { onboardingPlan } from "@/onboarding/plan";
 import { PlanView, type PlanViewAction } from "@/onboarding/PlanView";
 
@@ -23,7 +21,7 @@ export default function DevPlan() {
     <PlanView
       horseName={empty ? null : "Floy"}
       photoUrl={null}
-      drawing={empty ? null : neoArt("rayonnant", onboardingCoatArt("Alezan"))}
+      coat={empty ? null : "Alezan"}
       plan={plan}
       now={now}
       onNext={() => Alert.alert("Aperçu", "Page suivante : les formules")}

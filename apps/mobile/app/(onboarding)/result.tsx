@@ -1,7 +1,4 @@
 import { useEffect, useState } from "react";
-import { COAT_STEP_ENABLED } from "@/lib/features";
-import { neoArt } from "@/horses/livingArt";
-import { onboardingCoatArt } from "@/onboarding/coats";
 import { IconChip } from "@/components/IconChip";
 import { Animated, Easing, View, ScrollView } from "react-native";
 import { Text } from "@/components/AppText";
@@ -9,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Image } from "@/components/AppImage";
+import { HorseMonogram } from "@/horses/components/HorseMonogram";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { AccentTitle, PrimaryButton, ProgressBar } from "@/components/onboarding";
 import { FadeInView } from "@/components/FadeInView";
@@ -133,7 +131,6 @@ export default function Result() {
   const colors = useThemeColors();
   const { rider, horses, firstAction, needs } = useOnboarding();
   const primary = horses.find((h) => h.isPrimary) ?? horses[0];
-  const coatDrawing = COAT_STEP_ENABLED && primary?.coat ? neoArt("content", onboardingCoatArt(primary.coat)) : null;
   const horseName = primary?.name?.trim() || t("ton cheval");
   const disciplineLabel = DISCIPLINES.find((d) => d.value === (primary?.discipline ?? rider.mainDiscipline))?.label ?? null;
   const action = firstAction ? actionLine(firstAction) : null;
@@ -196,16 +193,12 @@ export default function Result() {
         <FadeInView delay={200}>
           <View className="gap-4 rounded-card border border-border bg-surface p-5 shadow-card">
             <View className="flex-row items-center gap-4">
-              <View
-                className={`h-16 w-16 items-center justify-center overflow-hidden rounded-full ${primary?.photoUrl || !coatDrawing ? "bg-highlight" : "bg-night"}`}
-              >
+              <View className="h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-highlight">
                 {primary?.photoUrl ? (
                   <Image source={{ uri: primary.photoUrl }} style={{ width: 64, height: 64 }} contentFit="cover" />
-                ) : coatDrawing ? (
-                  // Le dessin de la robe choisie juste avant (écran « la robe »).
-                  <Image source={coatDrawing.art} style={{ width: 64 * coatDrawing.ratio, height: 64 }} contentFit="cover" />
                 ) : (
-                  <MaterialCommunityIcons name="horse-variant" size={28} color={colors.primary} />
+                  // Son médaillon, à la couleur de la robe choisie juste avant.
+                  <HorseMonogram name={primary?.name ?? ""} coat={primary?.coat ?? null} size={64} />
                 )}
               </View>
               <View className="flex-1 gap-1">

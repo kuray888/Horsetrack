@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
-import { COAT_STEP_ENABLED } from "@/lib/features";
-import { neoArt } from "@/horses/livingArt";
-import { onboardingCoatArt } from "@/onboarding/coats";
 import { useOnboarding } from "@/onboarding/store";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
 import { useFinishOnboarding } from "@/onboarding/useFinishOnboarding";
@@ -28,7 +25,6 @@ export default function OnboardingPlanScreen() {
   const [now] = useState(() => new Date());
   const [openedAt] = useState(() => Date.now());
   const primary = horses.find((h) => h.isPrimary) ?? horses[0];
-  const drawing = COAT_STEP_ENABLED && primary?.coat ? neoArt("rayonnant", onboardingCoatArt(primary.coat)) : null;
 
   const actionDate = firstAction ? firstActionDate(firstAction) : null;
   const action: PlanViewAction | null =
@@ -73,7 +69,7 @@ export default function OnboardingPlanScreen() {
     <PlanView
       horseName={primary?.name ?? null}
       photoUrl={primary?.photoUrl ?? null}
-      drawing={drawing}
+      coat={primary?.coat ?? null}
       plan={plan}
       now={now}
       onNext={next}

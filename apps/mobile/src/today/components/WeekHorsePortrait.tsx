@@ -4,8 +4,7 @@ import { Image } from "@/components/AppImage";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import type { Horse } from "@/horses/store";
-import { neoArt } from "@/horses/livingArt";
-import { neoCoatArt } from "@/horses/livingHorse";
+import { HorseMonogram } from "@/horses/components/HorseMonogram";
 import { burstFor, sparklesFor, twinkleCurve } from "@/horses/livingMotion";
 import { prefersReducedMotion } from "@/lib/motion";
 import { hapticTap } from "@/lib/haptics";
@@ -15,11 +14,9 @@ export type WeekMood = "calme" | "content" | "rayonnant";
 
 /**
  * Le cheval de « La semaine de … » (1.4.0) : c'est lui, la mascotte. Sa photo
- * ou, sans photo, le dessin de sa robe dans l'humeur de la semaine (calme,
- * content, fier : neoArt prend la pose de l'humeur si elle est dessinée,
- * sinon la pose de la robe). Il respire, scintille d'autant plus qu'il est
- * content, et sautille avec des petits cœurs quand un besoin vient de se
- * remplir. Tout s'arrête avec « Réduire les animations » ; décoratif pour
+ * ou, sans photo, son médaillon (initiale sur la couleur de sa robe, décision
+ * du 2026-12-08). Il scintille d'autant plus qu'il est content, et sautille
+ * avec des petits cœurs quand un besoin vient de se remplir. Tout s'arrête avec « Réduire les animations » ; décoratif pour
  * VoiceOver (le texte de la carte dit l'humeur).
  */
 export function WeekHorsePortrait({
@@ -39,22 +36,7 @@ export function WeekHorsePortrait({
 }) {
   const colors = useThemeColors();
   const reduced = prefersReducedMotion();
-  const drawing = horse.photoUrl ? null : neoArt(mood, neoCoatArt(horse.coat));
   const ring = mood === "calme" ? colors.border : colors.accent;
-
-  // Respiration lente (le dessin seulement : une photo qui gonfle fait étrange).
-  const [breath] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (reduced || !drawing) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(breath, { toValue: 1, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(breath, { toValue: 0, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [breath, reduced, drawing]);
 
   // Scintillement : plus il est content, plus il y a d'étincelles.
   const [twinkle] = useState(() => new Animated.Value(0));
@@ -86,7 +68,6 @@ export function WeekHorsePortrait({
     ]).start(() => setBursting(false));
   }, [filledCount, reduced, hop, burst]);
 
-  const scale = breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.035] });
   const lift = hop.interpolate({ inputRange: [0, 1], outputRange: [0, -10] });
   const outer = size + 8;
   const sparkles = reduced ? [] : sparklesFor(mood);
@@ -112,16 +93,8 @@ export function WeekHorsePortrait({
       >
         {horse.photoUrl ? (
           <Image source={{ uri: horse.photoUrl }} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" />
-        ) : drawing ? (
-          <View style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden" }}>
-            <Animated.View style={{ transform: [{ scale }] }}>
-              <Image source={drawing.art} style={{ width: size, height: size }} contentFit="cover" />
-            </Animated.View>
-          </View>
         ) : (
-          <View className="items-center justify-center rounded-full bg-highlight" style={{ width: size, height: size }}>
-            <MaterialCommunityIcons name="horse-variant" size={28} color={colors.primary} />
-          </View>
+          <HorseMonogram name={horse.name} coat={horse.coat} size={size} />
         )}
       </Animated.View>
 

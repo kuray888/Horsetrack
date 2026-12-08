@@ -72,3 +72,23 @@ export function ExpandChevron({ expanded, color, size = 20 }: { expanded: boolea
     </Animated.View>
   );
 }
+
+/** Fait « sauter » son contenu à chaque changement de `value` sous le doigt
+ * (nouvelle robe choisie…) ; rien au premier affichage. */
+export function PopOnChange({ value, children }: { value: string | number | null; children: ReactNode }) {
+  const scale = useSharedValue(1);
+  const prev = useRef(value);
+  const mounted = useRef(false);
+
+  useEffect(() => {
+    const changed = prev.current !== value;
+    if (shouldPop({ wasOn: !changed, isOn: true, mounted: mounted.current, reduceMotion: prefersReducedMotion() })) {
+      scale.value = withSequence(withTiming(0.85, { duration: 80 }), withSpring(1, POP_SPRING));
+    }
+    prev.current = value;
+    mounted.current = true;
+  }, [value, scale]);
+
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return <Animated.View style={style}>{children}</Animated.View>;
+}

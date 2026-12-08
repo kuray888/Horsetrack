@@ -1,34 +1,32 @@
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
-import { Image } from "@/components/AppImage";
 import { router } from "expo-router";
 import { OnboardingShell } from "@/components/onboarding";
 import { useOnboardingSteps } from "@/onboarding/useOnboardingSteps";
 import { useOnboarding } from "@/onboarding/store";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
 import { ONBOARDING_COATS, onboardingCoatArt } from "@/onboarding/coats";
-import { neoArt } from "@/horses/livingArt";
-import { LivingHorseArt, type LivingHorseArtHandle } from "@/horses/components/LivingHorseArt";
-import { useRef } from "react";
+import { HorseMonogram } from "@/horses/components/HorseMonogram";
+import { PopOnChange } from "@/components/motion";
+import { coatColors } from "@/theme/coats";
 import { hapticSelection } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
 
-const ART_HEIGHT = 168;
+const MONOGRAM_SIZE = 120;
 
 /**
- * La robe du cheval (maquette « Onboarding · la robe », 1.4.0) : elle dessine
- * le cheval vivant de l'Accueil, qui change sous les yeux à chaque toucher.
- * Facultative : « Je ne sais pas » garde le bai, modifiable depuis la fiche.
+ * La robe du cheval (1.4.0) : elle colore son médaillon (initiale sur la
+ * couleur de sa robe, décision du 2026-12-08 : plus de dessin), celui de
+ * l'Accueil tant qu'il n'a pas de photo. Facultative : « Je ne sais pas »
+ * garde le bai, modifiable depuis la fiche.
  */
 export default function HorseCoat() {
   const steps = useOnboardingSteps();
   const { editingHorse, updateEditingHorse } = useOnboarding();
   const guard = useAdvanceGuard();
-  const artRef = useRef<LivingHorseArtHandle>(null);
   const name = editingHorse.name.trim() || t("ton cheval");
   const coat = editingHorse.coat;
-  const art = neoArt("content", onboardingCoatArt(coat));
 
   function next(skipped: boolean) {
     if (!guard.tryAdvance()) return;
@@ -45,22 +43,17 @@ export default function HorseCoat() {
       overline={t("Ton cheval")}
       title={t("Quelle est la robe de {name} ?", { name })}
       titleAccent={name}
-      subtitle={t("On s'en sert pour dessiner ton cheval. Tu pourras la changer quand tu veux.")}
+      subtitle={t("Elle colore son médaillon tant qu'il n'a pas de photo. Tu pourras la changer quand tu veux.")}
       ctaDisabled={!coat}
       onNext={() => next(false)}
       ctaTestID="horse-coat-continue"
       secondaryLabel={t("Je ne sais pas")}
       onSecondary={() => next(true)}
     >
-      {/* Carte « nuit » du cheval vivant : le même dessin que sur l'Accueil. */}
-      <View
-        className="items-center overflow-hidden rounded-card bg-night py-4"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        {art ? <Image source={art.backdrop} style={StyleSheet.absoluteFill} contentFit="fill" /> : null}
-        {/* Le même cheval animé que sur l'Accueil : il respire, et sautille à chaque robe. */}
-        <LivingHorseArt ref={artRef} key={coat ?? "bai"} mood="content" coat={onboardingCoatArt(coat)} height={ART_HEIGHT} />
+      <View className="items-center rounded-card bg-surface py-6" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <PopOnChange value={coat}>
+          <HorseMonogram name={editingHorse.name} coat={coat} size={MONOGRAM_SIZE} />
+        </PopOnChange>
       </View>
 
       <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
@@ -72,14 +65,14 @@ export default function HorseCoat() {
               onPress={() => {
                 hapticSelection();
                 updateEditingHorse({ coat: c.value });
-                setTimeout(() => artRef.current?.react("touch"), 50);
               }}
               activeOpacity={0.8}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               testID={`horse-coat-${c.value}`}
-              className={`rounded-full border px-4 py-2 ${selected ? "border-primary bg-primary" : "border-border bg-surface"}`}
+              className={`flex-row items-center gap-2 rounded-full border px-4 py-2 ${selected ? "border-primary bg-primary" : "border-border bg-surface"}`}
             >
+              <View className="h-4 w-4 rounded-full border border-border" style={{ backgroundColor: coatColors(c.value).bg }} />
               <Text className={`text-subhead font-semibold ${selected ? "text-on-primary" : "text-text"}`}>{c.label}</Text>
             </TouchableOpacity>
           );

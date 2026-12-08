@@ -2,6 +2,7 @@ import { ScrollView, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/AppText";
 import { Image } from "@/components/AppImage";
+import { HorseMonogram } from "@/horses/components/HorseMonogram";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { AccentTitle, PrimaryButton } from "@/components/onboarding";
 import { FadeInView } from "@/components/FadeInView";
@@ -17,23 +18,21 @@ type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 /** Première action telle qu'affichée dans le plan. */
 export type PlanViewAction = PlanAction & { label: string; icon: IconName; reminder: boolean };
 
-/** Portrait du cheval, la mascotte : sa photo, sinon le dessin de sa robe. */
-function HorsePortrait({ photoUrl, drawing }: { photoUrl: string | null; drawing: { art: number; ratio: number } | null }) {
-  const colors = useThemeColors();
+/** Portrait du cheval, la mascotte : sa photo, sinon son médaillon (initiale
+ * sur la couleur de sa robe). */
+function HorsePortrait({ photoUrl, name, coat }: { photoUrl: string | null; name: string; coat: string | null }) {
   const size = 96;
   return (
     <View
-      className={`items-center justify-center overflow-hidden rounded-full border-2 border-accent ${photoUrl || !drawing ? "bg-highlight" : "bg-night"}`}
-      style={{ width: size, height: size }}
+      className="items-center justify-center overflow-hidden rounded-full border-2 border-accent"
+      style={{ width: size + 4, height: size + 4 }}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
       {photoUrl ? (
         <Image source={{ uri: photoUrl }} style={{ width: size, height: size }} contentFit="cover" />
-      ) : drawing ? (
-        <Image source={drawing.art} style={{ width: size * drawing.ratio, height: size }} contentFit="cover" />
       ) : (
-        <MaterialCommunityIcons name="horse-variant" size={28} color={colors.primary} />
+        <HorseMonogram name={name} coat={coat} size={size} />
       )}
     </View>
   );
@@ -62,7 +61,7 @@ function ActionLine({ action, now }: { action: PlanViewAction; now: Date }) {
 export function PlanView({
   horseName,
   photoUrl,
-  drawing,
+  coat,
   plan,
   now,
   onNext,
@@ -71,7 +70,8 @@ export function PlanView({
 }: {
   horseName: string | null;
   photoUrl: string | null;
-  drawing: { art: number; ratio: number } | null;
+  /** Robe saisie (couleur du médaillon sans photo). */
+  coat: string | null;
   plan: OnboardingPlan<PlanViewAction>;
   now: Date;
   onNext: () => void;
@@ -88,7 +88,7 @@ export function PlanView({
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <ScrollView contentContainerClassName="gap-6 px-5 pb-4 pt-8" showsVerticalScrollIndicator={false}>
         <View className="items-center gap-4">
-          <HorsePortrait photoUrl={photoUrl} drawing={drawing} />
+          <HorsePortrait photoUrl={photoUrl} name={horseName?.trim() ?? ""} coat={coat} />
           <FadeInView delay={80}>
             <View className="items-center gap-2">
               <Text className="text-footnote font-bold uppercase tracking-wide text-link">{t("Son plan")}</Text>

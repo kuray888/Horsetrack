@@ -8,8 +8,7 @@ import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
 import { categoryColorsFor } from "@/theme/palettes";
 import { useHorses, type Horse } from "@/horses/store";
 import { Image } from "@/components/AppImage";
-import { neoArt } from "@/horses/livingArt";
-import { neoCoatArt } from "@/horses/livingHorse";
+import { HorseMonogram } from "@/horses/components/HorseMonogram";
 import { useSessions } from "@/sessions/store";
 import { useAgenda } from "@/agenda/store";
 import { defaultWeeklyTarget, WEEK_NEEDS, weekNeeds, type WeekNeed } from "@/today/weekNeeds";
@@ -113,7 +112,7 @@ export function BadgeCardView({
           >
             <Animated.View style={{ transform: [{ scale: pop }] }}>
               {horse ? (
-                <RewardHorse horse={horse} mood="rayonnant" ring={colors.accent} />
+                <RewardHorse horse={horse} ring={colors.accent} />
               ) : (
                 <IconChip name="medal-outline" color={colors.accent} size={40} />
               )}
@@ -179,7 +178,7 @@ export function RewardCardView({
   content: SaveRewardContent | null;
   kind: SaveKind;
   onDone: () => void;
-  horse?: Pick<Horse, "photoUrl" | "coat">;
+  horse?: Pick<Horse, "photoUrl" | "coat" | "name">;
   mood?: RewardMood;
 }) {
   const insets = useSafeAreaInsets();
@@ -230,7 +229,7 @@ export function RewardCardView({
             <View className="flex-row items-center gap-3">
               {horse ? (
                 <Animated.View style={{ transform: [{ scale: pop }] }}>
-                  <RewardHorse horse={horse} mood={mood} ring={kindColor[kind]} />
+                  <RewardHorse horse={horse} ring={kindColor[kind]} />
                 </Animated.View>
               ) : (
                 <IconChip name={KIND_ICON[kind]} color={kindColor[kind]} size={40} />
@@ -340,15 +339,17 @@ function Confetti({ colors }: { colors: string[] }) {
   );
 }
 
-/** Le cheval dans la récompense : photo, sinon le dessin de sa robe. */
-function RewardHorse({ horse, mood, ring }: { horse: Pick<Horse, "photoUrl" | "coat">; mood: RewardMood; ring: string }) {
+/** Le cheval dans la récompense : photo, sinon son médaillon (initiale sur
+ * la couleur de sa robe). */
+function RewardHorse({ horse, ring }: { horse: Pick<Horse, "photoUrl" | "coat" | "name">; ring: string }) {
   const SIZE = 44;
-  const drawing = horse.photoUrl ? null : neoArt(mood, neoCoatArt(horse.coat));
-  const source = horse.photoUrl ? { uri: horse.photoUrl } : drawing?.art;
-  if (!source) return null;
   return (
     <View className="items-center justify-center rounded-full" style={{ width: SIZE + 6, height: SIZE + 6, borderWidth: 2, borderColor: ring }}>
-      <Image source={source} style={{ width: SIZE, height: SIZE, borderRadius: SIZE / 2 }} contentFit="cover" />
+      {horse.photoUrl ? (
+        <Image source={{ uri: horse.photoUrl }} style={{ width: SIZE, height: SIZE, borderRadius: SIZE / 2 }} contentFit="cover" />
+      ) : (
+        <HorseMonogram name={horse.name} coat={horse.coat} size={SIZE} />
+      )}
     </View>
   );
 }

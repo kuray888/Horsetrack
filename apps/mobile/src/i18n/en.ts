@@ -844,7 +844,7 @@ export const EN: Record<string, string> = {
   "Alezan crins lavés": "Flaxen chestnut",
   "Gris pommelé": "Dapple grey",
   "Appaloosa": "Appaloosa",
-  "On s'en sert pour dessiner ton cheval. Tu pourras la changer quand tu veux.": "We use it to draw your horse. You can change it anytime.",
+  "Elle colore son médaillon tant qu'il n'a pas de photo. Tu pourras la changer quand tu veux.": "It colors your horse's badge until you add a photo. You can change it anytime.",
   "Je ne sais pas": "I don't know",
   "Nouveau badge avec {name} : {title}": "New badge with {name}: {title}",
   "Ta journée avec {name}": "Your day with {name}",

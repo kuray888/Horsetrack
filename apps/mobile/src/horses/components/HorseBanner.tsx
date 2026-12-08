@@ -9,16 +9,15 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import { DISCIPLINES, HORSE_LEVELS } from "@/onboarding/options";
 import { ROLE_LABEL } from "@/lib/sharing";
 import type { Horse } from "@/horses/store";
-import { neoArt } from "@/horses/livingArt";
-import { neoCoatArt } from "@/horses/livingHorse";
+import { HorseMonogram } from "@/horses/components/HorseMonogram";
 import { t } from "@/i18n";
 
 /** ~240dp (cf. audit Phase 8 tranche G, cible 220-260dp) : assez grand pour
  * rendre le cheval immédiatement identifiable, sans pousser les modules du
  * Horse Hub trop bas sur les petits écrans. */
 const BANNER_HEIGHT = 240;
-/** Dessin de la robe sans photo : au-dessus du nom, jamais dessous. */
-const DRAWING_HEIGHT = 150;
+/** Médaillon sans photo : au-dessus du nom, jamais dessous. */
+const MONOGRAM_SIZE = 96;
 
 function labelOf<T extends string>(options: { value: T; label: string }[], value: T): string {
   return options.find((o) => o.value === value)?.label ?? value;
@@ -52,10 +51,9 @@ export function HorseBanner({
   // l'utilisateur doit lui être rendue quelque part.
   const temperament = horse.temperament.length > 0 ? horse.temperament.map((v) => t(v)).join(", ") : null;
   const hasPhoto = !!horse.photoUrl;
-  // Sans photo : le dessin de sa robe, comme sur « La semaine de … » (la
-  // mascotte est la même partout) ; l'icône seulement si aucun dessin.
-  const drawing = hasPhoto ? null : neoArt("content", neoCoatArt(horse.coat));
-  const onDark = hasPhoto || !!drawing;
+  // Sans photo : son médaillon (initiale sur la couleur de sa robe), comme
+  // sur « La semaine de … » — la mascotte est la même partout.
+  const onDark = hasPhoto;
 
   return (
     // Cible de la transition zoom ouverte depuis la liste des chevaux ou
@@ -63,17 +61,12 @@ export function HorseBanner({
     // Sans transition zoom en cours (fiche dans l'onglet, Android), ce
     // composant rend simplement son enfant.
     <Link.AppleZoomTarget>
-    <View className={`overflow-hidden rounded-card ${drawing ? "bg-night" : "bg-highlight"}`} style={{ height: BANNER_HEIGHT }}>
+    <View className="overflow-hidden rounded-card bg-highlight" style={{ height: BANNER_HEIGHT }}>
       {hasPhoto ? (
         <Image source={{ uri: horse.photoUrl! }} style={{ width: "100%", height: "100%" }} contentFit="cover" />
-      ) : drawing ? (
-        <View className="h-full w-full items-center" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Image source={drawing.backdrop} style={{ position: "absolute", width: "100%", height: "100%" }} contentFit="cover" />
-          <Image source={drawing.art} style={{ width: DRAWING_HEIGHT * drawing.ratio, height: DRAWING_HEIGHT, marginTop: 8 }} contentFit="contain" />
-        </View>
       ) : (
-        <View className="h-full w-full items-center justify-center">
-          <MaterialCommunityIcons name="horse-variant" size={72} color={colors.primary} />
+        <View className="h-full w-full p-4">
+          <HorseMonogram name={horse.name} coat={horse.coat} size={MONOGRAM_SIZE} />
         </View>
       )}
 
@@ -101,10 +94,10 @@ export function HorseBanner({
           accessibilityLabel={t("Ajoute une photo de {horseName}", { horseName: horse.name })}
           accessibilityRole="button"
           hitSlop={8}
-          className="absolute right-3 top-3 min-h-[36px] flex-row items-center gap-1 rounded-full bg-black/35 px-3"
+          className="absolute right-3 top-3 min-h-[36px] flex-row items-center gap-1 rounded-full bg-surface px-3"
         >
-          <MaterialCommunityIcons name="camera-plus-outline" size={16} color="#ffffff" />
-          <Text className="text-footnote font-semibold text-white">{t("Ajouter une photo")}</Text>
+          <MaterialCommunityIcons name="camera-plus-outline" size={16} color={colors.primary} />
+          <Text className="text-footnote font-semibold text-link">{t("Ajouter une photo")}</Text>
         </TouchableOpacity>
       ) : isOwner ? (
         <TouchableOpacity

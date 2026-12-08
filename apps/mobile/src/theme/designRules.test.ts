@@ -59,7 +59,7 @@ describe("système de design", () => {
   it("aucune couleur hexadécimale ou rgba en dur hors du thème", () => {
     expectWithin(count(/["'`]#[0-9a-fA-F]{3,8}["'`]|rgba?\(\s*\d/g), {
       // Texte blanc et voile noir posés sur la photo du cheval : indépendants du thème.
-      "src/horses/components/HorseBanner.tsx": 4,
+      "src/horses/components/HorseBanner.tsx": 2,
       // Visionneuse plein écran sur fond noir, comme Photos.
       "app/document-viewer.tsx": 1,
       // Pastille de l'interrupteur iOS : blanche dans toutes les apps.
@@ -92,8 +92,8 @@ describe("système de design", () => {
       "src/scan/useScanFlow.tsx": 1,
       "src/components/QuickAddSheet.tsx": 1,
       "src/glossary/GlossaryProvider.tsx": 1,
-      // Voile et texte du bouton « Ajouter une photo » (sur le dessin), comme le crayon.
-      "src/horses/components/HorseBanner.tsx": 8,
+      // Texte blanc et voile du crayon sur la photo du cheval.
+      "src/horses/components/HorseBanner.tsx": 6,
     });
   });
 
