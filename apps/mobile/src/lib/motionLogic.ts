@@ -18,3 +18,10 @@ export function barFraction(current: number, target: number): number {
 export function shouldPop(s: { wasOn: boolean; isOn: boolean; mounted: boolean; reduceMotion: boolean }): boolean {
   return s.mounted && !s.reduceMotion && !s.wasOn && s.isOn;
 }
+
+/** Délai d'apparition du ruban `index` (sur `count` gagnés) : 70 ms de pas,
+ * resserré pour qu'une saison pleine se dessine en moins de 600 ms. */
+export function ribbonDelay(index: number, count: number): number {
+  const step = count > 1 ? Math.min(70, 600 / (count - 1)) : 0;
+  return Math.round(index * step);
+}

@@ -72,7 +72,7 @@ export function RosetteCard({
         accessibilityLabel={`${title}, ${horseName}. ${progress}`}
         accessibilityHint={linkToProgression ? t("Ouvre la progression du cheval") : undefined}
       >
-        <RosetteArt ribbons={r.ribbons} tier={r.tier} size={120} />
+        <RosetteArt ribbons={r.ribbons} tier={r.tier} size={120} animate />
         <View className="flex-1 gap-1">
           <Text className="text-caption font-bold uppercase tracking-wide text-muted">{t("Saison en cours")}</Text>
           <Text className="font-display text-title3 text-text">{title}</Text>

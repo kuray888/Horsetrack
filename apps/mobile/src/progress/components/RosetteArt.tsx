@@ -1,4 +1,8 @@
+import { useEffect, type ReactNode } from "react";
 import Svg, { Circle, G, Path } from "react-native-svg";
+import Animated, { Easing, useAnimatedProps, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import { prefersReducedMotion } from "@/lib/motion";
+import { ribbonDelay } from "@/lib/motionLogic";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { View } from "react-native";
 import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
@@ -28,6 +32,19 @@ function wedge(a0: number, a1: number): string {
   return `M ${x0} ${y0} L ${x1} ${y1} A ${R_OUT} ${R_OUT} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${R_IN} ${R_IN} 0 0 0 ${x0} ${y0} Z`;
 }
 
+const AnimatedG = Animated.createAnimatedComponent(G);
+
+/** Un ruban gagné qui apparaît à son tour (cf. ribbonDelay) : un fondu court,
+ * calculé sur le fil d'interface. Sans animation : affiché tel quel. */
+function RibbonReveal({ delay, animate, children }: { delay: number; animate: boolean; children: ReactNode }) {
+  const opacity = useSharedValue(animate ? 0 : 1);
+  useEffect(() => {
+    if (animate) opacity.value = withDelay(delay, withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) }));
+  }, [animate, delay, opacity]);
+  const props = useAnimatedProps(() => ({ opacity: opacity.value }));
+  return <AnimatedG animatedProps={props}>{children}</AnimatedG>;
+}
+
 /**
  * La rosette dessinée (aucune image : elle se teinte avec la palette) :
  * un pétale par ruban gagné, rayé des couleurs de ce qui a été fait cette
@@ -36,7 +53,19 @@ function wedge(a0: number, a1: number): string {
  * couleurs du palier (bronze, argent, or). Décorative pour VoiceOver : la
  * carte qui la porte dit tout en texte.
  */
-export function RosetteArt({ ribbons, tier, size = 168 }: { ribbons: Ribbon[]; tier: number; size?: number }) {
+export function RosetteArt({
+  ribbons,
+  tier,
+  size = 168,
+  animate = false,
+}: {
+  ribbons: Ribbon[];
+  tier: number;
+  size?: number;
+  /** Les rubans gagnés apparaissent un par un à l'affichage (fiche du
+   * cheval) ; jamais avec « Réduire les animations ». */
+  animate?: boolean;
+}) {
   const colors = useThemeColors();
   const cat = categoryColorsFor(useTheme().scheme);
   const catColor: Record<RibbonCat, string> = { bouger: cat.seance, soin: cat.soin, souvenir: cat.journal };
@@ -44,6 +73,7 @@ export function RosetteArt({ ribbons, tier, size = 168 }: { ribbons: Ribbon[]; t
   const step = 360 / ROSETTE_SLOTS;
   const gap = step * 0.12;
   const shown = ribbons.slice(-ROSETTE_SLOTS);
+  const reveal = animate && !prefersReducedMotion();
 
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: size, height: size * 1.2 }}>
@@ -62,11 +92,11 @@ export function RosetteArt({ ribbons, tier, size = 168 }: { ribbons: Ribbon[]; t
           const n = ribbon.cats.length || 1;
           const w = (a1 - a0) / n;
           return (
-            <G key={i}>
+            <RibbonReveal key={i} animate={reveal} delay={ribbonDelay(i, shown.length)}>
               {ribbon.cats.map((c, k) => (
                 <Path key={c} d={wedge(a0 + k * w, a0 + (k + 1) * w)} fill={catColor[c]} />
               ))}
-            </G>
+            </RibbonReveal>
           );
         })}
         <Circle cx={CX} cy={CY} r={R_IN - 4} fill={medal ?? colors.surface} stroke={medal ? colors.surface : colors.border} strokeWidth={3} />
