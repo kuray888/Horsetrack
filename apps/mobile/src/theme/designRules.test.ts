@@ -92,6 +92,8 @@ describe("système de design", () => {
       "src/scan/useScanFlow.tsx": 1,
       "src/components/QuickAddSheet.tsx": 1,
       "src/glossary/GlossaryProvider.tsx": 1,
+      // Voile derrière la grande carte du flot gagné, comme celui des feuilles.
+      "src/today/components/SaveRewardHost.tsx": 1,
       // Texte blanc et voile du crayon sur la photo du cheval.
       "src/horses/components/HorseBanner.tsx": 6,
     });

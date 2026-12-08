@@ -12,7 +12,16 @@ import type { SaveKind } from "@/today/saveReward";
  */
 export type PendingSave = { id: number; kind: SaveKind; horseId: string; latched: ReadonlySet<WeekNeed>; at: Date };
 /** Nouveau badge (MilestoneWatcher) : même carte, le cheval fier (1.4.0). */
-export type PendingBadge = { id: number; kind: "badge"; horseId: string; title: string; next: string | null; at: Date };
+export type PendingBadge = {
+  id: number;
+  kind: "badge";
+  horseId: string;
+  title: string;
+  next: string | null;
+  /** Flot de la saison gagné (palier 1 à 3) : grande carte, à partager. */
+  flot?: { tier: number; ribbons: number };
+  at: Date;
+};
 export type PendingReward = PendingSave | PendingBadge;
 
 let pending: PendingReward | null = null;
@@ -26,7 +35,7 @@ export function celebrateSave(kind: SaveKind, horseId: string | null | undefined
   listeners.forEach((l) => l());
 }
 
-export function celebrateBadge(badge: { horseId: string; title: string; next: string | null }): void {
+export function celebrateBadge(badge: { horseId: string; title: string; next: string | null; flot?: { tier: number; ribbons: number } }): void {
   pending = { id: ++seq, kind: "badge", ...badge, at: new Date() };
   listeners.forEach((l) => l());
 }

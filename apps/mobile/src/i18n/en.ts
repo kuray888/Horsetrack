@@ -4,6 +4,15 @@
  * fois à partir du code, puis tenu à la main : ajoute ici chaque nouveau `t("…")`.
  */
 export const EN: Record<string, string> = {
+  "semaine de suite": "week in a row",
+  "semaines de suite": "weeks in a row",
+  "{name} a gagné son flot {metal}": "{name} won the {metal} rosette",
+  "Le plus beau flot de la saison": "The finest rosette of the season",
+  "Prochain : le flot {metal}, à {n} semaines actives": "Next: the {metal} rosette, at {n} active weeks",
+  "1 semaine active cette saison": "1 active week this season",
+  "{n} semaines actives cette saison": "{n} active weeks this season",
+  "{title} : {weeks} sur Horsetrack{url}": "{title}: {weeks} on Horsetrack{url}",
+  "Partager le flot de {name}": "Share {name}'s rosette",
   "Dossier": "File",
   "Documents, identité, contacts": "Documents, identity, contacts",
   "{count} document{s} · identité, contacts": "{count} document{s} · identity, contacts",

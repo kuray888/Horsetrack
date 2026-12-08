@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Animated, Easing, TouchableOpacity, View } from "react-native";
+import { Animated, Easing, Share, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "@/components/AppText";
 import { IconChip } from "@/components/IconChip";
@@ -21,6 +21,13 @@ import { hapticSuccess } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
+import { PrimaryButton } from "@/components/onboarding";
+import { FlotIcon } from "@/progress/components/FlotTrack";
+import { seasonOf } from "@/progress/seasonRosette";
+import { seasonTitle } from "@/progress/rosetteText";
+import { referralCodeForShare } from "@/lib/referral";
+import { appendReferral } from "@/rides/shareCardLogic";
+import { DOWNLOAD_URL } from "@/lib/links";
 
 /** Le temps de laisser le formulaire se fermer et les listes se mettre à jour. */
 const SETTLE_MS = 450;
@@ -58,7 +65,89 @@ export function SaveRewardHost() {
 function BadgeCard({ badge, onDone }: { badge: PendingBadge; onDone: () => void }) {
   const { horses } = useHorses();
   const horse = horses.find((h) => h.id === badge.horseId);
+  if (badge.flot) return <FlotWonCard title={badge.title} next={badge.next} flot={badge.flot} horseName={horse?.name ?? null} onDone={onDone} />;
   return <BadgeCardView title={badge.title} next={badge.next} horseId={badge.horseId} horse={horse} onDone={onDone} />;
+}
+
+/**
+ * Flot de la saison gagné (décision du 2026-12-08) : le grand moment, au
+ * centre, avec le flot au métal du palier, des confettis (jamais avec
+ * « Réduire les animations ») et « Partager ». Pas de fermeture automatique :
+ * « Continuer » est là tout de suite. Au plus 3 par cheval et par saison.
+ */
+export function FlotWonCard({
+  title,
+  next,
+  flot,
+  horseName,
+  onDone,
+}: {
+  title: string;
+  next: string | null;
+  flot: { tier: number; ribbons: number };
+  horseName: string | null;
+  onDone: () => void;
+}) {
+  const colors = useThemeColors();
+  const cat = categoryColorsFor(useTheme().scheme);
+  const reduced = prefersReducedMotion();
+  const [progress] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  const [pop] = useState(() => new Animated.Value(reduced ? 1 : 0.3));
+  useEffect(() => {
+    hapticSuccess();
+    if (!reduced) {
+      Animated.timing(progress, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+      Animated.spring(pop, { toValue: 1, friction: 4, tension: 110, delay: 160, useNativeDriver: true }).start();
+    }
+    // Une fois par flot.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const season = seasonOf(new Date());
+  const weeks = flot.ribbons === 1 ? t("1 semaine active cette saison") : t("{n} semaines actives cette saison", { n: flot.ribbons });
+
+  async function share() {
+    const code = await referralCodeForShare();
+    track("flot_shared", { tier: flot.tier, with_code: !!code });
+    const message = t("{title} : {weeks} sur Horsetrack{url}", { title, weeks, url: DOWNLOAD_URL ? ` — ${DOWNLOAD_URL}` : "" });
+    Share.share({ message: appendReferral(message, code) }).catch(() => {});
+  }
+
+  return (
+    <View className="absolute inset-0 items-center justify-center px-6">
+      {/* Voile des feuilles : le moment passe devant l'écran, rien ne se
+          touche derrière. */}
+      <Animated.View style={{ opacity: progress }} className="absolute inset-0 bg-black/40" />
+      {!reduced ? <Confetti colors={[cat.seance, cat.soin, cat.journal, colors.accent, colors.primary]} /> : null}
+      <Animated.View
+        style={{ opacity: progress, width: "100%", shadowColor: colors.primary, shadowOpacity: 0.16, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 8 }}
+        className="items-center gap-3 rounded-card border border-border bg-surface p-6"
+        accessibilityViewIsModal
+        accessibilityLiveRegion="polite"
+      >
+        <Animated.View style={{ transform: [{ scale: pop }] }}>
+          <FlotIcon tier={flot.tier} reached size={88} />
+        </Animated.View>
+        <Text className="text-caption font-bold uppercase tracking-wide text-muted">{seasonTitle(season.quarter, season.year)}</Text>
+        <Text className="text-center font-display text-title2 text-text" accessibilityRole="header">
+          {title}
+        </Text>
+        <Text className="text-center text-subhead text-muted">{weeks}</Text>
+        {next ? <Text className="text-center text-footnote text-muted">{next}</Text> : null}
+        <View className="mt-2 w-full gap-2">
+          <PrimaryButton label={t("Continuer")} onPress={onDone} />
+          <TouchableOpacity
+            onPress={() => void share()}
+            accessibilityRole="button"
+            accessibilityLabel={horseName ? t("Partager le flot de {name}", { name: horseName }) : t("Partager")}
+            className="min-h-[44px] flex-row items-center justify-center gap-2"
+          >
+            <MaterialCommunityIcons name="export-variant" size={20} color={colors.primary} />
+            <Text className="text-subhead font-semibold text-link">{t("Partager")}</Text>
+          </TouchableOpacity>
+        </View>
+      </Animated.View>
+    </View>
+  );
 }
 
 /** Carte du nouveau badge, sans store : aussi dans horsetrack://dev-preview. */

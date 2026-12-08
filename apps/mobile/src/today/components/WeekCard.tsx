@@ -12,6 +12,7 @@ import type { Appointment, JournalEntry } from "@/agenda/store";
 import { useSessions, type TrainingSession } from "@/sessions/store";
 import { useHorseRights } from "@/horses/useHorseRights";
 import { seasonRosette } from "@/progress/seasonRosette";
+import { FlotIcon } from "@/progress/components/FlotTrack";
 import { rosetteProgressLine } from "@/progress/rosetteText";
 import { useReceivedBravo, type ReceivedBravoView } from "@/community/useReceivedBravo";
 import { WeekHorsePortrait } from "@/today/components/WeekHorsePortrait";
@@ -135,7 +136,7 @@ export function WeekCard({
 
   return (
     <View className={CARD_CLASS}>
-      <View className="flex-row items-center gap-4" accessible accessibilityLabel={`${title}. ${mood}`}>
+      <View className="flex-row items-center gap-4" accessible accessibilityLabel={`${title}. ${mood}. ${streakText}`}>
         <WeekHorsePortrait
           horse={horse}
           mood={result.mood}
@@ -153,6 +154,20 @@ export function WeekCard({
           <Text className="text-footnote text-muted" numberOfLines={2}>
             {mood}
           </Text>
+          {/* La série, le chiffre qui monte (décision du 2026-12-08) : en
+              grand, à côté du cheval ; jamais de « série perdue ». */}
+          <View className="flex-row items-center gap-1">
+            <MaterialCommunityIcons name="fire" size={18} color={streak > 0 ? colors.accent : colors.textMuted} />
+            {streak > 0 ? (
+              <>
+                <Text className="font-display text-title3 text-text">{streak}</Text>
+                <Text className="text-footnote text-muted">{streak === 1 ? t("semaine de suite") : t("semaines de suite")}</Text>
+              </>
+            ) : (
+              <Text className="text-footnote text-muted">{t("Ta série commence cette semaine")}</Text>
+            )}
+            {jokers > 0 ? <MaterialCommunityIcons name="horseshoe" size={16} color={colors.primary} accessibilityElementsHidden /> : null}
+          </View>
         </View>
       </View>
 
@@ -205,16 +220,11 @@ export function WeekCard({
         accessibilityLabel={`${jokers > 0 ? t("{title}, {n} fer(s) porte-bonheur", { title: streakText, n: jokers }) : streakText}. ${rosetteLine}`}
         accessibilityHint={t("Ouvre la fiche du cheval")}
       >
-        <MaterialCommunityIcons name="fire" size={20} color={colors.accent} />
-        <View className="flex-1">
-          <Text className="text-footnote font-semibold text-text" numberOfLines={1}>
-            {streakText}
-          </Text>
-          <Text className={`text-caption ${rosette.tier > 0 ? "text-success" : "text-muted"}`} numberOfLines={1}>
-            {rosetteLine}
-          </Text>
-        </View>
-        {jokers > 0 ? <MaterialCommunityIcons name="horseshoe" size={20} color={colors.primary} accessibilityElementsHidden /> : null}
+        {/* Le flot visé (ou gagné), au métal de son palier. */}
+        <FlotIcon tier={Math.min(rosette.tier + (rosette.nextTierAt === null ? 0 : 1), 3)} reached={rosette.nextTierAt === null} size={18} />
+        <Text className="flex-1 text-footnote font-semibold text-text" numberOfLines={1}>
+          {rosetteLine}
+        </Text>
         <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} accessibilityElementsHidden />
       </TouchableOpacity>
     </View>
