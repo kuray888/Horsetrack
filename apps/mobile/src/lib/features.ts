@@ -47,3 +47,8 @@ export const SCAN_ENABLED = true;
  * semaine », la séance guidée et l'onboarding. Éteint : l'app revient à
  * « Reprendre la semaine passée ». */
 export const WEEK_COACH_ENABLED = true;
+
+/** Séance guidée à l'écoute (1.4.0) : les étapes lues à voix haute
+ * (lib/voice.ts, expo-speech, module natif : nouveau build requis). Éteint :
+ * la séance guidée reste à l'écran. */
+export const VOICE_GUIDE_ENABLED = true;

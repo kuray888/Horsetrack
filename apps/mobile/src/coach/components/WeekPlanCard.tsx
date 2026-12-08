@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert, TouchableOpacity, View } from "react-native";
+import { router } from "expo-router";
 import { Text } from "@/components/AppText";
 import { IconChip } from "@/components/IconChip";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -301,6 +302,14 @@ export function WeekPlanCard({
                       <Text className="text-footnote text-muted">{e.description.replace(/\*\*/g, "")}</Text>
                     </View>
                   ))}
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    onPress={() => router.push({ pathname: "/guided-session", params: { ids: s.exerciseIds.join(",") } })}
+                    className="mt-1 flex-row items-center gap-2"
+                  >
+                    <MaterialCommunityIcons name="headphones" size={16} color={colors.primary} />
+                    <Text className="text-footnote font-semibold text-link">{t("Essayer pas à pas")}</Text>
+                  </TouchableOpacity>
                 </View>
               ) : null}
             </View>

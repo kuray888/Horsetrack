@@ -21,6 +21,7 @@ import { parseTrace, traceSpeedsKmh } from "@/rides/trace";
 import { exportRideGpx } from "@/rides/exportRideGpx";
 import { hapticTap } from "@/lib/haptics";
 import { t } from "@/i18n";
+import { exercisesFromNotes } from "@/coach/guided";
 import { CommentsButton } from "@/community/components/CommentsButton";
 import { BravoButton } from "@/community/components/BravoButton";
 
@@ -68,6 +69,7 @@ export function SessionCard({
   const colors = useThemeColors();
   const { scale, onPressIn, onPressOut } = usePressScale();
   const meta = ACTIVITY_META[session.activityType];
+  const guidedIds = useMemo(() => exercisesFromNotes(session.notes), [session.notes]);
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
       <TouchableOpacity
@@ -161,6 +163,22 @@ export function SessionCard({
               </View>
             ) : null}
             {session.notes.trim() ? <Text className="text-subhead leading-5 text-text">{session.notes}</Text> : null}
+            {/* Séance préparée par le coach : ses exercices pas à pas, à
+                l'écran ou à l'écoute (coach de la semaine, 1.4.0). */}
+            {!session.completed && guidedIds.length > 0 ? (
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => {
+                  hapticTap();
+                  router.push({ pathname: "/guided-session", params: { ids: guidedIds.join(","), sessionId: session.id } });
+                }}
+                activeOpacity={0.8}
+                className="flex-row items-center justify-center gap-2 rounded-card bg-primary p-3"
+              >
+                <MaterialCommunityIcons name="headphones" size={16} color={colors.textOnPrimary} />
+                <Text className="text-subhead font-bold text-on-primary">{t("Suivre la séance pas à pas")}</Text>
+              </TouchableOpacity>
+            ) : null}
             {session.ride?.gps ? <RideDetails ride={session.ride} name={session.customActivityLabel || meta.label} sessionId={session.id} /> : null}
             <BravoButton horseId={session.horseId} targetType="session" targetId={session.id} author={session} />
             <CommentsButton horseId={session.horseId} targetType="session" targetId={session.id} />
