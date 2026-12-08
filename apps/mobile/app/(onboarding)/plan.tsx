@@ -28,7 +28,7 @@ export default function OnboardingPlanScreen() {
   const [now] = useState(() => new Date());
   const [openedAt] = useState(() => Date.now());
   const primary = horses.find((h) => h.isPrimary) ?? horses[0];
-  const drawing = COAT_STEP_ENABLED && primary?.coat ? (neoArt("rayonnant", onboardingCoatArt(primary.coat)) ?? neoArt("content", onboardingCoatArt(primary.coat))) : null;
+  const drawing = COAT_STEP_ENABLED && primary?.coat ? neoArt("rayonnant", onboardingCoatArt(primary.coat)) : null;
 
   const actionDate = firstAction ? firstActionDate(firstAction) : null;
   const action: PlanViewAction | null =
