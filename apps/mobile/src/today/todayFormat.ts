@@ -43,3 +43,12 @@ export function weeklyRecapMessage(done: number, total: number): string {
     left: total - done,
   });
 }
+
+/** Seconde ligne de la carte « Aujourd'hui » vide : une seule information,
+ * la plus utile (points à surveiller, sinon la prochaine échéance), ou rien
+ * — le bouton « Planifier une séance » suffit alors. */
+export function todayEmptyHint(alertsCount: number, next: { when: string; title: string } | null): string | null {
+  if (alertsCount > 0) return t("{length} point{v} à surveiller plus bas{v2}.", { length: alertsCount, v: alertsCount > 1 ? "s" : "", v2: "" });
+  if (next) return t("Prochaine échéance {v} : {title}.", { v: next.when.toLowerCase(), title: next.title });
+  return null;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatWhen, greeting, todayDateLine, weeklyRecapMessage } from "@/today/todayFormat";
+import { formatWhen, greeting, todayDateLine, todayEmptyHint, weeklyRecapMessage } from "@/today/todayFormat";
 
 describe("textes de l'Accueil", () => {
   const now = new Date(2026, 9, 28, 10, 0); // mercredi 28 octobre
@@ -27,5 +27,20 @@ describe("textes de l'Accueil", () => {
 describe("todayDateLine", () => {
   it("jour et mois en toutes lettres, majuscule en tête", () => {
     expect(todayDateLine(new Date(2026, 10, 30))).toBe("Lundi 30 novembre");
+  });
+});
+
+describe("todayEmptyHint (carte « Aujourd'hui » vide, une ligne au plus)", () => {
+  it("des points à surveiller : on le dit, sans ajouter l'échéance", () => {
+    expect(todayEmptyHint(2, { when: "Demain", title: "Maréchal" })).toBe("2 points à surveiller plus bas.");
+    expect(todayEmptyHint(1, null)).toBe("1 point à surveiller plus bas.");
+  });
+
+  it("sinon la prochaine échéance", () => {
+    expect(todayEmptyHint(0, { when: "Demain", title: "Maréchal" })).toBe("Prochaine échéance demain : Maréchal.");
+  });
+
+  it("rien du tout : pas de phrase, le bouton suffit", () => {
+    expect(todayEmptyHint(0, null)).toBeNull();
   });
 });

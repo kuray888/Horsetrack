@@ -116,10 +116,12 @@ export function WeatherForecastStrip({ hideSetup = false }: {
     </ScrollView>
       {/* Meilleur créneau pour monter : Premium (décision du 2026-11-13). Un
           compte gratuit voit qu'il existe et peut l'ouvrir ; les alertes
-          ci-dessous restent gratuites (sécurité du cheval). */}
+          ci-dessous restent gratuites (sécurité du cheval). Une simple ligne
+          sous les prévisions, plus une carte de plus (décision du
+          2026-12-08 : Accueil plus léger). */}
       {rideWindow && isActiveOrTrialing ? (
-        <View className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card">
-          <MaterialCommunityIcons name="horse-variant" size={20} color={colors.primary} accessibilityElementsHidden />
+        <View className="min-h-[44px] flex-row items-center gap-2 px-1">
+          <MaterialCommunityIcons name="horse-variant" size={16} color={colors.primary} accessibilityElementsHidden />
           <Text className="flex-1 text-subhead text-text">
             {t("Pour monter aujourd'hui : {from} – {to}, jusqu'à {temp}°", {
               from: hourLabel(rideWindow.start),
@@ -134,11 +136,11 @@ export function WeatherForecastStrip({ hideSetup = false }: {
           activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel={t("Voir le meilleur moment pour monter aujourd'hui, avec Premium")}
-          className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card"
+          className="min-h-[44px] flex-row items-center gap-2 px-1"
         >
-          <MaterialCommunityIcons name="horse-variant" size={20} color={colors.primary} accessibilityElementsHidden />
+          <MaterialCommunityIcons name="horse-variant" size={16} color={colors.primary} accessibilityElementsHidden />
           <Text className="flex-1 text-subhead text-text">{t("Le meilleur moment pour monter aujourd'hui")}</Text>
-          <MaterialCommunityIcons name="lock-outline" size={20} color={colors.textMuted} accessibilityElementsHidden />
+          <MaterialCommunityIcons name="lock-outline" size={16} color={colors.textMuted} accessibilityElementsHidden />
         </TouchableOpacity>
       ) : null}
       {alerts.map((a) => (

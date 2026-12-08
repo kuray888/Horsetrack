@@ -9,7 +9,7 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import type { TrainingSession } from "@/sessions/store";
 import { eventTime, planningFocusParams, type UnifiedEvent } from "@/planning/unifiedEvents";
 import type { HorseAlert } from "@/horses/alerts";
-import { formatWhen } from "@/today/todayFormat";
+import { formatWhen, todayEmptyHint } from "@/today/todayFormat";
 import { upcomingEventMeta } from "@/today/upcomingEventMeta";
 import { t } from "@/i18n";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -44,6 +44,10 @@ export function TodaySection({
   onToggleDone: (session: TrainingSession) => void;
 }) {
   const colors = useThemeColors();
+  const emptyHint = todayEmptyHint(
+    alerts.length,
+    nextEvent ? { when: formatWhen(nextEvent.date), title: upcomingEventMeta(nextEvent).title } : null,
+  );
   return (
     <>
       <FadeInView delay={60}>
@@ -58,36 +62,21 @@ export function TodaySection({
 
       <FadeInView delay={80}>
         {todayEvents.length === 0 ? (
+          // Carte vide courte (décision du 2026-12-08) : une phrase, une
+          // information au plus, un seul bouton. La séance en direct reste
+          // dans le « + », à sa place fixe.
           <View className={`${CARD} gap-3`}>
-            <View className="gap-2">
+            <View className="gap-1">
               <Text className="text-subhead font-semibold text-text">{t("Rien de prévu aujourd'hui.")}</Text>
-              {/* « Rien de prévu » n'est pas « tout est à jour » : on dit ce
-                  qui attend quand même, plutôt que de laisser une carte vide
-                  qui se lit comme un feu vert. */}
-              <Text className="text-subhead leading-5 text-muted">
-                {alerts.length > 0
-                  ? t("{length} point{v} à surveiller plus bas{v2}.", { length: alerts.length, v: alerts.length > 1 ? "s" : "", v2: nextEvent ? t(", et {when} : {title}", { when: formatWhen(nextEvent.date).toLowerCase(), title: upcomingEventMeta(nextEvent).title }) : "" })
-                  : nextEvent
-                    ? t("Prochaine échéance {v} : {title}.", { v: formatWhen(nextEvent.date).toLowerCase(), title: upcomingEventMeta(nextEvent).title })
-                    : t("Rien d'enregistré non plus pour les jours à venir — planifie une séance, ou note celle que tu viens de faire.")}
-              </Text>
+              {emptyHint ? <Text className="text-subhead text-muted">{emptyHint}</Text> : null}
             </View>
             <TouchableOpacity accessibilityRole="button"
-              activeOpacity={0.85}
+              activeOpacity={0.7}
               onPress={planSession}
-              className="flex-row items-center justify-center gap-2 rounded-card bg-primary p-4"
+              className="flex-row items-center gap-3 border-t border-border pt-3"
             >
-              <MaterialCommunityIcons name="plus" size={20} color={colors.textOnPrimary} />
-              <Text className="text-body font-bold text-on-primary">{t("Planifier une séance")}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              accessibilityRole="button"
-              activeOpacity={0.85}
-              onPress={() => router.push("/ride")}
-              className="flex-row items-center justify-center gap-2 rounded-card border border-primary/30 p-4"
-            >
-              <MaterialCommunityIcons name="play-circle-outline" size={20} color={colors.primary} />
-              <Text className="text-body font-bold text-primary">{t("Démarrer une séance en direct")}</Text>
+              <IconChip name="plus" color={colors.primary} size={36} />
+              <Text className="text-subhead font-semibold text-primary">{t("Planifier une séance")}</Text>
             </TouchableOpacity>
           </View>
         ) : (
