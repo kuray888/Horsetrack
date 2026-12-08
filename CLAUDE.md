@@ -122,6 +122,32 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   l'appareil, rien à protéger côté serveur) — exception assumée à la règle
   « limite aussi côté serveur ». Pas de personnage inventé (le concurrent a
   « Jo ») : c'est le coach de l'app, le cheval reste la mascotte.
+  Premium avec accord IA : la semaine est ensuite composée par Claude
+  (`/api/coach/week`, une fois par cheval et par semaine, rangée dans
+  coachSuggestion sous « week:… », chaque jour revérifié contre SES
+  contraintes ; un « repos » du coach ne retire jamais une séance).
+  Onboarding avec le coach : « Comment va … ? » (`horse_status`), puis
+  jours/temps/niveau (`rider_schedule`, sauté si blessé ou au repos) ; le
+  rythme se déduit des jours (le test A/B `onboarding_rhythm` est neutre
+  tant que le coach est allumé) ; page 1 du paywall « Sa première
+  semaine » (`paywall_version` v4), séance offerte créée à la fin.
+  « Il reprend le travail » : blessure en cours → rétablie + reprise
+  (jamais « séquelle » d'office, qui interdirait le saut à vie).
+- **Séance guidée** (`app/guided-session.tsx`, `coach/guided.ts`) : les
+  exercices pas à pas avec minuteur, écran allumé ; à l'écoute
+  (`VOICE_GUIDE_ENABLED`, expo-speech + expo-audio pour parler en mode
+  silencieux, sans micro ni arrière-plan) ; « Téléphone dans la poche »
+  (écran de nuit qui ignore les touchers, appui long pour revenir). Écran
+  verrouillé : la séance s'arrête (pas d'audio en arrière-plan).
+- **Visite d'accueil et bulles** (`onboarding/tabTips.ts`, `WelcomeTour`,
+  `TabTip`) : seulement pour un compte qui vient de finir l'onboarding
+  (`enableTabTips`) ; 4 écrans une fois, puis une bulle par onglet ; sur
+  l'Accueil la bulle passe par `homeHelpCards` (une carte d'aide à la fois).
+- **Coach IA, questions** : il répond aussi aux questions d'équitation à
+  partir de la base de connaissances du prompt (en cache), jamais de
+  diagnostic, de traitement ni de dose ; jeu de cas
+  `COACH_EVAL=1 npx vitest run src/lib/coach/eval` (payant, quelques
+  centimes) à rejouer après tout changement du prompt.
 
 - **« La semaine de {cheval} »** (`today/weekNeeds.ts`, aperçu
   `horsetrack://dev-preview`) : carte de l'Accueil, 3 besoins : Bouger
