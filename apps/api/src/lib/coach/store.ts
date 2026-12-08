@@ -91,7 +91,7 @@ export async function questionsUsedEver(userId: string): Promise<number> {
 
 export async function logCall(input: {
   userId: string;
-  kind: "suggestion" | "question" | "summary";
+  kind: "suggestion" | "question" | "summary" | "week";
   status: string;
   usage: CoachUsage | null;
   costUsd: number;

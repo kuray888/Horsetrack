@@ -1,4 +1,4 @@
-import type { SuggestionRequest } from "@/lib/coach/schemas";
+import type { SuggestionRequest, WeekRequest } from "@/lib/coach/schemas";
 
 /** Requête type pour les tests du serveur. */
 export function suggestionRequest(overrides: Partial<SuggestionRequest> = {}): SuggestionRequest {
@@ -31,6 +31,25 @@ export function suggestionRequest(overrides: Partial<SuggestionRequest> = {}): S
       reason: "Séance calculée par le code.",
       source: "code",
     },
+    ...overrides,
+  };
+}
+
+/** Requête « semaine » type : deux jours, mêmes exercices que la suggestion. */
+export function weekRequest(overrides: Partial<WeekRequest> = {}): WeekRequest {
+  const base = suggestionRequest();
+  const day = (date: string) => ({
+    targetDate: date,
+    constraints: base.constraints,
+    fallback: { ...base.fallback, targetDate: date },
+  });
+  return {
+    horseId: "h1",
+    lang: "fr",
+    weekStart: "2026-10-26",
+    facts: base.facts,
+    days: [day("2026-10-28"), day("2026-10-30")],
+    allowedExercises: base.allowedExercises,
     ...overrides,
   };
 }

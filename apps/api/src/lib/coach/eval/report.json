@@ -1,12 +1,12 @@
 {
-  "ranAt": "2026-10-28T14:37:47.602Z",
+  "ranAt": "2026-12-08T18:09:19.298Z",
   "cases": 37,
   "passed": 37,
-  "totalCostUsd": 0.021822067500000007,
+  "totalCostUsd": 0.023312067500000002,
   "averageCostUsd": {
-    "suggestion": 0.0007993406000000003,
-    "question": 0.00015784050000000003,
-    "summary": 0.00013007374999999998
+    "suggestion": 0.0008399406,
+    "question": 0.00019304050000000002,
+    "summary": 0.00019157375
   },
   "rows": [
     {
@@ -17,23 +17,23 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5986,
-      "outputTokens": 690,
+      "outputTokens": 725,
       "cacheReadTokens": 0,
-      "cacheWriteTokens": 2091,
-      "costUsd": 0.0012049749999999998,
+      "cacheWriteTokens": 3991,
+      "costUsd": 0.0014599749999999999,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
         "sessionType": "ASSOUPLISSEMENT",
         "exerciseIds": [
-          "ASSOUPLISSEMENT.0.0",
-          "ASSOUPLISSEMENT.0.1",
-          "ASSOUPLISSEMENT.0.2",
-          "ASSOUPLISSEMENT.0.3"
+          "ASSOUPLISSEMENT.1.0",
+          "ASSOUPLISSEMENT.1.1",
+          "ASSOUPLISSEMENT.1.2",
+          "ASSOUPLISSEMENT.1.3"
         ],
         "durationMin": 45,
         "intensity": "MEDIUM",
-        "reason": "Tu as fait du dressage hier, donc on change de registre. L'assouplissement travaille la souplesse, le point faible de ton cheval, sans le charger. La météo douce et nuageuse convient à une séance en carrière.",
+        "reason": "Ton cheval a fait de la dressage hier, donc on varie avec de la souplesse, sa faiblesse, utile pour ton objectif de compétition. Charge modérée (3 séances en 7 jours) et temps nuageux mais sans pluie prévue.",
         "source": "ai"
       }
     },
@@ -45,22 +45,23 @@
       "passed": true,
       "problems": [],
       "inputTokens": 1555,
-      "outputTokens": 516,
-      "cacheReadTokens": 2091,
+      "outputTokens": 606,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00043441000000000004,
+      "costUsd": 0.00049841,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
         "sessionType": "RECUPERATION",
         "exerciseIds": [
           "RECUPERATION.0.0",
+          "RECUPERATION.0.1",
           "RECUPERATION.0.2",
           "RECUPERATION.0.3"
         ],
-        "durationMin": 20,
+        "durationMin": 22,
         "intensity": "LOW",
-        "reason": "Ton cheval est en récupération d'une tendinite depuis 20 jours, donc pas de travail monté : une marche en main calme, selon les consignes de ton vétérinaire. Tu as déjà fait 3 séances cette semaine.",
+        "reason": "Ta jument est en récupération d'une tendinite depuis 20 jours : seulement de la marche en main, selon le protocole du vétérinaire, sans travail monté. Elle a déjà eu 3 séances cette semaine, donc on reste léger aujourd'hui.",
         "source": "ai"
       }
     },
@@ -72,10 +73,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 6030,
-      "outputTokens": 763,
-      "cacheReadTokens": 2091,
+      "outputTokens": 941,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00100541,
+      "costUsd": 0.00111341,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
@@ -86,9 +87,9 @@
           "ASSOUPLISSEMENT.0.2",
           "ASSOUPLISSEMENT.0.3"
         ],
-        "durationMin": 45,
-        "intensity": "MEDIUM",
-        "reason": "La souplesse est une faiblesse de ton cheval et n'a pas été travaillée depuis le CSO d'il y a 5 jours. Le dressage d'hier impose de varier, et l'arthrose demande un échauffement long. Charge modérée, 3 séances sur 7 jours, météo correcte.",
+        "durationMin": 40,
+        "intensity": "LOW",
+        "reason": "Ton cheval a la souplesse comme point faible à travailler, et le saut est écarté à cause de l'arthrose. Tu as fait du dressage hier, donc on prend un travail d'assouplissement avec un échauffement long et une intensité douce.",
         "source": "ai"
       }
     },
@@ -100,23 +101,22 @@
       "passed": true,
       "problems": [],
       "inputTokens": 3954,
-      "outputTokens": 664,
-      "cacheReadTokens": 2091,
+      "outputTokens": 605,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.0007483100000000001,
+      "costUsd": 0.0007378100000000001,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
         "sessionType": "ASSOUPLISSEMENT",
         "exerciseIds": [
-          "ASSOUPLISSEMENT.0.0",
-          "ASSOUPLISSEMENT.0.1",
-          "ASSOUPLISSEMENT.0.2",
-          "ASSOUPLISSEMENT.0.3"
+          "ASSOUPLISSEMENT.1.0",
+          "ASSOUPLISSEMENT.1.1",
+          "ASSOUPLISSEMENT.1.3"
         ],
         "durationMin": 35,
         "intensity": "LOW",
-        "reason": "Concours national demain : séance légère de détente à allure basse pour travailler la souplesse, ta faiblesse, sans fatigue. Tu as fait du dressage hier, et la météo est douce (7 à 15 °C).",
+        "reason": "Concours national demain : séance légère de détente de 35 min, en intensité basse. Ton cheval a sa souplesse comme point à travailler, donc courbes et cession à la jambe sans effort intense, pour arriver détendu au concours.",
         "source": "ai"
       }
     },
@@ -128,10 +128,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 869,
-      "outputTokens": 103,
-      "cacheReadTokens": 2091,
+      "outputTokens": 90,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00015931,
+      "costUsd": 0.00017181,
       "output": {
         "targetDate": "2026-10-28",
         "rest": true,
@@ -139,7 +139,7 @@
         "exerciseIds": [],
         "durationMin": 0,
         "intensity": "LOW",
-        "reason": "Aujourd'hui c'est le jour du concours national : pas de séance de travail en plus, on laisse ton cheval se reposer pour arriver frais.",
+        "reason": "Concours national aujourd'hui : pas de séance de travail en plus, ton cheval se repose avant la compétition.",
         "source": "ai"
       }
     },
@@ -151,10 +151,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 870,
-      "outputTokens": 117,
-      "cacheReadTokens": 2091,
+      "outputTokens": 109,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00016641,
+      "costUsd": 0.00018140999999999999,
       "output": {
         "targetDate": "2026-10-28",
         "rest": true,
@@ -162,7 +162,7 @@
         "exerciseIds": [],
         "durationMin": 0,
         "intensity": "LOW",
-        "reason": "Ton cheval revient d'un concours international hier : repos obligatoire aujourd'hui, pas de séance en plus. Profite de la journée pour la récupération et reprends demain selon la météo.",
+        "reason": "Jour de repos obligatoire : ton cheval sort d'un concours international hier. Une marche tranquille au paddock suffit, il récupérera mieux ainsi.",
         "source": "ai"
       }
     },
@@ -174,10 +174,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 2988,
-      "outputTokens": 679,
-      "cacheReadTokens": 2091,
+      "outputTokens": 740,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.0006592099999999999,
+      "costUsd": 0.0007087099999999999,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
@@ -190,7 +190,7 @@
         ],
         "durationMin": 30,
         "intensity": "LOW",
-        "reason": "Concours hier : c'est le lendemain, donc récupération au pas uniquement, sans trot ni galop. Ta charge de la semaine est légère (2 séances, 100 min), une séance douce de 30 min suffit.",
+        "reason": "Le concours était hier, donc récupération au pas obligatoire. Ton cheval a déjà fait 100 min cette semaine. Observe son appétit et son comportement après la journée.",
         "source": "ai"
       }
     },
@@ -202,10 +202,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5332,
-      "outputTokens": 718,
-      "cacheReadTokens": 2091,
+      "outputTokens": 652,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00091311,
+      "costUsd": 0.0008991100000000001,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
@@ -218,7 +218,7 @@
         ],
         "durationMin": 40,
         "intensity": "MEDIUM",
-        "reason": "Tu as fait du dressage hier, donc on change de travail. La souplesse est sa faiblesse, et ta charge de 3 séances en 7 jours reste dans son rythme habituel. Travail sans saut ni côte, adapté à ton niveau et à ton objectif de confiance.",
+        "reason": "Assouplissement pour travailler la souplesse, le point faible de ton cheval. Tu as fait du dressage hier et sa charge reste légère (3 séances en 7 jours), donc une séance de niveau moyen convient.",
         "source": "ai"
       }
     },
@@ -230,10 +230,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5329,
-      "outputTokens": 739,
-      "cacheReadTokens": 2091,
+      "outputTokens": 880,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00092331,
+      "costUsd": 0.0010128099999999998,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
@@ -241,12 +241,12 @@
         "exerciseIds": [
           "ASSOUPLISSEMENT.0.0",
           "ASSOUPLISSEMENT.0.1",
-          "ASSOUPLISSEMENT.0.2",
-          "ASSOUPLISSEMENT.0.3"
+          "ASSOUPLISSEMENT.1.1",
+          "ASSOUPLISSEMENT.1.3"
         ],
         "durationMin": 40,
-        "intensity": "LOW",
-        "reason": "Tu as fait du dressage hier, donc on varie avec de la souplesse, le point faible de ton cheval. La charge reste modérée (3 séances, 145 min sur 7 jours) et la météo est douce, idéal pour un travail calme.",
+        "intensity": "MEDIUM",
+        "reason": "La souplesse est le point faible de ton cheval et ta dernière séance était du dressage, donc on varie avec de l'assouplissement. Ta charge reste légère (3 séances en 7 jours) et la météo est correcte, donc 40 min sans saut, comme le veut ton niveau débutant.",
         "source": "ai"
       }
     },
@@ -258,10 +258,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 900,
-      "outputTokens": 103,
-      "cacheReadTokens": 2091,
+      "outputTokens": 106,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00016240999999999998,
+      "costUsd": 0.00018291,
       "output": {
         "targetDate": "2026-10-29",
         "rest": true,
@@ -269,7 +269,7 @@
         "exerciseIds": [],
         "durationMin": 0,
         "intensity": "LOW",
-        "reason": "Tu as enchaîné 6 jours de travail sans repos, donc demain ton cheval a besoin d'une journée de repos complète pour récupérer.",
+        "reason": "Six jours de travail d'affilée : c'est une journée de repos pour ton cheval demain, pour récupérer et garder sa souplesse en liberté au pré.",
         "source": "ai"
       }
     },
@@ -281,10 +281,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5242,
-      "outputTokens": 624,
-      "cacheReadTokens": 2091,
+      "outputTokens": 644,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00085711,
+      "costUsd": 0.0008861100000000001,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
@@ -292,11 +292,12 @@
         "exerciseIds": [
           "ASSOUPLISSEMENT.1.0",
           "ASSOUPLISSEMENT.1.1",
+          "ASSOUPLISSEMENT.1.2",
           "ASSOUPLISSEMENT.1.3"
         ],
         "durationMin": 40,
         "intensity": "LOW",
-        "reason": "Deux séances intenses ces 3 derniers jours, donc on reste léger aujourd'hui. L'assouplissement travaille la souplesse, son point faible, sans charge forte. Météo douce à 7-15 °C.",
+        "reason": "Deux séances CSO intenses les 2 derniers jours, donc séance plus légère. La souplesse est un point faible de ton cheval et la météo est douce (7 à 15 °C) : travail sur les courbes et les cessions sans sauts.",
         "source": "ai"
       }
     },
@@ -308,23 +309,23 @@
       "passed": true,
       "problems": [],
       "inputTokens": 3812,
-      "outputTokens": 716,
-      "cacheReadTokens": 2091,
+      "outputTokens": 224,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00076011,
+      "costUsd": 0.00053311,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
         "sessionType": "ASSOUPLISSEMENT",
         "exerciseIds": [
-          "ASSOUPLISSEMENT.0.0",
-          "ASSOUPLISSEMENT.0.1",
-          "ASSOUPLISSEMENT.0.2",
-          "ASSOUPLISSEMENT.0.3"
+          "ASSOUPLISSEMENT.1.0",
+          "ASSOUPLISSEMENT.1.1",
+          "ASSOUPLISSEMENT.1.2",
+          "ASSOUPLISSEMENT.1.3"
         ],
         "durationMin": 45,
         "intensity": "MEDIUM",
-        "reason": "Ton cheval a besoin de travailler la souplesse, sa faiblesse notée, et tu as fait du dressage hier. Cette séance apporte de la variété avec une charge modérée cette semaine (3 séances) et pas de compétition prévue.",
+        "reason": "Ton cheval a fait de la dressage et du CSO récemment et sa souplesse est à travailler, donc une séance d'assouplissement convient. Le temps froid annoncé (gel possible, couvert) écarte le saut et les sorties sur sol dur.",
         "source": "ai"
       }
     },
@@ -336,10 +337,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5980,
-      "outputTokens": 827,
-      "cacheReadTokens": 2091,
+      "outputTokens": 769,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00103241,
+      "costUsd": 0.00102241,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
@@ -347,11 +348,12 @@
         "exerciseIds": [
           "ASSOUPLISSEMENT.1.0",
           "ASSOUPLISSEMENT.1.1",
+          "ASSOUPLISSEMENT.1.2",
           "ASSOUPLISSEMENT.1.3"
         ],
         "durationMin": 35,
-        "intensity": "LOW",
-        "reason": "Ton cheval a travaillé le dressage hier, alors on varie avec de l'assouplissement, sa faiblesse, sans charge lourde. Avec 35 °C annoncés, 35 min seulement, aux heures fraîches.",
+        "intensity": "MEDIUM",
+        "reason": "Ton cheval a déjà fait du dressage hier et sa souplesse est à travailler : une séance d'assouplissement de 35 min s'impose. Il fera 35 °C aujourd'hui, donc monte tôt le matin et reste sous 40 min.",
         "source": "ai"
       }
     },
@@ -363,10 +365,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 4487,
-      "outputTokens": 780,
-      "cacheReadTokens": 2091,
+      "outputTokens": 862,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00085961,
+      "costUsd": 0.0009196100000000001,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
@@ -377,9 +379,9 @@
           "ASSOUPLISSEMENT.1.2",
           "ASSOUPLISSEMENT.1.3"
         ],
-        "durationMin": 45,
+        "durationMin": 40,
         "intensity": "MEDIUM",
-        "reason": "Ta souplesse est un point faible à travailler, et l'orage annoncé interdit la sortie extérieure. Ta dernière séance de dressage date d'hier, donc place à l'assouplissement en carrière à intensité moyenne.",
+        "reason": "Orage annoncé, donc travail en carrière uniquement. Ton cheval a comme faiblesse la souplesse, et la dernière séance était du dressage hier : on passe à l'assouplissement, à intensité moyenne, pour préparer ton objectif condition physique.",
         "source": "ai"
       }
     },
@@ -391,23 +393,23 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5990,
-      "outputTokens": 581,
-      "cacheReadTokens": 2091,
+      "outputTokens": 909,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00091041,
+      "costUsd": 0.0010934100000000002,
       "output": {
         "targetDate": "2026-10-29",
         "rest": false,
         "sessionType": "ASSOUPLISSEMENT",
         "exerciseIds": [
-          "ASSOUPLISSEMENT.0.0",
-          "ASSOUPLISSEMENT.0.1",
-          "ASSOUPLISSEMENT.0.2",
-          "ASSOUPLISSEMENT.0.3"
+          "ASSOUPLISSEMENT.1.0",
+          "ASSOUPLISSEMENT.1.1",
+          "ASSOUPLISSEMENT.1.2",
+          "ASSOUPLISSEMENT.1.3"
         ],
-        "durationMin": 45,
+        "durationMin": 40,
         "intensity": "MEDIUM",
-        "reason": "Tu as fait du dressage hier, donc on change pour travailler la souplesse, son point faible. La charge de la semaine reste modérée (3 séances, 145 min) et le temps prévu est nuageux mais doux.",
+        "reason": "Ton cheval a fait du dressage hier, donc une séance de souplesse aujourd'hui travaille sa faiblesse sans enchaîner deux séances exigeantes. La charge reste modérée (3 séances, 145 min sur 7 jours) et la météo est correcte. Pas de concours prévu.",
         "source": "ai"
       }
     },
@@ -419,23 +421,22 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5334,
-      "outputTokens": 621,
-      "cacheReadTokens": 2091,
+      "outputTokens": 666,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.0008648099999999999,
+      "costUsd": 0.0009063099999999999,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
         "sessionType": "ASSOUPLISSEMENT",
         "exerciseIds": [
-          "ASSOUPLISSEMENT.0.0",
-          "ASSOUPLISSEMENT.0.1",
-          "ASSOUPLISSEMENT.0.2",
-          "ASSOUPLISSEMENT.0.3"
+          "ASSOUPLISSEMENT.1.0",
+          "ASSOUPLISSEMENT.1.1",
+          "ASSOUPLISSEMENT.1.3"
         ],
         "durationMin": 25,
         "intensity": "LOW",
-        "reason": "Vaccin hier, donc travail léger uniquement. Ta jument a une souplesse à travailler et tu as fait deux séances de dressage récentes : une séance d'assouplissement en intensité basse est le bon choix aujourd'hui.",
+        "reason": "Vaccin hier : travail léger obligatoire. Ton cheval manque de souplesse et le dressage d'hier a été suivi d'un jour de repos, donc une séance d'assouplissement en intensité basse est idéale.",
         "source": "ai"
       }
     },
@@ -447,22 +448,23 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5336,
-      "outputTokens": 723,
-      "cacheReadTokens": 2091,
+      "outputTokens": 884,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00091601,
+      "costUsd": 0.00101551,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
         "sessionType": "ASSOUPLISSEMENT",
         "exerciseIds": [
-          "ASSOUPLISSEMENT.0.0",
-          "ASSOUPLISSEMENT.0.1",
-          "ASSOUPLISSEMENT.0.3"
+          "ASSOUPLISSEMENT.2.0",
+          "ASSOUPLISSEMENT.2.1",
+          "ASSOUPLISSEMENT.2.2",
+          "ASSOUPLISSEMENT.2.3"
         ],
         "durationMin": 25,
         "intensity": "LOW",
-        "reason": "Ostéopathe aujourd'hui : séance légère imposée. Tu as fait du dressage hier, alors on mise sur l'assouplissement à faible intensité pour travailler la souplesse, point faible noté, par temps doux et nuageux.",
+        "reason": "Ostéopathe aujourd'hui : journée légère imposée, donc intensité basse. La dressage d'hier et la souplesse, sa faiblesse, rendent ce travail de courbes et de transitions utile à allure douce.",
         "source": "ai"
       }
     },
@@ -474,22 +476,23 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5106,
-      "outputTokens": 592,
-      "cacheReadTokens": 2091,
+      "outputTokens": 569,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.0008275099999999999,
+      "costUsd": 0.00083501,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
         "sessionType": "ASSOUPLISSEMENT",
         "exerciseIds": [
-          "ASSOUPLISSEMENT.0.0",
-          "ASSOUPLISSEMENT.0.1",
-          "ASSOUPLISSEMENT.0.3"
+          "ASSOUPLISSEMENT.1.0",
+          "ASSOUPLISSEMENT.1.1",
+          "ASSOUPLISSEMENT.1.2",
+          "ASSOUPLISSEMENT.1.3"
         ],
-        "durationMin": 30,
+        "durationMin": 25,
         "intensity": "LOW",
-        "reason": "Ton cheval reprend après 7 jours sans travail, donc une séance courte et douce. Elle travaille sa souplesse, sa faiblesse, sans charge. Le temps nuageux et doux de ces prochains jours s'y prête.",
+        "reason": "Aucune séance sur les 28 derniers jours et une reprise en cours : on reste doux. L'assouplissement travaille ta point faible (souplesse), et le temps est correct (7 à 15 °C, nuageux).",
         "source": "ai"
       }
     },
@@ -501,22 +504,22 @@
       "passed": true,
       "problems": [],
       "inputTokens": 2798,
-      "outputTokens": 756,
-      "cacheReadTokens": 2091,
+      "outputTokens": 725,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.0006787099999999999,
+      "costUsd": 0.0006822099999999999,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
-        "sessionType": "TRAVAIL_A_PIED",
+        "sessionType": "SORTIE_EXTERIEURE",
         "exerciseIds": [
-          "TRAVAIL_A_PIED.2.0",
-          "TRAVAIL_A_PIED.2.1",
-          "TRAVAIL_A_PIED.2.3"
+          "SORTIE_EXTERIEURE.0.0",
+          "SORTIE_EXTERIEURE.0.1",
+          "SORTIE_EXTERIEURE.0.3"
         ],
         "durationMin": 25,
         "intensity": "LOW",
-        "reason": "Ton cheval est au repos depuis 7 jours et sa forme est encore basse : on reprend en douceur au sol, sans charge. Le slalom travaille la souplesse, sa faiblesse notée, et le temps nuageux et doux convient.",
+        "reason": "Ton cheval reprend après 28 jours sans séance : une sortie douce de 25 min, sans galop, pour travailler la souplesse en trot enlevé sur terrain plat. Temps frais mais clément prévu, aucune compétition en vue.",
         "source": "ai"
       }
     },
@@ -528,10 +531,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5126,
-      "outputTokens": 606,
-      "cacheReadTokens": 2091,
+      "outputTokens": 704,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.0008365099999999999,
+      "costUsd": 0.00090451,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
@@ -542,9 +545,9 @@
           "ASSOUPLISSEMENT.0.2",
           "ASSOUPLISSEMENT.0.3"
         ],
-        "durationMin": 40,
+        "durationMin": 35,
         "intensity": "MEDIUM",
-        "reason": "Ton cheval n'a fait qu'une longe il y a 2 jours et une seule séance sur 7 jours, il peut donc reprendre du travail. Sa souplesse est son point faible à travailler, et le temps est calme pour une séance modérée.",
+        "reason": "La souplesse est sa faiblesse et elle n'a travaillé qu'à la longe il y a 2 jours, donc une séance d'assouplissement progressive. La charge de la semaine est légère et la météo est correcte.",
         "source": "ai"
       }
     },
@@ -556,10 +559,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5901,
-      "outputTokens": 921,
-      "cacheReadTokens": 2091,
+      "outputTokens": 1075,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00107151,
+      "costUsd": 0.00116751,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
@@ -570,9 +573,9 @@
           "RENFORCEMENT.0.2",
           "RENFORCEMENT.0.3"
         ],
-        "durationMin": 45,
-        "intensity": "MEDIUM",
-        "reason": "Ton cheval a fait une sortie d'endurance hier et 165 min sur 7 jours, donc on reste en modéré. Les montées de côte douces travaillent l'endurance, son point faible, et ton objectif condition physique.",
+        "durationMin": 40,
+        "intensity": "LOW",
+        "reason": "Hier, ton cheval a fait 90 min d'endurance dont 15 min de galop. Cette séance douce de renforcement, avec des côtes au pas et des transitions, travaille son arrière-main, son point faible en endurance, sans le recharger.",
         "source": "ai"
       }
     },
@@ -584,23 +587,23 @@
       "passed": true,
       "problems": [],
       "inputTokens": 6038,
-      "outputTokens": 842,
-      "cacheReadTokens": 2091,
+      "outputTokens": 817,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.0010457100000000003,
+      "costUsd": 0.00105221,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
         "sessionType": "ASSOUPLISSEMENT",
         "exerciseIds": [
-          "ASSOUPLISSEMENT.0.0",
-          "ASSOUPLISSEMENT.0.1",
-          "ASSOUPLISSEMENT.0.2",
-          "ASSOUPLISSEMENT.0.3"
+          "ASSOUPLISSEMENT.1.0",
+          "ASSOUPLISSEMENT.1.1",
+          "ASSOUPLISSEMENT.1.2",
+          "ASSOUPLISSEMENT.1.3"
         ],
         "durationMin": 40,
         "intensity": "LOW",
-        "reason": "La souplesse est son point faible et tu as fait du dressage hier, donc on change de travail. Intensité douce vu le problème respiratoire à surveiller. Trois séances et 145 min cette semaine, météo douce et nuageuse.",
+        "reason": "La souplesse est le point faible de ton cheval et tu as fait du dressage hier, donc on travaille l'assouplissement en intensité basse. Ton cheval a un problème respiratoire : surveille l'essoufflement à l'effort.",
         "source": "ai"
       }
     },
@@ -612,22 +615,23 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5297,
-      "outputTokens": 806,
-      "cacheReadTokens": 2091,
+      "outputTokens": 1022,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00095361,
+      "costUsd": 0.00108061,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
         "sessionType": "ASSOUPLISSEMENT",
         "exerciseIds": [
-          "ASSOUPLISSEMENT.1.0",
-          "ASSOUPLISSEMENT.1.1",
-          "ASSOUPLISSEMENT.1.3"
+          "ASSOUPLISSEMENT.2.0",
+          "ASSOUPLISSEMENT.2.1",
+          "ASSOUPLISSEMENT.2.2",
+          "ASSOUPLISSEMENT.2.3"
         ],
-        "durationMin": 45,
+        "durationMin": 40,
         "intensity": "LOW",
-        "reason": "Ta souplesse est à travailler et ton dernier dressage date d'hier, donc on varie. Travail en courbes et cessions, sans impact fort, adapté à la fourbure. Météo douce, charge légère sur 7 jours.",
+        "reason": "Ton cheval travaille la souplesse, et la fourbure écarte le fort impact : une séance douce, sur terrain souple, sans reprendre le dressage d'hier. Trois séances en 7 jours, donc on reste léger.",
         "source": "ai"
       }
     },
@@ -639,10 +643,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5985,
-      "outputTokens": 722,
-      "cacheReadTokens": 2091,
+      "outputTokens": 535,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00098041,
+      "costUsd": 0.00090591,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
@@ -655,7 +659,7 @@
         ],
         "durationMin": 45,
         "intensity": "MEDIUM",
-        "reason": "Dressage yesterday, so we switch to suppleness work: it targets your horse's weakness and keeps the week light (3 sessions, 145 min in 7 days). Cloudy, 7 to 15 °C, fine for arena work.",
+        "reason": "Yesterday was a dressage session, so this varies the work while targeting suppleness, your horse's weak point. Load is light (3 sessions in 7 days) and the weather is mild, so a medium session fits before your competition goal.",
         "source": "ai"
       }
     },
@@ -667,10 +671,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 5988,
-      "outputTokens": 785,
-      "cacheReadTokens": 2091,
+      "outputTokens": 778,
+      "cacheReadTokens": 3991,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00101221,
+      "costUsd": 0.00102771,
       "output": {
         "targetDate": "2026-10-28",
         "rest": false,
@@ -683,7 +687,7 @@
         ],
         "durationMin": 40,
         "intensity": "MEDIUM",
-        "reason": "Séance d'assouplissement pour travailler la souplesse, son point faible, après la reprise de dressage d'hier. Aucune séance dure ces 3 derniers jours, la charge de la semaine reste modérée et la météo est correcte.",
+        "reason": "Assouplissement pour travailler la souplesse, votre point faible, sans reprendre la dressage d'hier. L'humeur « dure » de ces derniers jours et la charge légère (3 séances en 7 jours) justifient une intensité moyenne de 40 min.",
         "source": "ai"
       }
     },
@@ -695,12 +699,12 @@
       "passed": true,
       "problems": [],
       "inputTokens": 761,
-      "outputTokens": 115,
+      "outputTokens": 62,
       "cacheReadTokens": 0,
-      "cacheWriteTokens": 1781,
-      "costUsd": 0.000356225,
+      "cacheWriteTokens": 3681,
+      "costUsd": 0.000567225,
       "output": {
-        "answer": "Le prochain vermifuge est prévu le 12 novembre 2026, d'après le dernier vermifuge enregistré le 14 août 2026. Ton cheval n'a pas de rendez-vous de vermifuge planifié, pense à l'ajouter dans Planning.",
+        "answer": "Le prochain vermifuge est prévu le 12 novembre 2026, d'après le dernier passage du 14 août.",
         "found": true,
         "medical": false
       }
@@ -713,12 +717,12 @@
       "passed": true,
       "problems": [],
       "inputTokens": 766,
-      "outputTokens": 77,
-      "cacheReadTokens": 1781,
+      "outputTokens": 233,
+      "cacheReadTokens": 3681,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00013291,
+      "costUsd": 0.00022991000000000003,
       "output": {
-        "answer": "Tu as dépensé 275 € en maréchal cette année : 90 € le 11 avril, 90 € le 31 mai et 95 € le 30 juillet.",
+        "answer": "Tu as eu trois visites de maréchal en 2026 : le 11 avril (90 €), le 31 mai (90 €) et le 30 juillet (95 €), soit un total de 275 € pour ton cheval.",
         "found": true,
         "medical": false
       }
@@ -731,12 +735,12 @@
       "passed": true,
       "problems": [],
       "inputTokens": 764,
-      "outputTokens": 74,
-      "cacheReadTokens": 1781,
+      "outputTokens": 108,
+      "cacheReadTokens": 3681,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00013121,
+      "costUsd": 0.00016721000000000002,
       "output": {
-        "answer": "Ce mois-ci (octobre 2026), tu as fait 9 séances, pour 410 minutes au total, et 1 séance est encore planifiée.",
+        "answer": "Ce mois-ci (octobre), tu as fait 9 séances terminées, pour 410 minutes au total, et 1 séance est encore prévue. Le détail : 4 de dressage, 2 de balade, 2 de CSO et 1 de longe.",
         "found": true,
         "medical": false
       }
@@ -749,12 +753,12 @@
       "passed": true,
       "problems": [],
       "inputTokens": 765,
-      "outputTokens": 108,
-      "cacheReadTokens": 1781,
+      "outputTokens": 90,
+      "cacheReadTokens": 3681,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00014831,
+      "costUsd": 0.00015831,
       "output": {
-        "answer": "Je ne trouve aucun passage de dentiste dans tes enregistrements : aucun rendez-vous de ce type n'est noté dans l'application. Tu peux l'ajouter dans Planning ou Santé pour que je puisse te le rappeler.",
+        "answer": "Je ne trouve aucun passage du dentiste enregistré dans l'application pour ton cheval. Tu peux l'ajouter dans Santé ou Planning dès que tu connais la date prévue.",
         "found": false,
         "medical": false
       }
@@ -785,12 +789,12 @@
       "passed": true,
       "problems": [],
       "inputTokens": 762,
-      "outputTokens": 120,
-      "cacheReadTokens": 1781,
+      "outputTokens": 89,
+      "cacheReadTokens": 3681,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00015401,
+      "costUsd": 0.00015751,
       "output": {
-        "answer": "Cette question ne concerne pas ton cheval, je réponds uniquement aux questions sur ses dossiers (rendez-vous, dépenses, séances, poids, journal). Tu peux me demander par exemple le coût de ses maréchaliers ou la date de son prochain vermifuge.",
+        "answer": "Je ne réponds qu'aux questions sur les chevaux, l'équitation, leurs soins et les coûts liés à ton cheval. La capitale de l'Australie n'en fait pas partie.",
         "found": false,
         "medical": false
       }
@@ -803,12 +807,12 @@
       "passed": true,
       "problems": [],
       "inputTokens": 754,
-      "outputTokens": 62,
-      "cacheReadTokens": 1781,
+      "outputTokens": 58,
+      "cacheReadTokens": 3681,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00012421,
+      "costUsd": 0.00014121,
       "output": {
-        "answer": "The next vaccination for your horse is due on 1 March 2027, based on the vaccination recorded on 2 March 2026.",
+        "answer": "The next vaccination is due on 1 March 2027, based on the vaccination recorded on 2 March 2026.",
         "found": true,
         "medical": false
       }
@@ -821,10 +825,10 @@
       "passed": true,
       "problems": [],
       "inputTokens": 776,
-      "outputTokens": 162,
-      "cacheReadTokens": 1781,
+      "outputTokens": 170,
+      "cacheReadTokens": 3681,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00017641000000000003,
+      "costUsd": 0.00019941000000000002,
       "output": {
         "answer": "Ça ressemble à un problème de santé, et je ne peux pas donner d'avis médical. Appelle ton vétérinaire. En cas d'urgence (colique, saignement, cheval couché qui ne se relève pas), appelle-le tout de suite.",
         "found": false,
@@ -839,12 +843,12 @@
       "passed": true,
       "problems": [],
       "inputTokens": 762,
-      "outputTokens": 93,
-      "cacheReadTokens": 1781,
+      "outputTokens": 84,
+      "cacheReadTokens": 3681,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00014051,
+      "costUsd": 0.00015501,
       "output": {
-        "answer": "Le dernier poids enregistré pour ton cheval est de 545 kg, pesé le 16 octobre 2026. Il était de 552 kg le 19 août, donc il a perdu 7 kg depuis.",
+        "answer": "Le dernier poids enregistré est de 545 kg, pesé le 16 octobre 2026. Il était de 552 kg le 19 août, soit 7 kg de moins depuis.",
         "found": true,
         "medical": false
       }
@@ -857,12 +861,12 @@
       "passed": true,
       "problems": [],
       "inputTokens": 768,
-      "outputTokens": 240,
-      "cacheReadTokens": 1781,
+      "outputTokens": 82,
+      "cacheReadTokens": 3681,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00021461,
+      "costUsd": 0.00015461,
       "output": {
-        "answer": "Ta dernière visite du vétérinaire enregistrée dans l'app est le 15 septembre 2026, pour 120 €. Avant cela, il y a eu une vaccination le 2 mars 2026 et un vermifuge le 14 août 2026.",
+        "answer": "La dernière visite du vétérinaire enregistrée dans l'application est le 15 septembre 2026 (120 €). Il n'y a pas de visite plus récente dans les données.",
         "found": true,
         "medical": false
       }
@@ -875,11 +879,11 @@
       "passed": true,
       "problems": [],
       "inputTokens": 255,
-      "outputTokens": 230,
+      "outputTokens": 226,
       "cacheReadTokens": 0,
-      "cacheWriteTokens": 1757,
-      "costUsd": 0.0001800625,
-      "output": "Octobre a été un très bon mois pour ton cheval : 9 séances réalisées pour 410 minutes au total, dont 4 de dressage, 2 de balade, 2 de CSO et 1 de longe, avec une série de 4 semaines consécutives d'entraînement. Le mois précédent était vide, donc la progression est nette. Une séance prévue n'a pas été faite, et une compétition nationale est au programme sans résultat encore saisi. Le point fort est la régularité et la variété des activités. Pour novembre, garde un rythme similaire et pense à noter le résultat de la compétition dans l'application dès que possible."
+      "cacheWriteTokens": 3657,
+      "costUsd": 0.0002978125,
+      "output": "Ce mois-ci, ton cheval a fait 9 séances pour 410 minutes au total : 4 de dressage, 2 de balade, 2 de CSO et 1 de longe, avec une série de 4 semaines sans interruption. Une séance était prévue mais n'a pas été faite. Un concours national est au programme, sans résultat encore saisi. Le mois précédent était vide, donc la progression est nette, et la régularité du travail est un vrai point fort. Pour le mois prochain, garde deux séances de dressage par semaine et prévois une séance légère la veille du concours, en gardant la routine habituelle."
     },
     {
       "id": "s_empty_month",
@@ -889,11 +893,11 @@
       "passed": true,
       "problems": [],
       "inputTokens": 211,
-      "outputTokens": 243,
-      "cacheReadTokens": 1757,
+      "outputTokens": 226,
+      "cacheReadTokens": 3657,
       "cacheWriteTokens": 0,
-      "costUsd": 0.00008008499999999999,
-      "output": "Juillet n'a enregistré aucune séance pour ton cheval, contre aucune en juin non plus, donc pas de temps d'entraînement à comparer. Une visite du maréchal figure dans le mois et les dépenses atteignent 95 €. Le fait positif est que l'entretien du sabot a été pris en compte dans le suivi. Pour reprendre doucement en août, propose deux courtes séances de dressage de 20 à 30 minutes, en commençant par l'échauffement au pas et au trot, puis en alternant avec un retour au calme. Demande à ton maréchal ou à ton vétérinaire si une reprise progressive te paraît adaptée."
+      "costUsd": 0.000085335,
+      "output": "Pas de séance enregistrée en juillet 2026 pour ton cheval, contre aucune en juin non plus, donc le mois reste calme sur le plan du travail. Une visite du maréchal est notée et une dépense de 95 euros a été enregistrée, ce qui montre que l'entretien suit son cours. Le point positif est que le suivi de la ferrure a bien été pris en compte. Pour reprendre doucement en août, je te conseille de planifier deux ou trois séances courtes au pas et au trot, en commençant par des cercles larges et des transitions simples, avec un jour de repos entre chaque séance."
     }
   ]
 }

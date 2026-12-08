@@ -74,6 +74,25 @@ export const suggestionRequestSchema = z.object({
 });
 export type SuggestionRequest = z.infer<typeof suggestionRequestSchema>;
 
+const constraintsSchema = suggestionRequestSchema.shape.constraints;
+const allowedExercisesSchema = suggestionRequestSchema.shape.allowedExercises;
+
+/** Semaine préparée (1.4.0) : les jours de séance choisis par l'app, chacun
+ * avec SES contraintes et sa séance de repli calculées par le code ; la
+ * liste d'exercices est commune (union des types autorisés de la semaine). */
+export const weekRequestSchema = z.object({
+  horseId: z.string().min(1).max(64),
+  lang: langSchema,
+  weekStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  facts: boundedJson(12_000),
+  days: z
+    .array(z.object({ targetDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), constraints: constraintsSchema, fallback: suggestionSchema }))
+    .min(1)
+    .max(7),
+  allowedExercises: allowedExercisesSchema.element.array().max(250),
+});
+export type WeekRequest = z.infer<typeof weekRequestSchema>;
+
 export const questionRequestSchema = z.object({
   lang: langSchema,
   question: z.string().trim().min(2).max(300),
@@ -100,6 +119,21 @@ export const SuggestionOutput = z4.object({
   reason: z4.string(),
 });
 export type SuggestionOutput = z4.infer<typeof SuggestionOutput>;
+
+export const WeekOutput = z4.object({
+  days: z4.array(
+    z4.object({
+      date: z4.string(),
+      rest: z4.boolean(),
+      session_type: z4.enum([...SESSION_TYPES, "NONE"]),
+      exercise_ids: z4.array(z4.string()),
+      duration_min: z4.number().int(),
+      intensity: z4.enum(INTENSITIES),
+      reason: z4.string(),
+    })
+  ),
+});
+export type WeekOutput = z4.infer<typeof WeekOutput>;
 
 export const QuestionOutput = z4.object({
   answer: z4.string(),

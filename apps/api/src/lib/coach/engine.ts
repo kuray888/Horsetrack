@@ -8,7 +8,9 @@ import {
   QuestionOutput,
   SuggestionOutput,
   SummaryOutput,
+  WeekOutput,
   type CoachSuggestion,
+  type WeekRequest,
   type QuestionRequest,
   type SuggestionRequest,
 } from "@/lib/coach/schemas";
@@ -93,6 +95,57 @@ export async function runSuggestion(client: CoachClient, req: SuggestionRequest)
     return checked.ok
       ? { value: checked.value, outcome: "ok", usage, costUsd, errors: [] }
       : { value: fallback, outcome: "fallback", usage, costUsd, errors: checked.errors };
+  } catch (e) {
+    return { value: fallback, outcome: "error", usage: null, costUsd: 0, errors: [errorCode(e)] };
+  }
+}
+
+// --- La semaine préparée (1.4.0) -------------------------------------------
+
+/**
+ * Une réponse pour toute la semaine (un appel, prompt en cache), puis chaque
+ * jour revérifié contre SES contraintes, exactement comme « Ta prochaine
+ * séance » : un jour hors règles, absent ou refusé garde la séance calculée
+ * par le code. Les jours et les règles de sécurité restent ceux du code.
+ */
+export async function runWeek(client: CoachClient, req: WeekRequest): Promise<EngineResult<CoachSuggestion[]>> {
+  const fallback = req.days.map((d) => ({ ...d.fallback, source: "code" as const }));
+  try {
+    const { parsed, refused, usage } = await callModel(
+      client,
+      WeekOutput,
+      MAX_TOKENS.week,
+      userMessage("week", req.lang, {
+        facts: req.facts,
+        days: req.days.map((d) => ({ date: d.targetDate, constraints: d.constraints })),
+        allowedExercises: req.allowedExercises.map(({ id, phase, title }) => ({ id, phase, title })),
+      })
+    );
+    const costUsd = estimateCostUsd(usage);
+    if (refused) return { value: fallback, outcome: "refusal", usage, costUsd, errors: ["refusal"] };
+    if (!parsed) return { value: fallback, outcome: "fallback", usage, costUsd, errors: ["unparsable"] };
+    const errors: string[] = [];
+    const value = req.days.map((day, i) => {
+      const out = parsed.days.find((d) => d.date === day.targetDate);
+      if (!out) {
+        errors.push(`${day.targetDate}:missing`);
+        return fallback[i];
+      }
+      const checked = checkSuggestion(out, {
+        horseId: req.horseId,
+        lang: req.lang,
+        facts: req.facts,
+        constraints: day.constraints,
+        allowedExercises: req.allowedExercises.filter((e) => day.constraints.allowedTypes.includes(e.type)),
+        fallback: day.fallback,
+      });
+      if (!checked.ok) {
+        errors.push(...checked.errors.map((e) => `${day.targetDate}:${e}`));
+        return fallback[i];
+      }
+      return checked.value;
+    });
+    return { value, outcome: errors.length ? "fallback" : "ok", usage, costUsd, errors };
   } catch (e) {
     return { value: fallback, outcome: "error", usage: null, costUsd: 0, errors: [errorCode(e)] };
   }
