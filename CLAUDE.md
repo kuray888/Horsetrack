@@ -340,7 +340,9 @@ ajouter une sans la placer dans ce tableau :
   prochain badge sur la fiche du cheval avec ce qu'il reste, et l'objectif suivant annoncé
   juste après chaque badge. La progression de départ est toujours réelle
   (jamais de faux tampons) ; un palier atteint reste acquis.
-  Rosette de la saison (1.4.0, `progress/seasonRosette.ts`, `RosetteCard`
+  Rosette de la saison — dite « flot » à l'écran en français (mot des
+  cavaliers, décision du 2026-12-08 ; « rosette » en anglais et dans le
+  code, identifiants `rosette-*` inchangés) (1.4.0, `progress/seasonRosette.ts`, `RosetteCard`
   en tête de la fiche du cheval, dessinée en SVG) : saison = trimestre
   civil, un ruban par semaine active (mêmes règles que la série), rayé des
   catégories de la semaine ; bronze 4, argent 8, or 12 ; vitrine des saisons

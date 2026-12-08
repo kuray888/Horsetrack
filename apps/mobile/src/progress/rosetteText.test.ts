@@ -8,10 +8,10 @@ import { carnetLine, rosetteProgressLine, seasonShort, seasonTitle } from "./ros
 
 describe("textes de la rosette", () => {
   it("nomme la saison du trimestre", () => {
-    expect(seasonTitle(1, 2027)).toBe("Rosette de l'hiver 2027");
-    expect(seasonTitle(2, 2027)).toBe("Rosette du printemps 2027");
-    expect(seasonTitle(3, 2027)).toBe("Rosette de l'été 2027");
-    expect(seasonTitle(4, 2026)).toBe("Rosette de l'automne 2026");
+    expect(seasonTitle(1, 2027)).toBe("Flot de l'hiver 2027");
+    expect(seasonTitle(2, 2027)).toBe("Flot du printemps 2027");
+    expect(seasonTitle(3, 2027)).toBe("Flot de l'été 2027");
+    expect(seasonTitle(4, 2026)).toBe("Flot de l'automne 2026");
     expect(seasonShort(3, 2026)).toBe("Été 2026");
   });
 
@@ -20,7 +20,7 @@ describe("textes de la rosette", () => {
     expect(rosetteProgressLine(3, 0, 4)).toBe("3 rubans · plus qu'un pour le bronze");
     expect(rosetteProgressLine(5, 1, 8)).toBe("5 rubans · plus que 3 pour l'argent");
     expect(rosetteProgressLine(1, 0, 4)).toBe("1 ruban · plus que 3 pour le bronze");
-    expect(rosetteProgressLine(12, 3, null)).toBe("12 rubans · rosette d'or");
+    expect(rosetteProgressLine(12, 3, null)).toBe("12 rubans · flot d'or");
   });
 
   it("résume le carnet sans les zéros", () => {

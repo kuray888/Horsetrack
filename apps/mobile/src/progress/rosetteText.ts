@@ -2,10 +2,10 @@ import { t } from "@/i18n";
 
 /** Textes de la rosette de la saison (cf. progress/seasonRosette.ts). */
 export function seasonTitle(quarter: number, year: number): string {
-  if (quarter === 1) return t("Rosette de l'hiver {year}", { year });
-  if (quarter === 2) return t("Rosette du printemps {year}", { year });
-  if (quarter === 3) return t("Rosette de l'été {year}", { year });
-  return t("Rosette de l'automne {year}", { year });
+  if (quarter === 1) return t("Flot de l'hiver {year}", { year });
+  if (quarter === 2) return t("Flot du printemps {year}", { year });
+  if (quarter === 3) return t("Flot de l'été {year}", { year });
+  return t("Flot de l'automne {year}", { year });
 }
 
 /** « Été 2026 », pour la vitrine. */
@@ -16,7 +16,7 @@ export function seasonShort(quarter: number, year: number): string {
 
 const TIER_NAMES = () => [t("le bronze"), t("l'argent"), t("l'or")];
 
-/** « la rosette de bronze / d'argent / d'or » : palier visé (0, 1, 2). */
+/** « le flot de bronze / d'argent / d'or » : palier visé (0, 1, 2). */
 export function rosetteTierOf(tier: number): string {
   return [t("de bronze"), t("d'argent"), t("d'or")][Math.min(Math.max(tier, 0), 2)];
 }
@@ -24,7 +24,7 @@ export function rosetteTierOf(tier: number): string {
 export function rosetteProgressLine(ribbons: number, tier: number, nextTierAt: number | null): string {
   if (ribbons === 0) return t("Chaque semaine active ajoute un ruban");
   const count = ribbons === 1 ? t("1 ruban") : t("{n} rubans", { n: ribbons });
-  if (nextTierAt === null) return t("{count} · rosette d'or", { count });
+  if (nextTierAt === null) return t("{count} · flot d'or", { count });
   const left = nextTierAt - ribbons;
   const tierName = TIER_NAMES()[tier];
   return left === 1

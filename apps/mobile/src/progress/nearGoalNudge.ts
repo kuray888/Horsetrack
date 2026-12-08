@@ -36,7 +36,7 @@ export async function refreshNearGoalNudge(horseId: string, input: Omit<NearGoal
     }
     const v = plan.vars;
     const title =
-      plan.kind === "rosette" ? t("{name} est à une semaine de la rosette {tier}", v) : t("Plus qu'un pas pour « {title} »", v);
+      plan.kind === "rosette" ? t("{name} est à une semaine du flot {tier}", v) : t("Plus qu'un pas pour « {title} »", v);
     const body =
       plan.kind === "rosette"
         ? t("Une séance, un soin, un souvenir ou un jour de repos cette semaine suffisent.")

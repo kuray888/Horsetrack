@@ -96,7 +96,7 @@ export function WeekCard({
   const streakText =
     streak === 0 ? t("Ta série commence cette semaine") : streak === 1 ? t("1 semaine de suite") : t("{n} semaines de suite", { n: streak });
   const target = result.bouger.target;
-  const rosetteLine = t("Rosette : {line}", { line: rosetteProgressLine(rosette.ribbons.length, rosette.tier, rosette.nextTierAt) });
+  const rosetteLine = t("Flot : {line}", { line: rosetteProgressLine(rosette.ribbons.length, rosette.tier, rosette.nextTierAt) });
   // « La semaine de *Floy* » / « *Floy*'s week » : le nom en italique, où
   // que la traduction le place.
   const title = t("La semaine de {name}", { name: horse.name });

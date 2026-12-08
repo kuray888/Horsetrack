@@ -143,7 +143,7 @@ export function PlanView({
             <View className="flex-row items-start gap-3 rounded-card border border-border p-5" testID="plan-rosette">
               <IconChip name="medal-outline" color={colors.accent} />
               <View className="flex-1 gap-1">
-                <Text className="text-subhead font-semibold text-text">{t("4 semaines actives : sa rosette de bronze")}</Text>
+                <Text className="text-subhead font-semibold text-text">{t("4 semaines actives : son flot de bronze")}</Text>
                 <Text className="text-footnote text-muted">
                   {t("Une séance, un soin ou un souvenir avec {name} dans la semaine : un ruban de plus.", { name })}
                 </Text>
