@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
-import { Redirect, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { resetTabTipsForDev } from "@/onboarding/tabTipsStore";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HorseMilestonesCard } from "@/horses/components/HorseMilestonesCard";
 import { WeekRecapCard } from "@/today/components/TodayCards";
@@ -27,7 +28,13 @@ import type { TrainingSession } from "@/sessions/store";
 
 export default function DevPreview() {
   // horsetrack://dev-preview?flot=1 : la grande carte du flot gagné.
-  const { flot, coach } = useLocalSearchParams<{ flot?: string; coach?: string }>();
+  const { flot, coach, tour } = useLocalSearchParams<{ flot?: string; coach?: string; tour?: string }>();
+  // horsetrack://dev-preview?tour=1 : visite d'accueil et bulles rejouées.
+  useEffect(() => {
+    if (tour !== "1") return;
+    resetTabTipsForDev();
+    router.replace("/(tabs)/today");
+  }, [tour]);
   const [flotShown, setFlotShown] = useState(flot === "1");
   if (!__DEV__) return <Redirect href="/" />;
   const now = new Date();

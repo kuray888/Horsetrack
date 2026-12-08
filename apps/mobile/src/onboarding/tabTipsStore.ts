@@ -29,7 +29,7 @@ export function useTabTipsState() {
   return useSyncExternalStore(subscribe, get, get);
 }
 
-export function dismissTabTip(tab: TabKey) {
+export function dismissTabTip(tab: TabKey | "welcome") {
   if (state.seen.includes(tab)) return;
   state = { ...state, seen: [...state.seen, tab] };
   emit();
@@ -42,4 +42,14 @@ export function enableTabTips() {
   state = { ...state, enabled: true };
   emit();
   void load().then(() => writeJson(ENABLED_KEY, true));
+}
+
+/** Développement seulement (horsetrack://dev-preview?tour=1) : rejouer la
+ * visite d'accueil et les bulles comme un compte neuf. */
+export function resetTabTipsForDev() {
+  if (!__DEV__) return;
+  state = { loaded: true, enabled: true, seen: [] };
+  emit();
+  void writeJson(KEY, []);
+  void writeJson(ENABLED_KEY, true);
 }

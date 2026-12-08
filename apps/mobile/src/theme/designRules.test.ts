@@ -94,6 +94,8 @@ describe("système de design", () => {
       "src/glossary/GlossaryProvider.tsx": 1,
       // Voile derrière la grande carte du flot gagné, comme celui des feuilles.
       "src/today/components/SaveRewardHost.tsx": 1,
+      // Voile derrière la visite d'accueil, comme celui des feuilles.
+      "src/onboarding/components/WelcomeTour.tsx": 1,
       // Texte blanc et voile du crayon sur la photo du cheval.
       "src/horses/components/HorseBanner.tsx": 6,
     });

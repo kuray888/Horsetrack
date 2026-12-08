@@ -118,6 +118,7 @@ export type AnalyticsEvent =
   | "coach_week_viewed"
   | "flot_shared"
   | "tab_tip_dismissed"
+  | "welcome_tour_closed"
   | "guided_session_finished"
   | "guided_session_pocket"
   | "guided_session_started"

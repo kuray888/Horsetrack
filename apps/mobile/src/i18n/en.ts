@@ -4,6 +4,14 @@
  * fois à partir du code, puis tenu à la main : ajoute ici chaque nouveau `t("…")`.
  */
 export const EN: Record<string, string> = {
+  "Suivant": "Next",
+  "Chaque semaine, trois besoins : bouger, soigner, un moment à deux. Une semaine active ajoute un ruban à son flot.": "Every week, three needs: move, care, a moment together. An active week adds a ribbon to their rosette.",
+  "Tout se note en deux touchers": "Log anything in two taps",
+  "Le « + » enregistre une séance, un soin, une dépense ou un souvenir. Les rappels arrivent avant chaque soin.": "The \"+\" logs a session, care, an expense or a memory. Reminders arrive before each care.",
+  "Sa semaine préparée": "Their week, prepared",
+  "« Planifier ma semaine » prépare ses séances pour tes jours et sa forme. Suis-les pas à pas, même à l'écoute.": "\"Plan my week\" prepares their sessions for your days and their fitness. Follow them step by step, even by ear.",
+  "Flot, badges et série": "Rosette, badges and streak",
+  "Bronze, argent, or chaque saison, des badges à débloquer, et ta série de semaines. Un jour de repos compte aussi.": "Bronze, silver, gold every season, badges to unlock, and your week streak. A rest day counts too.",
   "Composée par ton coach": "Put together by your coach",
   "Écran noir qui ignore les touchers ; appui long pour revenir.": "Black screen that ignores touches; long-press to come back.",
   "Téléphone dans la poche": "Phone in my pocket",

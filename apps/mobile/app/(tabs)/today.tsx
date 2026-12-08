@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { TabTip } from "@/onboarding/components/TabTip";
+import { WelcomeTour } from "@/onboarding/components/WelcomeTour";
 import { shouldShowTabTip } from "@/onboarding/tabTips";
 import { useTabTipsState } from "@/onboarding/tabTipsStore";
 import { preloadPaywallOffer } from "@/subscription/paywall";
@@ -485,6 +486,8 @@ function TodayScreen() {
       {/* Paiement refusé : en tête, avant tout (cf. subscription/BillingIssueBanner.tsx). */}
       <BillingIssueBanner />
       {helpCards.tabTip ? <TabTip tab="today" /> : null}
+      {/* Visite d'accueil (4 écrans, une fois, après l'onboarding). */}
+      <WelcomeTour horseName={horse?.name ?? null} />
       <SyncStatusBanners
         saveFailed={saveFailed}
         pendingSync={pendingSync}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldShowTabTip, TAB_TIPS } from "./tabTips";
+import { shouldShowTabTip, shouldShowWelcome, TAB_TIPS, welcomeSlides } from "./tabTips";
 
 describe("bulles d'aide des onglets (une fois chacune)", () => {
   it("chaque onglet a sa phrase", () => {
@@ -8,11 +8,32 @@ describe("bulles d'aide des onglets (une fois chacune)", () => {
 
   it("montrée tant qu'elle n'a pas été fermée, jamais avant la fin de la lecture", () => {
     expect(shouldShowTabTip({ loaded: false, enabled: true, seen: [] }, "planning")).toBe(false);
-    expect(shouldShowTabTip({ loaded: true, enabled: true, seen: [] }, "planning")).toBe(true);
-    expect(shouldShowTabTip({ loaded: true, enabled: true, seen: ["planning"] }, "planning")).toBe(false);
+    expect(shouldShowTabTip({ loaded: true, enabled: true, seen: ["welcome"] }, "planning")).toBe(true);
+    expect(shouldShowTabTip({ loaded: true, enabled: true, seen: ["welcome", "planning"] }, "planning")).toBe(false);
   });
 
   it("seulement pour un compte qui vient de finir l'onboarding : jamais une avalanche après la mise à jour", () => {
     expect(shouldShowTabTip({ loaded: true, enabled: false, seen: [] }, "planning")).toBe(false);
+  });
+});
+
+describe("visite d'accueil (4 écrans, une fois, à l'arrivée après l'onboarding)", () => {
+  it("montrée une fois, seulement pour un compte qui vient de finir l'onboarding", () => {
+    expect(shouldShowWelcome({ loaded: true, enabled: true, seen: [] })).toBe(true);
+    expect(shouldShowWelcome({ loaded: true, enabled: true, seen: ["welcome"] })).toBe(false);
+    expect(shouldShowWelcome({ loaded: true, enabled: false, seen: [] })).toBe(false);
+    expect(shouldShowWelcome({ loaded: false, enabled: true, seen: [] })).toBe(false);
+  });
+
+  it("4 écrans courts, chacun avec son titre et sa phrase", () => {
+    const slides = welcomeSlides("Recette");
+    expect(slides).toHaveLength(4);
+    expect(slides.every((s) => s.title.length > 0 && s.text.length > 0 && s.text.length <= 160)).toBe(true);
+    expect(slides[0].title).toContain("Recette");
+  });
+
+  it("la bulle de l'Accueil attend la fin de la visite", () => {
+    expect(shouldShowTabTip({ loaded: true, enabled: true, seen: [] }, "today")).toBe(false);
+    expect(shouldShowTabTip({ loaded: true, enabled: true, seen: ["welcome"] }, "today")).toBe(true);
   });
 });

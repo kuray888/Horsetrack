@@ -18,6 +18,43 @@ export const TAB_TIPS: Record<TabKey, { icon: string; text: () => string }> = {
 
 /** `enabled` : allumé à la fin de l'onboarding (useFinishOnboarding) ; un
  * compte existant qui met l'app à jour ne voit aucune bulle. */
-export function shouldShowTabTip(state: { loaded: boolean; enabled: boolean; seen: string[] }, tab: TabKey): boolean {
-  return state.loaded && state.enabled && !state.seen.includes(tab);
+export type TipsState = { loaded: boolean; enabled: boolean; seen: string[] };
+
+/** Les bulles attendent la fin de la visite d'accueil (jamais deux à la fois). */
+export function shouldShowTabTip(state: TipsState, tab: TabKey): boolean {
+  return state.loaded && state.enabled && state.seen.includes("welcome") && !state.seen.includes(tab);
+}
+
+/** Visite d'accueil (1.4.0) : 4 écrans, une fois, à l'arrivée après
+ * l'onboarding — les grandes lignes de l'app, avant les bulles des onglets. */
+export function shouldShowWelcome(state: TipsState): boolean {
+  return state.loaded && state.enabled && !state.seen.includes("welcome");
+}
+
+export type WelcomeSlide = { icon: string; title: string; text: string };
+
+export function welcomeSlides(horseName: string | null): WelcomeSlide[] {
+  const name = horseName?.trim() || t("ton cheval");
+  return [
+    {
+      icon: "calendar-heart",
+      title: t("La semaine de {name}", { name }),
+      text: t("Chaque semaine, trois besoins : bouger, soigner, un moment à deux. Une semaine active ajoute un ruban à son flot."),
+    },
+    {
+      icon: "plus-circle-outline",
+      title: t("Tout se note en deux touchers"),
+      text: t("Le « + » enregistre une séance, un soin, une dépense ou un souvenir. Les rappels arrivent avant chaque soin."),
+    },
+    {
+      icon: "headphones",
+      title: t("Sa semaine préparée"),
+      text: t("« Planifier ma semaine » prépare ses séances pour tes jours et sa forme. Suis-les pas à pas, même à l'écoute."),
+    },
+    {
+      icon: "medal-outline",
+      title: t("Flot, badges et série"),
+      text: t("Bronze, argent, or chaque saison, des badges à débloquer, et ta série de semaines. Un jour de repos compte aussi."),
+    },
+  ];
 }
