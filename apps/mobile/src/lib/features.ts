@@ -41,3 +41,9 @@ export const MEMORIES_ENABLED = true;
  * passer ceci à false retire le bouton du build si la partie juridique n'est
  * pas prête à la soumission. */
 export const SCAN_ENABLED = true;
+
+/** Coach de la semaine (1.4.0, décision du 2026-12-08) : la semaine de
+ * séances préparée pour le cheval (coach/weekPlan.ts), dans « Planifier ma
+ * semaine », la séance guidée et l'onboarding. Éteint : l'app revient à
+ * « Reprendre la semaine passée ». */
+export const WEEK_COACH_ENABLED = true;
