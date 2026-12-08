@@ -142,7 +142,9 @@ export type AnalyticsEvent =
   | "save_reward_shown"
   | "session_quick_logged"
   | "rosette_viewed"
+  | "onboarding_horse_status"
   | "onboarding_rhythm_chosen"
+  | "onboarding_rider_schedule"
   // Scan IA d'un document
   | "scan_started"
   | "scan_consent"

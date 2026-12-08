@@ -38,6 +38,11 @@ export function useCoachAvailabilityState(): Stored {
   return useSyncExternalStore(subscribe, get, get);
 }
 
+/** Lecture immédiate (hors rendu) ; null si rien n'a été réglé. */
+export function getCoachAvailability(horseId: string): Availability | null {
+  return state.availability[horseId] ?? null;
+}
+
 export function setCoachAvailability(horseId: string, a: Availability) {
   state = { ...state, availability: withAvailability(state.availability, horseId, a) };
   emit();

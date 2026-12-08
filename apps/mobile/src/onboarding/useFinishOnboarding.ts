@@ -1,4 +1,6 @@
 import { useRef } from "react";
+import { getCoachAvailability, setCoachAvailability } from "@/coach/availabilityStore";
+import { ONBOARDING_AVAILABILITY_KEY } from "@/coach/availability";
 import { enterApp } from "@/lib/enterApp";
 import { readJson } from "@/lib/localStore";
 import { usePromoBanner } from "@/subscription/usePromoBanner";
@@ -214,6 +216,10 @@ export function useFinishOnboarding() {
           ? horsesWithSportProfile
           : [...horsesWithSportProfile].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary)).slice(0, limit);
       const { primaryId, synced } = replaceHorses(withinLimit);
+      // Jours et temps pour monter, saisis avant que le cheval ait son
+      // identifiant (rider-schedule.tsx) : recopiés sur lui pour le coach.
+      const onboardingSchedule = getCoachAvailability(ONBOARDING_AVAILABILITY_KEY);
+      if (primaryId && onboardingSchedule) setCoachAvailability(primaryId, onboardingSchedule);
       const primaryName = withinLimit.find((h) => h.isPrimary)?.name.trim() ?? withinLimit[0]?.name.trim() ?? "";
       if (firstAction && primaryId) void createFirstAction(firstAction, primaryId, primaryName, synced).catch(() => {});
       if (withinLimit.length < horsesWithSportProfile.length) {

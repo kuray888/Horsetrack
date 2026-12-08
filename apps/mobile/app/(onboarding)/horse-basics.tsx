@@ -1,5 +1,5 @@
 import { View, TouchableOpacity } from "react-native";
-import { COAT_STEP_ENABLED } from "@/lib/features";
+import { COAT_STEP_ENABLED, WEEK_COACH_ENABLED } from "@/lib/features";
 import { Text, TextInput } from "@/components/AppText";
 import { Image } from "@/components/AppImage";
 import { router } from "expo-router";
@@ -34,7 +34,15 @@ export default function HorseBasics() {
 
   function next() {
     // Touche « Suivant » du clavier ET bouton : une seule ouverture.
-    if (canContinue && guard.tryAdvance()) router.push(COAT_STEP_ENABLED ? "/(onboarding)/horse-coat" : steps.withRhythm ? "/(onboarding)/horse-rhythm" : "/(onboarding)/needs");
+    if (canContinue && guard.tryAdvance()) router.push(
+        COAT_STEP_ENABLED
+          ? "/(onboarding)/horse-coat"
+          : WEEK_COACH_ENABLED
+            ? "/(onboarding)/horse-status"
+            : steps.withRhythm
+              ? "/(onboarding)/horse-rhythm"
+              : "/(onboarding)/needs"
+      );
   }
 
   return (

@@ -40,7 +40,11 @@ export type OnboardingStepId =
   /** Rythme de la semaine du cheval (objectif « Bouger »), test A/B 1.4.0. */
   | "horse_rhythm"
   /** « Le mois de … », page 1 du paywall d'onboarding, 1.4.0. */
-  | "plan";
+  | "plan"
+  /** « Comment va … ? » (forme, reprise, repos, soins), coach de la semaine, 1.4.0. */
+  | "horse_status"
+  /** Galop, jours et temps pour monter, coach de la semaine, 1.4.0. */
+  | "rider_schedule";
 
 /** Valeur sentinelle UI pour "option non listée" (race, type de blessure...) — jamais persistée telle quelle. */
 export const OTHER_OPTION = "__OTHER__";

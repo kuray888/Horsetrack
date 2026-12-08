@@ -31,3 +31,7 @@ export function withAvailability(state: AvailabilityState, horseId: string, a: A
 export function freeOfferAvailable(usedWeek: string | null, currentWeek: string): boolean {
   return usedWeek === null || usedWeek === currentWeek;
 }
+
+/** Disponibilités saisies pendant l'onboarding, avant que le cheval ait son
+ * identifiant : recopiées sur le cheval créé à la fin (useFinishOnboarding). */
+export const ONBOARDING_AVAILABILITY_KEY = "onboarding";

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { router } from "expo-router";
 import { useOnboarding } from "@/onboarding/store";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
@@ -10,6 +10,11 @@ import { APPT_META } from "@/agenda/meta";
 import { ACTIVITY_META } from "@/agenda/store";
 import { preloadPaywallOffer } from "@/subscription/paywall";
 import { track } from "@/lib/analytics";
+import { WEEK_COACH_ENABLED } from "@/lib/features";
+import { onboardingFirstWeek } from "@/onboarding/firstWeek";
+import { FirstWeekView } from "@/onboarding/FirstWeekView";
+import { ONBOARDING_AVAILABILITY_KEY, availabilityFor } from "@/coach/availability";
+import { useCoachAvailabilityState } from "@/coach/availabilityStore";
 
 /**
  * « Le mois de … » (1.4.0) : page 1 du paywall d'onboarding, après le compte
@@ -19,7 +24,8 @@ import { track } from "@/lib/analytics";
  * mascotte. Sortie gratuite visible, identique à celle de la page 2.
  */
 export default function OnboardingPlanScreen() {
-  const { horses, firstAction } = useOnboarding();
+  const { horses, firstAction, rider } = useOnboarding();
+  const { availability } = useCoachAvailabilityState();
   const { skipToFree, skipLabel } = useFinishOnboarding();
   const guard = useAdvanceGuard();
   const [now] = useState(() => new Date());
@@ -41,10 +47,22 @@ export default function OnboardingPlanScreen() {
       : null;
   const plan = onboardingPlan({ workload: primary?.workload ?? null, action, now });
 
+  // Coach de la semaine (1.4.0) : « Sa première semaine » quand le cheval
+  // peut travailler ; sinon « Le mois de … » comme avant.
+  const firstWeek = useMemo(
+    () =>
+      WEEK_COACH_ENABLED && primary
+        ? onboardingFirstWeek({ horse: primary, rider, firstAction, availability: availabilityFor(availability, ONBOARDING_AVAILABILITY_KEY), now })
+        : null,
+    [primary, rider, firstAction, availability, now]
+  );
+  const showWeek = !!firstWeek && firstWeek.plan.status === "ok" && !!firstWeek.first;
+
   useEffect(() => {
     preloadPaywallOffer();
     track("onboarding_step_viewed", {
       step: "plan",
+      plan_kind: showWeek ? "first_week" : "month",
       move_target: plan.moveTarget,
       target_from_rhythm: plan.targetFromRhythm,
       first_action: firstAction?.kind ?? "none",
@@ -63,6 +81,21 @@ export default function OnboardingPlanScreen() {
     track("free_tier_chosen", { placement: "onboarding", page: "plan", seconds_on_screen: Math.round((Date.now() - openedAt) / 1000) });
     // Échec (réseau) : le bouton se rouvre, la sortie gratuite reste utilisable.
     skipToFree().catch(() => guard.reset());
+  }
+
+  if (showWeek && firstWeek && firstWeek.plan.status === "ok" && firstWeek.first) {
+    return (
+      <FirstWeekView
+        horseName={primary?.name ?? ""}
+        photoUrl={primary?.photoUrl ?? null}
+        coat={primary?.coat ?? null}
+        plan={firstWeek.plan}
+        first={firstWeek.first}
+        onNext={next}
+        onSkip={skip}
+        skipLabel={skipLabel}
+      />
+    );
   }
 
   return (

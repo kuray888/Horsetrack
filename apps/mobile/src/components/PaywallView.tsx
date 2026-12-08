@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { WEEK_COACH_ENABLED } from "@/lib/features";
 import { Alert, Animated, Easing, View, TouchableOpacity, ScrollView, Linking, Platform, useWindowDimensions } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -684,7 +685,8 @@ export function PaywallView({
       placement,
       // Paywall v2 (1.3.2) : valeur personnelle, frise compacte, mode compact.
       // v3 (1.4.0) : paywall d'onboarding en 2 pages, après « Le mois de … ».
-      paywall_version: placement === "onboarding" ? "v3" : "v2",
+      // v4 : page 1 « Sa première semaine » (coach de la semaine, 1.4.0).
+      paywall_version: placement === "onboarding" ? (WEEK_COACH_ENABLED ? "v4" : "v3") : "v2",
       compact,
       personal_lines: valueLines.filter((l) => l.key === "care" || l.key === "horses").length,
       // Offering servie (standard, promo…) et promo affichée : pour séparer
