@@ -4,6 +4,9 @@
  * fois à partir du code, puis tenu à la main : ajoute ici chaque nouveau `t("…")`.
  */
 export const EN: Record<string, string> = {
+  "Dossier": "File",
+  "Documents, identité, contacts": "Documents, identity, contacts",
+  "{count} document{s} · identité, contacts": "{count} document{s} · identity, contacts",
   "\n\n\n—\nHorsetrack {version} · {v} {String}": "\n\n\n—\nHorsetrack {version} · {v} {String}",
   "\nImportant : supprimer ton compte n'arrête pas {storeSubscription}. Pour ne plus être prélevé, résilie-le d'abord dans {v}.": "\nImportant: deleting your account doesn't stop {storeSubscription}. To stop being charged, cancel it first in {v}.",
   " (planning, santé, journal, budget) en tant que ": " (schedule, health, journal, budget) as ",

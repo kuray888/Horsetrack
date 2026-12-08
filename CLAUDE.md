@@ -311,6 +311,12 @@ ajouter une sans la placer dans ce tableau :
 - Toute liste qu'on range (tâches, check-lists) se réordonne au doigt avec
   `ReorderableList` (appui long, glisser ; VoiceOver « Monter » /
   « Descendre » ; la page arrête de défiler via `Screen`). Jamais de flèches.
+- Simplifier = retirer avant d'ajouter (décision du 2026-12-08) : une seule
+  action principale par carte (« Aujourd'hui » vide : une phrase, « Planifier
+  une séance » ; la séance en direct reste dans le « + ») ; météo sans carte
+  de plus pour le créneau « pour monter » ; fiche du cheval : flot puis
+  badges (toute la progression ensemble), administratif replié en une ligne
+  « Dossier ». Les émojis d'humeur du Journal restent (voulus).
 - Accueil court : une seule carte d'aide à la fois (notifications, puis
   météo à activer, puis conseil du jour) et pas de bilan de la semaine vide
   (`today/homeHelpCards.ts`). Toute nouvelle carte d'aide s'y range.

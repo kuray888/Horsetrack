@@ -63,7 +63,9 @@ import { featuredReviewYear } from "@/review/yearReview";
 import { healthTileTone } from "@/horses/healthTileTone";
 import { SectionHeader } from "@/components/SectionHeader";
 import { withFromHorse } from "@/horses/components/withFromHorse";
-import { hapticTap, hapticSuccess, hapticError } from "@/lib/haptics";
+import { hapticTap, hapticSuccess, hapticError, hapticSelection } from "@/lib/haptics";
+import { animateNextLayout } from "@/lib/motion";
+import { dossierSummary } from "@/horses/dossierSummary";
 import { leaveSharedHorse } from "@/lib/sharing";
 import { track } from "@/lib/analytics";
 
@@ -179,6 +181,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
   // contrairement à l'Accueil, donc seul le setter est nécessaire.
   const [, setNotifPermission] = useState<boolean | null>(null);
   const [quickAddVisible, setQuickAddVisible] = useState(false);
+  const [dossierOpen, setDossierOpen] = useState(false);
 
   const {
     showApptForm,
@@ -470,6 +473,20 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
         <RosetteCard horseId={horse.id} horseName={horse.name} sessions={sessions} appointments={appointments} journal={journal} />
       </FadeInView>
 
+      {/* Badges du couple, juste sous le flot : toute la progression
+          ensemble (décision du 2026-12-08 ; ils étaient tout en bas, après
+          l'administratif). Des faits réels, jamais des points pour avoir
+          ouvert l'app. */}
+      <FadeInView delay={15}>
+        <HorseMilestonesCard
+          horseId={horse.id}
+          horseName={horse.name}
+          sessions={sessions}
+          appointments={appointments}
+          journal={journal}
+        />
+      </FadeInView>
+
       {/* Les chiffres d'abord, le détail ensuite (charte Indigo Lin). */}
       <FadeInView delay={20}>
         <HorseStatsStrip stats={keyStats} />
@@ -695,31 +712,52 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
       </FadeInView>
 
       <FadeInView delay={140}>
+        {/* L'administratif tient en une ligne « Dossier », repliée par défaut
+            (décision du 2026-12-08 : fiche plus courte) ; rien n'y signale
+            d'urgence, les échéances restent sur l'Accueil et le Planning. */}
         <HorseModuleGroup title={t("Administratif")}>
           <HorseModuleRow
-            icon="folder-outline"
+            icon="briefcase-outline"
             iconColor={colors.primary}
-            title={t("Documents")}
-            value={documentsValue}
-            onPress={() => router.push(`/horse/${horse.id}/documents`)}
+            title={t("Dossier")}
+            value={dossierSummary(horseDocuments.length)}
+            expanded={dossierOpen}
+            onPress={() => {
+              animateNextLayout();
+              hapticSelection();
+              setDossierOpen((v) => !v);
+            }}
           />
-          <HorseModuleRow
-            icon="card-account-details-outline"
-            iconColor={colors.primary}
-            title={t("Identité")}
-            value={identityValue}
-            onPress={() => router.push(`/horse/${horse.id}/identite`)}
-          />
+          {dossierOpen ? (
+            <HorseModuleRow
+              icon="folder-outline"
+              iconColor={colors.primary}
+              title={t("Documents")}
+              value={documentsValue}
+              onPress={() => router.push(`/horse/${horse.id}/documents`)}
+            />
+          ) : null}
+          {dossierOpen ? (
+            <HorseModuleRow
+              icon="card-account-details-outline"
+              iconColor={colors.primary}
+              title={t("Identité")}
+              value={identityValue}
+              onPress={() => router.push(`/horse/${horse.id}/identite`)}
+            />
+          ) : null}
           {/* Contacts de l'écurie : on les cherche là où se gèrent les soins
               du cheval, pas seulement dans le Profil (même écran, partagé). */}
-          <HorseModuleRow
-            icon="card-account-phone-outline"
-            iconColor={colors.primary}
-            title={t("Contacts")}
-            value={t("Véto, maréchal, ostéo, coach : un toucher pour appeler.")}
-            onPress={() => router.push("/contacts")}
-          />
-          {rights.can(horse.id, "edit_details") ? (
+          {dossierOpen ? (
+            <HorseModuleRow
+              icon="card-account-phone-outline"
+              iconColor={colors.primary}
+              title={t("Contacts")}
+              value={t("Véto, maréchal, ostéo, coach : un toucher pour appeler.")}
+              onPress={() => router.push("/contacts")}
+            />
+          ) : null}
+          {dossierOpen && rights.can(horse.id, "edit_details") ? (
             <HorseModuleRow
               icon="account-heart-outline"
               iconColor={colors.accent}
@@ -730,7 +768,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           ) : null}
           {/* Créneaux réguliers (Premium) : pour qui organise le
               planning, ou pour toute l'équipe dès qu'il en existe. */}
-          {rights.can(horse.id, "manage_planning") || horseSlotCount > 0 ? (
+          {dossierOpen && (rights.can(horse.id, "manage_planning") || horseSlotCount > 0) ? (
             <HorseModuleRow
               icon="calendar-sync-outline"
               iconColor={colors.primary}
@@ -745,7 +783,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           ) : null}
           {/* Participation aux frais (Écurie Pro v2) : suivi mois par mois, pour
               qui gère le cheval. */}
-          {PRO_ENABLED && rights.can(horse.id, "manage_fees") && (horse.sharedRole || isPro) ? (
+          {dossierOpen && PRO_ENABLED && rights.can(horse.id, "manage_fees") && (horse.sharedRole || isPro) ? (
             <HorseModuleRow
               icon="cash-multiple"
               iconColor={colors.success}
@@ -755,18 +793,6 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             />
           ) : null}
         </HorseModuleGroup>
-      </FadeInView>
-
-      {/* Badges du couple : des faits réels (heures, régularité, concours,
-          soins), jamais des points pour avoir ouvert l'app. */}
-      <FadeInView delay={200}>
-        <HorseMilestonesCard
-          horseId={horse.id}
-          horseName={horse.name}
-          sessions={sessions}
-          appointments={appointments}
-          journal={journal}
-        />
       </FadeInView>
 
       {/* Ouverts depuis le « + » flottant, les formulaires restaient hors de

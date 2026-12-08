@@ -106,18 +106,23 @@ export function HorseModuleRow({
   title,
   value,
   onPress,
+  expanded,
 }: {
   icon: IconName;
   iconColor: string;
   title: string;
   value: string;
   onPress: () => void;
+  /** Ligne qui déplie un groupe (« Dossier ») : chevron vers le bas ou le
+   * haut au lieu de la flèche, état annoncé par VoiceOver. */
+  expanded?: boolean;
 }) {
   const colors = useThemeColors();
   return (
     <TouchableOpacity
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${value}`}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
       activeOpacity={0.7}
       onPress={onPress}
       className="flex-row items-center gap-3 py-3"
@@ -129,7 +134,11 @@ export function HorseModuleRow({
           {value}
         </Text>
       </View>
-      <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
+      <MaterialCommunityIcons
+        name={expanded === undefined ? "chevron-right" : expanded ? "chevron-up" : "chevron-down"}
+        size={20}
+        color={colors.textMuted}
+      />
     </TouchableOpacity>
   );
 }
