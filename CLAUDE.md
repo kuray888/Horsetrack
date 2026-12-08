@@ -67,98 +67,16 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
 
 ## Formules
 
-- Gratuit (1 cheval), **Premium** (`grand_prix`), **Écurie Pro**
-  (`ecurie_pro`, cf. docs/ecurie-pro.md). Les produits Pro portent aussi
-  l'entitlement Premium : `isActiveOrTrialing` reste vrai pour un compte Pro ;
-  `isPro` n'ajoute que les avantages Pro.
+- Gratuit (1 cheval) et **Premium** (`grand_prix`). Essai : 1 mois.
+- **Écurie Pro est en pause** (`PRO_ENABLED = false`, `lib/features.ts` ;
+  l'offre Pro part dans une autre app) : aucun écran n'y mène ; base, API et
+  `/gestion` restent en place (docs/ecurie-pro*.md). Les produits Pro
+  portent aussi l'entitlement Premium (`isActiveOrTrialing` vrai pour un
+  Pro). Ne jamais retirer ce qui a été ouvert à Premium : créneaux réguliers
+  (`horse_owner_has_premium`), rapport du mois en PDF, export des dépenses.
 - Toute limite liée à une formule est appliquée côté serveur (rls.sql,
   apps/api/src/lib/plans.ts) ET reflétée dans l'app (subscription/logic.ts) —
   jamais seulement dans l'app.
-
-- **Décisions du 2026-11-13 (1.3.0)** : les nouveautés sont Premium. Créneau
-  « pour monter » de la météo : Premium (les alertes restent gratuites).
-  Coach IA : 3 questions offertes en tout à un compte gratuit
-  (`coach/allowance.ts`, serveur). Séance en direct (GPS, relecture, carte,
-  export) : GRATUITE pour tous, anciens et nouveaux comptes — lancée et
-  annoncée gratuite en 1.2.0 ; seule la sécurité en balade (alerte à un
-  proche) reste Premium. Ne jamais la verrouiller. Essai : 1 mois, inchangé.
-  Invitation : un compte gratuit invite UNE personne par cheval en lecture
-  seule (rôle `VIEWER`) ; les rôles qui écrivent restent Premium, et passer un
-  VIEWER à un autre rôle demande Premium (`lib/shareRoles.ts`, rls.sql
-  section invitation-gratuite).
-- **Gratuit resserré (décision du 2026-11-16, 1.3.0)** : pour les seuls
-  comptes GRATUITS créés à partir du 2026-11-20 (`FREE_TIER_V2_SINCE`,
-  `subscription/freeTier.ts`, même date dans `rider_free_tier_restricted`,
-  rls.sql section objectifs-gratuits) : historique et journal affichés sur
-  90 jours (limite d'affichage seulement : masquer côté serveur ferait
-  supprimer les lignes des appareils par la synchro), un objectif à
-  la fois (aussi refusé côté serveur). « Mon année » était Premium en
-  1.3.0 ; depuis la 1.3.2 elle est GRATUITE pour tous (décision du
-  2026-11-29, Wrapped en story, `app/wrapped.tsx`, `review/wrapped.ts`) :
-  seuls le budget de l'année et la comparaison avec l'année d'avant sont
-  Premium, et le budget n'apparaît qu'à qui a `manage_expenses`. Les comptes
-  plus anciens et les chevaux partagés ne sont jamais concernés. Nouveautés
-  Premium pour tous : bilan du mois des sorties (`RideMonthStatsCard`, la
-  séance en direct reste gratuite), rapport du mois en aperçu gratuit.
-- **« À faire » (décision du 2026-11-20, 1.3.0)** : liste de tâches
-  personnelle, pour aucun, un, plusieurs ou tous les chevaux (`src/todos/`,
-  table `todos`, rls.sql section a-faire). GRATUITE et sans limite : c'est un
-  levier de rétention quotidien, pas un argument payant. Jamais visible de
-  l'équipe d'un cheval partagé. Pas de rappel par notification en 1.3.0 (à
-  placer dans le tableau des relances le jour où il existe).
-- **« La semaine de {cheval} » (1.4.0, pour tout le monde, décision du
-  2026-12-04 ; les Premiers pas quittent l'Accueil)** : carte de l'Accueil
-  qui remplace celle de la série (photo du
-  cheval, dessin de sa robe sans photo), 3 besoins de la semaine : Bouger
-  (jours avec séance ou repos, objectif réglable par cheval), Soigner (soin
-  fait ou prévu, échéances à jour), Un moment à deux (souvenir). GRATUITE.
-  Jamais de pourcentage ; un besoin rempli reste rempli jusqu'au dimanche
-  (verrou et objectif sur l'appareil, `today/weekNeedsStore.ts`) ; semaine
-  complète = tampon du Carnet de vie (`today/weekStamps.ts`), acquis pour de
-  bon. Logique dans `today/weekNeeds.ts` ; aperçu `horsetrack://dev-preview`.
-- **Un seul système de progression (décision du 2026-12-04, 1.4.0)** :
-  noter en 2 touchers → le cheval réagit (récompense) → la semaine se
-  remplit → la rosette de la saison et les badges → l'équipe applaudit.
-  Le cheval de l'utilisateur est la MASCOTTE (pas de personnage inventé) :
-  `WeekHorsePortrait` (respire, scintille selon l'humeur, sautille quand un
-  besoin se remplit), aussi dans la récompense et la carte du nouveau badge
-  (`celebrateBadge`, même file que la récompense : jamais deux cartes).
-  Un seul dessin par robe (décision du 2026-12-08, `neoArtKey`) : la pose
-  de la robe passe avant toute pose d'humeur, l'humeur se dit par
-  l'animation ; images dans `assets/living/neo`. La photo reste la vraie
-  mascotte (portrait de la semaine : « Ajoute une photo » pour qui peut
-  modifier le cheval). Pas de nouvelles images par humeur ; un cheval en
-  calques ou Rive seulement si les données montrent que les comptes sans
-  photo décrochent. Badges : un dessin par famille, anneau au métal du
-  palier (`Milestone.tier`, `BadgeMedal`, mêmes métaux que la rosette :
-  bronze, argent, or étalés dans la famille ; terracotta pour un secret) ;
-  la forme du flot (rubans pendants) reste à la rosette de la saison. Écran
-  « la robe » de l'onboarding allumé (`COAT_STEP_ENABLED`). Accueil = la
-  semaine + le prochain soin ; prochain badge, rosette et badges sur la
-  fiche du cheval ; le défi du mois est RETIRÉ (doublon de la rosette).
-- **Scan IA d'un document (décision du 2026-12-04, 1.4.0)** : « Scanner un
-  document » dans « + » de l'Accueil (facture, ordonnance, carnet de
-  vaccins) ; la photo passe par `apps/api /api/scan` (Claude Haiku 5.5,
-  jamais stockée) et revient en brouillon qui PRÉREMPLIT les formulaires
-  existants de soin ou de dépense — jamais d'enregistrement automatique.
-  3 scans offerts à un compte gratuit, puis Premium ; 40 par mois en
-  Premium ; quota, accord et plafond de dépense côté serveur
-  (`lib/scan/`, journal `coach_calls` kind « scan » / « scan_consent »).
-  Politique de confidentialité : texte proposé dans
-  docs/scan-ia-confidentialite-proposition.md, à valider. Deux
-  interrupteurs : `SCAN_ENABLED=1` sur Vercel (éteint tant que la
-  confidentialité et les étiquettes des stores ne citent pas les photos) et
-  `SCAN_ENABLED` dans `lib/features.ts` (retire le bouton du build).
-- **Évolution en photos (1.4.0, fiche du cheval)** : les « photos du jour »
-  du journal, par mois, et une comparaison avant / maintenant
-  (`horses/photoTimeline.ts`, `app/horse/[id]/photos.tsx`). Voir ses photos
-  est gratuit ; en ajouter reste Premium (paywall `journal_photo`), via le
-  même formulaire de souvenir. Gratuit resserré : 90 jours comme le Carnet
-  de vie.
-- **Changer d'adresse e-mail (1.4.0, Profil > Compte)** :
-  `change-email-modal` ; mot de passe retapé, lien envoyé à la nouvelle
-  adresse, rien ne change avant son ouverture. L'API écrit toujours à
-  l'adresse de connexion (`getAuthEmail`), jamais à `public.users.email`.
 - **Rétrocompatibilité des droits (règle absolue)** : un abonné existant ne
   perd jamais une fonctionnalité. Les partages existants gardent leurs droits
   d'avant (`horse_collaborators.fullAccess`, rôle `LEGACY` dans rls.sql) ; les
@@ -166,18 +84,75 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   propriétaire peut « Appliquer les droits de … » depuis l'écran Équipe. Toute
   évolution de droits ou de RLS se rejoue sur l'ancien état de la prod (un
   schéma d'avant, ex. c315fbd) et se couvre par un test `test:rls`.
-- **Écurie Pro est en pause dans l'app** (`PRO_ENABLED = false`,
-  `lib/features.ts`) : la 1.2.0 ne propose que Premium. Base, API et /gestion
-  restent en place ; aucun écran de l'app n'y mène. Ouvert à Premium (jamais
-  à retirer) : créneaux réguliers (`horse_owner_has_premium`, v2-9), rapport du
-  mois en PDF, export des dépenses (PDF, CSV). Tâches, frais, Vue écurie et
-  achat Pro restent derrière l'interrupteur.
-- Écurie Pro v2 (cf. docs/ecurie-pro-v2-cahier-des-charges.md) : tables
-  `ride_slots` (créneaux récurrents), `stable_tasks` /
-  `stable_task_completions`, `participation_fees` (suivi seulement, jamais de
-  paiement), `planning_notifications` (journal). L'espace gestionnaire web
-  (`apps/web`, `/gestion`) est en lecture seule et n'utilise que la clé anon :
-  les règles RLS décident de ce que chacun voit.
+- **Gratuit pour tous** : la séance en direct (GPS, relecture, carte,
+  export ; annoncée gratuite, ne jamais la verrouiller) ; « La semaine de … »,
+  flot et badges ; « À faire » (sans limite) ; « Mon année » (Wrapped,
+  `app/wrapped.tsx`) sauf budget et comparaison ; voir l'évolution en
+  photos ; les alertes météo ; inviter UNE personne par cheval en lecture
+  seule (rôle `VIEWER`).
+- **Premium** (les nouveautés le sont par défaut) : créneau « pour monter »
+  de la météo ; sécurité en balade (alerte à un proche) ; rôles qui écrivent
+  et passage d'un VIEWER à un autre rôle (`lib/shareRoles.ts`, rls.sql
+  section invitation-gratuite) ; ajouter des photos au journal (paywall
+  `journal_photo`) ; bilan du mois des sorties (`RideMonthStatsCard`) ;
+  rapport du mois (aperçu gratuit) ; budget (seulement avec
+  `manage_expenses`) et comparaison du Wrapped.
+- **Quotas gratuits, côté serveur** : coach IA, 3 questions en tout
+  (`coach/allowance.ts`) ; scan IA, 3 offerts puis Premium (40 par mois).
+- **Gratuit resserré** : seuls les comptes GRATUITS créés à partir du
+  2026-11-20 (`FREE_TIER_V2_SINCE`, `subscription/freeTier.ts`, même date
+  dans `rider_free_tier_restricted`, rls.sql section objectifs-gratuits) :
+  historique, journal et photos affichés sur 90 jours (limite d'affichage
+  seulement : masquer côté serveur ferait supprimer les lignes des appareils
+  par la synchro) ; un objectif à la fois (aussi refusé côté serveur). Jamais
+  les comptes plus anciens ni les chevaux partagés.
+
+## Fonctionnalités à règles particulières
+
+- **« La semaine de {cheval} »** (`today/weekNeeds.ts`, aperçu
+  `horsetrack://dev-preview`) : carte de l'Accueil, 3 besoins : Bouger
+  (jours avec séance ou repos, objectif réglable par cheval), Soigner (soin
+  fait ou prévu, échéances à jour), Un moment à deux (souvenir). Jamais de
+  pourcentage ; un besoin rempli reste rempli jusqu'au dimanche
+  (`today/weekNeedsStore.ts`) ; semaine complète = tampon du Carnet de vie
+  (`today/weekStamps.ts`), acquis pour de bon. Accueil = la semaine + le
+  prochain soin ; flot, prochain badge et badges sur la fiche du cheval.
+- **Un seul système de progression** : noter en 2 touchers → le cheval
+  réagit (récompense) → la semaine se remplit → le flot de la saison et les
+  badges → l'équipe applaudit. Le cheval de l'utilisateur est la MASCOTTE
+  (pas de personnage inventé) : sa photo, sinon un seul dessin par robe
+  (`neoArtKey`, `assets/living/neo`), l'humeur passant par l'animation de
+  `WeekHorsePortrait` (respire, scintille, sautille quand un besoin se
+  remplit) ; aussi dans la récompense et la carte du nouveau badge
+  (`celebrateBadge`, même file que la récompense : jamais deux cartes).
+  « Ajoute une photo » pour qui peut modifier le cheval. Pas de nouvelles
+  images par humeur ; un cheval en calques ou Rive seulement si les données
+  montrent que les comptes sans photo décrochent. Badges : un dessin par
+  famille, anneau au métal du palier (`Milestone.tier`, `BadgeMedal` :
+  bronze, argent, or étalés dans la famille ; terracotta pour un secret) ;
+  la forme du flot (rubans pendants) reste au flot de la saison.
+- **Scan IA d'un document** (« Scanner un document » dans le « + ») : la
+  photo passe par `apps/api /api/scan` (Claude Haiku 5.5, jamais stockée) et
+  revient en brouillon qui PRÉREMPLIT les formulaires de soin ou de
+  dépense — jamais d'enregistrement automatique. Quota, accord et plafond de
+  dépense côté serveur (`lib/scan/`, journal `coach_calls` kind « scan » /
+  « scan_consent »). Politique de confidentialité : texte proposé dans
+  docs/scan-ia-confidentialite-proposition.md, à valider. Deux
+  interrupteurs : `SCAN_ENABLED=1` sur Vercel (éteint tant que la
+  confidentialité et les étiquettes des stores ne citent pas les photos) et
+  `SCAN_ENABLED` dans `lib/features.ts` (retire le bouton du build).
+- **« À faire »** (`src/todos/`, table `todos`, rls.sql section a-faire) :
+  pour aucun, un, plusieurs ou tous les chevaux ; levier de rétention, pas
+  un argument payant ; jamais visible de l'équipe d'un cheval partagé. Un
+  rappel par notification est permis, à placer dans le tableau des relances
+  avec ses plafonds.
+- **Évolution en photos** (`horses/photoTimeline.ts`,
+  `app/horse/[id]/photos.tsx`) : photos du jour du journal, par mois, avant
+  / maintenant.
+- **Changer d'adresse e-mail** (Profil > Compte, `change-email-modal`) : mot
+  de passe retapé, lien envoyé à la nouvelle adresse, rien ne change avant
+  son ouverture. L'API écrit toujours à l'adresse de connexion
+  (`getAuthEmail`), jamais à `public.users.email`.
 
 ## Relances (Premium, retour, avis) — une seule politique
 
@@ -201,8 +176,7 @@ ajouter une sans la placer dans ce tableau :
 - Retour d'inactivité (`comebackReminderLogic.ts`) : J+4 et J+11, repoussés
   à chaque ouverture, seulement si les notifications sont déjà autorisées.
 - « Presque au palier » (`progress/nearGoalNudgeLogic.ts`, test A/B
-  `near_goal_nudge`, décision du 2026-12-01 ; suit la rosette depuis le
-  2026-12-04) : positive (« Floy est à une semaine de la rosette
+  `near_goal_nudge`) : positive (« Floy est à une semaine du flot
   d'argent », ou un badge à un pas), jamais une menace ; un seul ruban
   manquant, semaine pas encore comptée ; une par semaine au plus, demain
   18 h, reprogrammée à chaque ouverture, jamais un dimanche, seulement si les
@@ -227,10 +201,10 @@ ajouter une sans la placer dans ce tableau :
   iOS seulement (code d'offre App Store) : Android ne la voit que si les
   métadonnées portent `"platforms": ["ios", "android"]` avec un code Google.
 - Bilan de l'année (Wrapped, `YearReviewBanner`, carte de la fiche du
-  cheval) : du 1er décembre au 15 janvier seulement
-  (`featuredReviewYear`), aucune notification. Les écrans Premium du
-  Wrapped (budget, comparaison) ne sont qu'un aperçu verrouillé, jamais
-  un paywall qui s'ouvre seul.
+  cheval) : du 1er décembre au 15 janvier seulement (`featuredReviewYear`) ;
+  sa seule notification est celle ci-dessous. Les écrans Premium du Wrapped
+  (budget, comparaison) ne sont qu'un aperçu verrouillé, jamais un paywall
+  qui s'ouvre seul.
 - Notification du Wrapped (`review/wrappedReminderLogic.ts`) : UNE par an,
   le 2 décembre à 18 h (ou le lendemain 18 h si l'app est ouverte plus
   tard), jamais le 1er janvier ni après le 10 janvier ; seulement si les
@@ -243,17 +217,11 @@ ajouter une sans la placer dans ce tableau :
   retour (14 à 60 jours sans rien noter, une fois par période) ; un e-mail
   par jour au plus, lien de désinscription obligatoire, éteint tant que
   `LIFECYCLE_EMAILS_ENABLED` ≠ "true".
-- Cheval vivant (éteint le 2026-12-02, pas assez abouti ; `LIVING_HORSE_ENABLED`) : carte de l'Accueil
-  et widget « Mon cheval », humeur sans jamais de tristesse. Geste du jour
-  (`horses/gestures.ts`) : un toucher, compte pour l'humeur seulement (ni
-  série, ni badges, ni stats), aucune notification. Fer porte-bonheur : dit
-  sur la carte quand il tient la série (`jokerHolding`), jamais de « série
-  perdue ».
-- Souvenirs « Il y a un an… » (`agenda/memories.ts`, `MemoryCard`, leur
-  propre interrupteur `MEMORIES_ENABLED`, allumé en 1.4.0) : carte de l'Accueil (créneau `memory`), 1 à 5 ans jour pour
-  jour, ou un mois avec photo ; 3 jours par souvenir, plus jamais une fois
+- Souvenirs « Il y a un an… » (`agenda/memories.ts`, `MemoryCard`,
+  `MEMORIES_ENABLED`) : carte de l'Accueil (créneau `memory`), 1 à 5 ans
+  jour pour jour, ou un mois avec photo ; 3 jours par souvenir, plus jamais une fois
   fermé ; respecte l'historique du gratuit resserré ; aucune notification.
-- Bravo (`community/bravo.ts`, `TEAM_BRAVO_ENABLED`, allumé en 1.4.0) : applaudissement du fil
+- Bravo (`community/bravo.ts`, `TEAM_BRAVO_ENABLED`) : applaudissement du fil
   sur une séance ou un souvenir d'un cheval partagé ; le dernier reçu
   (7 jours) s'affiche une fois sur « La semaine de … », aucune notification.
 - Planifier la prochaine (`sessions/nextSession.ts`) : dans le bandeau de la
@@ -268,11 +236,9 @@ ajouter une sans la placer dans ce tableau :
 - Parrainage (`referralNudgeLogic.ts`, carte de l'Accueil) : ≥ 10 jours,
   ≥ 5 moments positifs, 30 j de silence après fermeture ou ouverture, 4 par
   an, plus jamais après 2 fermetures.
-- Notifications du planning (`apps/api/src/lib/planningPush.ts`, Écurie Pro) :
-  événementielles, pas des relances — séance attribuée, « a monté »,
-  annulation, nouveau créneau ; une par événement et par personne, 60 par
-  heure et par expéditeur, jamais envoyées à l'auteur. Les tâches d'écurie
-  n'en envoient aucune.
+- Notifications du planning (`apps/api/src/lib/planningPush.ts`, Écurie Pro
+  en pause) : événementielles, une par événement et par personne, 60 par
+  heure et par expéditeur, jamais à l'auteur.
 
 ## Onboarding et rétention
 
@@ -327,34 +293,25 @@ ajouter une sans la placer dans ce tableau :
   `p-5`, `gap-6`, `gap-8`). Pas de nouvelles valeurs « entre-deux »
   (`gap-1.5`, `p-3.5`, `gap-2.5`) ; les existantes se corrigent quand on
   retouche l'écran.
-- **Charte « Indigo Lin »** (1.4.0, `Design/DESIGN.md`, plan dans
-  `docs/refonte-indigo-lin-plan.md`) : palette par défaut `indigo-lin` (fond
-  lin, cartes blanches, indigo pour les actions, terracotta pour l'accent),
-  sombre « Écurie de nuit ». Les 5 autres palettes restent au choix. Écarts
-  voulus à la charte : terracotta `#b4532f` et texte secondaire `#6f675f`
-  (AA), pervenche sombre `#a0a8ff` (moins violette), échelle typo d'iOS
-  gardée. Carte du cheval vivant : reste bleu nuit (« carte forte », dessins
-  à fond incrusté). Accueil : jauge « Ta journée avec … » retirée en 1.3.2
-  (décision du 2026-12-02 : on ne comprenait pas comment gagner des %, à
-  retravailler ; calcul gardé dans `wellbeingToday`), série de la semaine
-  calculée dans `today/homeDashboard.ts` et `progress/` (jamais
-  culpabilisants, un repos vaut une séance). Une seule série partout
-  (`streakSummary`, lib/progress.ts). Tout badge obtenu est fêté
-  (`MilestoneWatcher`), pas seulement après une séance. Effet « goal
-  gradient » (1.4.0) : rosette en paliers (le défi du mois est retiré le
-  2026-12-04), badges à paliers rapprochés et premiers paliers faciles,
-  prochain badge sur la fiche du cheval avec ce qu'il reste, et l'objectif suivant annoncé
-  juste après chaque badge. La progression de départ est toujours réelle
+- **Charte « Indigo Lin »** (`Design/DESIGN.md`) : palette par défaut
+  `indigo-lin` (fond lin, cartes blanches, indigo pour les actions,
+  terracotta pour l'accent), sombre « Écurie de nuit ». Les 5 autres
+  palettes restent au choix. Écarts voulus : terracotta `#b4532f` et texte
+  secondaire `#6f675f` (AA), pervenche sombre `#a0a8ff`, échelle typo d'iOS.
+- **Progression** : jamais culpabilisante, un repos vaut une séance ; une
+  seule série partout (`streakSummary`, lib/progress.ts) ; tout badge obtenu
+  est fêté (`MilestoneWatcher`) ; badges à paliers rapprochés, premiers
+  paliers faciles, prochain badge sur la fiche avec ce qu'il reste, objectif
+  suivant annoncé après chaque badge. Progression de départ toujours réelle
   (jamais de faux tampons) ; un palier atteint reste acquis.
-  Rosette de la saison — dite « flot » à l'écran en français (mot des
-  cavaliers, décision du 2026-12-08 ; « rosette » en anglais et dans le
-  code, identifiants `rosette-*` inchangés) (1.4.0, `progress/seasonRosette.ts`, `RosetteCard`
-  en tête de la fiche du cheval, dessinée en SVG) : saison = trimestre
-  civil, un ruban par semaine active (mêmes règles que la série), rayé des
-  catégories de la semaine ; bronze 4, argent 8, or 12 ; vitrine des saisons
-  passées ; calculée des données synchronisées (jamais locale), aucun trou
-  pour une semaine vide. Badges « Rosette de bronze/d'argent/d'or » sur la
-  meilleure saison.
+- **Flot de la saison** (« rosette » en anglais et dans le code,
+  identifiants `rosette-*` inchangés ; `progress/seasonRosette.ts`,
+  `RosetteCard` en tête de la fiche, en SVG) : saison = trimestre civil, un
+  ruban par semaine active (mêmes règles que la série), rayé des catégories
+  de la semaine ; bronze 4, argent 8, or 12 ; vitrine des saisons passées ;
+  calculé des données synchronisées (jamais local), aucun trou pour une
+  semaine vide. Badges « Flot de bronze/d'argent/d'or » sur la meilleure
+  saison.
 - **Typo** : titres et chiffres clés en `font-display` (Fraunces SemiBold) ;
   le mot mis en avant d'un titre en `font-display-italic` + `text-accent` ;
   jamais `font-display` avec `font-bold`. Corps en DM Sans : toujours
@@ -395,9 +352,12 @@ ajouter une sans la placer dans ce tableau :
     complète seulement, jamais avec « Réduire les animations » ;
   - attente : squelette ou libellé d'état (« Un instant… ») et bouton
     désactivé ; validation : `hapticSuccess` + message ou écran de réussite.
-- API `Animated` native avec `useNativeDriver: true` (pas de reanimated dans
-  les composants partagés : plante dans Expo Go). Durées 200–400 ms,
-  `Easing.out`. Toujours respecter `prefersReducedMotion()`.
+- Animations : `Animated` avec `useNativeDriver: true` pour le simple
+  (apparition, pression) ; Reanimated 4 (installé, cf. `SwipeableRow`) permis
+  partout pour ce qui suit le doigt ou s'enchaîne (glisser, rebond,
+  transitions partagées) — l'app tourne en build de développement, plus sur
+  Expo Go. Durées 200–400 ms, `Easing.out`. Toujours respecter
+  `prefersReducedMotion()`.
 - **Anti « look IA générique »** : pas de dégradés violets, pas d'emoji
   décoratifs, pas d'ombres lourdes empilées, pas de textes vagues. On montre
   le cheval de l'utilisateur (photo, nom) dès qu'on l'a.
@@ -424,10 +384,12 @@ ajouter une sans la placer dans ce tableau :
   exige sa `source` et compte une saisie par `batch_index = 0` ; les
   plantages partent en `app_crashed` (jamais le message), Sentry n'a pas
   de clé.
-- Tests A/B d'interface : déclarer l'expérience dans `EXPERIMENTS`
-  (`lib/experiments.ts`), lire `variant("clé")` dans le composant, livrer
-  `enabled: false` puis allumer. Le témoin est toujours la première variante
-  et reproduit le comportement actuel.
+- Tests A/B seulement là où le volume permet de conclure (onboarding,
+  paywall ; environ 380 nouveaux comptes par mois) ; ailleurs, comparer
+  avant/après dans PostHog plutôt que d'ajouter du code de test. Une
+  expérience se déclare dans `EXPERIMENTS` (`lib/experiments.ts`), se lit
+  par `variant("clé")` ; le témoin est la première variante et reproduit le
+  comportement actuel.
 - Tests de prix : uniquement via RevenueCat Experiments (offres différentes) ;
   l'app lit `offerings.current` et affiche le prix du store, sans code.
 
