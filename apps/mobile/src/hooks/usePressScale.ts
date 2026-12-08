@@ -5,7 +5,8 @@ import { Animated } from "react-native";
  * Effet de pression "physique" (léger rétrécissement) à coupler avec
  * `activeOpacity` sur un `TouchableOpacity` — rend les interactions plus
  * tactiles que le simple fondu d'opacité. Même API `Animated` native que
- * FadeInView (pas reanimated, qui plante dans Expo Go ici).
+ * FadeInView (Reanimated sert aux gestes et enchaînements, cf.
+ * components/motion.tsx).
  */
 export function usePressScale(activeScale = 0.96) {
   const [scale] = useState(() => new Animated.Value(1));

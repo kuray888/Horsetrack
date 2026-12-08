@@ -1,4 +1,5 @@
 import { Children, Fragment, type ReactNode } from "react";
+import { ExpandChevron } from "@/components/motion";
 import { IconChip } from "@/components/IconChip";
 import { Animated, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
@@ -134,11 +135,11 @@ export function HorseModuleRow({
           {value}
         </Text>
       </View>
-      <MaterialCommunityIcons
-        name={expanded === undefined ? "chevron-right" : expanded ? "chevron-up" : "chevron-down"}
-        size={20}
-        color={colors.textMuted}
-      />
+      {expanded === undefined ? (
+        <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
+      ) : (
+        <ExpandChevron expanded={expanded} color={colors.textMuted} />
+      )}
     </TouchableOpacity>
   );
 }

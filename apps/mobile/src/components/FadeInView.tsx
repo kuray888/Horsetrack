@@ -20,7 +20,8 @@ type Props = {
 
 /**
  * Fondu + légère translation à l'apparition, via l'API `Animated` native de
- * React Native (pas `react-native-reanimated`, qui plante dans Expo Go ici).
+ * React Native (suffit pour un fondu ; Reanimated sert aux gestes et
+ * enchaînements, cf. components/motion.tsx).
  * « Réduire les animations » activé : contenu affiché tout de suite, sans
  * mouvement.
  */

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { ProgressFill } from "@/components/motion";
 import { ScrollView, Share, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -95,10 +96,7 @@ export function HorseMilestonesCard({ horseName, ...input }: MilestoneInput & { 
             </Text>
           </View>
           <View className="h-2 overflow-hidden rounded-full bg-border">
-            <View
-              className="h-full rounded-full"
-              style={{ width: `${Math.max(4, (next.current / next.target) * 100)}%`, backgroundColor: colors.primary }}
-            />
+            <ProgressFill current={next.current} target={next.target} color={colors.primary} />
           </View>
         </View>
       ) : (

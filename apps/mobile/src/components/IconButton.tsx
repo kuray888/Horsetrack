@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PopOnFill } from "@/components/motion";
 import { Animated, TouchableOpacity, View, type AccessibilityRole, type AccessibilityState } from "react-native";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { usePressScale } from "@/hooks/usePressScale";
@@ -85,11 +86,13 @@ export function DoneCheckbox({
       accessibilityState={{ checked }}
       accessibilityLabel={accessibilityLabel}
     >
-      <View
-        className={`h-7 w-7 items-center justify-center rounded-full ${checked ? "bg-success" : "border-2 border-border"}`}
-      >
-        {checked ? <MaterialCommunityIcons name="check" size={16} color={colors.textOnStatus} /> : null}
-      </View>
+      <PopOnFill on={checked}>
+        <View
+          className={`h-7 w-7 items-center justify-center rounded-full ${checked ? "bg-success" : "border-2 border-border"}`}
+        >
+          {checked ? <MaterialCommunityIcons name="check" size={16} color={colors.textOnStatus} /> : null}
+        </View>
+      </PopOnFill>
     </IconButton>
   );
 }

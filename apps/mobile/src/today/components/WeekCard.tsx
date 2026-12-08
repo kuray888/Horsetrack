@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { PopOnFill } from "@/components/motion";
 import { ActionSheetIOS, Platform, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import { Text } from "@/components/AppText";
@@ -261,7 +262,9 @@ function NeedRow({
         )}
       </View>
       {line.filled ? (
-        <MaterialCommunityIcons name="check-circle" size={28} color={colors.success} accessibilityElementsHidden />
+        <PopOnFill on={line.filled}>
+          <MaterialCommunityIcons name="check-circle" size={28} color={colors.success} accessibilityElementsHidden />
+        </PopOnFill>
       ) : line.action && canAct ? (
         <TouchableOpacity
           onPress={onAction}
