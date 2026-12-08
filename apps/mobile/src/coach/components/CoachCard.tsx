@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { WEEK_COACH_ENABLED } from "@/lib/features";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { router } from "expo-router";
@@ -230,6 +231,19 @@ export function CoachCard({ horse }: { horse: Horse }) {
             </TouchableOpacity>
           )}
         </View>
+        {/* Toute la semaine préparée (coach de la semaine, 1.4.0). */}
+        {WEEK_COACH_ENABLED ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: "/plan-week", params: { horse: horse.id } })}
+            className="flex-row items-center gap-2 border-t border-border pt-3"
+            testID="coach-week-open"
+          >
+            <MaterialCommunityIcons name="calendar-week" size={20} color={colors.primary} />
+            <Text className="flex-1 text-subhead font-semibold text-link">{t("Voir toute sa semaine")}</Text>
+            <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
+          </TouchableOpacity>
+        ) : null}
       </View>
     </FadeInView>
   );

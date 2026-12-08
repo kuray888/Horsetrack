@@ -85,7 +85,7 @@ export const BENEFITS: Record<BenefitId, { icon: string; text: string }> = {
   budget: { icon: "cash-multiple", text: tr("Budget complet : payé, à régler, répartition") },
   safety: { icon: "shield-account-outline", text: tr("Sécurité en balade : tes proches suivent ta position et sont prévenus si tu ne bouges plus") },
   planning: { icon: "calendar-sync-outline", text: tr("Créneaux réguliers chaque semaine et rapport du mois en PDF") },
-  coach: { icon: "lightbulb-on-outline", text: tr("Ton coach : la prochaine séance expliquée, tes questions sur ton cheval, le résumé du mois") },
+  coach: { icon: "lightbulb-on-outline", text: tr("Ton coach : toute sa semaine préparée, séance par séance, tes questions sur ton cheval, le résumé du mois") },
   // La séance en direct est gratuite (décision du 2026-11-13) : Premium
   // n'apporte que son bilan du mois.
   ride: { icon: "map-marker-path", text: tr("Le bilan de tes sorties : kilomètres du mois, allures comparées, records") },
@@ -503,7 +503,7 @@ export const SHORT_BENEFITS: Record<BenefitId, string> = {
   budget: tr("Budget complet"),
   safety: tr("Sécurité en balade"),
   planning: tr("Créneaux réguliers, rapport PDF"),
-  coach: tr("Ton coach IA, sans limite"),
+  coach: tr("Sa semaine préparée, séance par séance"),
   ride: tr("Le bilan de tes sorties"),
   weather: tr("Le meilleur moment pour monter"),
   history: tr("Tout l'historique, le bilan de l'année"),
