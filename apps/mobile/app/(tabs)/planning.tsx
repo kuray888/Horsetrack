@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { TabTip } from "@/onboarding/components/TabTip";
 import { sheetKind } from "@/lib/formSession";
 import { recordedCareForm, withAppointmentType } from "@/agenda/formDefaults";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -817,6 +818,7 @@ function PlanningScreen() {
           onMore={openMoreActions}
         />
       </FadeInView>
+      <TabTip tab="planning" />
 
       <SessionDonePrompt session={prompted} onDismiss={dismissPrompt} />
 

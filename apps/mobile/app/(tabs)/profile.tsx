@@ -1,4 +1,5 @@
 import { removeJson } from "@/lib/localStore";
+import { TabTip } from "@/onboarding/components/TabTip";
 import { cancelNearGoalNudge } from "@/progress/nearGoalNudge";
 import { AccentTitle } from "@/components/AccentTitle";
 import { SAFETY_LEGACY_KEY, safetyKeyForUser } from "@/rides/safetyStorage";
@@ -830,6 +831,7 @@ function ProfileScreen() {
           <Text className="text-footnote text-muted">{labelOf(RIDE_FREQUENCIES, riderProfile.rideFrequency)}</Text>
         ) : null}
       </FadeInView>
+      <TabTip tab="profile" />
 
       {/* Les chiffres du cheval actif, juste sous l'identité. */}
       {statsHorse ? (

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TabTip } from "@/onboarding/components/TabTip";
 import { PRO_ENABLED } from "@/lib/features";
 import { RefreshControl, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
@@ -268,6 +269,7 @@ function ChevauxScreen() {
       <FadeInView>
         <ScreenTitle title={t("Chevaux")} subtitle={t("{n} chevaux", { n: horses.length })} onAdd={() => setQuickAddVisible(true)} addLabel={t("Ajouter")} />
       </FadeInView>
+      <TabTip tab="chevaux" />
 
       {/* Cf. audit du 2026-09-16 : avant, un échec de synchro n'était visible
           que dans les logs — glisse vers le bas pour retenter. */}

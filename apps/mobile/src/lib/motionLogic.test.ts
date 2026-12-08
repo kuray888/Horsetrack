@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barFraction, ribbonDelay, segmentOffset, shouldDismissSheet, shouldPop } from "./motionLogic";
+import { barFraction, ribbonDelay, segmentOffset, shouldDismissSheet, shouldPop, TYPE_TICK_MS, typedParts, typingStep } from "./motionLogic";
 
 describe("barFraction (barres de progression animées)", () => {
   it("rapport borné entre un minimum visible et 1", () => {
@@ -64,5 +64,24 @@ describe("segmentOffset (la pastille du sélecteur glisse sous l'onglet choisi)"
 
   it("largeur pas encore mesurée : rien de faux", () => {
     expect(segmentOffset(1, 0, 2)).toEqual({ x: 4, width: 0 });
+  });
+});
+
+describe("typedParts (titre de l'onboarding écrit lettre à lettre)", () => {
+  it("coupe le titre au nombre de lettres écrites, mot mis en avant compris", () => {
+    expect(typedParts("Comment va Recette ?", "Recette", 4)).toEqual({ before: "Comm", accent: "", after: "" });
+    expect(typedParts("Comment va Recette ?", "Recette", 14)).toEqual({ before: "Comment va ", accent: "Rec", after: "" });
+    expect(typedParts("Comment va Recette ?", "Recette", 99)).toEqual({ before: "Comment va ", accent: "Recette", after: " ?" });
+  });
+
+  it("sans mot mis en avant : tout dans « before »", () => {
+    expect(typedParts("Bonjour", null, 3)).toEqual({ before: "Bon", accent: "", after: "" });
+  });
+});
+
+describe("typingStep (vitesse de frappe)", () => {
+  it("un titre s'écrit en moins d'une seconde, quelle que soit sa longueur", () => {
+    expect(typingStep(20)).toBe(1);
+    expect(Math.ceil(120 / typingStep(120)) * TYPE_TICK_MS).toBeLessThanOrEqual(1000);
   });
 });

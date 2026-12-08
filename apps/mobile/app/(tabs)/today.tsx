@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { TabTip } from "@/onboarding/components/TabTip";
 import { preloadPaywallOffer } from "@/subscription/paywall";
 import { refreshNearGoalNudge } from "@/progress/nearGoalNudge";
 import { seasonRosette } from "@/progress/seasonRosette";
@@ -479,6 +480,7 @@ function TodayScreen() {
 
       {/* Paiement refusé : en tête, avant tout (cf. subscription/BillingIssueBanner.tsx). */}
       <BillingIssueBanner />
+      <TabTip tab="today" />
       <SyncStatusBanners
         saveFailed={saveFailed}
         pendingSync={pendingSync}

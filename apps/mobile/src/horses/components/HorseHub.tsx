@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TabTip } from "@/onboarding/components/TabTip";
 import { sheetKind } from "@/lib/formSession";
 import { recordedCareForm, withAppointmentType } from "@/agenda/formDefaults";
 import { HorseStatsStrip } from "@/horses/components/HorseStatsStrip";
@@ -466,6 +467,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           onEdit={() => router.push(`/edit-horse-modal?id=${horse.id}`)}
         />
       </FadeInView>
+      {inTab ? <TabTip tab="chevaux" /> : null}
 
       {/* La rosette de la saison, au centre de la fiche (1.4.0) : elle
           s'enrichit avec la régularité (cf. progress/seasonRosette.ts). */}

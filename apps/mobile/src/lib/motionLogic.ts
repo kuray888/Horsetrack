@@ -42,3 +42,23 @@ export function segmentOffset(index: number, width: number, count: number): { x:
   const w = width > 0 ? (width - pad * 2 - gap * (count - 1)) / count : 0;
   return { x: w > 0 ? pad + index * (w + gap) : pad, width: w };
 }
+
+/** Titre écrit lettre à lettre (onboarding) : la part déjà écrite, avec le
+ * mot mis en avant (italique terracotta) gardé à sa place. */
+export function typedParts(title: string, accent: string | null | undefined, n: number): { before: string; accent: string; after: string } {
+  const at = accent ? title.indexOf(accent) : -1;
+  if (at < 0 || !accent) return { before: title.slice(0, n), accent: "", after: "" };
+  const end = at + accent.length;
+  return {
+    before: title.slice(0, Math.min(n, at)),
+    accent: n > at ? title.slice(at, Math.min(n, end)) : "",
+    after: n > end ? title.slice(end, n) : "",
+  };
+}
+
+/** Une lettre toutes les 22 ms ; un titre long s'écrit par paquets pour ne
+ * jamais dépasser une seconde. */
+export const TYPE_TICK_MS = 22;
+export function typingStep(length: number): number {
+  return Math.max(1, Math.ceil((length * TYPE_TICK_MS) / 1000));
+}

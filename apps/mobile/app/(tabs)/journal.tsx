@@ -1,4 +1,5 @@
 import { memo, useMemo, useState } from "react";
+import { TabTip } from "@/onboarding/components/TabTip";
 import { sheetKind } from "@/lib/formSession";
 import { useStableCallbacks } from "@/hooks/useStableCallbacks";
 import { TouchableOpacity, View } from "react-native";
@@ -192,6 +193,7 @@ function JournalScreen() {
           addLabel={t("Ajouter")}
         />
       </FadeInView>
+      <TabTip tab="journal" />
 
       {horses.length > 1 ? (
         <FadeInView delay={40}>

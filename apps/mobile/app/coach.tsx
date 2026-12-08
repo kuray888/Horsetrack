@@ -30,11 +30,12 @@ import { ListSkeleton, Skeleton } from "@/components/Skeleton";
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
+// Le carnet, et depuis la 1.4.0 l'équitation (base de connaissances du coach).
 const EXAMPLES = [
   t("C'est quand le prochain vermifuge ?"),
+  t("Comment améliorer son incurvation ?"),
   t("Combien j'ai dépensé en maréchal cette année ?"),
-  t("Combien de séances ce mois-ci ?"),
-  t("Quand le vétérinaire est-il venu la dernière fois ?"),
+  t("Comment préparer son premier concours ?"),
 ];
 
 type Exchange = { question: string; answer: string; found: boolean; medical: boolean };

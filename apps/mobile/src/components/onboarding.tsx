@@ -157,7 +157,7 @@ export function OnboardingShell({
               {overline ? (
                 <Text className="text-footnote font-bold uppercase tracking-widest text-accent">{overline}</Text>
               ) : null}
-              <AccentTitle title={title} accent={titleAccent} />
+              <AccentTitle title={title} accent={titleAccent} typed />
               {subtitle ? <Text className="text-body text-muted">{subtitle}</Text> : null}
             </View>
           </FadeInView>
