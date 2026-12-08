@@ -44,7 +44,9 @@ export type OnboardingStepId =
   /** « Comment va … ? » (forme, reprise, repos, soins), coach de la semaine, 1.4.0. */
   | "horse_status"
   /** Galop, jours et temps pour monter, coach de la semaine, 1.4.0. */
-  | "rider_schedule";
+  | "rider_schedule"
+  /** « Je te préviens ? » : aperçu des rappels et demande de notification, 1.4.0. */
+  | "reminders";
 
 /** Valeur sentinelle UI pour "option non listée" (race, type de blessure...) — jamais persistée telle quelle. */
 export const OTHER_OPTION = "__OTHER__";

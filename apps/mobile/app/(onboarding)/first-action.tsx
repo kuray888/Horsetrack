@@ -26,7 +26,8 @@ import {
 } from "@/onboarding/firstAction";
 import { APPT_META } from "@/agenda/meta";
 import { ACTIVITY_META } from "@/agenda/store";
-import { ensureNotificationPermission } from "@/lib/notifications";
+import { getNotificationPermissionState } from "@/lib/notifications";
+import { shouldAskReminders } from "@/onboarding/reminderPreview";
 import { track } from "@/lib/analytics";
 import { hapticSelection } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
@@ -199,21 +200,28 @@ export default function FirstAction() {
     setKind(k);
   }
 
+  /** « Je te préviens ? » seulement si iOS n'a jamais posé la question. */
+  async function goNext() {
+    const state = await getNotificationPermissionState().catch(() => "denied" as const);
+    router.push(shouldAskReminders(state) ? "/(onboarding)/reminders" : "/(onboarding)/result");
+  }
+
   async function save() {
     if (!ready || saving || guard.advanced) return;
     setSaving(true);
     try {
       if (kind === "care" && careType && careDate && careDay) {
-        // Demande de notification EN CONTEXTE : l'écran vient de dire « on te
-        // prévient la veille ». Un refus n'empêche pas de noter le soin.
-        const reminder = await ensureNotificationPermission().catch(() => false);
+        // La demande de notification se fait sur l'écran suivant (« Je te
+        // préviens ? », reminders.tsx), avec l'aperçu des vrais rappels ; déjà
+        // autorisées, le rappel est acquis.
+        const reminder = (await getNotificationPermissionState().catch(() => "denied" as const)) === "granted";
         setFirstAction({ kind: "care", careType, day: dayKey(careDay), reminder });
         track("onboarding_first_action_saved", { kind: "care", type: careType, preset: careDate, reminder });
       } else if (kind === "session" && sessionDay) {
         setFirstAction({ kind: "session", activity, day: dayKey(sessionDay) });
         track("onboarding_first_action_saved", { kind: "session", type: activity, preset: sessionDate });
       }
-      if (guard.tryAdvance()) router.push("/(onboarding)/result");
+      if (guard.tryAdvance()) await goNext();
     } finally {
       setSaving(false);
     }
@@ -223,7 +231,7 @@ export default function FirstAction() {
     if (saving || !guard.tryAdvance()) return;
     setFirstAction(null);
     track("onboarding_first_action_skipped", {});
-    router.push("/(onboarding)/result");
+    void goNext();
   }
 
   return (

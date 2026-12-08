@@ -3325,4 +3325,12 @@ export const EN: Record<string, string> = {
   "Mon écurie, mon coach": "My barn or coach",
   "En cherchant une app": "Searching for an app",
   "Google": "Google",
+  "Je te préviens pour {name} ?": "Shall I remind you about {name}?",
+  "Voici ce que tu recevras, rien de plus.": "Here is what you'll get, nothing more.",
+  "Activer les rappels": "Turn on reminders",
+  "Aucune publicité. Tu peux tout couper dans Profil > Notifications.": "No ads. You can turn everything off in Profile > Notifications.",
+  "La veille à 9 h": "The day before, 9 am",
+  "Le jour même à 8 h": "That day, 8 am",
+  "Dimanche à 19 h": "Sunday, 7 pm",
+  "Le 1er {month} à 10 h": "{month} 1st, 10 am",
 };

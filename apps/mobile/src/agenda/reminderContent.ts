@@ -3,22 +3,7 @@ import { APPT_META } from "@/agenda/meta";
 import type { AppointmentType } from "@/agenda/store";
 import { t } from "@/i18n";
 
-/** Contenu du rappel d'un rendez-vous — partagé par le formulaire (cf.
- * hooks/useAppointmentForm.ts) et la reprogrammation après une modification
- * faite ailleurs (cf. agenda/store.tsx mergeFromCloud), pour que les deux
- * produisent exactement la même notification. */
-export function appointmentReminderContent(
-  title: string,
-  date: Date,
-  time: string,
-  location: string,
-  horseName: string | null
-): { title: string; body: string } {
-  return {
-    title: t("Rappel : {title}", { title: title }),
-    body: `${horseName ? `${horseName} · ` : ""}${formatDate(date)}${time ? t(" à {time}", { time: time }) : ""}${location ? ` · ${location}` : ""}`,
-  };
-}
+export { appointmentReminderContent } from "@/agenda/reminderText";
 
 /** Rappel de prochaine échéance de soin : 3 jours avant à 9h. `trigger` null
  * si ce moment est déjà passé. */

@@ -41,6 +41,9 @@ export type AnalyticsEvent =
   | "onboarding_first_action_saved"
   | "onboarding_first_action_skipped"
   | "onboarding_first_action_created"
+  /** Écran « Je te préviens ? » (aperçu des rappels), réponse à la demande
+   * de notification (cf. (onboarding)/reminders.tsx). */
+  | "onboarding_reminders_answered"
   // Paywall
   | "paywall_viewed"
   | "paywall_plan_selected"
