@@ -1,0 +1,310 @@
+import { useEffect, useMemo, useState } from "react";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/AppText";
+import { IconChip } from "@/components/IconChip";
+import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { PrimaryButton } from "@/components/onboarding";
+import { useTheme, useThemeColors } from "@/theme/ThemeProvider";
+import { categoryColorsFor } from "@/theme/palettes";
+import { SESSION_META } from "@/lib/sessionContent";
+import { exerciseById } from "@/coach/exerciseLibrary";
+import { isoDate, type CoachContext } from "@/coach/facts";
+import { weekPlan, type WeekPlanDay } from "@/coach/weekPlan";
+import { plannedSessionFromSuggestion } from "@/coach/suggestion";
+import { availabilityFor, freeOfferAvailable, MINUTES_CHOICES } from "@/coach/availability";
+import { markFreeOfferUsed, setCoachAvailability, useCoachAvailabilityState } from "@/coach/availabilityStore";
+import { formatDuration, DAY_LABELS } from "@/lib/dateFormat";
+import { hapticSelection } from "@/lib/haptics";
+import { animateNextLayout } from "@/lib/motion";
+import { openPaywall } from "@/subscription/paywall";
+import { track } from "@/lib/analytics";
+import { LOCALE, t } from "@/i18n";
+
+const CARD = "gap-3 rounded-card border border-border bg-surface p-4 shadow-card";
+
+const dayLabel = (d: Date) => {
+  const s = d.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric" });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
+const INTENSITY_LABEL = () => ({ LOW: t("douce"), MEDIUM: t("modérée"), HIGH: t("soutenue") });
+
+export type PlannedFromCoach = NonNullable<ReturnType<typeof plannedSessionFromSuggestion>>;
+
+/**
+ * « La semaine de {cheval} », préparée (1.4.0, coach/weekPlan.ts) : les jours
+ * où le cavalier peut monter, une séance par jour choisi avec ses exercices
+ * et sa raison, les jours de repos et de concours. Un toucher pour tout
+ * planifier. Compte gratuit : les jours et les types ; le détail d'UNE
+ * séance offerte (une fois, visible toute sa semaine) ; le reste avec
+ * Premium. Les règles de sécurité sont les mêmes pour tous.
+ */
+export function WeekPlanCard({
+  horse,
+  ctx,
+  weekStart,
+  target,
+  isPremium,
+  canPlan,
+  onPlan,
+}: {
+  horse: { id: string; name: string };
+  ctx: CoachContext;
+  weekStart: Date;
+  target: number;
+  isPremium: boolean;
+  canPlan: boolean;
+  onPlan: (sessions: PlannedFromCoach[]) => void;
+}) {
+  const colors = useThemeColors();
+  const cat = categoryColorsFor(useTheme().scheme);
+  const { availability: allAvailability, offerWeek } = useCoachAvailabilityState();
+  const availability = availabilityFor(allAvailability, horse.id);
+  const [editing, setEditing] = useState(false);
+  const [unchecked, setUnchecked] = useState<ReadonlySet<number>>(new Set());
+  const [open, setOpen] = useState<number | null>(null);
+
+  const plan = useMemo(
+    () => weekPlan(ctx, { weekStart, availability: { ...availability, target } }),
+    [ctx, weekStart, availability, target]
+  );
+  const weekKey = isoDate(weekStart);
+  const sessions = plan.status === "ok" ? plan.days.filter((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session") : [];
+  const offered = !isPremium && freeOfferAvailable(offerWeek, weekKey) ? (sessions[0]?.date.getTime() ?? null) : null;
+  const detailed = (d: Date) => isPremium || d.getTime() === offered;
+
+  useEffect(() => {
+    if (offered !== null) markFreeOfferUsed(weekKey);
+  }, [offered, weekKey]);
+
+  useEffect(() => {
+    track("coach_week_viewed", { status: plan.status, sessions: sessions.length, premium: isPremium });
+    // Une fois à l'ouverture.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const chosen = sessions.filter((d) => !unchecked.has(d.date.getTime()));
+
+  function toggleDay(iso: number) {
+    hapticSelection();
+    const has = availability.weekdays.includes(iso);
+    setCoachAvailability(horse.id, { ...availability, weekdays: has ? availability.weekdays.filter((x) => x !== iso) : [...availability.weekdays, iso] });
+  }
+
+  function planAll() {
+    const list = chosen
+      .map((d) => {
+        const p = plannedSessionFromSuggestion(d.suggestion);
+        // Sans Premium, le détail n'est écrit que pour la séance offerte.
+        return p && !detailed(d.date) ? { ...p, notes: "" } : p;
+      })
+      .filter((p): p is PlannedFromCoach => !!p);
+    if (list.length === 0) return;
+    track("coach_week_planned", { count: list.length, premium: isPremium });
+    onPlan(list);
+  }
+
+  if (plan.status !== "ok") {
+    return (
+      <View className={`${CARD} items-center`}>
+        <IconChip name={plan.status === "vet" ? "medical-bag" : "sofa-outline"} color={cat.soin} size={44} />
+        <Text className="text-center text-subhead text-text">{plan.reason}</Text>
+      </View>
+    );
+  }
+
+  const days = availability.weekdays.map((d) => DAY_LABELS[d - 1]).join(" ");
+
+  return (
+    <View className="gap-3">
+      <View className={CARD}>
+        <View className="flex-row items-center gap-2">
+          <Text className="flex-1 text-caption font-bold uppercase tracking-wide text-muted">{t("Préparée pour {name}", { name: horse.name })}</Text>
+          <TouchableOpacity
+            onPress={() => {
+              hapticSelection();
+              animateNextLayout();
+              setEditing((v) => !v);
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: editing }}
+            accessibilityLabel={t("Mes disponibilités : {days}, {minutes} par séance", { days, minutes: formatDuration(availability.minutes) })}
+          >
+            <Text className="text-footnote font-semibold text-link">
+              {days} · {formatDuration(availability.minutes)}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {editing ? (
+          <View className="gap-3 rounded-field bg-highlight p-3">
+            <Text className="text-footnote font-semibold text-text">{t("Les jours où tu peux monter")}</Text>
+            <View className="flex-row justify-between" accessibilityRole="radiogroup">
+              {DAY_LABELS.map((label, i) => {
+                const on = availability.weekdays.includes(i + 1);
+                return (
+                  <TouchableOpacity
+                    key={i}
+                    onPress={() => toggleDay(i + 1)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: on }}
+                    className={`h-10 w-10 items-center justify-center rounded-full ${on ? "bg-primary" : "bg-surface"}`}
+                  >
+                    <Text className={`text-footnote font-bold ${on ? "text-on-primary" : "text-text"}`}>{label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            <Text className="text-footnote font-semibold text-text">{t("Temps par séance")}</Text>
+            <View className="flex-row gap-2">
+              {MINUTES_CHOICES.map((m) => {
+                const on = availability.minutes === m;
+                return (
+                  <TouchableOpacity
+                    key={m}
+                    onPress={() => {
+                      hapticSelection();
+                      setCoachAvailability(horse.id, { ...availability, minutes: m });
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    className={`flex-1 items-center rounded-full py-2 ${on ? "bg-primary" : "bg-surface"}`}
+                  >
+                    <Text className={`text-footnote font-bold ${on ? "text-on-primary" : "text-text"}`}>{formatDuration(m)}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
+
+        {plan.days.map((d) => {
+          if (d.kind === "past") return null;
+          const key = d.date.getTime();
+          if (d.kind !== "session") {
+            const label =
+              d.kind === "competition"
+                ? t("Concours")
+                : d.kind === "planned"
+                  ? t("Déjà prévu")
+                  : d.kind === "rest"
+                    ? d.reason
+                    : t("Repos");
+            return (
+              <View key={key} className="flex-row items-center gap-3" accessible accessibilityLabel={`${dayLabel(d.date)}, ${label}`}>
+                <View className="h-10 w-10 items-center justify-center">
+                  <MaterialCommunityIcons
+                    name={d.kind === "competition" ? "trophy-outline" : d.kind === "planned" ? "calendar-check" : "sleep"}
+                    size={20}
+                    color={colors.textMuted}
+                  />
+                </View>
+                <Text className="flex-1 text-footnote text-muted" numberOfLines={2}>
+                  {dayLabel(d.date)} · {label}
+                </Text>
+              </View>
+            );
+          }
+          const s = d.suggestion;
+          const meta = SESSION_META[s.sessionType!];
+          const checked = !unchecked.has(key);
+          const show = detailed(d.date);
+          const expanded = open === key;
+          const exercises = s.exerciseIds.map((id) => exerciseById(id)).filter((e): e is NonNullable<typeof e> => !!e);
+          return (
+            <View key={key} className="gap-2">
+              <View className="flex-row items-center gap-3">
+                <TouchableOpacity
+                  className="flex-1 flex-row items-center gap-3"
+                  onPress={() => {
+                    hapticSelection();
+                    if (!show) {
+                      openPaywall("coach", { feature: "coach_week", horseId: horse.id });
+                      return;
+                    }
+                    animateNextLayout();
+                    setOpen(expanded ? null : key);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={show ? { expanded } : undefined}
+                  accessibilityLabel={`${dayLabel(d.date)}, ${meta.title}, ${formatDuration(s.durationMin)}, ${INTENSITY_LABEL()[s.intensity]}`}
+                  accessibilityHint={show ? t("Affiche les exercices") : t("Le détail des séances est inclus dans Premium")}
+                >
+                  <IconChip name="horse-variant" color={cat.seance} size={40} />
+                  <View className="flex-1">
+                    <View className="flex-row items-center gap-2">
+                      <Text className="text-subhead font-semibold text-text">{dayLabel(d.date)}</Text>
+                      {d.date.getTime() === offered ? (
+                        <View className="rounded-full bg-highlight px-2">
+                          <Text className="text-caption font-bold text-link">{t("Offerte")}</Text>
+                        </View>
+                      ) : null}
+                    </View>
+                    <Text className="text-footnote text-muted" numberOfLines={1}>
+                      {meta.title} · {formatDuration(s.durationMin)} · {INTENSITY_LABEL()[s.intensity]}
+                    </Text>
+                  </View>
+                  <MaterialCommunityIcons name={show ? (expanded ? "chevron-up" : "chevron-down") : "lock-outline"} size={20} color={colors.textMuted} />
+                </TouchableOpacity>
+                {canPlan ? (
+                  <TouchableOpacity
+                    onPress={() => {
+                      hapticSelection();
+                      setUnchecked((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(key)) next.delete(key);
+                        else next.add(key);
+                        return next;
+                      });
+                    }}
+                    hitSlop={8}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked }}
+                    accessibilityLabel={t("Garder la séance de {day}", { day: dayLabel(d.date) })}
+                  >
+                    <MaterialCommunityIcons name={checked ? "checkbox-marked-circle" : "checkbox-blank-circle-outline"} size={28} color={checked ? colors.primary : colors.border} />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+              {show && expanded ? (
+                <View className="ml-11 gap-2 rounded-field bg-highlight p-3">
+                  <Text className="text-footnote text-muted">{s.reason}</Text>
+                  {exercises.map((e) => (
+                    <View key={e.id} className="gap-1">
+                      <Text className="text-footnote font-semibold text-text">{e.title.replace(/\*\*/g, "")}</Text>
+                      <Text className="text-footnote text-muted">{e.description.replace(/\*\*/g, "")}</Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          );
+        })}
+
+        {sessions.length === 0 ? (
+          <Text className="text-footnote text-muted">{t("Rien à préparer de plus cette semaine : l'objectif est déjà prévu, ou les jours possibles sont passés.")}</Text>
+        ) : null}
+      </View>
+
+      {!isPremium && sessions.length > 1 ? (
+        <TouchableOpacity
+          onPress={() => openPaywall("coach", { feature: "coach_week", horseId: horse.id })}
+          accessibilityRole="button"
+          className="flex-row items-center gap-3 rounded-card border border-border bg-surface p-4"
+        >
+          <MaterialCommunityIcons name="lock-open-variant-outline" size={20} color={colors.primary} />
+          <Text className="flex-1 text-footnote text-text">{t("Toutes les séances détaillées, exercice par exercice, avec Premium")}</Text>
+          <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
+        </TouchableOpacity>
+      ) : null}
+
+      {canPlan && chosen.length > 0 ? (
+        <PrimaryButton
+          label={chosen.length === 1 ? t("Planifier 1 séance") : t("Planifier {n} séances", { n: chosen.length })}
+          onPress={planAll}
+        />
+      ) : null}
+    </View>
+  );
+}

@@ -109,6 +109,20 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
 
 ## Fonctionnalités à règles particulières
 
+- **Coach de la semaine** (1.4.0, décision du 2026-12-08, `WEEK_COACH_ENABLED`,
+  `coach/weekPlan.ts`, `WeekPlanCard` dans « Planifier ma semaine ») : la
+  semaine de séances calculée par le CODE, sans IA (le moteur de « Ta
+  prochaine séance » jour par jour : jours où le cavalier peut monter,
+  objectif « Bouger », charge, concours, soins, météo) ; blessé en soins :
+  aucun plan, le vétérinaire décide ; au repos : le carnet seulement. Les
+  règles de sécurité sont les mêmes pour tous. Gratuit : les jours et les
+  types de séance, et UNE séance offerte en détail (la première préparée,
+  visible toute sa semaine) ; Premium : toutes les séances détaillées.
+  Verrou d'AFFICHAGE seulement, voulu (le plan est calculé sur
+  l'appareil, rien à protéger côté serveur) — exception assumée à la règle
+  « limite aussi côté serveur ». Pas de personnage inventé (le concurrent a
+  « Jo ») : c'est le coach de l'app, le cheval reste la mascotte.
+
 - **« La semaine de {cheval} »** (`today/weekNeeds.ts`, aperçu
   `horsetrack://dev-preview`) : carte de l'Accueil, 3 besoins : Bouger
   (jours avec séance ou repos, objectif réglable par cheval), Soigner (soin

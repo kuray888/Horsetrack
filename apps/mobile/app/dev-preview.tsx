@@ -9,6 +9,8 @@ import { DraggableTodoList } from "@/todos/components/DraggableTodoList";
 import { WeekCard } from "@/today/components/WeekCard";
 import { RosetteCard } from "@/progress/components/RosetteCard";
 import { FlotWonCard, RewardCardView } from "@/today/components/SaveRewardHost";
+import { WeekPlanCard } from "@/coach/components/WeekPlanCard";
+import { baseContext } from "@/coach/eval/scenarios";
 import { PlanWeekView } from "./plan-week";
 import { CareBookCard } from "@/horses/components/CareBookCard";
 import { ActivityFeed } from "@/agenda/components/ActivityFeed";
@@ -25,7 +27,7 @@ import type { TrainingSession } from "@/sessions/store";
 
 export default function DevPreview() {
   // horsetrack://dev-preview?flot=1 : la grande carte du flot gagné.
-  const { flot } = useLocalSearchParams<{ flot?: string }>();
+  const { flot, coach } = useLocalSearchParams<{ flot?: string; coach?: string }>();
   const [flotShown, setFlotShown] = useState(flot === "1");
   if (!__DEV__) return <Redirect href="/" />;
   const now = new Date();
@@ -48,6 +50,21 @@ export default function DevPreview() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+        {/* horsetrack://dev-preview?coach=1 (gratuit) ou ?coach=premium : la semaine préparée. */}
+        {coach ? (
+          <WeekPlanCard
+            horse={{ id: "demo-coach", name: "Ulysse" }}
+            ctx={{ ...baseContext({ sessions: [] }), now: new Date() }}
+            weekStart={(() => {
+              const n = new Date();
+              return new Date(n.getFullYear(), n.getMonth(), n.getDate() - ((n.getDay() + 6) % 7));
+            })()}
+            target={4}
+            isPremium={coach === "premium"}
+            canPlan
+            onPlan={() => {}}
+          />
+        ) : null}
         {/* « La semaine de … » : rien, 2 besoins, les 3. */}
         {/* Rosette de la saison : argent (9 rubans), vitrine, carnet ; puis vide. */}
         <RosetteCard horseId="demo" horseName="Ulysse" sessions={sessions} appointments={appointments} journal={journal} />

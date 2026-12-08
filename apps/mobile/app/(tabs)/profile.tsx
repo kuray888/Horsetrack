@@ -53,6 +53,7 @@ import { clearSyncQueue, ensureSyncQueueLoaded, pendingSyncCount } from "@/lib/s
 import { unsentCountBeforeSignOut } from "@/lib/signOutGuard";
 import { clearHorseTeams } from "@/horses/team";
 import { clearGestures } from "@/horses/gestureStore";
+import { clearCoachAvailability } from "@/coach/availabilityStore";
 import { clearWeekNeeds } from "@/today/weekNeedsStore";
 import { clearSlots } from "@/planning/slotsStore";
 import { clearFees } from "@/fees/feesStore";
@@ -374,6 +375,7 @@ function ProfileScreen() {
       clearHorseTeams(),
       clearGestures(),
       clearWeekNeeds(),
+      clearCoachAvailability(),
       clearSlots(),
       clearFees(),
       clearTasks(),

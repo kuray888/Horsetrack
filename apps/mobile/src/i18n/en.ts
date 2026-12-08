@@ -4,6 +4,19 @@
  * fois à partir du code, puis tenu à la main : ajoute ici chaque nouveau `t("…")`.
  */
 export const EN: Record<string, string> = {
+  "douce": "easy",
+  "Préparée pour {name}": "Prepared for {name}",
+  "Mes disponibilités : {days}, {minutes} par séance": "My availability: {days}, {minutes} per session",
+  "Les jours où tu peux monter": "Days you can ride",
+  "Temps par séance": "Time per session",
+  "Affiche les exercices": "Shows the exercises",
+  "Le détail des séances est inclus dans Premium": "Session details are included in Premium",
+  "Offerte": "Free",
+  "Garder la séance de {day}": "Keep {day}'s session",
+  "Rien à préparer de plus cette semaine : l'objectif est déjà prévu, ou les jours possibles sont passés.": "Nothing more to prepare this week: the goal is already planned, or the possible days have passed.",
+  "Toutes les séances détaillées, exercice par exercice, avec Premium": "Every session in detail, exercise by exercise, with Premium",
+  "Blessé ou en soins : c'est le vétérinaire qui décide du travail. Son carnet reste à jour.": "Injured or under treatment: the vet decides on work. Their records stay up to date.",
+  "Au repos : pas de séance à préparer. Son carnet et ses rappels restent à jour.": "Resting: no session to prepare. Their records and reminders stay up to date.",
   "semaine de suite": "week in a row",
   "semaines de suite": "weeks in a row",
   "{name} a gagné son flot {metal}": "{name} won the {metal} rosette",

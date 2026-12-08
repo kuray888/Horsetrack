@@ -29,6 +29,7 @@ import { clearSyncQueue } from "@/lib/syncQueue";
 import { purgeAccountMediaFiles } from "@/lib/localMedia";
 import { clearHorseTeams } from "@/horses/team";
 import { clearGestures } from "@/horses/gestureStore";
+import { clearCoachAvailability } from "@/coach/availabilityStore";
 import { clearWeekNeeds } from "@/today/weekNeedsStore";
 import { clearSlots } from "@/planning/slotsStore";
 import { clearFees } from "@/fees/feesStore";
@@ -163,6 +164,7 @@ export default function LoginScreen() {
           clearHorseTeams(),
           clearGestures(),
           clearWeekNeeds(),
+          clearCoachAvailability(),
           clearSlots(),
           clearFees(),
           clearTasks(),

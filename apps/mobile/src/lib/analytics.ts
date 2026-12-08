@@ -112,6 +112,8 @@ export type AnalyticsEvent =
   | "checklist_reordered"
   | "horse_shared"
   | "monthly_recap_shared"
+  | "coach_week_planned"
+  | "coach_week_viewed"
   | "flot_shared"
   | "flot_won"
   | "milestone_shared"

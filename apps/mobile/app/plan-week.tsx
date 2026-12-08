@@ -23,6 +23,13 @@ import { hapticSelection, hapticSuccess } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { LOCALE, t } from "@/i18n";
+import { WEEK_COACH_ENABLED } from "@/lib/features";
+import { WeekPlanCard, type PlannedFromCoach } from "@/coach/components/WeekPlanCard";
+import { useCoachContext } from "@/coach/useCoachContext";
+import { useSubscription } from "@/subscription/store";
+import { useWeekNeedsState } from "@/today/weekNeedsStore";
+import { targetFor } from "@/today/weekNeedsState";
+import { defaultWeeklyTarget } from "@/today/weekNeeds";
 
 const CARD = "gap-3 rounded-card border border-border bg-surface p-4 shadow-card";
 
@@ -70,6 +77,30 @@ export default function PlanWeekScreen() {
     else router.replace("/(tabs)/planning");
   }
 
+  // Semaine préparée par le coach (1.4.0) : un toucher pour tout planifier.
+  function planCoach(list: PlannedFromCoach[]) {
+    if (!horse || list.length === 0) return;
+    for (const [index, p] of list.entries()) {
+      addSession(
+        {
+          horseId: horse.id,
+          activityType: p.activityType as TrainingSession["activityType"],
+          customActivityLabel: null,
+          date: p.date,
+          time: "",
+          durationMinutes: p.durationMinutes,
+          intensity: p.intensity as TrainingSession["intensity"],
+          notes: p.notes,
+        },
+        { source: "coach", batchSize: list.length, batchIndex: index }
+      );
+    }
+    hapticSuccess();
+    toast.show(list.length === 1 ? t("1 séance planifiée") : t("{n} séances planifiées", { n: list.length }));
+    if (router.canGoBack()) router.back();
+    else router.replace("/(tabs)/planning");
+  }
+
   function addOne() {
     router.replace({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } });
   }
@@ -81,10 +112,60 @@ export default function PlanWeekScreen() {
       </Screen>
     );
   }
+  if (WEEK_COACH_ENABLED) {
+    return (
+      <Screen>
+        <CoachWeek horse={horse} now={now} canPlan={canPlan} onPlan={planCoach} onAddOne={addOne} />
+      </Screen>
+    );
+  }
   return (
     <Screen>
       <PlanWeekView horse={horse} sessions={sessions} now={now} canPlan={canPlan} onPlan={plan} onAddOne={addOne} />
     </Screen>
+  );
+}
+
+/** La semaine préparée par le coach (WEEK_COACH_ENABLED). */
+function CoachWeek({
+  horse,
+  now,
+  canPlan,
+  onPlan,
+  onAddOne,
+}: {
+  horse: NonNullable<ReturnType<typeof useHorses>["selectedHorse"]>;
+  now: Date;
+  canPlan: boolean;
+  onPlan: (list: PlannedFromCoach[]) => void;
+  onAddOne: () => void;
+}) {
+  const ctx = useCoachContext(horse);
+  const { isActiveOrTrialing } = useSubscription();
+  const weekNeeds = useWeekNeedsState();
+  const start = useMemo(() => targetWeekStart(now), [now]);
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+  const range = `${start.toLocaleDateString(LOCALE, { day: "numeric", month: "long" })} – ${end.toLocaleDateString(LOCALE, { day: "numeric", month: "long" })}`;
+  const target = targetFor(weekNeeds, horse.id, defaultWeeklyTarget(horse.workload));
+  return (
+    <>
+      <FadeInView>
+        <SubScreenHeader title={t("Planifier ma semaine")} titleAccent={t("semaine")} subtitle={`${horse.name} · ${range}`} />
+      </FadeInView>
+      {!canPlan ? (
+        <ReadOnlyNote text={t("Seuls le propriétaire et l'équipe autorisée peuvent planifier les séances de ce cheval.")} />
+      ) : null}
+      {ctx ? (
+        <FadeInView delay={40}>
+          <WeekPlanCard horse={horse} ctx={ctx} weekStart={start} target={target} isPremium={isActiveOrTrialing} canPlan={canPlan} onPlan={onPlan} />
+        </FadeInView>
+      ) : null}
+      {canPlan ? (
+        <TouchableOpacity onPress={onAddOne} className="min-h-11 items-center justify-center" accessibilityRole="button">
+          <Text className="text-subhead font-semibold text-link">{t("Ajouter une autre séance")}</Text>
+        </TouchableOpacity>
+      ) : null}
+    </>
   );
 }
 
