@@ -52,6 +52,10 @@ export type Milestone = {
   /** Avancement vers le seuil, pour afficher le prochain badge. */
   current: number;
   target: number;
+  /** Métal de l'anneau du badge : 1 bronze, 2 argent, 3 or (cf. theme/medals),
+   * selon sa place dans sa famille ; 0 pour un secret (une surprise, pas un
+   * niveau). */
+  tier: number;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -119,9 +123,10 @@ export function computeMilestones({ horseId, sessions, appointments = [], journa
     current: Math.min(current, target),
     target,
     unlocked: current >= target,
+    tier: 0,
   });
 
-  return [
+  return withTiers([
     m("sessions-1", tr("Première séance"), "🐴", "horse-variant", done.length, 1, "sessions"),
     m("sessions-10", tr("10 séances"), "⭐", "star-outline", done.length, 10, "sessions"),
     m("sessions-25", tr("25 séances"), "⭐", "star-outline", done.length, 25, "sessions"),
@@ -152,7 +157,26 @@ export function computeMilestones({ horseId, sessions, appointments = [], journa
     m("secret-christmas", tr("Noël à l'écurie"), "🎄", "pine-tree", christmas ? 1 : 0, 1, null, true),
     m("secret-rain", tr("Même sous la pluie"), "🌧️", "weather-pouring", rain ? 1 : 0, 1, null, true),
     m("secret-dawn", tr("Aux aurores"), "🌅", "weather-sunset-up", dawn ? 1 : 0, 1, null, true),
-  ];
+  ]);
+}
+
+/** Métal de chaque badge : les paliers d'une famille s'étalent du bronze à
+ * l'or (5 paliers : bronze, argent, argent, or, or ; 2 : bronze puis or) ; un
+ * badge seul de sa famille est son sommet, donc en or. */
+function withTiers(list: Milestone[]): Milestone[] {
+  const families = new Map<string, Milestone[]>();
+  for (const x of list) {
+    if (x.secret) continue;
+    const f = familyOf(x);
+    families.set(f, [...(families.get(f) ?? []), x]);
+  }
+  return list.map((x) => {
+    if (x.secret) return x;
+    const family = families.get(familyOf(x)) ?? [x];
+    const n = family.length;
+    const i = family.indexOf(x);
+    return { ...x, tier: n === 1 ? 3 : 1 + Math.round((2 * i) / (n - 1)) };
+  });
 }
 
 /** Badges débloqués par un changement (ex. une séance cochée). */

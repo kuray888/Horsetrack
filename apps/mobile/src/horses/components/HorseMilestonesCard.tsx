@@ -10,6 +10,7 @@ import { referralCodeForShare } from "@/lib/referral";
 import { appendReferral } from "@/rides/shareCardLogic";
 import { t } from "@/i18n";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { medalColor } from "@/theme/medals";
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
@@ -29,14 +30,16 @@ const ART: Record<BadgeArt, number> = {
   rest: require("../../../assets/badges/rest.png"),
 };
 
-/** Médaillon d'un badge : même anneau pour tous, dessin ou icône au centre. */
+/** Médaillon d'un badge : anneau au métal de son palier (bronze, argent, or,
+ * les mêmes que la rosette de la saison), terracotta pour un secret ; dessin
+ * ou icône au centre. */
 export function BadgeMedal({ milestone, size = 56 }: { milestone: Milestone; size?: number }) {
   const colors = useThemeColors();
   const inner = Math.round(size * 0.6);
   return (
     <View
-      className="items-center justify-center rounded-full border-2 border-primary bg-highlight"
-      style={{ width: size, height: size }}
+      className="items-center justify-center rounded-full bg-highlight"
+      style={{ width: size, height: size, borderWidth: Math.max(3, Math.round(size / 16)), borderColor: medalColor(milestone.tier) ?? colors.accent }}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >

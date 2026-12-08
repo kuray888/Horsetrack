@@ -145,3 +145,30 @@ describe("badges de la rosette (1.4.0)", () => {
     expect(byId["rosette-12"]).toMatchObject({ unlocked: false, current: 8, target: 12 });
   });
 });
+
+describe("métal du badge selon son palier (1.4.0)", () => {
+  const tiers = Object.fromEntries(computeMilestones({ horseId: "h1", sessions: [], now }).map((x) => [x.id, x.tier]));
+
+  it("du bronze à l'or dans chaque famille, sans plateau de trois argents", () => {
+    expect([tiers["sessions-1"], tiers["sessions-10"], tiers["sessions-25"], tiers["sessions-50"], tiers["sessions-100"]]).toEqual([1, 2, 2, 3, 3]);
+    expect([tiers["hours-10"], tiers["hours-25"], tiers["hours-50"], tiers["hours-100"]]).toEqual([1, 2, 2, 3]);
+    expect([tiers["streak-4"], tiers["streak-8"], tiers["streak-12"], tiers["streak-52"]]).toEqual([1, 2, 2, 3]);
+  });
+
+  it("les badges de la rosette gardent ses métaux : bronze, argent, or", () => {
+    expect([tiers["rosette-4"], tiers["rosette-8"], tiers["rosette-12"]]).toEqual([1, 2, 3]);
+  });
+
+  it("famille de deux paliers : bronze puis or ; badge seul de sa famille : or", () => {
+    expect([tiers["care-1"], tiers["care-5"]]).toEqual([1, 3]);
+    expect([tiers["rest-3"], tiers["rest-10"]]).toEqual([1, 3]);
+    expect(tiers["km-100"]).toBe(3);
+    expect(tiers["together-365"]).toBe(3);
+  });
+
+  it("un secret n'a pas de métal : c'est une surprise, pas un niveau", () => {
+    expect(tiers["secret-christmas"]).toBe(0);
+    expect(tiers["secret-rain"]).toBe(0);
+    expect(tiers["secret-dawn"]).toBe(0);
+  });
+});

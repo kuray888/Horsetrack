@@ -123,8 +123,16 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   `WeekHorsePortrait` (respire, scintille selon l'humeur, sautille quand un
   besoin se remplit), aussi dans la récompense et la carte du nouveau badge
   (`celebrateBadge`, même file que la récompense : jamais deux cartes).
-  Poses par humeur : `neoArt(humeur, robe)` (calme, content, rayonnant ;
-  repli sur la pose de la robe), images dans `assets/living/neo`. Écran
+  Un seul dessin par robe (décision du 2026-12-08, `neoArtKey`) : la pose
+  de la robe passe avant toute pose d'humeur, l'humeur se dit par
+  l'animation ; images dans `assets/living/neo`. La photo reste la vraie
+  mascotte (portrait de la semaine : « Ajoute une photo » pour qui peut
+  modifier le cheval). Pas de nouvelles images par humeur ; un cheval en
+  calques ou Rive seulement si les données montrent que les comptes sans
+  photo décrochent. Badges : un dessin par famille, anneau au métal du
+  palier (`Milestone.tier`, `BadgeMedal`, mêmes métaux que la rosette :
+  bronze, argent, or étalés dans la famille ; terracotta pour un secret) ;
+  la forme du flot (rubans pendants) reste à la rosette de la saison. Écran
   « la robe » de l'onboarding allumé (`COAT_STEP_ENABLED`). Accueil = la
   semaine + le prochain soin ; prochain badge, rosette et badges sur la
   fiche du cheval ; le défi du mois est RETIRÉ (doublon de la rosette).
