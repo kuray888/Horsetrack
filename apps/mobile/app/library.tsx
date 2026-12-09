@@ -16,6 +16,8 @@ import { animateNextLayout } from "@/lib/motion";
 import { formatDate } from "@/lib/dateFormat";
 import { SESSION_TYPE_INFO, exerciseNoteLine, filterLibrary, libraryExercises, splitByDiscipline, type LibraryExercise } from "@/coach/exerciseLibrary";
 import { toggleFavorite, useFavorites } from "@/coach/favorites";
+import { figureFor } from "@/coach/arenaFigures";
+import { ArenaFigure } from "@/components/ArenaFigure";
 import { t } from "@/i18n";
 import { ModalHeader } from "@/components/ModalHeader";
 
@@ -185,6 +187,10 @@ export default function LibraryScreen() {
           </View>
           {open ? (
             <View className="gap-2">
+              {(() => {
+                const figure = figureFor(e);
+                return figure ? <ArenaFigure figure={figure} /> : null;
+              })()}
               <RichText text={e.description} />
               <Text className="text-footnote text-muted">
                 {t("Matériel : {list}", { list: e.equipment.map((x) => x.replace(/\*\*/g, "")).join(", ") })}

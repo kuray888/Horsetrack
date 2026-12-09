@@ -1,12 +1,21 @@
 import type { SessionStepPhase } from "@/lib/sessionContent";
 import { exerciseById, libraryExercises, type LibraryExercise } from "@/coach/exerciseLibrary";
+import { figureFor, type ArenaFigureId } from "@/coach/arenaFigures";
 
 /**
  * Séance guidée (coach de la semaine, 1.4.0) : les exercices d'une séance,
  * une étape à la fois, avec un minuteur. Logique pure, testée (guided.test.ts).
  */
 
-export type GuidedStep = { id: string; phase: SessionStepPhase; title: string; description: string; seconds: number };
+export type GuidedStep = {
+  id: string;
+  phase: SessionStepPhase;
+  title: string;
+  description: string;
+  seconds: number;
+  /** Figure de carrière à dessiner (coach/arenaFigures.ts), ou rien. */
+  figure: ArenaFigureId | null;
+};
 
 const clean = (s: string) => s.replace(/\*\*/g, "").trim();
 
@@ -35,7 +44,7 @@ export function guidedSteps(ids: string[]): GuidedStep[] {
   return ids
     .map((id) => exerciseById(id))
     .filter((e): e is LibraryExercise => !!e)
-    .map((e) => ({ id: e.id, phase: e.phase, title: clean(e.title), description: clean(e.description), seconds: stepSeconds(clean(e.title), e.phase) }));
+    .map((e) => ({ id: e.id, phase: e.phase, title: clean(e.title), description: clean(e.description), seconds: stepSeconds(clean(e.title), e.phase), figure: figureFor(e) }));
 }
 
 /** Texte lu à voix haute au début d'une étape (séance guidée à l'écoute). */

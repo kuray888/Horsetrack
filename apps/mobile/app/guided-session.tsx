@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, TouchableOpacity, View } from "react-native";
+import { ScrollView, Pressable, TouchableOpacity, View } from "react-native";
+import { ArenaFigure } from "@/components/ArenaFigure";
 import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useKeepAwake } from "expo-keep-awake";
@@ -179,7 +180,8 @@ export default function GuidedSessionScreen() {
         ) : null}
       </View>
 
-      <View className="flex-1 justify-center gap-6 px-6">
+      <ScrollView className="flex-1" contentContainerClassName="flex-grow justify-center gap-6 px-6 py-4">
+        {step.figure ? <ArenaFigure key={step.id} figure={step.figure} /> : null}
         <View className="gap-3">
           <Text className="font-display text-title2 text-text" accessibilityRole="header">
             {step.title}
@@ -192,7 +194,7 @@ export default function GuidedSessionScreen() {
             <ProgressFill current={step.seconds - remaining} target={step.seconds} color={colors.primary} />
           </View>
         </View>
-      </View>
+      </ScrollView>
 
       <TouchableOpacity
         onPress={() => {

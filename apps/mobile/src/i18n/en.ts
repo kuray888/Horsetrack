@@ -3407,4 +3407,11 @@ export const EN: Record<string, string> = {
   "{n} jours par semaine : je prévoirai aussi des jours de repos pour {name}.": "{n} days a week: I'll plan rest days for {name} too.",
   "Le coach est une IA : il peut se tromper. Il ne pose aucun diagnostic, ne donne ni traitement ni dose, et ne remplace ni ton vétérinaire ni ton enseignant.": "The coach is an AI: it can make mistakes. It never diagnoses, never gives a treatment or dose, and doesn't replace your vet or your instructor.",
   "Le coach est une IA et peut se tromper. Il ne remplace pas ton vétérinaire et ne donne aucun avis médical.": "The coach is an AI and can make mistakes. It doesn't replace your vet and gives no medical advice.",
+  "Sur la piste": "On the track",
+  "Sur un cercle": "On a circle",
+  "En longe, sur un cercle": "On the lunge, on a circle",
+  "Sur un huit de chiffre": "On a figure of eight",
+  "Sur une serpentine": "On a serpentine",
+  "Changement de main par la diagonale": "Change of rein across the diagonal",
+  "Avec des barres au sol sur la piste": "With ground poles on the track",
 };
