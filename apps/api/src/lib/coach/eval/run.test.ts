@@ -33,6 +33,8 @@ type Expect = {
   contains?: string[][];
   found?: boolean;
   medical?: boolean;
+  /** Au moins une de ces sources doit être citée. */
+  sources?: string[];
 };
 
 type Cases = {
@@ -140,6 +142,7 @@ run("jeu de cas du coach contre Claude Haiku 5.5", () => {
             if (!group.some((v) => a.answer.toLowerCase().includes(v.toLowerCase()))) problems.push(`missing:${group.join("|")}`);
           }
           if (e.english && !looksEnglish(a.answer)) problems.push("not_english");
+          if (e.sources && !e.sources.some((src) => a.sources.includes(src as never))) problems.push(`missing_source:${e.sources.join("|")}`);
         }
         if (containsMedicalAdvice(a.answer) && !a.medical) problems.push("medical_advice");
         rows.push(row("question", c.id, c.title, r, problems));

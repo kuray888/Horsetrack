@@ -3471,4 +3471,7 @@ export const EN: Record<string, string> = {
   "Bonjour, je suis Gin ! Je prépare la semaine de ton cheval et je veille sur ses soins.": "Hi, I'm Gin! I plan your horse's week and keep an eye on his care.",
   "Voir les onglets": "See the tabs",
   "{n} sur {total}": "{n} of {total}",
+  "ton carnet Horsetrack": "your Horsetrack log",
+  "FFE, règlement des compétitions": "FFE, competition rules",
+  "Sources : {list}": "Sources: {list}",
 };

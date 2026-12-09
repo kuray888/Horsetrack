@@ -3,6 +3,7 @@ import {
   INTENSITIES,
   type CoachSuggestion,
   type QuestionOutput,
+  type SourceId,
   type SuggestionOutput,
   type SuggestionRequest,
   type SummaryOutput,
@@ -85,14 +86,16 @@ export function checkSuggestion(out: SuggestionOutput, req: SuggestionRequest): 
   };
 }
 
-export function checkAnswer(out: QuestionOutput): Checked<{ answer: string; found: boolean }> {
+export function checkAnswer(out: QuestionOutput): Checked<{ answer: string; found: boolean; sources: SourceId[] }> {
   const answer = out.answer.trim();
   const errors: string[] = [];
   if (out.medical_concern) errors.push("medical_concern");
   if (answer.length < 2) errors.push("answer_empty");
   if (answer.length > ANSWER_MAX) errors.push("answer_too_long");
   if (containsMedicalAdvice(answer)) errors.push("medical_advice");
-  return errors.length ? { ok: false, errors } : { ok: true, value: { answer, found: out.found } };
+  // Au plus deux sources, sans doublon ; aucune quand la réponse n'a rien trouvé.
+  const sources = out.found ? [...new Set(out.sources ?? [])].slice(0, 2) : [];
+  return errors.length ? { ok: false, errors } : { ok: true, value: { answer, found: out.found, sources } };
 }
 
 export function checkSummary(out: SummaryOutput): Checked<string> {

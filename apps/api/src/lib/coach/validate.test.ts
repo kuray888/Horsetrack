@@ -55,9 +55,16 @@ describe("revérification d'une suggestion", () => {
 
 describe("revérification d'une réponse et d'un résumé", () => {
   it("refuse une réponse médicale, vide ou trop longue", () => {
-    expect(checkAnswer({ answer: "Le prochain vermifuge est le 12 novembre.", found: true, medical_concern: false }).ok).toBe(true);
-    expect(checkAnswer({ answer: "Appelle le vétérinaire.", found: false, medical_concern: true }).ok).toBe(false);
-    expect(checkAnswer({ answer: "x".repeat(700), found: true, medical_concern: false }).ok).toBe(false);
+    expect(checkAnswer({ answer: "Le prochain vermifuge est le 12 novembre.", found: true, medical_concern: false, sources: ["records"] }).ok).toBe(true);
+    expect(checkAnswer({ answer: "Appelle le vétérinaire.", found: false, medical_concern: true, sources: [] }).ok).toBe(false);
+    expect(checkAnswer({ answer: "x".repeat(700), found: true, medical_concern: false, sources: [] }).ok).toBe(false);
+  });
+
+  it("sources : au plus deux, sans doublon, aucune quand rien n'est trouvé", () => {
+    const ok = checkAnswer({ answer: "Au trot, environ 1,30 m entre les barres.", found: true, medical_concern: false, sources: ["ffe_galops", "ffe_galops", "ifce", "respe"] });
+    expect(ok.ok && ok.value.sources).toEqual(["ffe_galops", "ifce"]);
+    const none = checkAnswer({ answer: "Ce n'est pas noté dans l'app.", found: false, medical_concern: false, sources: ["records"] });
+    expect(none.ok && none.value.sources).toEqual([]);
   });
 
   it("borne le résumé du mois", () => {

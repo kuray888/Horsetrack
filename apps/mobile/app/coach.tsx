@@ -12,6 +12,7 @@ import { useHorses } from "@/horses/store";
 import { useSubscription } from "@/subscription/store";
 import { openPaywall } from "@/subscription/paywall";
 import { useContacts } from "@/extras/store";
+import { sourceLabels } from "@/coach/sources";
 import { telUrl } from "@/extras/model";
 import { track } from "@/lib/analytics";
 import { hapticSuccess, hapticTap } from "@/lib/haptics";
@@ -38,7 +39,7 @@ const EXAMPLES = [
   t("Comment préparer son premier concours ?"),
 ];
 
-type Exchange = { question: string; answer: string; found: boolean; medical: boolean };
+type Exchange = { question: string; answer: string; found: boolean; medical: boolean; sources: string[] };
 
 /** Fermer : retour, ou Accueil si l'écran a été ouvert directement. */
 function close() {
@@ -134,7 +135,7 @@ export default function CoachScreen() {
     if (r.status === "ok") {
       hapticSuccess();
       animateNextLayout();
-      setHistory((h) => [{ question: q, answer: r.answer, found: r.found, medical: r.medical }, ...h]);
+      setHistory((h) => [{ question: q, answer: r.answer, found: r.found, medical: r.medical, sources: sourceLabels(r.sources) }, ...h]);
       setQuestion("");
       if (r.questionsLeft !== undefined) {
         const left = r.questionsLeft;
@@ -301,6 +302,9 @@ export default function CoachScreen() {
               <View className={`${CARD} gap-2 ${h.medical ? "border border-danger/40" : ""}`}>
                 <Text className="text-footnote font-semibold text-muted">{h.question}</Text>
                 <Text className="text-subhead leading-5 text-text">{h.answer}</Text>
+                {h.sources?.length ? (
+                  <Text className="text-footnote italic text-muted">{t("Sources : {list}", { list: h.sources.join(" · ") })}</Text>
+                ) : null}
                 {h.medical && vet ? (
                   <TouchableOpacity
                     accessibilityRole="button"

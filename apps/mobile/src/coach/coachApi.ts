@@ -92,7 +92,7 @@ export async function requestSuggestion(body: unknown): Promise<SuggestionRespon
 }
 
 export type AnswerResponse =
-  | { status: "ok"; answer: string; found: boolean; medical: boolean; questionsLeft?: number }
+  | { status: "ok"; answer: string; found: boolean; medical: boolean; questionsLeft?: number; sources?: string[] }
   | { status: "unavailable" | "quota" | "premium" | "network" | "error" | "consent" };
 
 export async function askCoach(lang: "fr" | "en", question: string, records: RecordsFacts): Promise<AnswerResponse> {

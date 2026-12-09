@@ -12,9 +12,11 @@ import {
   type CoachSuggestion,
   type WeekRequest,
   type QuestionRequest,
+  type SourceId,
   type SuggestionRequest,
 } from "@/lib/coach/schemas";
 import { checkAnswer, checkSuggestion, checkSummary } from "@/lib/coach/validate";
+import { expenseTotals } from "@/lib/coach/totals";
 
 /**
  * Appels au modèle — sans base ni HTTP, pour être testés avec un faux client
@@ -153,10 +155,10 @@ export async function runWeek(client: CoachClient, req: WeekRequest): Promise<En
 
 // --- « Pose une question sur ton cheval » -----------------------------------
 
-export type Answer = { answer: string; found: boolean; medical: boolean };
+export type Answer = { answer: string; found: boolean; medical: boolean; sources: SourceId[] };
 
 export async function runQuestion(client: CoachClient, req: QuestionRequest): Promise<EngineResult<Answer>> {
-  const vet: Answer = { answer: vetMessage(req.lang), found: false, medical: true };
+  const vet: Answer = { answer: vetMessage(req.lang), found: false, medical: true, sources: [] };
   // Symptôme ou demande de soin : jamais transmis au modèle.
   if (mentionsSymptom(req.question)) return { value: vet, outcome: "medical", usage: null, costUsd: 0, errors: [] };
 
@@ -167,13 +169,14 @@ export async function runQuestion(client: CoachClient, req: QuestionRequest): Pr
         : "Je ne peux pas répondre pour le moment. Réessaie dans un instant.",
     found: false,
     medical: false,
+    sources: [],
   };
   try {
     const { parsed, refused, usage } = await callModel(
       client,
       QuestionOutput,
       MAX_TOKENS.question,
-      userMessage("question", req.lang, { question: req.question, records: req.records })
+      userMessage("question", req.lang, { question: req.question, records: req.records, expenseTotals: expenseTotals(req.records) })
     );
     const costUsd = estimateCostUsd(usage);
     if (refused) return { value: unavailable, outcome: "refusal", usage, costUsd, errors: ["refusal"] };

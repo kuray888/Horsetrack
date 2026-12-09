@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   // Avant tout le reste : même coach coupé, un symptôme mène au vétérinaire.
   if (mentionsSymptom(body.question)) {
     await logCall({ userId, kind: "question", status: "medical", usage: null, costUsd: 0 });
-    return NextResponse.json({ status: "ok", answer: vetMessage(body.lang), found: false, medical: true });
+    return NextResponse.json({ status: "ok", answer: vetMessage(body.lang), found: false, medical: true, sources: [] });
   }
 
   if (!(await coachAvailable())) return NextResponse.json({ status: "unavailable" });
