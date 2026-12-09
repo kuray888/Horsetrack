@@ -139,6 +139,20 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   silencieux, sans micro ni arrière-plan) ; « Téléphone dans la poche »
   (écran de nuit qui ignore les touchers, appui long pour revenir). Écran
   verrouillé : la séance s'arrête (pas d'audio en arrière-plan).
+- **Onboarding conversationnel (1.4.0)** : l'écran suivant répond à la
+  réponse d'avant, à côté du médaillon (`onboarding/reactions.ts`, prop
+  `reaction` d'`OnboardingShell`), jamais de diagnostic. Après la première
+  action, « Je te préviens pour … ? » (`reminders.tsx`, `stepId`
+  « reminders ») montre les VRAIS rappels avec leur vrai texte
+  (`onboarding/reminderPreview.ts`), seulement si iOS n'a jamais demandé.
+- **Conseil du jour** (`lib/dailyTips.ts`) : 7 thèmes, détail au toucher,
+  source seulement si un organisme réel dit la même chose (IFCE, FFE, RESPE,
+  Sécurité routière ; liste à relire dans docs/conseils-du-jour-sources.md),
+  conseils de saison à leur saison.
+- **Exercices dessinés** (`coach/arenaFigures.ts`, `ArenaFigure`) : la figure
+  sur une carrière 20 × 40 avec ses lettres, reconnue dans le titre ; rien en
+  extérieur, à pied (sauf longe) ou sans déplacement. Bibliothèque et séance
+  guidée.
 - **Visite d'accueil et bulles** (`onboarding/tabTips.ts`, `WelcomeTour`,
   `TabTip`) : seulement pour un compte qui vient de finir l'onboarding
   (`enableTabTips`) ; 4 écrans une fois, puis une bulle par onglet ; sur
