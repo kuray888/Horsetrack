@@ -1,0 +1,35 @@
+import { telUrl, type Contact } from "@/extras/model";
+import { t } from "@/i18n";
+
+/**
+ * Page Urgence (1.4.0, gratuite pour tous, sans connexion) : appeler son
+ * vétérinaire (les contacts « veto » du carnet, gardés sur le téléphone) et
+ * les signes qui doivent faire appeler tout de suite. Des informations
+ * générales, jamais un traitement : le seul conseil est d'appeler. Pur, testé.
+ */
+export type EmergencyVet = { id: string; name: string; tel: string };
+
+export function emergencyVets(contacts: readonly Contact[]): EmergencyVet[] {
+  return contacts
+    .filter((c) => c.role === "veto")
+    .map((c) => ({ id: c.id, name: c.name, tel: telUrl(c.phone) }))
+    .filter((v): v is EmergencyVet => !!v.tel);
+}
+
+/** Repères d'un cheval adulte au repos (IFCE). */
+export const VITAL_RANGES = {
+  temperature: { min: 37.5, max: 38.5 },
+  pulse: { min: 28, max: 44 },
+} as const;
+
+export const EMERGENCY_SIGNS: readonly { title: string; description: string }[] = [
+  { title: t("Coliques"), description: t("Il gratte le sol, se regarde le flanc, se couche et se roule, ne mange plus ou ne fait plus de crottins.") },
+  { title: t("Fourbure"), description: t("Il refuse d'avancer, se campe en reportant son poids vers l'arrière, ses pieds sont chauds.") },
+  { title: t("Boiterie forte"), description: t("Il ne pose plus un pied, ou presque plus, même au pas.") },
+  { title: t("Plaie profonde ou qui saigne"), description: t("Une plaie qui saigne beaucoup, qui laisse voir les tissus, ou un objet planté.") },
+  { title: t("Plaie près d'une articulation"), description: t("Même petite : une plaie sur une articulation ou un tendon peut toucher une zone fragile.") },
+  { title: t("Œil fermé ou douloureux"), description: t("Un œil fermé, qui coule, qui est trouble, ou que ton cheval frotte.") },
+  { title: t("Fièvre"), description: t("Plus de 38,5 °C au repos, surtout avec un cheval abattu qui ne mange pas.") },
+  { title: t("Respiration difficile"), description: t("Il respire vite ou fort au repos, tousse sans arrêt, ou de la nourriture ressort par les naseaux.") },
+  { title: t("Couché, il ne se relève pas"), description: t("Il reste couché, titube, tient mal debout ou semble désorienté.") },
+];

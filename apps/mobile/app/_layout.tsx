@@ -273,6 +273,7 @@ function AppStack() {
       <Stack.Screen name="coach" options={{ presentation: "modal" }} />
       <Stack.Screen name="comments" options={{ presentation: "modal" }} />
       <Stack.Screen name="library" options={{ presentation: "modal" }} />
+      <Stack.Screen name="emergency" options={{ presentation: "modal" }} />
       <Stack.Screen name="search" options={{ presentation: "modal" }} />
       <Stack.Screen name="pro" options={{ presentation: "modal" }} />
       <Stack.Screen name="ecurie" options={{ presentation: "modal" }} />

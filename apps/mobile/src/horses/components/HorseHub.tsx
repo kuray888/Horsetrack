@@ -620,6 +620,20 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
         </HorseModuleGrid>
       </FadeInView>
 
+      {/* Urgence (1.4.0) : gratuite, sans connexion, toujours à portée
+          sur la fiche du cheval. */}
+      <FadeInView delay={90}>
+        <View className="rounded-card border border-border bg-surface px-4 shadow-card">
+          <HorseModuleRow
+            icon="phone-alert-outline"
+            iconColor={colors.danger}
+            title={t("Urgence")}
+            value={t("Appeler le vétérinaire, les signes à surveiller")}
+            onPress={() => router.push("/emergency")}
+          />
+        </View>
+      </FadeInView>
+
       {/* Bilan de l'année : mis en avant en saison seulement (décembre,
           début janvier), rangé dans la liste le reste du temps. */}
       {reviewInSeason ? (

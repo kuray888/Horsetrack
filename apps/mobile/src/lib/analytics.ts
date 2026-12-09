@@ -46,6 +46,10 @@ export type AnalyticsEvent =
   | "onboarding_reminders_answered"
   /** Conseil du jour ouvert (détail et source), par identifiant et thème. */
   | "daily_tip_opened"
+  /** Page Urgence ouverte (gratuite, sans connexion), et appel lancé
+   * (`who` : vet ou 112). */
+  | "emergency_opened"
+  | "emergency_call"
   // Paywall
   | "paywall_viewed"
   | "paywall_plan_selected"

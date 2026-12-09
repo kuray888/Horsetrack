@@ -1,0 +1,95 @@
+import { useEffect } from "react";
+import { Linking, TouchableOpacity, View } from "react-native";
+import { router } from "expo-router";
+import { Text } from "@/components/AppText";
+import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { Screen } from "@/components/Screen";
+import { ModalHeader } from "@/components/ModalHeader";
+import { useThemeColors } from "@/theme/ThemeProvider";
+import { useContacts } from "@/extras/store";
+import { EMERGENCY_SIGNS, VITAL_RANGES, emergencyVets } from "@/health/emergency";
+import { hapticTap } from "@/lib/haptics";
+import { track } from "@/lib/analytics";
+import { t } from "@/i18n";
+
+/**
+ * Urgence (1.4.0) : gratuite pour tous, sans connexion (tout est sur le
+ * téléphone). Appeler son vétérinaire en un toucher, puis les signes qui
+ * doivent faire appeler tout de suite. Jamais de traitement : le seul
+ * conseil est d'appeler (cf. health/emergency.ts).
+ */
+export default function EmergencyScreen() {
+  const colors = useThemeColors();
+  const vets = emergencyVets(useContacts());
+
+  useEffect(() => {
+    track("emergency_opened", { vets: vets.length });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function call(tel: string, who: "vet" | "112") {
+    hapticTap();
+    track("emergency_call", { who });
+    void Linking.openURL(tel);
+  }
+
+  return (
+    <Screen edges={["top", "bottom"]} header={<ModalHeader title={t("Urgence")} subtitle={t("Cette page marche sans connexion.")} />}>
+      <View className="gap-3 rounded-card bg-surface p-5">
+        <Text className="text-body text-text">{t("Si ton cheval va mal, appelle ton vétérinaire. Note l'heure des premiers signes et, si tu peux, sa température. Ne donne rien sans son avis.")}</Text>
+        {vets.map((v) => (
+          <TouchableOpacity
+            key={v.id}
+            accessibilityRole="button"
+            accessibilityLabel={t("Appeler {name}", { name: v.name })}
+            onPress={() => call(v.tel, "vet")}
+            className="min-h-[54px] flex-row items-center justify-center gap-2 rounded-full bg-danger px-5"
+          >
+            <MaterialCommunityIcons name="phone" size={20} color={colors.textOnStatus} />
+            <Text className="text-body font-semibold text-on-status">{t("Appeler {name}", { name: v.name })}</Text>
+          </TouchableOpacity>
+        ))}
+        {vets.length === 0 ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => router.push("/contacts")}
+            className="min-h-[54px] flex-row items-center justify-center gap-2 rounded-full bg-primary px-5"
+          >
+            <MaterialCommunityIcons name="account-plus-outline" size={20} color={colors.textOnPrimary} />
+            <Text className="text-body font-semibold text-on-primary">{t("Ajouter mon vétérinaire")}</Text>
+          </TouchableOpacity>
+        ) : null}
+        <TouchableOpacity accessibilityRole="button" onPress={() => call("tel:112", "112")} className="items-center py-1" hitSlop={8}>
+          <Text className="text-subhead font-semibold text-link">{t("Une personne est blessée : appeler le 112")}</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View className="gap-3">
+        <Text className="font-display text-title2 text-text" accessibilityRole="header">
+          {t("Appelle tout de suite si")}
+        </Text>
+        <View className="gap-4 rounded-card bg-surface p-5">
+          {EMERGENCY_SIGNS.map((s) => (
+            <View key={s.title} className="flex-row gap-3">
+              <MaterialCommunityIcons name="alert-circle-outline" size={20} color={colors.danger} />
+              <View className="flex-1 gap-1">
+                <Text className="text-body font-semibold text-text">{s.title}</Text>
+                <Text className="text-subhead text-muted">{s.description}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      <View className="gap-1 rounded-card bg-highlight p-5">
+        <Text className="text-subhead font-semibold text-text">{t("Repères au repos, cheval adulte")}</Text>
+        <Text className="text-subhead text-muted">
+          {t("Température : {min} à {max} °C", { min: String(VITAL_RANGES.temperature.min).replace(".", ","), max: String(VITAL_RANGES.temperature.max).replace(".", ",") })}
+        </Text>
+        <Text className="text-subhead text-muted">{t("Pouls : {min} à {max} battements par minute", { min: VITAL_RANGES.pulse.min, max: VITAL_RANGES.pulse.max })}</Text>
+        <Text className="pt-1 text-footnote italic text-muted">{t("Source : {source}", { source: t("IFCE, Institut français du cheval et de l'équitation") })}</Text>
+      </View>
+      <Text className="text-footnote text-muted">{t("Des informations générales, qui ne remplacent pas l'avis de ton vétérinaire.")}</Text>
+    </Screen>
+  );
+}
