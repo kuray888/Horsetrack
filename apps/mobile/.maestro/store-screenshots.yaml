@@ -139,11 +139,11 @@ tags:
 - waitForAnimationToEnd
 - takeScreenshot: planning
 
-# 7. Journal
+# 7. Onglet Coach (1.4.0 : le Journal n'est plus un onglet)
 - tapOn:
-    text: "Journal"
+    text: "Coach"
 - waitForAnimationToEnd
-- takeScreenshot: journal
+- takeScreenshot: coach-tab
 
 # 8. Coach (Premium)
 - tapOn:

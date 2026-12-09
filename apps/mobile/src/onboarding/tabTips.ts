@@ -12,7 +12,7 @@ export const TAB_TIPS: Record<TabKey, { icon: string; text: () => string }> = {
   today: { icon: "home-heart", text: () => t("Ici, la semaine de ton cheval et ce qui t'attend aujourd'hui. Le « + » note tout en deux touchers.") },
   chevaux: { icon: "horse-variant", text: () => t("Sa fiche : sa santé, ses papiers, son flot de la saison, ses badges, et l'Urgence pour appeler le vétérinaire, même sans connexion.") },
   coaching: { icon: "whistle", text: () => t("Gin, ton coach : sa semaine préparée, les exercices animés, et une question quand tu veux.") },
-  planning: { icon: "calendar-week", text: () => t("Ses séances et ses soins à venir. « Planifier ma semaine » prépare sa semaine pour toi.") },
+  planning: { icon: "calendar-week", text: () => t("Ses séances, ses soins et ses concours à venir, jour par jour.") },
   profile: { icon: "account-circle-outline", text: () => t("Tes réglages, ton abonnement, et inviter ton équipe autour de ton cheval.") },
 };
 
@@ -48,8 +48,8 @@ export function welcomeSlides(horseName: string | null): WelcomeSlide[] {
     },
     {
       icon: "headphones",
-      title: t("Sa semaine préparée"),
-      text: t("« Planifier ma semaine » prépare ses séances pour tes jours et sa forme. Suis-les pas à pas, même à l'écoute."),
+      title: t("Gin, ton coach"),
+      text: t("L'onglet Coach prépare ses séances pour tes jours et sa forme, jusqu'à ses concours. Suis-les pas à pas, même à l'écoute."),
     },
     {
       icon: "medal-outline",

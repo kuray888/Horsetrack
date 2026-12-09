@@ -31,6 +31,8 @@ import { useWeekNeedsState } from "@/today/weekNeedsStore";
 import { targetFor } from "@/today/weekNeedsState";
 import { defaultWeeklyTarget } from "@/today/weekNeeds";
 import { resumeWorkPatch } from "@/coach/resumeWork";
+import { resumedRecord } from "@/coach/workPause";
+import { saveWorkPause, useWorkPauses } from "@/today/checkInStore";
 
 const CARD = "gap-3 rounded-card border border-border bg-surface p-4 shadow-card";
 
@@ -149,6 +151,7 @@ export function CoachWeek({
 }) {
   const ctx = useCoachContext(horse);
   const { updateHorse } = useHorses();
+  const pauses = useWorkPauses();
   const rights = useHorseRights();
   const canEdit = rights.can(horse.id, "edit_details") && !horse.sharedRole;
   const { isActiveOrTrialing } = useSubscription();
@@ -182,6 +185,9 @@ export function CoachWeek({
                 ? () => {
                     track("coach_resume_work", { from: horse.fitnessLevel ?? "injured" });
                     updateHorse(horse.id, { ...horse, ...resumeWorkPatch(horse) });
+                    // La reprise est notée ici, d'où qu'on vienne (onglet Coach
+                    // ou notification du dimanche) : son programme en dépend.
+                    saveWorkPause(horse.id, resumedRecord(pauses[horse.id] ?? null, new Date()));
                     onResumed?.();
                   }
                 : undefined

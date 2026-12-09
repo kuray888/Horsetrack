@@ -125,7 +125,8 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   dessinée (`CoachMascot`, voir plus bas) ; jamais copier « Jo » (poney bai,
   étoile, licol doré) ni ses phrases.
   Premium avec accord IA : la semaine est ensuite composée par Claude
-  (`/api/coach/week`, une fois par cheval et par semaine, rangée dans
+  (`/api/coach/week`, une fois par cheval et par semaine, refaite au plus 3
+  fois quand les jours changent (`lib/coach/weekCache.ts`), rangée dans
   coachSuggestion sous « week:… », chaque jour revérifié contre SES
   contraintes ; un « repos » du coach ne retire jamais une séance).
   Onboarding avec le coach : « Comment va … ? » (`horse_status`), puis

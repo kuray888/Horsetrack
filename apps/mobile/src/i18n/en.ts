@@ -3609,4 +3609,6 @@ export const EN: Record<string, string> = {
   "{n} séances déjà au planning cette semaine.": "{n} sessions already in the planner this week.",
   "Blessure (arrêt)": "Injury (time off)",
   "Maladie (arrêt)": "Illness (time off)",
+  "Ses séances, ses soins et ses concours à venir, jour par jour.": "Upcoming sessions, care and competitions, day by day.",
+  "L'onglet Coach prépare ses séances pour tes jours et sa forme, jusqu'à ses concours. Suis-les pas à pas, même à l'écoute.": "The Coach tab plans sessions around your days and their fitness, all the way to competitions. Follow them step by step, even hands-free.",
 };

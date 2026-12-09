@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HorseRecoveryStatus } from "@/onboarding/store";
-import { PAUSE_INJURY_TYPE, expectedEnd, pausePlan, pauseStatus, repriseEnd, repriseWeeks, sinceDate, stopWorkPatch, type WorkPause } from "./workPause";
+import { PAUSE_INJURY_TYPE, expectedEnd, pausePlan, pauseStatus, repriseEnd, repriseWeeks, resumedRecord, sinceDate, stopWorkPatch, type WorkPause } from "./workPause";
 
 const now = new Date(2026, 11, 9, 10);
 type Inj = { id: string; type: string; occurredAt: Date | null; recoveryStatus: HorseRecoveryStatus | null; note: string };
@@ -89,5 +89,18 @@ describe("onglet Coach : où en est l'arrêt", () => {
   it("fin de la reprise : selon la durée réelle de l'arrêt", () => {
     expect(repriseEnd("2026-12-02T00:00:00.000Z", now).getDate()).toBe(16);
     expect(repriseEnd("2026-09-01T00:00:00.000Z", now).getMonth()).toBe(0);
+  });
+});
+
+describe("« Il reprend le travail » : la reprise est notée, d'où qu'on le touche", () => {
+  it("garde la raison et le début de l'arrêt, note le début et la fin de la reprise", () => {
+    const r = resumedRecord({ reason: "injury", since: "2026-11-25T00:00:00.000Z", length: "weeks", vetSeen: true, repriseUntil: null }, now);
+    expect(r).toMatchObject({ reason: "injury", since: "2026-11-25T00:00:00.000Z", repriseFrom: now.toISOString() });
+    expect(new Date(r.repriseUntil!).getTime()).toBeGreaterThan(now.getTime());
+  });
+  it("arrêt jamais déclaré : repos de 2 semaines supposé", () => {
+    const r = resumedRecord(null, now);
+    expect(r.reason).toBe("rest");
+    expect(new Date(r.repriseUntil!).getDate()).toBe(16);
   });
 });

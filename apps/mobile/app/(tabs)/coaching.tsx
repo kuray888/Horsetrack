@@ -18,7 +18,7 @@ import { HorseSwitcher } from "@/horses/components/HorseSwitcher";
 import { useHorseRights } from "@/horses/useHorseRights";
 import { useSessions, type TrainingSession } from "@/sessions/store";
 import { saveWorkPause, useWorkPauses } from "@/today/checkInStore";
-import { pauseStatus, repriseEnd } from "@/coach/workPause";
+import { pauseStatus } from "@/coach/workPause";
 import { formatDate } from "@/lib/dateFormat";
 import { useAgenda } from "@/agenda/store";
 import { isoDate } from "@/coach/facts";
@@ -156,18 +156,7 @@ function CoachTab() {
           ) : null}
           <CoachWeek
             key={horse.id}
-            onResumed={() => {
-              track("work_pause_resumed", { step: "reprise" });
-              const since = record?.since ?? new Date(now.getTime() - 14 * 86_400_000).toISOString();
-              saveWorkPause(horse.id, {
-                reason: record?.reason ?? "rest",
-                since,
-                length: record?.length ?? "unknown",
-                vetSeen: record?.vetSeen ?? null,
-                repriseUntil: repriseEnd(since, new Date()).toISOString(),
-                repriseFrom: new Date().toISOString(),
-              });
-            }}
+            onResumed={() => track("work_pause_resumed", { step: "reprise" })}
             horse={horse}
             now={now}
             canPlan={canPlan}

@@ -2,7 +2,8 @@ import { useSyncExternalStore } from "react";
 import { readJson, writeJson } from "@/lib/localStore";
 import { withCheckIn, type CheckInMap, type CheckInState } from "@/today/checkIn";
 import { withDiscomfort, type DiscomfortMap, type DiscomfortZone } from "@/today/discomfort";
-import type { PauseLength, PauseReason } from "@/coach/workPause";
+import type { PauseRecord } from "@/coach/workPause";
+export type { PauseRecord };
 
 /** Réponses à « Comment va … aujourd'hui ? », sur l'appareil seulement
  * (cf. today/checkIn.ts) : une par cheval, la plus récente. */
@@ -12,7 +13,6 @@ const DISCOMFORT_KEY = "discomfort_v1";
  * l'arrêt, puis la fin de la reprise. Le fait qu'il s'arrête, lui, est
  * synchronisé (blessure en cours ou « au repos » sur le cheval). */
 const PAUSE_KEY = "work_pause_v1";
-export type PauseRecord = { reason: PauseReason; since: string; length: PauseLength; vetSeen: boolean | null; repriseUntil: string | null; /** Début de la reprise (1.4.0) : la bonne semaine du programme. */ repriseFrom?: string | null };
 export type PauseMap = Record<string, PauseRecord>;
 let pauses: PauseMap = {};
 let state: CheckInMap = {};

@@ -16,6 +16,17 @@ export type PauseSince = "today" | "week" | "month" | "longer";
 /** Arrêt saisi pendant l'onboarding, avant que le cheval ait son identifiant. */
 export const ONBOARDING_PAUSE_KEY = "onboarding";
 
+/** L'arrêt tel que gardé sur l'appareil (today/checkInStore.ts). */
+export type PauseRecord = {
+  reason: PauseReason;
+  since: string;
+  length: PauseLength;
+  vetSeen: boolean | null;
+  repriseUntil: string | null;
+  /** Début de la reprise : la bonne semaine du programme de reprise. */
+  repriseFrom?: string | null;
+};
+
 export type WorkPause = { reason: PauseReason; since: Date; length: PauseLength; vetSeen: boolean | null };
 
 /** Nom de la blessure créée par l'arrêt (reconnaissable dans la fiche). */
@@ -109,4 +120,19 @@ export function pauseStatus(
 export function repriseEnd(sinceIso: string, now: Date): Date {
   const days = Math.max(0, Math.round((now.getTime() - new Date(sinceIso).getTime()) / DAY));
   return addDays(now, repriseWeeks(days) * 7);
+}
+
+/** « Il reprend le travail », touché depuis l'onglet Coach ou « Planifier ma
+ * semaine » : la reprise commence maintenant, sa fin dépend de la durée de
+ * l'arrêt (14 jours supposés s'il n'a jamais été déclaré). */
+export function resumedRecord(record: PauseRecord | null, now: Date): PauseRecord {
+  const since = record?.since ?? addDays(now, -14).toISOString();
+  return {
+    reason: record?.reason ?? "rest",
+    since,
+    length: record?.length ?? "unknown",
+    vetSeen: record?.vetSeen ?? null,
+    repriseUntil: repriseEnd(since, now).toISOString(),
+    repriseFrom: now.toISOString(),
+  };
 }
