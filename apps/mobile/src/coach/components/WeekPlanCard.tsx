@@ -15,7 +15,7 @@ import { applyEdits, moveTargets, movedTo, replacementFor, withExercise, type Ed
 import { requestCoachWeek } from "@/coach/coachApi";
 import type { CoachSuggestion } from "@/coach/suggestion";
 import { plannedSessionFromSuggestion } from "@/coach/suggestion";
-import { availabilityFor, MINUTES_CHOICES, offeredDay } from "@/coach/availability";
+import { availabilityFor, DEFAULT_GROUNDS, MINUTES_CHOICES, offeredDay, type Grounds } from "@/coach/availability";
 import { markFreeOfferUsed, setCoachAvailability, useCoachAvailabilityState } from "@/coach/availabilityStore";
 import { formatDuration, DAY_LABELS } from "@/lib/dateFormat";
 import { hapticSelection } from "@/lib/haptics";
@@ -32,6 +32,12 @@ const dayLabel = (d: Date) => {
 };
 
 const INTENSITY_LABEL = () => ({ LOW: t("douce"), MEDIUM: t("modérée"), HIGH: t("soutenue") });
+
+const GROUND_OPTIONS = (): [keyof Grounds, string][] => [
+  ["poles", t("Barres au sol")],
+  ["jumps", t("Obstacles")],
+  ["trails", t("Chemins pour sortir")],
+];
 
 export type PlannedFromCoach = NonNullable<ReturnType<typeof plannedSessionFromSuggestion>>;
 
@@ -238,6 +244,30 @@ export function WeekPlanCard({
                     className={`flex-1 items-center rounded-full py-2 ${on ? "bg-primary" : "bg-surface"}`}
                   >
                     <Text className={`text-footnote font-bold ${on ? "text-on-primary" : "text-text"}`}>{formatDuration(m)}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            {/* Terrain et matériel (1.4.0) : le coach ne propose que ce qu'on peut faire. */}
+            <Text className="text-footnote font-semibold text-text">{t("Ton terrain et ton matériel")}</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {GROUND_OPTIONS().map(([key, label]) => {
+                const grounds = availability.grounds ?? DEFAULT_GROUNDS;
+                const on = grounds[key];
+                return (
+                  <TouchableOpacity
+                    key={key}
+                    onPress={() => {
+                      hapticSelection();
+                      track("coach_grounds_changed", { item: key, on: !on });
+                      setCoachAvailability(horse.id, { ...availability, grounds: { ...grounds, [key]: !on } });
+                    }}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: on }}
+                    className={`flex-row items-center gap-1 rounded-full px-3 py-2 ${on ? "bg-primary" : "bg-surface"}`}
+                  >
+                    <MaterialCommunityIcons name={on ? "check" : "close"} size={16} color={on ? colors.textOnPrimary : colors.textMuted} />
+                    <Text className={`text-footnote font-bold ${on ? "text-on-primary" : "text-muted"}`}>{label}</Text>
                   </TouchableOpacity>
                 );
               })}

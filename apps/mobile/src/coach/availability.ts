@@ -7,7 +7,12 @@
 
 import type { HorseWorkload } from "@/onboarding/store";
 
-export type Availability = { weekdays: number[]; minutes: number };
+/** Terrain et matériel (1.4.0) : ce qu'on a pour travailler. Absent = tout
+ * est possible (comptes existants : rien ne change). */
+export type Grounds = { poles: boolean; jumps: boolean; trails: boolean };
+export const DEFAULT_GROUNDS: Grounds = { poles: true, jumps: true, trails: true };
+
+export type Availability = { weekdays: number[]; minutes: number; grounds?: Grounds };
 export type AvailabilityState = Record<string, Availability>;
 
 export const DEFAULT_AVAILABILITY: Availability = { weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 45 };
@@ -21,7 +26,11 @@ export function withAvailability(state: AvailabilityState, horseId: string, a: A
   const weekdays = [...new Set(a.weekdays.filter((d) => d >= 1 && d <= 7))].sort((x, y) => x - y);
   return {
     ...state,
-    [horseId]: { weekdays: weekdays.length ? weekdays : [6], minutes: Math.max(15, Math.min(120, Math.round(a.minutes))) },
+    [horseId]: {
+      weekdays: weekdays.length ? weekdays : [6],
+      minutes: Math.max(15, Math.min(120, Math.round(a.minutes))),
+      ...(a.grounds ? { grounds: a.grounds } : state[horseId]?.grounds ? { grounds: state[horseId].grounds } : {}),
+    },
   };
 }
 

@@ -11,6 +11,7 @@ import type { CoachContext } from "@/coach/facts";
 import { useCheckIns, useDiscomforts } from "@/today/checkInStore";
 import { activeDiscomfort } from "@/today/discomfort";
 import { todayCheckIn } from "@/today/checkIn";
+import { useCoachAvailabilityState } from "@/coach/availabilityStore";
 
 /**
  * Données d'un cheval pour le coach, tirées des stores de l'app (donc à jour
@@ -26,6 +27,8 @@ export function useCoachContext(horse: Horse | null): CoachContext | null {
   const details = useHorseDetails(horse?.id);
   const checkIns = useCheckIns();
   const discomforts = useDiscomforts();
+  const { availability } = useCoachAvailabilityState();
+  const grounds = horse ? (availability[horse.id]?.grounds ?? null) : null;
 
   return useMemo(() => {
     if (!horse) return null;
@@ -63,6 +66,7 @@ export function useCoachContext(horse: Horse | null): CoachContext | null {
         return state ? { date: now, state } : null;
       })(),
       discomfort: activeDiscomfort(discomforts, horse.id, new Date()),
+      grounds,
     };
-  }, [horse, sessions, appointments, journal, expenses, measurements, forecast, riderProfile, details, checkIns, discomforts]);
+  }, [horse, sessions, appointments, journal, expenses, measurements, forecast, riderProfile, details, checkIns, discomforts, grounds]);
 }

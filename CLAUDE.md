@@ -136,6 +136,12 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   semaine » (`paywall_version` v4), séance offerte créée à la fin.
   « Il reprend le travail » : blessure en cours → rétablie + reprise
   (jamais « séquelle » d'office, qui interdirait le saut à vie).
+- **Terrain et matériel** (`Grounds` dans coach/availability.ts, avec les
+  jours du cheval, sur l'appareil ; « Ton terrain et ton matériel » dans
+  l'éditeur de la semaine) : sans barres → pas de barres au sol, sans
+  obstacles → pas de saut, sans chemins → pas de sortie extérieure
+  (`buildConstraints`, règle « grounds », revérifiée par le serveur).
+  Absent = tout est possible.
 - **Séance guidée** (`app/guided-session.tsx`, `coach/guided.ts`) : les
   exercices pas à pas avec minuteur, écran allumé ; à l'écoute
   (`VOICE_GUIDE_ENABLED`, expo-speech + expo-audio pour parler en mode

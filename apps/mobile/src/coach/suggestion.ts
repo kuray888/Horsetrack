@@ -104,7 +104,9 @@ export function codeSuggestion(facts: CoachFacts, constraints: CoachConstraints,
     since >= 99
       ? t("{title} : pas travaillé ces quatre dernières semaines.", { title: SESSION_META[type].title })
       : t("{title} : le moins travaillé ces derniers jours (il y a {days} j).", { title: SESSION_META[type].title, days: since });
-  const ruleNote = constraints.rules[0]?.text;
+  // La règle du terrain s'applique à toutes les séances : pas besoin de la
+  // répéter dans chaque raison.
+  const ruleNote = constraints.rules.find((r) => r.code !== "grounds")?.text;
 
   return {
     ...base,

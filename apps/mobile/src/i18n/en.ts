@@ -3634,4 +3634,8 @@ export const EN: Record<string, string> = {
   "Autorise les notifications pour recevoir les rappels.": "Allow notifications to get the reminders.",
   "Rappels programmés · les retirer": "Reminders scheduled · remove them",
   "Me rappeler chaque étape à 9 h": "Remind me of each step at 9 am",
+  "Ton terrain et ton matériel": "Your grounds and equipment",
+  "Obstacles": "Jumps",
+  "Chemins pour sortir": "Tracks to hack out",
+  "Seulement ce que permettent ton terrain et ton matériel.": "Only what your grounds and equipment allow.",
 };

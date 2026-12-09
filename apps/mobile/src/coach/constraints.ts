@@ -76,6 +76,18 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
     rules.push({ code: "rider_beginner", text: t("Cavalier débutant : pas de saut ni de travail en côte.") });
   }
 
+  // Terrain et matériel : jamais une séance qu'on ne peut pas faire.
+  if (facts.grounds) {
+    const missing: SessionType[] = [];
+    if (!facts.grounds.poles) missing.push("BARRES_AU_SOL");
+    if (!facts.grounds.jumps) missing.push("OBSTACLE");
+    if (!facts.grounds.trails) missing.push("SORTIE_EXTERIEURE");
+    if (missing.length) {
+      exclude(missing);
+      rules.push({ code: "grounds", text: t("Seulement ce que permettent ton terrain et ton matériel.") });
+    }
+  }
+
   // Discipline : seulement les types de séance qui la concernent.
   const discipline = horse.discipline as Discipline;
   for (const ty of SESSION_TYPES) {

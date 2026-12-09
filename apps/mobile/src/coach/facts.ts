@@ -73,6 +73,8 @@ export type CoachContext = {
   checkIn?: { date: Date; state: CheckInState } | null;
   /** Gêne localisée encore active (today/discomfort.ts) : vaut pour toute la semaine. */
   discomfort?: { zone: DiscomfortZone; days: number } | null;
+  /** Terrain et matériel (coach/availability.ts) ; absent = tout est possible. */
+  grounds?: { poles: boolean; jumps: boolean; trails: boolean } | null;
 };
 
 // --- Dates -------------------------------------------------------------------
@@ -145,6 +147,8 @@ export type CoachFacts = {
     /** Gêne localisée en cours (zone, depuis combien de jours). */
     discomfort?: { zone: DiscomfortZone; days: number } | null;
   };
+  /** Ce qui manque pour travailler : pas de barres, d'obstacles ou de chemins. */
+  grounds?: { poles: boolean; jumps: boolean; trails: boolean } | null;
   rider: { level: string | null; goal: string | null; discipline: string | null };
   last28Days: {
     daysAgo: number;
@@ -232,6 +236,7 @@ export function buildCoachFacts(ctx: CoachContext, target: Date = pickTargetDay(
       discomfort: ctx.discomfort ?? null,
     },
     rider: { level: ctx.rider.level, goal: ctx.rider.goal, discipline: ctx.rider.discipline },
+    grounds: ctx.grounds ?? null,
     last28Days: ctx.sessions
       .filter((s) => {
         const d = dayDiff(s.date, now);
