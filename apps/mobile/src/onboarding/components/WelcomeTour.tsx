@@ -42,7 +42,9 @@ export function WelcomeTour({ horseName }: { horseName: string | null }) {
   const slides = welcomeSlides(horseName);
   const slide = slides[index];
   const lastSlide = index === slides.length - 1;
-  const walkTabs = Platform.OS === "ios";
+  // La position des onglets est mesurée sur un iPhone à barre d'accueil ; sur
+  // un iPhone à bouton (SE), on s'arrête aux écrans (bulles des onglets ensuite).
+  const walkTabs = Platform.OS === "ios" && (initialWindowMetrics?.insets.bottom ?? 0) > 0;
 
   function close(completed: boolean) {
     if (completed) hapticSuccess();
