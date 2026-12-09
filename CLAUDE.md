@@ -155,7 +155,9 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   Sécurité routière ; liste à relire dans docs/conseils-du-jour-sources.md),
   conseils de saison à leur saison.
 - **Urgence** (`app/emergency.tsx`, `health/emergency.ts`, ligne « Urgence »
-  de la fiche du cheval) : GRATUITE pour toujours, sans connexion ; appelle
+  de la fiche du cheval et dernière ligne du « + », pour tous les rôles ;
+  raccourci de l'icône pas fait : expo-quick-actions ne suit pas encore le
+  SDK 57) : GRATUITE pour toujours, sans connexion ; appelle
   les contacts « veto » du carnet (sinon « Ajouter mon vétérinaire »), le 112
   pour une personne blessée ; signes qui doivent faire appeler et repères au
   repos (IFCE). Jamais de traitement : le seul conseil est d'appeler.

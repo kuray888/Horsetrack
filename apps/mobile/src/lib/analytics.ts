@@ -57,6 +57,7 @@ export type AnalyticsEvent =
   /** Semaine préparée modifiée : séance déplacée ou exercice remplacé. */
   | "coach_week_edited"
   | "coach_tab_action"
+  | "emergency_shortcut"
   | "work_pause_saved"
   | "coach_program_viewed"
   | "coach_program_opened"

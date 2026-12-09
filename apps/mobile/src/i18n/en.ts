@@ -3619,4 +3619,5 @@ export const EN: Record<string, string> = {
   "Chaque séance de chaque semaine, ajoutée à ton planning en un toucher.": "Every session of every week, added to your planner in one tap.",
   "Le bilan du mois de {first}, écrit par Gin.": "{first}'s monthly review, written by Gin.",
   "Ce qui a avancé, ce qui manque, et ce qu'on prépare pour le mois prochain.": "What moved forward, what's missing, and what's planned for next month.",
+  "Urgence : appeler le vétérinaire": "Emergency: call the vet",
 };

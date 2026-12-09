@@ -303,11 +303,30 @@ export function QuickAddSheet({
               </View>
             </>
           ) : null}
+          {/* Urgence (1.4.0) : à un toucher du « + », de n'importe quel écran,
+              pour tous (gratuite, sans connexion, aucun rôle ne la retire). */}
+          <TouchableOpacity
+            testID="quick-add-emergency"
+            onPress={() => {
+              hapticSelection();
+              track("emergency_shortcut", { from: "quick_add" });
+              onClose();
+              router.push("/emergency");
+            }}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel={t("Urgence : appeler le vétérinaire")}
+            className="mt-4 flex-row items-center gap-3 rounded-card border border-danger/30 px-4 py-3"
+          >
+            <MaterialCommunityIcons name="phone-alert" size={24} color={colors.danger} />
+            <Text className="flex-1 text-body font-semibold text-danger">{t("Urgence : appeler le vétérinaire")}</Text>
+            <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
+          </TouchableOpacity>
           <TouchableOpacity
             onPress={dismiss}
             activeOpacity={0.8}
             accessibilityRole="button"
-            className="mt-4 min-h-[44px] items-center justify-center rounded-full border border-border bg-surface"
+            className="mt-3 min-h-[44px] items-center justify-center rounded-full border border-border bg-surface"
           >
             <Text className="text-body font-semibold text-text">{t("Annuler")}</Text>
           </TouchableOpacity>
