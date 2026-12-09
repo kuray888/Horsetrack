@@ -58,3 +58,18 @@ export function welcomeSlides(horseName: string | null): WelcomeSlide[] {
     },
   ];
 }
+
+/** Ordre des onglets dans la barre (cf. app/(tabs)/_layout.tsx). */
+export const TAB_ORDER: readonly TabKey[] = ["today", "chevaux", "planning", "journal", "profile"];
+
+/**
+ * Centre de l'onglet `index` dans la barre native d'iOS (pilule flottante
+ * sur ~90 % de la largeur, posée sur la zone de sécurité du bas), pour la
+ * visite de Gin. Mesuré sur iPhone 17 Pro : pilule de 5,2 % à 94,8 % de la
+ * largeur, icônes à 17 pt au-dessus de la zone de sécurité. Pur, testé.
+ */
+export function tabAnchor(index: number, screen: { width: number; height: number }, bottomInset: number): { x: number; y: number } {
+  const left = screen.width * 0.052;
+  const slot = (screen.width * 0.896) / TAB_ORDER.length;
+  return { x: Math.round(left + slot * (index + 0.5)), y: Math.round(screen.height - bottomInset - 17) };
+}

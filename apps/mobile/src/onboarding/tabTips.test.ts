@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shouldShowTabTip, shouldShowWelcome, TAB_TIPS, welcomeSlides } from "./tabTips";
+import { shouldShowTabTip, shouldShowWelcome, TAB_ORDER, TAB_TIPS, tabAnchor, welcomeSlides } from "./tabTips";
 
 describe("bulles d'aide des onglets (une fois chacune)", () => {
   it("chaque onglet a sa phrase", () => {
@@ -35,5 +35,14 @@ describe("visite d'accueil (4 écrans, une fois, à l'arrivée après l'onboardi
   it("la bulle de l'Accueil attend la fin de la visite", () => {
     expect(shouldShowTabTip({ loaded: true, enabled: true, seen: [] }, "today")).toBe(false);
     expect(shouldShowTabTip({ loaded: true, enabled: true, seen: ["welcome"] }, "today")).toBe(true);
+  });
+});
+
+describe("visite de Gin : position des onglets", () => {
+  it("5 onglets répartis sur la pilule, au-dessus de la zone de sécurité", () => {
+    const screen = { width: 402, height: 874 };
+    const xs = TAB_ORDER.map((_, i) => tabAnchor(i, screen, 34).x);
+    expect(xs).toEqual([57, 129, 201, 273, 345]);
+    expect(tabAnchor(0, screen, 34).y).toBe(823);
   });
 });
