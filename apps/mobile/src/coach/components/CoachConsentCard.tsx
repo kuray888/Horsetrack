@@ -46,7 +46,7 @@ export function CoachConsentCard({ onDecline }: { onDecline?: () => void }) {
       <View className="flex-row items-center gap-3">
         <CoachMascot size={52} talkKey="consent" />
         <Text className="flex-1 font-display text-title2 text-text" accessibilityRole="header">
-          {t("Autoriser le coach IA ?")}
+          {t("Autoriser Gin, ton coach IA ?")}
         </Text>
       </View>
       <View className="gap-3">

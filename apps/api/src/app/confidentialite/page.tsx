@@ -7,7 +7,7 @@ import { LegalPage } from "@/components/LegalPage";
  * cf. /legal/politique-confidentialite.md). */
 export default function ConfidentialitePage() {
   return (
-    <LegalPage title="Politique de Confidentialité — Horsetrack" updated="4 décembre 2026">
+    <LegalPage title="Politique de Confidentialité — Horsetrack" updated="9 décembre 2026">
       <h2>1. Qui sommes-nous</h2>
       <p>
         Léa Lilou VERCASSON, Entrepreneur individuel (micro-entreprise), 14 Rue Robert Esnault-Pelterie, 78117
@@ -103,7 +103,7 @@ export default function ConfidentialitePage() {
               votre cheval (âge, niveau, discipline, conditions de santé, blessures en cours, séances des dernières
               semaines, soins et échéances, concours, dépenses par catégorie, poids, ressenti du journal, météo prévue) —{" "}
               <strong>jamais</strong> son nom, le vôtre, votre email, ni ses numéros SIRE, de transpondeur ou
-              d&apos;assurance, ni vos notes libres. Nous gardons la suggestion du jour et le résumé du mois ; pour chaque
+              d&apos;assurance, ni vos notes libres. Nous gardons la suggestion du jour, la semaine de séances préparée (Premium) et le résumé du mois ; pour chaque
               appel, seulement des compteurs techniques (taille, coût, issue), jamais le contenu des questions.{" "}
               <strong>Rien n&apos;est envoyé sans votre accord</strong> : l&apos;Application vous le demande au premier
               usage du coach (écran « Autoriser le coach IA ? »), et vous pouvez le retirer à tout moment depuis

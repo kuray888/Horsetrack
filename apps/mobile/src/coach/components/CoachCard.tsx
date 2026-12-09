@@ -122,7 +122,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
         <View className="flex-row items-center gap-2">
           <CoachMascot size={36} />
           <Text className="flex-1 text-subhead font-bold uppercase tracking-wide text-primary" accessibilityRole="header">
-            {t("Ton coach IA")}
+            {t("Gin, ton coach IA")}
           </Text>
           {loading ? <ActivityIndicator size="small" color={colors.textMuted} /> : null}
         </View>

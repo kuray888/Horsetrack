@@ -70,7 +70,7 @@ export default function Welcome() {
           <View className="flex-row items-end gap-3">
             <CoachMascot size={96} mood="happy" talkKey="hello" />
             <View className="mb-6 flex-1 rounded-field bg-surface px-4 py-3">
-              <Text className="text-subhead text-text">{t("Bonjour ! Je prépare la semaine de ton cheval et je veille sur ses soins.")}</Text>
+              <Text className="text-subhead text-text">{t("Bonjour, je suis Gin ! Je prépare la semaine de ton cheval et je veille sur ses soins.")}</Text>
             </View>
           </View>
         </FadeInView>
