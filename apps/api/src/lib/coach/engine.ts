@@ -176,7 +176,7 @@ export async function runQuestion(client: CoachClient, req: QuestionRequest): Pr
       client,
       QuestionOutput,
       MAX_TOKENS.question,
-      userMessage("question", req.lang, { question: req.question, records: req.records, expenseTotals: expenseTotals(req.records) })
+      userMessage("question", req.lang, { question: req.question, previous: req.previous ?? [], records: req.records, expenseTotals: expenseTotals(req.records) })
     );
     const costUsd = estimateCostUsd(usage);
     if (refused) return { value: unavailable, outcome: "refusal", usage, costUsd, errors: ["refusal"] };

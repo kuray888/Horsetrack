@@ -95,8 +95,15 @@ export type AnswerResponse =
   | { status: "ok"; answer: string; found: boolean; medical: boolean; questionsLeft?: number; sources?: string[] }
   | { status: "unavailable" | "quota" | "premium" | "network" | "error" | "consent" };
 
-export async function askCoach(lang: "fr" | "en", question: string, records: RecordsFacts): Promise<AnswerResponse> {
-  const res = await call("/question", { method: "POST", body: JSON.stringify({ lang, question, records }) });
+/** `previous` : deux échanges au plus, du plus ancien au plus récent, pour
+ * une question de suite (« et pour un poney ? »). */
+export async function askCoach(
+  lang: "fr" | "en",
+  question: string,
+  records: RecordsFacts,
+  previous: { question: string; answer: string }[] = []
+): Promise<AnswerResponse> {
+  const res = await call("/question", { method: "POST", body: JSON.stringify({ lang, question, records, previous }) });
   if (res === NO_CONSENT) return { status: "consent" };
   if (!res) return { status: "network" };
   if (res.status === 403) return { status: "premium" };

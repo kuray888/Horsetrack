@@ -51,7 +51,11 @@ export async function POST(req: NextRequest) {
 
   let result;
   try {
-    result = await runQuestion(new Anthropic(), { ...body, question: redactPersonalData(body.question) });
+    result = await runQuestion(new Anthropic(), {
+      ...body,
+      question: redactPersonalData(body.question),
+      previous: body.previous?.map((p) => ({ question: redactPersonalData(p.question), answer: p.answer })),
+    });
   } catch (e) {
     await settleQuestion(reservation.reservationId, { status: "error", usage: null, costUsd: 0, errorCode: "exception" });
     throw e;

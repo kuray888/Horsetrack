@@ -15133,6 +15133,173 @@
           ]
         }
       }
+    },
+    {
+      "id": "q_followup_pony",
+      "title": "Et pour un poney ?",
+      "expect": {
+        "found": true,
+        "contains": [
+          [
+            "poney",
+            "poneys"
+          ],
+          [
+            "0,9",
+            "1,0",
+            "1,1",
+            "1,2",
+            "raccourc"
+          ]
+        ],
+        "sources": [
+          "ffe_galops"
+        ]
+      },
+      "request": {
+        "lang": "fr",
+        "question": "Et pour un poney ?",
+        "records": {
+          "today": "2026-10-28",
+          "horse": {
+            "ageYears": 10,
+            "level": "AMATEUR",
+            "discipline": "DRESSAGE",
+            "healthConditions": [],
+            "injuries": []
+          },
+          "appointments": [
+            {
+              "type": "vaccination",
+              "date": "2026-03-02",
+              "endDate": null,
+              "nextDue": "2027-03-01",
+              "cost": 75,
+              "resultEntered": false
+            },
+            {
+              "type": "marechal",
+              "date": "2026-04-11",
+              "endDate": null,
+              "nextDue": null,
+              "cost": 90,
+              "resultEntered": false
+            },
+            {
+              "type": "marechal",
+              "date": "2026-05-31",
+              "endDate": null,
+              "nextDue": null,
+              "cost": 90,
+              "resultEntered": false
+            },
+            {
+              "type": "marechal",
+              "date": "2026-07-30",
+              "endDate": null,
+              "nextDue": null,
+              "cost": 95,
+              "resultEntered": false
+            },
+            {
+              "type": "vermifuge",
+              "date": "2026-08-14",
+              "endDate": null,
+              "nextDue": "2026-11-12",
+              "cost": 18,
+              "resultEntered": false
+            },
+            {
+              "type": "veto",
+              "date": "2026-09-15",
+              "endDate": null,
+              "nextDue": null,
+              "cost": 120,
+              "resultEntered": false
+            },
+            {
+              "type": "concours",
+              "date": "2026-10-08",
+              "endDate": null,
+              "nextDue": null,
+              "cost": null,
+              "resultEntered": false
+            }
+          ],
+          "expensesByMonth": [
+            {
+              "month": "2026-04",
+              "category": "marechal",
+              "total": 90,
+              "count": 1
+            },
+            {
+              "month": "2026-05",
+              "category": "marechal",
+              "total": 90,
+              "count": 1
+            },
+            {
+              "month": "2026-07",
+              "category": "marechal",
+              "total": 95,
+              "count": 1
+            },
+            {
+              "month": "2026-09",
+              "category": "veto",
+              "total": 120,
+              "count": 1
+            },
+            {
+              "month": "2026-10",
+              "category": "pension",
+              "total": 380,
+              "count": 1
+            }
+          ],
+          "sessionsByMonth": [
+            {
+              "month": "2026-10",
+              "done": 9,
+              "planned": 1,
+              "minutes": 410,
+              "activities": {
+                "dressage": 4,
+                "balade": 2,
+                "cso": 2,
+                "longe": 1
+              }
+            }
+          ],
+          "upcomingSessions": [],
+          "weights": [
+            {
+              "date": "2026-10-16",
+              "kg": 545
+            },
+            {
+              "date": "2026-08-19",
+              "kg": 552
+            }
+          ],
+          "journalMoodsByMonth": [
+            {
+              "month": "2026-10",
+              "moods": {
+                "good": 1,
+                "great": 1
+              }
+            }
+          ]
+        },
+        "previous": [
+          {
+            "question": "Quel écart entre les barres au sol au trot ?",
+            "answer": "Les barres au sol au trot se posent en général à environ 1,20 à 1,40 m d'intervalle, à adapter à la foulée de ton cheval."
+          }
+        ]
+      }
     }
   ],
   "summaries": [

@@ -97,6 +97,12 @@ export const questionRequestSchema = z.object({
   lang: langSchema,
   question: z.string().trim().min(2).max(300),
   records: boundedJson(24_000),
+  /** Deux échanges au plus de la même conversation, du plus ancien au plus
+   * récent, pour une question de suite (« et pour un poney ? »). */
+  previous: z
+    .array(z.object({ question: z.string().trim().max(300), answer: z.string().trim().max(700) }))
+    .max(2)
+    .optional(),
 });
 export type QuestionRequest = z.infer<typeof questionRequestSchema>;
 

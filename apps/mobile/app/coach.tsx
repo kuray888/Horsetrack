@@ -128,7 +128,14 @@ export default function CoachScreen() {
     setAsking(true);
     setPending(q);
     setNotice(null);
-    const r = await askCoach(LANG, q, buildRecordsFacts(ctx));
+    // Les deux derniers échanges (hors renvoi au vétérinaire), du plus ancien
+    // au plus récent : une question de suite garde son contexte.
+    const previous = history
+      .filter((h) => !h.medical && h.found)
+      .slice(0, 2)
+      .reverse()
+      .map((h) => ({ question: h.question, answer: h.answer.slice(0, 700) }));
+    const r = await askCoach(LANG, q, buildRecordsFacts(ctx), previous);
     setAsking(false);
     setPending(null);
     track("coach_question_asked", { status: r.status, medical: r.status === "ok" && r.medical, free: gate === "free" });
