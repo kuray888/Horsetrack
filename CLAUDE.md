@@ -428,7 +428,7 @@ ajouter une sans la placer dans ce tableau :
   badges (toute la progression ensemble), administratif replié en une ligne
   « Dossier ». Les émojis d'humeur du Journal restent (voulus).
 - Accueil court : une seule carte d'aide à la fois (notifications, puis
-  météo à activer, puis conseil du jour) et pas de bilan de la semaine vide
+  météo à activer, puis « Ton avis » au 3e jour une seule fois, puis conseil du jour) et pas de bilan de la semaine vide
   (`today/homeHelpCards.ts`). Toute nouvelle carte d'aide s'y range.
 
 ## Design et ressenti premium (iOS d'abord)

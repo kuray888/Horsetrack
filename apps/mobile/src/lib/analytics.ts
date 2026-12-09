@@ -66,6 +66,7 @@ export type AnalyticsEvent =
   | "onboarding_voice_toggled"
   | "emergency_sheet_shared"
   | "morning_checkin_toggled"
+  | "feedback_card"
   | "work_pause_saved"
   | "coach_program_viewed"
   | "coach_program_opened"

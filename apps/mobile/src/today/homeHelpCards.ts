@@ -16,13 +16,24 @@ export function homeHelpCards(input: {
   weatherSetup: boolean;
   weekSessions: number;
   streakWeeks: number;
-}): { tabTip: boolean; notificationPrompt: boolean; weatherSetup: boolean; dailyTip: boolean; weekRecap: boolean } {
+  /** « Ton avis » est dû (feedbackCardDue). */
+  feedback?: boolean;
+}): { tabTip: boolean; notificationPrompt: boolean; weatherSetup: boolean; dailyTip: boolean; weekRecap: boolean; feedback: boolean } {
   const tip = input.tabTip;
   return {
     tabTip: tip,
     notificationPrompt: input.notificationPrompt && !tip,
     weatherSetup: input.weatherSetup && !input.notificationPrompt && !tip,
-    dailyTip: !input.notificationPrompt && !input.weatherSetup && !tip,
+    feedback: !!input.feedback && !input.notificationPrompt && !input.weatherSetup && !tip,
+    dailyTip: !input.feedback && !input.notificationPrompt && !input.weatherSetup && !tip,
     weekRecap: input.weekSessions > 0 || input.streakWeeks > 0,
   };
+}
+
+/** « Ton avis » (1.4.0) : à partir du 3e jour d'usage, une seule fois
+ * (répondre ou fermer la retire pour de bon). `firstSeen` : première
+ * ouverture de l'Accueil sur cet appareil. */
+export function feedbackCardDue(state: { firstSeen: string; done: boolean } | null, now: Date): boolean {
+  if (!state || state.done) return false;
+  return now.getTime() - new Date(state.firstSeen).getTime() >= 3 * 86_400_000;
 }

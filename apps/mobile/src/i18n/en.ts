@@ -3682,4 +3682,7 @@ export const EN: Record<string, string> = {
   "Un toucher pour le dire : Gin adapte sa séance du jour.": "One tap to say: Gin adapts today's session.",
   "Rappel du matin": "Morning reminder",
   "À 8 h : « Comment va … aujourd'hui ? », pour adapter sa séance": "At 8 am: “How is … today?”, to adapt the session",
+  "Tu utilises Horsetrack depuis quelques jours": "You've been using Horsetrack for a few days",
+  "Qu'est-ce qui te manque, qu'est-ce qui te gêne ? On lit chaque message.": "What's missing, what bothers you? We read every message.",
+  "Donner mon avis": "Give feedback",
 };

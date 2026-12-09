@@ -30,7 +30,9 @@ import { rugReminders } from "@/weather/rugReminder";
 import { useRugRemindersEnabled } from "@/weather/rugReminderStore";
 import { useMorningCheckInEnabled } from "@/today/morningCheckInStore";
 import { useWeather } from "@/weather/store";
-import { homeHelpCards } from "@/today/homeHelpCards";
+import { feedbackCardDue, homeHelpCards } from "@/today/homeHelpCards";
+import { useFeedbackCardState } from "@/today/feedbackStore";
+import { FeedbackCard } from "@/today/components/FeedbackCard";
 import { sessionWeatherWarning } from "@/weather/sessionWeather";
 import { Screen } from "@/components/Screen";
 import { useRiderProfile } from "@/rider/store";
@@ -228,12 +230,14 @@ function TodayScreen() {
     [horseSessions, forecast, today]
   );
   const tabTips = useTabTipsState();
+  const feedbackState = useFeedbackCardState();
   const helpCards = homeHelpCards({
     tabTip: shouldShowTabTip(tabTips, "today"),
     notificationPrompt: notifPermission === false,
     weatherSetup: (!forecast || forecast.length === 0) && weatherCanEnable,
     weekSessions: weekSessions.length,
     streakWeeks: streak,
+    feedback: feedbackCardDue(feedbackState, new Date()),
   });
 
   // Programme (ou met à jour) le bilan du dimanche soir — seulement si les
@@ -592,6 +596,7 @@ function TodayScreen() {
 
       {/* Une seule carte d'aide à la fois (cf. today/homeHelpCards.ts). */}
       {helpCards.dailyTip ? <DailyTipCard discipline={riderProfile.mainDiscipline} /> : null}
+      {helpCards.feedback ? <FeedbackCard /> : null}
 
       {helpCards.notificationPrompt ? (
         <NotificationPrompt
