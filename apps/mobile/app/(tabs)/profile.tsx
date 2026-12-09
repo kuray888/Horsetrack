@@ -884,7 +884,7 @@ function ProfileScreen() {
                     : tr("Passe à l'annuel pour payer moins")
                   : isActiveOrTrialing
                   ? tr("Profite de toutes les fonctionnalités Premium")
-                  : tr("1 cheval, planning et agenda gratuits — passe à Premium pour plus")}
+                  : tr("Gratuit pour toujours : 1 cheval, son carnet de santé, les rappels de rendez-vous, la séance GPS et l'Urgence.")}
             </Text>
           </View>
           {/* Toujours le paywall : on y voit les formules et c'est le choix

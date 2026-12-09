@@ -206,7 +206,6 @@ export const EN: Record<string, string> = {
   "1 an": "1 year",
   "1 an de suivi ensemble": "1 year of tracking together",
   "1 cheval": "1 horse",
-  "1 cheval, planning et agenda gratuits — passe à Premium pour plus": "1 horse, free schedule and calendar — upgrade to Premium for more",
   "1 h avant chaque séance prévue, avec « C'est fait » et « Reporter à demain »": "1 h before each planned session, with “Done” and “Move to tomorrow”",
   "1 heure avant": "1 hour before",
   "1 jour avant": "1 day before",
@@ -3456,4 +3455,5 @@ export const EN: Record<string, string> = {
   "Fatigué aujourd'hui : séance légère, 30 min au plus.": "Tired today: light session, 30 min at most.",
   "{name} aujourd'hui : {state}": "{name} today: {state}",
   "Changer": "Change",
+  "Gratuit pour toujours : 1 cheval, son carnet de santé, les rappels de rendez-vous, la séance GPS et l'Urgence.": "Free forever: 1 horse, its health log, appointment reminders, live GPS rides and Emergency.",
 };
