@@ -85,7 +85,8 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   évolution de droits ou de RLS se rejoue sur l'ancien état de la prod (un
   schéma d'avant, ex. c315fbd) et se couvre par un test `test:rls`.
 - **Gratuit pour tous** : la séance en direct (GPS, relecture, carte,
-  export ; annoncée gratuite, ne jamais la verrouiller) ; « La semaine de … »,
+  export ; annoncée gratuite, ne jamais la verrouiller) ; l'Urgence et
+  « Comment va … aujourd'hui ? » ; « La semaine de … »,
   flot et badges ; « À faire » (sans limite) ; « Mon année » (Wrapped,
   `app/wrapped.tsx`) sauf budget et comparaison ; voir l'évolution en
   photos ; les alertes météo ; inviter UNE personne par cheval en lecture
@@ -149,6 +150,16 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   source seulement si un organisme réel dit la même chose (IFCE, FFE, RESPE,
   Sécurité routière ; liste à relire dans docs/conseils-du-jour-sources.md),
   conseils de saison à leur saison.
+- **Urgence** (`app/emergency.tsx`, `health/emergency.ts`, ligne « Urgence »
+  de la fiche du cheval) : GRATUITE pour toujours, sans connexion ; appelle
+  les contacts « veto » du carnet (sinon « Ajouter mon vétérinaire »), le 112
+  pour une personne blessée ; signes qui doivent faire appeler et repères au
+  repos (IFCE). Jamais de traitement : le seul conseil est d'appeler.
+- **« Comment va … aujourd'hui ? »** (`today/checkIn.ts`, `CheckInCard` sous
+  la semaine, sur l'appareil `daily_checkin_v1`) : un toucher par jour ; ne
+  vaut que pour le jour même ; le coach en tient compte (`feelsToday` dans
+  les faits) : il boite → pas de séance (lien Urgence), raide ou fatigué →
+  léger, 30 min au plus. Gratuit, pas une relance (aucune notification).
 - **Exercices dessinés** (`coach/arenaFigures.ts`, `ArenaFigure`) : la figure
   sur une carrière 20 × 40 avec ses lettres, reconnue dans le titre ; rien en
   extérieur, à pied (sauf longe) ou sans déplacement. Bibliothèque et séance
