@@ -118,7 +118,12 @@ export default function ProgramScreen() {
 
   return (
     <Screen edges={["top", "bottom"]} header={<ModalHeader title={title} titleAccent={kind === "competition" ? null : name} onClose={() => router.back()} />}>
-      {!program ? null : program.status !== "ok" ? (
+      {!horse ? (
+        <View className={`${CARD} items-center`}>
+          <CoachMascot size={56} />
+          <Text className="text-center text-subhead text-text">{t("Ajoute ton cheval : Gin prépare ses séances.")}</Text>
+        </View>
+      ) : !program ? null : program.status !== "ok" ? (
         <View className={`${CARD} items-center`}>
           <MaterialCommunityIcons name="medical-bag" size={28} color={colors.accent} />
           <Text className="text-center text-subhead text-text">{program.reason}</Text>
