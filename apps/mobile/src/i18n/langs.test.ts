@@ -7,6 +7,12 @@ describe("langFromLocale", () => {
     expect(langFromLocale("fr_BE")).toBe("fr");
     expect(langFromLocale("FR")).toBe("fr");
   });
+  it("les 9 langues de l'app (1.4.0)", () => {
+    expect(langFromLocale("de-DE")).toBe("de");
+    expect(langFromLocale("es_MX")).toBe("es");
+    expect(langFromLocale("pt-BR")).toBe("pt");
+    expect(langFromLocale("sv-SE")).toBe("sv");
+  });
   it("une langue non gérée donne l'anglais, comme avant", () => {
     expect(langFromLocale("ja-JP")).toBe("en");
     expect(langFromLocale("")).toBe("en");
@@ -19,7 +25,8 @@ describe("langFromLocale", () => {
 describe("resolveLang", () => {
   it("Automatique suit le téléphone", () => {
     expect(resolveLang("auto", "fr-FR")).toBe("fr");
-    expect(resolveLang("auto", "de-DE")).toBe("en");
+    expect(resolveLang("auto", "de-DE")).toBe("de");
+    expect(resolveLang("auto", "ja-JP")).toBe("en");
   });
   it("un choix explicite l'emporte sur le téléphone", () => {
     expect(resolveLang("fr", "en-GB")).toBe("fr");
@@ -40,7 +47,9 @@ describe("parseLangPreference", () => {
 
 describe("langues proposées", () => {
   it("chaque langue a un nom écrit dans sa propre langue et un format de dates", () => {
-    expect(LANGUAGES.map((l) => l.code)).toEqual(["fr", "en"]);
+    expect(LANGUAGES.map((l) => l.code)).toEqual(["fr", "en", "es", "de", "it", "nl", "pl", "pt", "sv"]);
+    expect(LANGUAGES.find((l) => l.code === "de")?.name).toBe("Deutsch");
+    expect(localeFor("pt")).toBe("pt-PT");
     expect(LANGUAGES.find((l) => l.code === "fr")?.name).toBe("Français");
     expect(LANGUAGES.find((l) => l.code === "en")?.name).toBe("English");
     expect(localeFor("fr")).toBe("fr-FR");

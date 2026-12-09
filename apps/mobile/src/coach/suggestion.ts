@@ -1,3 +1,4 @@
+import type { Lang } from "@/i18n";
 import { SESSION_META, type SessionIntensity, type SessionType } from "@/lib/sessionContent";
 import { SESSION_TYPE_INFO, exerciseById, intensityAtMost } from "@/coach/exerciseLibrary";
 import { allowedExercises, clampDuration, type AllowedExercise, type CoachConstraints } from "@/coach/constraints";
@@ -123,7 +124,7 @@ export function codeSuggestion(facts: CoachFacts, constraints: CoachConstraints,
 }
 
 /** Ce que le serveur reçoit pour vérifier la réponse du coach. */
-export function suggestionRequestBody(facts: CoachFacts, constraints: CoachConstraints, lang: "fr" | "en") {
+export function suggestionRequestBody(facts: CoachFacts, constraints: CoachConstraints, lang: Lang) {
   const allowed: AllowedExercise[] = allowedExercises(constraints);
   return {
     lang,

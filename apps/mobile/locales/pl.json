@@ -1,0 +1,17 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Horsetrack używa aparatu, żeby zrobić zdjęcie Twojego konia, recepty albo faktury.",
+    "NSPhotoLibraryUsageDescription": "Horsetrack potrzebuje dostępu do Twoich zdjęć, żeby dodać zdjęcie Twojego konia albo dokumentu.",
+    "NSFaceIDUsageDescription": "Horsetrack używa Face ID, żeby zabezpieczyć dostęp do Twojego konta.",
+    "NSLocationWhenInUseUsageDescription": "Horsetrack używa Twojej lokalizacji do pogody oraz do zapisywania trasy Twoich treningów na żywo (dystans, tempo, ślad), także przy zablokowanym ekranie.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Horsetrack używa Twojej lokalizacji do pogody oraz do zapisywania trasy Twoich treningów na żywo (dystans, tempo, ślad), także przy zablokowanym ekranie.",
+    "NSLocationAlwaysUsageDescription": "Horsetrack używa Twojej lokalizacji do pogody oraz do zapisywania trasy Twoich treningów na żywo (dystans, tempo, ślad), także przy zablokowanym ekranie.",
+    "NSCalendarsUsageDescription": "Horsetrack dodaje do Twojego kalendarza wizyty i zawody, które wybierzesz.",
+    "NSCalendarsWriteOnlyAccessUsageDescription": "Horsetrack dodaje do Twojego kalendarza wizyty i zawody, które wybierzesz.",
+    "NSCalendarsFullAccessUsageDescription": "Horsetrack dodaje do Twojego kalendarza wizyty i zawody, które wybierzesz.",
+    "NSRemindersUsageDescription": "Horsetrack nie korzysta z Twoich przypomnień.",
+    "NSRemindersFullAccessUsageDescription": "Horsetrack nie korzysta z Twoich przypomnień.",
+    "NSMotionUsageDescription": "Horsetrack nie korzysta z danych o ruchu Twojego telefonu.",
+    "NSContactsUsageDescription": "Horsetrack otwiera Twoje kontakty tylko wtedy, gdy wybierzesz weterynarza, żeby zadzwonić do niego jednym dotknięciem ze strony Nagły wypadek."
+  }
+}

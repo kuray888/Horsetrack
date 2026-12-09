@@ -1,0 +1,17 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Horsetrack nutzt die Kamera, um dein Pferd, ein Rezept oder eine Rechnung zu fotografieren.",
+    "NSPhotoLibraryUsageDescription": "Horsetrack braucht Zugriff auf deine Fotos, damit du ein Foto deines Pferdes oder eines Dokuments hinzufügen kannst.",
+    "NSFaceIDUsageDescription": "Horsetrack nutzt Face ID, um den Zugang zu deinem Konto abzusichern.",
+    "NSLocationWhenInUseUsageDescription": "Horsetrack nutzt deinen Standort für das Wetter und um den Verlauf deiner Einheiten live aufzuzeichnen (Distanz, Tempo, Strecke), auch bei gesperrtem Bildschirm.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Horsetrack nutzt deinen Standort für das Wetter und um den Verlauf deiner Einheiten live aufzuzeichnen (Distanz, Tempo, Strecke), auch bei gesperrtem Bildschirm.",
+    "NSLocationAlwaysUsageDescription": "Horsetrack nutzt deinen Standort für das Wetter und um den Verlauf deiner Einheiten live aufzuzeichnen (Distanz, Tempo, Strecke), auch bei gesperrtem Bildschirm.",
+    "NSCalendarsUsageDescription": "Horsetrack trägt die Termine und Turniere, die du auswählst, in deinen Kalender ein.",
+    "NSCalendarsWriteOnlyAccessUsageDescription": "Horsetrack trägt die Termine und Turniere, die du auswählst, in deinen Kalender ein.",
+    "NSCalendarsFullAccessUsageDescription": "Horsetrack trägt die Termine und Turniere, die du auswählst, in deinen Kalender ein.",
+    "NSRemindersUsageDescription": "Horsetrack nutzt deine Erinnerungen nicht.",
+    "NSRemindersFullAccessUsageDescription": "Horsetrack nutzt deine Erinnerungen nicht.",
+    "NSMotionUsageDescription": "Horsetrack nutzt die Bewegungsdaten deines Telefons nicht.",
+    "NSContactsUsageDescription": "Horsetrack öffnet deine Kontakte nur, wenn du deinen Tierarzt auswählst, damit du ihn auf der Notfallseite mit einem Tipp anrufen kannst."
+  }
+}

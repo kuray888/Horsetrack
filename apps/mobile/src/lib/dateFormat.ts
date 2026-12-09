@@ -1,16 +1,37 @@
-import { LANG, t } from "@/i18n";
+import { LANG, t, type Lang } from "@/i18n";
 
-export const MONTHS =
-  LANG === "fr"
-    ? ["jan.", "fév.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
-    : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const SHORT_MONTHS: Record<Lang, string[]> = {
+  fr: ["jan.", "fév.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  es: ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sept.", "oct.", "nov.", "dic."],
+  de: ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."],
+  it: ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],
+  nl: ["jan.", "feb.", "mrt.", "apr.", "mei", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."],
+  pl: ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"],
+  pt: ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."],
+  sv: ["jan.", "feb.", "mars", "apr.", "maj", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "dec."],
+};
+export const MONTHS = SHORT_MONTHS[LANG] ?? SHORT_MONTHS.en;
 
 /** Initiales des jours, lundi en tête. */
-export const DAY_LABELS = LANG === "fr" ? ["L", "M", "M", "J", "V", "S", "D"] : ["M", "T", "W", "T", "F", "S", "S"];
+const DAY_INITIALS: Record<Lang, string[]> = {
+  fr: ["L", "M", "M", "J", "V", "S", "D"],
+  en: ["M", "T", "W", "T", "F", "S", "S"],
+  es: ["L", "M", "X", "J", "V", "S", "D"],
+  de: ["M", "D", "M", "D", "F", "S", "S"],
+  it: ["L", "M", "M", "G", "V", "S", "D"],
+  nl: ["M", "D", "W", "D", "V", "Z", "Z"],
+  pl: ["P", "W", "Ś", "C", "P", "S", "N"],
+  pt: ["S", "T", "Q", "Q", "S", "S", "D"],
+  sv: ["M", "T", "O", "T", "F", "L", "S"],
+};
+export const DAY_LABELS = DAY_INITIALS[LANG] ?? DAY_INITIALS.en;
 export const WEEK_DAYS_FULL = [t("Lundi"), t("Mardi"), t("Mercredi"), t("Jeudi"), t("Vendredi"), t("Samedi"), t("Dimanche")];
 
 export function formatDate(date: Date): string {
-  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  // Allemand : « 9. Dez. 2026 » (le point du jour).
+  const day = LANG === "de" ? `${date.getDate()}.` : String(date.getDate());
+  return `${day} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
 /** Jour au format AAAA-MM-JJ, en heure locale : c'est la date que le cavalier

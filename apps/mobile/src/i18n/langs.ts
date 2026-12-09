@@ -7,18 +7,25 @@
  * `CFBundleLocalizations`, locales/<code>.json).
  */
 
-export type Lang = "fr" | "en";
+export type Lang = "fr" | "en" | "es" | "de" | "it" | "nl" | "pl" | "pt" | "sv";
 
 /** Nom de chaque langue écrit dans cette langue (jamais traduit) : on doit
  * pouvoir retrouver la sienne même quand l'app est dans une langue qu'on ne lit pas. */
 export const LANGUAGES: { code: Lang; name: string }[] = [
   { code: "fr", name: "Français" },
   { code: "en", name: "English" },
+  { code: "es", name: "Español" },
+  { code: "de", name: "Deutsch" },
+  { code: "it", name: "Italiano" },
+  { code: "nl", name: "Nederlands" },
+  { code: "pl", name: "Polski" },
+  { code: "pt", name: "Português" },
+  { code: "sv", name: "Svenska" },
 ];
 
 /** Pour Intl et toLocaleDateString. L'anglais est britannique : jour avant le
  * mois, comme en français. */
-const LOCALES: Record<Lang, string> = { fr: "fr-FR", en: "en-GB" };
+const LOCALES: Record<Lang, string> = { fr: "fr-FR", en: "en-GB", es: "es-ES", de: "de-DE", it: "it-IT", nl: "nl-NL", pl: "pl-PL", pt: "pt-PT", sv: "sv-SE" };
 
 export function localeFor(lang: Lang): string {
   return LOCALES[lang];

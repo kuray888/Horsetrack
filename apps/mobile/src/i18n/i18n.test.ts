@@ -102,3 +102,24 @@ describe("t()", () => {
     expect(translate("fr", "Annuler")).toBe("Annuler");
   });
 });
+
+describe("les 7 autres langues (1.4.0, i18n/locales)", () => {
+  const SUFFIX = new Set(["s", "v", "v2", "e", "x"]);
+  const named = (s: string) => [...new Set(placeholders(s).filter((p) => !SUFFIX.has(p)))].sort();
+  for (const lang of ["es", "de", "it", "nl", "pl", "pt", "sv"] as const) {
+    it(`${lang} : chaque texte traduit, mêmes paramètres, même gras`, () => {
+      const dict = JSON.parse(readFileSync(path.join(ROOT, `src/i18n/locales/${lang}.json`), "utf8")) as Record<string, string>;
+      const missing = Object.keys(EN).filter((k) => !(k in dict));
+      expect(missing).toEqual([]);
+      for (const [k, v] of Object.entries(dict)) {
+        const src = k.includes("|") ? k.slice(k.indexOf("|") + 1) : k;
+        expect(named(v), `${lang}: ${k}`).toEqual(named(src));
+        expect(v.split("**").length, `${lang}: ${k}`).toBe(src.split("**").length);
+      }
+    });
+  }
+  it("la langue choisie s'affiche, et un texte absent retombe sur l'anglais", () => {
+    expect(translate("de", "Restaurer mes achats")).toBe("Meine Käufe wiederherstellen");
+    expect(translate("es", "Texte qui n'existe nulle part")).toBe("Texte qui n'existe nulle part");
+  });
+});

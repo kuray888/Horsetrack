@@ -1,3 +1,4 @@
+import type { Lang } from "@/i18n";
 import { supabase } from "@/lib/supabase";
 import { hasCoachConsent, loadCoachConsent } from "@/coach/consent";
 import type { CoachSuggestion } from "@/coach/suggestion";
@@ -98,7 +99,7 @@ export type AnswerResponse =
 /** `previous` : deux échanges au plus, du plus ancien au plus récent, pour
  * une question de suite (« et pour un poney ? »). */
 export async function askCoach(
-  lang: "fr" | "en",
+  lang: Lang,
   question: string,
   records: RecordsFacts,
   previous: { question: string; answer: string }[] = []
@@ -120,7 +121,7 @@ export type SummaryStatus = "NONE" | "PENDING" | "SUBMITTED" | "DONE" | "FAILED"
 export async function requestMonthSummary(
   horseId: string,
   month: string,
-  lang: "fr" | "en",
+  lang: Lang,
   facts: MonthFacts
 ): Promise<{ status: SummaryStatus; summary: string | null }> {
   const res = await call("/summary", { method: "POST", body: JSON.stringify({ horseId, month, lang, facts }) });

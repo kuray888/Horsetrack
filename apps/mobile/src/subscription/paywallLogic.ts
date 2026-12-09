@@ -4,7 +4,7 @@
  * vitest sans runtime natif, comme ./logic.ts.
  */
 import type { BillingPeriod } from "./logic";
-import { LANG, LOCALE, t as tr } from "@/i18n";
+import { LANG, LOCALE, t as tr, type Lang } from "@/i18n";
 
 /** D'où le paywall a été ouvert — pilote le titre, l'ordre des bénéfices et
  * la propriété `placement` des événements analytics. */
@@ -461,12 +461,21 @@ export function trialReminderDate(end: Date, now: Date = new Date()): Date | nul
 
 // Noms de mois écrits en dur plutôt que toLocaleDateString, comme
 // lib/dateFormat.ts : rendu identique quel que soit le support Intl du moteur JS.
-const MONTHS_LONG =
-  LANG === "fr"
-    ? ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-    : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const LONG_MONTHS: Record<Lang, string[]> = {
+  fr: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+  de: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+  it: ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+  nl: ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"],
+  pl: ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"],
+  pt: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+  sv: ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"],
+};
+const MONTHS_LONG = LONG_MONTHS[LANG] ?? LONG_MONTHS.en;
 
-const dayNumber = (d: Date) => (LANG === "fr" && d.getDate() === 1 ? "1er" : String(d.getDate()));
+// « 1er » en français, « 9. » en allemand (le point du jour), le nombre ailleurs.
+const dayNumber = (d: Date) => (LANG === "fr" && d.getDate() === 1 ? "1er" : LANG === "de" ? `${d.getDate()}.` : String(d.getDate()));
 
 /** « 25 octobre » (ou « 25 octobre 2027 » si ce n'est pas l'année en cours). */
 export function formatDayMonth(d: Date, now: Date = new Date()): string {

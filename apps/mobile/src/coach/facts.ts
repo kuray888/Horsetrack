@@ -1,3 +1,4 @@
+import type { Lang } from "@/i18n";
 import type { ActivityType } from "@/agenda/activityKinds";
 import type { AppointmentType, CompetitionLevel, ExpenseCategory, Mood } from "@/agenda/store";
 import type { Horse } from "@/horses/store";
@@ -57,8 +58,8 @@ export type CoachAppointmentInput = {
 
 export type CoachContext = {
   now: Date;
-  /** "fr" | "en" : langue de l'app, celle de la réponse. */
-  lang: "fr" | "en";
+  /** Langue de l'app, celle de la réponse (9 langues, 1.4.0). */
+  lang: Lang;
   horse: CoachHorseInput;
   rider: { level: RiderLevel | null; goal: RiderGoal | null; discipline: Discipline | null };
   sessions: CoachSessionInput[];

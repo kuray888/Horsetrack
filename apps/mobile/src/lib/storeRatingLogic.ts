@@ -1,3 +1,4 @@
+import type { Lang } from "@/i18n";
 /**
  * Preuve sociale (décision du 2026-11-29) : la note RÉELLE de l'app sur
  * l'App Store, lue en direct dans l'API publique d'Apple (iTunes Lookup),
@@ -26,9 +27,9 @@ export function ratingFromLookup(json: unknown): StoreRating | null {
 }
 
 /** « 5,0 » / « 4,8 » (une décimale, virgule en français). */
-export function formatRating(average: number, lang: "fr" | "en"): string {
+export function formatRating(average: number, lang: Lang): string {
   const s = (Math.floor(average * 10) / 10).toFixed(1);
-  return lang === "fr" ? s.replace(".", ",") : s;
+  return lang === "en" ? s : s.replace(".", ",");
 }
 
 

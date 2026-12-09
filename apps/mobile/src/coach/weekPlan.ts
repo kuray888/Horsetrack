@@ -1,3 +1,4 @@
+import type { Lang } from "@/i18n";
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { allowedExercises, buildConstraints, type AllowedExercise, type CoachConstraints } from "@/coach/constraints";
 import { addDays, buildCoachFacts, dayDiff, isoDate, isWork, startOfDay, type CoachContext, type CoachFacts, type CoachSessionInput } from "@/coach/facts";
@@ -171,7 +172,7 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
 /** Corps de /api/coach/week : les jours de séance du code, chacun avec SES
  * contraintes et sa séance de repli, les faits du premier jour (sans nom ni
  * texte libre, cf. coach/facts.ts) et les exercices autorisés de la semaine. */
-export function weekRequestBody(plan: Extract<WeekPlan, { status: "ok" }>, opts: { horseId: string; lang: "fr" | "en"; weekStart: Date }) {
+export function weekRequestBody(plan: Extract<WeekPlan, { status: "ok" }>, opts: { horseId: string; lang: Lang; weekStart: Date }) {
   const sessions = plan.days.filter((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session");
   const exercises = new Map<string, AllowedExercise>();
   for (const d of sessions) for (const e of allowedExercises(d.constraints)) exercises.set(e.id, e);

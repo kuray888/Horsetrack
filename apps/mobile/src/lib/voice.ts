@@ -1,5 +1,5 @@
 import { AccessibilityInfo } from "react-native";
-import { LANG } from "@/i18n";
+import { LANG, LOCALE } from "@/i18n";
 
 /**
  * Voix de la séance guidée (1.4.0, VOICE_GUIDE_ENABLED) : lit les étapes à
@@ -93,7 +93,7 @@ export function speak(text: string): void {
   if (screenReader) return;
   prepareAudio();
   try {
-    speech()?.speak(text, { language: LANG === "fr" ? "fr-FR" : "en-US", rate: 0.95 });
+    speech()?.speak(text, { language: LANG === "en" ? "en-US" : LOCALE, rate: 0.95 });
   } catch {
     // Module présent mais indisponible : la séance continue à l'écran.
   }

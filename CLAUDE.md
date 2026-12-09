@@ -15,7 +15,14 @@ Monorepo pnpm + turbo : `apps/mobile` (Expo, expo-router, NativeWind), `apps/api
 (Next.js, admin, webhooks RevenueCat, pages légales), `apps/web` (site vitrine),
 `packages/db` (Prisma/Supabase). Code, commentaires et textes en français ;
 chaque texte affiché passe par `t()` (`@/i18n`) et a sa traduction dans
-`src/i18n/en.ts` (un test le vérifie).
+`src/i18n/en.ts` (un test le vérifie). Depuis la 1.4.0, 9 langues : les
+7 autres (es, de, it, nl, pl, pt, sv) sont dans `src/i18n/locales/<code>.json`
+(clé = texte français, chargé seulement pour la langue de l'app), traduits
+depuis le français par Claude Haiku (script de la session du 2026-12-09, à
+relancer pour les nouveaux textes) et vérifiés par i18n.test.ts (tout est
+traduit, mêmes paramètres). À faire relire par un natif : paywall, accord
+IA, Urgence. Le coach répond dans les 9 langues (`COACH_LANGS`, API), avec
+son garde-fou vétérinaire dans chacune.
 
 ## Git
 

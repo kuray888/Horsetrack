@@ -11,6 +11,7 @@
     "NSCalendarsFullAccessUsageDescription": "Horsetrack adds the appointments and shows you choose to your calendar.",
     "NSRemindersUsageDescription": "Horsetrack doesn't use your reminders.",
     "NSRemindersFullAccessUsageDescription": "Horsetrack doesn't use your reminders.",
-    "NSMotionUsageDescription": "Horsetrack doesn't use your phone's motion data."
+    "NSMotionUsageDescription": "Horsetrack doesn't use your phone's motion data.",
+    "NSContactsUsageDescription": "Horsetrack opens your contacts only when you choose your vet, so you can call them in one tap from the Emergency page."
   }
 }

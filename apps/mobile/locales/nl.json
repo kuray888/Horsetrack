@@ -1,0 +1,17 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Horsetrack gebruikt de camera om een foto te maken van je paard, een recept of een factuur.",
+    "NSPhotoLibraryUsageDescription": "Horsetrack heeft toegang nodig tot je foto's om een foto van je paard of een document toe te voegen.",
+    "NSFaceIDUsageDescription": "Horsetrack gebruikt Face ID om de toegang tot je account te beveiligen.",
+    "NSLocationWhenInUseUsageDescription": "Horsetrack gebruikt je locatie voor het weer, en om de route van je trainingen live op te slaan (afstand, snelheden, traject), ook met het scherm vergrendeld.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Horsetrack gebruikt je locatie voor het weer, en om de route van je trainingen live op te slaan (afstand, snelheden, traject), ook met het scherm vergrendeld.",
+    "NSLocationAlwaysUsageDescription": "Horsetrack gebruikt je locatie voor het weer, en om de route van je trainingen live op te slaan (afstand, snelheden, traject), ook met het scherm vergrendeld.",
+    "NSCalendarsUsageDescription": "Horsetrack voegt de afspraken en wedstrijden die je kiest toe aan je agenda.",
+    "NSCalendarsWriteOnlyAccessUsageDescription": "Horsetrack voegt de afspraken en wedstrijden die je kiest toe aan je agenda.",
+    "NSCalendarsFullAccessUsageDescription": "Horsetrack voegt de afspraken en wedstrijden die je kiest toe aan je agenda.",
+    "NSRemindersUsageDescription": "Horsetrack gebruikt je herinneringen niet.",
+    "NSRemindersFullAccessUsageDescription": "Horsetrack gebruikt je herinneringen niet.",
+    "NSMotionUsageDescription": "Horsetrack gebruikt de bewegingsgegevens van je telefoon niet.",
+    "NSContactsUsageDescription": "Horsetrack opent je contacten alleen wanneer je je dierenarts kiest, zodat je hem vanaf de pagina Noodgeval met één tik kunt bellen."
+  }
+}

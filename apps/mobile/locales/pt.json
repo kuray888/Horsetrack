@@ -1,0 +1,17 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "A Horsetrack usa a câmara para fotografares o teu cavalo, uma receita ou uma fatura.",
+    "NSPhotoLibraryUsageDescription": "A Horsetrack precisa de aceder às tuas fotos para adicionar uma foto do teu cavalo ou de um documento.",
+    "NSFaceIDUsageDescription": "A Horsetrack usa o Face ID para proteger o acesso à tua conta.",
+    "NSLocationWhenInUseUsageDescription": "A Horsetrack usa a tua localização para a meteorologia e para registar o percurso das tuas sessões em direto (distância, ritmos, trajeto), mesmo com o ecrã bloqueado.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "A Horsetrack usa a tua localização para a meteorologia e para registar o percurso das tuas sessões em direto (distância, ritmos, trajeto), mesmo com o ecrã bloqueado.",
+    "NSLocationAlwaysUsageDescription": "A Horsetrack usa a tua localização para a meteorologia e para registar o percurso das tuas sessões em direto (distância, ritmos, trajeto), mesmo com o ecrã bloqueado.",
+    "NSCalendarsUsageDescription": "A Horsetrack adiciona ao teu calendário os compromissos e concursos que escolheres.",
+    "NSCalendarsWriteOnlyAccessUsageDescription": "A Horsetrack adiciona ao teu calendário os compromissos e concursos que escolheres.",
+    "NSCalendarsFullAccessUsageDescription": "A Horsetrack adiciona ao teu calendário os compromissos e concursos que escolheres.",
+    "NSRemindersUsageDescription": "A Horsetrack não usa os teus lembretes.",
+    "NSRemindersFullAccessUsageDescription": "A Horsetrack não usa os teus lembretes.",
+    "NSMotionUsageDescription": "A Horsetrack não usa os dados de movimento do teu telemóvel.",
+    "NSContactsUsageDescription": "A Horsetrack abre os teus contactos apenas quando escolhes o teu veterinário, para lhe ligares com um toque a partir da página de Urgência."
+  }
+}

@@ -52,7 +52,7 @@ function day(s: string | null): Date | null {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const shortDate = (d: Date) => (LANG === "fr" ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${d.getFullYear()}`);
-const money = (n: number) => (LANG === "fr" ? String(n).replace(".", ",") : String(n));
+const money = (n: number) => (LANG === "en" ? String(n) : String(n).replace(".", ","));
 
 export function scanDraftToForms(d: ScanDraft) {
   const date = day(d.date);

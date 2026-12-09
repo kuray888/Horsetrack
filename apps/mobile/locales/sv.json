@@ -1,0 +1,17 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Horsetrack använder kameran för att ta en bild på din häst, ett recept eller ett kvitto.",
+    "NSPhotoLibraryUsageDescription": "Horsetrack behöver tillgång till dina bilder för att lägga till en bild på din häst eller ett dokument.",
+    "NSFaceIDUsageDescription": "Horsetrack använder Face ID för att skydda åtkomsten till ditt konto.",
+    "NSLocationWhenInUseUsageDescription": "Horsetrack använder din plats för väderuppgifter och för att spara rutten för dina pass live (distans, tempo, spår), även med låst skärm.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Horsetrack använder din plats för väderuppgifter och för att spara rutten för dina pass live (distans, tempo, spår), även med låst skärm.",
+    "NSLocationAlwaysUsageDescription": "Horsetrack använder din plats för väderuppgifter och för att spara rutten för dina pass live (distans, tempo, spår), även med låst skärm.",
+    "NSCalendarsUsageDescription": "Horsetrack lägger till de möten och tävlingar du väljer i din kalender.",
+    "NSCalendarsWriteOnlyAccessUsageDescription": "Horsetrack lägger till de möten och tävlingar du väljer i din kalender.",
+    "NSCalendarsFullAccessUsageDescription": "Horsetrack lägger till de möten och tävlingar du väljer i din kalender.",
+    "NSRemindersUsageDescription": "Horsetrack använder inte dina påminnelser.",
+    "NSRemindersFullAccessUsageDescription": "Horsetrack använder inte dina påminnelser.",
+    "NSMotionUsageDescription": "Horsetrack använder inte rörelsedata från din telefon.",
+    "NSContactsUsageDescription": "Horsetrack öppnar dina kontakter endast när du väljer din veterinär, så att du kan ringa honom eller henne med ett tryck från sidan Nödsituation."
+  }
+}

@@ -135,7 +135,8 @@ export function formatCell(value: Cell): string {
 
 /** Séparateur attendu par Excel dans la langue de l'app : « ; » en français
  * (la virgule y est décimale), « , » en anglais. */
-const SEP = LANG === "fr" ? ";" : ",";
+// Virgule décimale partout sauf en anglais : le séparateur devient « ; ».
+const SEP = LANG === "en" ? "," : ";";
 
 function escapeCsv(text: string): string {
   return text.includes(SEP) || /["\r\n]/.test(text) || text !== text.trim() ? `"${text.replace(/"/g, '""')}"` : text;

@@ -16,7 +16,14 @@
         "CFBundleDevelopmentRegion": "fr",
         "CFBundleLocalizations": [
           "fr",
-          "en"
+          "en",
+          "es",
+          "de",
+          "it",
+          "nl",
+          "pl",
+          "pt",
+          "sv"
         ],
         "NSCalendarsUsageDescription": "Horsetrack ajoute à ton calendrier les rendez-vous et concours que tu choisis.",
         "NSCalendarsWriteOnlyAccessUsageDescription": "Horsetrack ajoute à ton calendrier les rendez-vous et concours que tu choisis.",
@@ -250,7 +257,14 @@
     },
     "locales": {
       "fr": "./locales/fr.json",
-      "en": "./locales/en.json"
+      "en": "./locales/en.json",
+      "es": "./locales/es.json",
+      "de": "./locales/de.json",
+      "it": "./locales/it.json",
+      "nl": "./locales/nl.json",
+      "pl": "./locales/pl.json",
+      "pt": "./locales/pt.json",
+      "sv": "./locales/sv.json"
     },
     "owner": "kuray"
   }
