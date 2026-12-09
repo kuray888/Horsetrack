@@ -3558,4 +3558,9 @@ export const EN: Record<string, string> = {
   "Le jour où {name} reprend le travail, touche « Il reprend le travail » : Gin prépare {n} semaines de reprise en douceur.": "The day {name} goes back to work, tap “Back to work”: Gin plans {n} weeks of gentle work.",
   "{label} : {value}. Modifier": "{label}: {value}. Change",
   "Pourquoi": "Why",
+  "On garde son calme, on appelle": "Stay calm and call",
+  "Note l'heure des premiers signes et, si tu peux, sa température. Ne donne rien sans l'avis du vétérinaire.": "Note when the first signs appeared and, if you can, their temperature. Give nothing without the vet's advice.",
+  "Température": "Temperature",
+  "Pouls": "Pulse",
+  "battements / min": "beats / min",
 };

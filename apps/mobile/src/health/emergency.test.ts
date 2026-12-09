@@ -36,6 +36,12 @@ describe("page Urgence (1.4.0)", () => {
     }
   });
 
+  it("chaque signe a son pictogramme, tous différents (la page se parcourt d'un coup d'œil)", () => {
+    const icons = EMERGENCY_SIGNS.map((s) => s.icon);
+    expect(icons.every((i) => typeof i === "string" && i.length > 0)).toBe(true);
+    expect(new Set(icons).size).toBe(icons.length);
+  });
+
   it("les repères au repos sont les valeurs usuelles d'un cheval adulte", () => {
     expect(VITAL_RANGES.temperature).toEqual({ min: 37.5, max: 38.5 });
     expect(VITAL_RANGES.pulse).toEqual({ min: 28, max: 44 });

@@ -5,6 +5,9 @@ import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { ModalHeader } from "@/components/ModalHeader";
+import { CoachMascot } from "@/components/CoachMascot";
+import { IconChip } from "@/components/IconChip";
+import { FadeInView } from "@/components/FadeInView";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { saveContact, useContacts } from "@/extras/store";
 import { contactPickerAvailable, pickContact } from "@/lib/contactPicker";
@@ -50,8 +53,22 @@ export default function EmergencyScreen() {
 
   return (
     <Screen edges={["top", "bottom"]} header={<ModalHeader title={t("Urgence")} subtitle={t("Cette page marche sans connexion.")} />}>
-      <View className="gap-3 rounded-card bg-surface p-5">
-        <Text className="text-body text-text">{t("Si ton cheval va mal, appelle ton vétérinaire. Note l'heure des premiers signes et, si tu peux, sa température. Ne donne rien sans son avis.")}</Text>
+      <View className="gap-4 rounded-card border border-danger/30 bg-surface p-5 shadow-card">
+        {/* Gin et la croix de secours : on sait d'un coup d'œil où on est. */}
+        <View className="flex-row items-center gap-4">
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <CoachMascot size={64} />
+            <View className="absolute -right-1 -top-1 h-7 w-7 items-center justify-center rounded-full border-2 border-surface bg-danger">
+              <MaterialCommunityIcons name="plus-thick" size={16} color={colors.textOnStatus} />
+            </View>
+          </View>
+          <View className="flex-1 gap-1">
+            <Text className="font-display text-title3 text-text" accessibilityRole="header">
+              {t("On garde son calme, on appelle")}
+            </Text>
+            <Text className="text-subhead text-muted">{t("Note l'heure des premiers signes et, si tu peux, sa température. Ne donne rien sans l'avis du vétérinaire.")}</Text>
+          </View>
+        </View>
         {vets.map((v) => (
           <TouchableOpacity
             key={v.id}
@@ -99,28 +116,52 @@ export default function EmergencyScreen() {
         <Text className="font-display text-title2 text-text" accessibilityRole="header">
           {t("Appelle tout de suite si")}
         </Text>
-        <View className="gap-4 rounded-card bg-surface p-5">
-          {EMERGENCY_SIGNS.map((s) => (
-            <View key={s.title} className="flex-row gap-3">
-              <MaterialCommunityIcons name="alert-circle-outline" size={20} color={colors.danger} />
+        <View className="gap-3">
+          {EMERGENCY_SIGNS.map((s, i) => (
+            <FadeInView key={s.title} delay={Math.min(i * 30, 150)}>
+            <View className="flex-row items-start gap-4 rounded-card bg-surface p-4" accessible accessibilityLabel={`${s.title}. ${s.description}`}>
+              <IconChip name={s.icon as keyof typeof MaterialCommunityIcons.glyphMap} color={colors.danger} size={44} />
               <View className="flex-1 gap-1">
                 <Text className="text-body font-semibold text-text">{s.title}</Text>
                 <Text className="text-subhead text-muted">{s.description}</Text>
               </View>
             </View>
+            </FadeInView>
           ))}
         </View>
       </View>
 
-      <View className="gap-1 rounded-card bg-highlight p-5">
-        <Text className="text-subhead font-semibold text-text">{t("Repères au repos, cheval adulte")}</Text>
-        <Text className="text-subhead text-muted">
-          {t("Température : {min} à {max} °C", { min: String(VITAL_RANGES.temperature.min).replace(".", ","), max: String(VITAL_RANGES.temperature.max).replace(".", ",") })}
+      <View className="gap-3">
+        <Text className="font-display text-title2 text-text" accessibilityRole="header">
+          {t("Repères au repos, cheval adulte")}
         </Text>
-        <Text className="text-subhead text-muted">{t("Pouls : {min} à {max} battements par minute", { min: VITAL_RANGES.pulse.min, max: VITAL_RANGES.pulse.max })}</Text>
-        <Text className="pt-1 text-footnote italic text-muted">{t("Source : {source}", { source: t("IFCE, Institut français du cheval et de l'équitation") })}</Text>
+        <View className="flex-row gap-3">
+          <VitalTile
+            icon="thermometer"
+            label={t("Température")}
+            value={`${String(VITAL_RANGES.temperature.min).replace(".", ",")} – ${String(VITAL_RANGES.temperature.max).replace(".", ",")}`}
+            unit="°C"
+          />
+          <VitalTile icon="heart-pulse" label={t("Pouls")} value={`${VITAL_RANGES.pulse.min} – ${VITAL_RANGES.pulse.max}`} unit={t("battements / min")} />
+        </View>
+        <Text className="text-footnote italic text-muted">{t("Source : {source}", { source: t("IFCE, Institut français du cheval et de l'équitation") })}</Text>
       </View>
       <Text className="text-footnote text-muted">{t("Des informations générales, qui ne remplacent pas l'avis de ton vétérinaire.")}</Text>
     </Screen>
+  );
+}
+
+/** Un repère au repos, en grand : lisible d'un coup d'œil, même stressé. */
+function VitalTile({ icon, label, value, unit }: { icon: keyof typeof MaterialCommunityIcons.glyphMap; label: string; value: string; unit: string }) {
+  const colors = useThemeColors();
+  return (
+    <View className="flex-1 gap-2 rounded-card bg-highlight p-4" accessible accessibilityLabel={`${label} : ${value} ${unit}`}>
+      <View className="flex-row items-center gap-2">
+        <MaterialCommunityIcons name={icon} size={20} color={colors.primary} />
+        <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">{label}</Text>
+      </View>
+      <Text className="font-display text-title2 text-text">{value}</Text>
+      <Text className="text-footnote text-muted">{unit}</Text>
+    </View>
   );
 }

@@ -22,16 +22,17 @@ export const VITAL_RANGES = {
   pulse: { min: 28, max: 44 },
 } as const;
 
-export const EMERGENCY_SIGNS: readonly { title: string; description: string }[] = [
-  { title: t("Coliques"), description: t("Il gratte le sol, se regarde le flanc, se couche et se roule, ne mange plus ou ne fait plus de crottins.") },
-  { title: t("Fourbure"), description: t("Il refuse d'avancer, se campe en reportant son poids vers l'arrière, ses pieds sont chauds.") },
-  { title: t("Boiterie forte"), description: t("Il ne pose plus un pied, ou presque plus, même au pas.") },
-  { title: t("Plaie profonde ou qui saigne"), description: t("Une plaie qui saigne beaucoup, qui laisse voir les tissus, ou un objet planté.") },
-  { title: t("Plaie près d'une articulation"), description: t("Même petite : une plaie sur une articulation ou un tendon peut toucher une zone fragile.") },
-  { title: t("Œil fermé ou douloureux"), description: t("Un œil fermé, qui coule, qui est trouble, ou que ton cheval frotte.") },
-  { title: t("Fièvre"), description: t("Plus de 38,5 °C au repos, surtout avec un cheval abattu qui ne mange pas.") },
-  { title: t("Respiration difficile"), description: t("Il respire vite ou fort au repos, tousse sans arrêt, ou de la nourriture ressort par les naseaux.") },
-  { title: t("Couché, il ne se relève pas"), description: t("Il reste couché, titube, tient mal debout ou semble désorienté.") },
+/** `icon` : pictogramme MaterialCommunityIcons de la carte du signe. */
+export const EMERGENCY_SIGNS: readonly { title: string; description: string; icon: string }[] = [
+  { icon: "stomach", title: t("Coliques"), description: t("Il gratte le sol, se regarde le flanc, se couche et se roule, ne mange plus ou ne fait plus de crottins.") },
+  { icon: "horseshoe", title: t("Fourbure"), description: t("Il refuse d'avancer, se campe en reportant son poids vers l'arrière, ses pieds sont chauds.") },
+  { icon: "shoe-print", title: t("Boiterie forte"), description: t("Il ne pose plus un pied, ou presque plus, même au pas.") },
+  { icon: "water-alert", title: t("Plaie profonde ou qui saigne"), description: t("Une plaie qui saigne beaucoup, qui laisse voir les tissus, ou un objet planté.") },
+  { icon: "bone", title: t("Plaie près d'une articulation"), description: t("Même petite : une plaie sur une articulation ou un tendon peut toucher une zone fragile.") },
+  { icon: "eye-outline", title: t("Œil fermé ou douloureux"), description: t("Un œil fermé, qui coule, qui est trouble, ou que ton cheval frotte.") },
+  { icon: "thermometer", title: t("Fièvre"), description: t("Plus de 38,5 °C au repos, surtout avec un cheval abattu qui ne mange pas.") },
+  { icon: "lungs", title: t("Respiration difficile"), description: t("Il respire vite ou fort au repos, tousse sans arrêt, ou de la nourriture ressort par les naseaux.") },
+  { icon: "bed-outline", title: t("Couché, il ne se relève pas"), description: t("Il reste couché, titube, tient mal debout ou semble désorienté.") },
 ];
 
 /** Contact choisi dans le carnet de l'iPhone → vétérinaire de l'app : un
