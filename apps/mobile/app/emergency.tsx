@@ -1,14 +1,15 @@
 import { useEffect } from "react";
-import { Linking, TouchableOpacity, View } from "react-native";
+import { Alert, Linking, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { ModalHeader } from "@/components/ModalHeader";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { useContacts } from "@/extras/store";
-import { EMERGENCY_SIGNS, VITAL_RANGES, emergencyVets } from "@/health/emergency";
-import { hapticTap } from "@/lib/haptics";
+import { saveContact, useContacts } from "@/extras/store";
+import { contactPickerAvailable, pickContact } from "@/lib/contactPicker";
+import { EMERGENCY_SIGNS, VITAL_RANGES, emergencyVets, vetFromPicked } from "@/health/emergency";
+import { hapticSuccess, hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
 
@@ -26,6 +27,20 @@ export default function EmergencyScreen() {
     track("emergency_opened", { vets: vets.length });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  async function pickVet() {
+    hapticTap();
+    const picked = await pickContact().catch(() => null);
+    const vet = picked ? vetFromPicked(picked) : null;
+    if (!picked) return;
+    if (!vet) {
+      Alert.alert(t("Pas de numéro"), t("Ce contact n'a pas de numéro de téléphone. Choisis-en un autre ou écris le numéro à la main."));
+      return;
+    }
+    saveContact({ name: vet.name, role: "veto", phone: vet.phone, email: "", notes: "", address: "" });
+    hapticSuccess();
+    track("emergency_vet_picked");
+  }
 
   function call(tel: string, who: "vet" | "112") {
     hapticTap();
@@ -49,14 +64,30 @@ export default function EmergencyScreen() {
             <Text className="text-body font-semibold text-on-status">{t("Appeler {name}", { name: v.name })}</Text>
           </TouchableOpacity>
         ))}
+        {vets.length === 0 && contactPickerAvailable() ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => void pickVet()}
+            className="min-h-[54px] flex-row items-center justify-center gap-2 rounded-full bg-primary px-5"
+          >
+            <MaterialCommunityIcons name="card-account-phone-outline" size={20} color={colors.textOnPrimary} />
+            <Text className="text-body font-semibold text-on-primary">{t("Choisir dans mes contacts")}</Text>
+          </TouchableOpacity>
+        ) : null}
         {vets.length === 0 ? (
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => router.push("/contacts")}
-            className="min-h-[54px] flex-row items-center justify-center gap-2 rounded-full bg-primary px-5"
+            className={contactPickerAvailable() ? "items-center py-1" : "min-h-[54px] flex-row items-center justify-center gap-2 rounded-full bg-primary px-5"}
           >
-            <MaterialCommunityIcons name="account-plus-outline" size={20} color={colors.textOnPrimary} />
-            <Text className="text-body font-semibold text-on-primary">{t("Ajouter mon vétérinaire")}</Text>
+            {contactPickerAvailable() ? (
+              <Text className="text-subhead font-semibold text-link">{t("Écrire son numéro à la main")}</Text>
+            ) : (
+              <>
+                <MaterialCommunityIcons name="account-plus-outline" size={20} color={colors.textOnPrimary} />
+                <Text className="text-body font-semibold text-on-primary">{t("Ajouter mon vétérinaire")}</Text>
+              </>
+            )}
           </TouchableOpacity>
         ) : null}
         <TouchableOpacity accessibilityRole="button" onPress={() => call("tel:112", "112")} className="items-center py-1" hitSlop={8}>

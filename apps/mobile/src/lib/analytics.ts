@@ -50,6 +50,8 @@ export type AnalyticsEvent =
    * (`who` : vet ou 112). */
   | "emergency_opened"
   | "emergency_call"
+  /** Vétérinaire choisi dans les contacts de l'iPhone (page Urgence). */
+  | "emergency_vet_picked"
   /** « Comment va … aujourd'hui ? » répondu (état seulement). */
   | "daily_checkin"
   /** Gêne localisée notée (zone seulement) ou levée. */

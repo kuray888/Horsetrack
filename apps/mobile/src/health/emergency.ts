@@ -33,3 +33,18 @@ export const EMERGENCY_SIGNS: readonly { title: string; description: string }[] 
   { title: t("Respiration difficile"), description: t("Il respire vite ou fort au repos, tousse sans arrêt, ou de la nourriture ressort par les naseaux.") },
   { title: t("Couché, il ne se relève pas"), description: t("Il reste couché, titube, tient mal debout ou semble désorienté.") },
 ];
+
+/** Contact choisi dans le carnet de l'iPhone → vétérinaire de l'app : un
+ * nom lisible et le premier numéro appelable. Pur, testé. */
+export function vetFromPicked(d: {
+  fullName?: string | null;
+  givenName?: string | null;
+  familyName?: string | null;
+  company?: string | null;
+  phones?: { number?: string | null }[] | null;
+}): { name: string; phone: string } | null {
+  const phone = (d.phones ?? []).map((p) => (p.number ?? "").trim()).find((n) => telUrl(n));
+  if (!phone) return null;
+  const name = d.fullName?.trim() || [d.givenName, d.familyName].filter(Boolean).join(" ").trim() || d.company?.trim() || t("Mon vétérinaire");
+  return { name, phone };
+}

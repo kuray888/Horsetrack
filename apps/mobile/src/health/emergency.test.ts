@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMERGENCY_SIGNS, VITAL_RANGES, emergencyVets } from "./emergency";
+import { EMERGENCY_SIGNS, VITAL_RANGES, emergencyVets, vetFromPicked } from "./emergency";
 import type { Contact } from "@/extras/model";
 
 const contact = (patch: Partial<Contact>): Contact => ({
@@ -39,5 +39,19 @@ describe("page Urgence (1.4.0)", () => {
   it("les repères au repos sont les valeurs usuelles d'un cheval adulte", () => {
     expect(VITAL_RANGES.temperature).toEqual({ min: 37.5, max: 38.5 });
     expect(VITAL_RANGES.pulse).toEqual({ min: 28, max: 44 });
+  });
+});
+
+describe("vétérinaire choisi dans les contacts de l'iPhone", () => {
+  it("garde le nom et le premier numéro appelable", () => {
+    expect(vetFromPicked({ givenName: "Claire", familyName: "Martin", phones: [{ number: "" }, { number: "06 12 34 56 78" }] })).toEqual({
+      name: "Claire Martin",
+      phone: "06 12 34 56 78",
+    });
+  });
+  it("sans numéro : rien ; sans nom : la clinique, sinon « Mon vétérinaire »", () => {
+    expect(vetFromPicked({ fullName: "Dr Paul", phones: [] })).toBeNull();
+    expect(vetFromPicked({ company: "Clinique du Lac", phones: [{ number: "0102030405" }] })?.name).toBe("Clinique du Lac");
+    expect(vetFromPicked({ phones: [{ number: "0102030405" }] })?.name).toBe("Mon vétérinaire");
   });
 });

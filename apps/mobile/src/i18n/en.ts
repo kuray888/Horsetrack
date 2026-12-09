@@ -3489,4 +3489,9 @@ export const EN: Record<string, string> = {
   "Aucun vaccin noté : en concours, le vaccin contre la grippe doit être à jour. Vérifie son livret.": "No vaccination logged: for shows, the flu vaccine must be up to date. Check the passport.",
   "Dernier vaccin noté le {date}, plus d'un an avant le concours : vérifie qu'il est à jour.": "Last vaccination logged on {date}, more than a year before the show: check it's up to date.",
   "Vaccin noté le {date}. Vérifie dans son livret qu'il est bien à jour pour le concours.": "Vaccination logged on {date}. Check the passport to make sure it's up to date for the show.",
+  "Choisir dans mes contacts": "Choose from my contacts",
+  "Écrire son numéro à la main": "Type the number instead",
+  "Pas de numéro": "No number",
+  "Ce contact n'a pas de numéro de téléphone. Choisis-en un autre ou écris le numéro à la main.": "This contact has no phone number. Choose another one or type the number.",
+  "Mon vétérinaire": "My vet",
 };

@@ -207,6 +207,10 @@
       "expo-video",
       "expo-web-browser",
       [
+        "expo-contacts",
+        { "contactsPermission": "Horsetrack ouvre tes contacts seulement quand tu choisis ton vétérinaire, pour l'appeler en un toucher depuis la page Urgence." }
+      ],
+      [
         "expo-audio",
         {
           "microphonePermission": false,
