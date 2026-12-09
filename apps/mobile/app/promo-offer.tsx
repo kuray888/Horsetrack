@@ -1,3 +1,4 @@
+import { promoThemeLabel } from "@/subscription/offeringPromo";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, Platform, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
@@ -144,7 +145,7 @@ export default function PromoOffer() {
                 <MaterialCommunityIcons name={banner.theme === "noel" ? "gift-outline" : "tag-outline"} size={28} color={colors.primary} />
               </View>
               <Text className="text-footnote font-bold uppercase tracking-wide text-primary">
-                {banner.theme === "noel" ? t("Offre de Noël") : t("Offre limitée")}
+                {promoThemeLabel(banner.theme)}
               </Text>
               {banner.amounts ? (
                 <View className="gap-1">

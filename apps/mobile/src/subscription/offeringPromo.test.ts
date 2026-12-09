@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseOfferingPromo, promoBannerState, shouldShowExitOffer } from "./offeringPromo";
+import { parseOfferingPromo, promoBannerState, promoThemeLabel, shouldShowExitOffer } from "./offeringPromo";
 
 const META = {
   theme: "noel",
@@ -112,5 +112,15 @@ describe("parseOfferingPromo selon la plateforme", () => {
   it("Android : seulement si les métadonnées le déclarent", () => {
     expect(parseOfferingPromo({ ...META, platforms: ["ios", "android"] }, "android")).not.toBeNull();
     expect(parseOfferingPromo({ ...META, platforms: ["ios"] }, "android")).toBeNull();
+  });
+});
+
+describe("offre de bienvenue : la première année à moitié prix (à la sortie gratuite)", () => {
+  it("le thème « first_year » est reconnu, avec son libellé propre", () => {
+    const p = parseOfferingPromo({ theme: "first_year", promo_code: "BIENVENUE", ends_at: "2027-12-31T23:59:00+01:00", currency: "EUR", promo_price: 24.99, reference_price: 49.99 });
+    expect(p?.theme).toBe("first_year");
+    expect(promoThemeLabel("first_year")).toBe("Offre de bienvenue");
+    expect(promoThemeLabel("noel")).toBe("Offre de Noël");
+    expect(promoThemeLabel("generic")).toBe("Offre limitée");
   });
 });

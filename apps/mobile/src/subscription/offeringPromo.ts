@@ -31,8 +31,15 @@
  *   annoncé sur l'écran de l'offre.
  */
 import { formatStorePrice } from "./paywallLogic";
+import { t } from "@/i18n";
 
-export type PromoTheme = "noel" | "generic";
+/** `first_year` : l'offre de bienvenue (première année à prix réduit),
+ * montrée une fois à qui choisit la version gratuite (décision du 2026-12-09). */
+export type PromoTheme = "noel" | "first_year" | "generic";
+
+export function promoThemeLabel(theme: PromoTheme): string {
+  return theme === "noel" ? t("Offre de Noël") : theme === "first_year" ? t("Offre de bienvenue") : t("Offre limitée");
+}
 
 export type OfferingPromo = {
   theme: PromoTheme;
@@ -83,7 +90,8 @@ export function parseOfferingPromo(metadata: unknown, platform: PromoPlatform = 
       ? { currency, promoPrice, referencePrice }
       : null;
 
-  return { theme: m.theme === "noel" ? "noel" : "generic", code, endsAt, amounts, trialFirst: m.trial_first === true };
+  const theme: PromoTheme = m.theme === "noel" ? "noel" : m.theme === "first_year" ? "first_year" : "generic";
+  return { theme, code, endsAt, amounts, trialFirst: m.trial_first === true };
 }
 
 export function promoBannerState(

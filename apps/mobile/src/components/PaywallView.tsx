@@ -1,3 +1,4 @@
+import { promoThemeLabel } from "@/subscription/offeringPromo";
 import { useEffect, useRef, useState } from "react";
 import { WEEK_COACH_ENABLED } from "@/lib/features";
 import { Alert, Animated, Easing, View, TouchableOpacity, ScrollView, Linking, Platform, useWindowDimensions } from "react-native";
@@ -493,7 +494,7 @@ function PromoBanner({ banner, onPress }: { banner: PromoBannerState; onPress: (
         <MaterialCommunityIcons name={banner.theme === "noel" ? "gift-outline" : "tag-outline"} size={24} color={colors.primary} />
         <View className="flex-1 gap-1">
           <Text className="text-caption font-bold uppercase tracking-wide text-primary">
-            {banner.theme === "noel" ? t("Offre de Noël") : t("Offre limitée")} · {when}
+            {promoThemeLabel(banner.theme)} · {when}
           </Text>
           <Text className="text-subhead font-semibold text-text">
             {banner.amounts
