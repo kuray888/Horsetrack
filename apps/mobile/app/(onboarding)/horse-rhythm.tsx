@@ -8,6 +8,7 @@ import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
 import { hapticSelection } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
 import { track } from "@/lib/analytics";
+import { nameReaction, reactionOf } from "@/onboarding/reactions";
 import { t } from "@/i18n";
 
 const ADVANCE_DELAY_MS = 250;
@@ -46,6 +47,7 @@ export default function HorseRhythmStep() {
   return (
     <OnboardingShell
       stepId="horse_rhythm"
+      reaction={reactionOf(nameReaction(editingHorse.name), editingHorse)}
       step={steps.rhythm ?? 3}
       total={steps.total}
       overline={t("Sa semaine")}

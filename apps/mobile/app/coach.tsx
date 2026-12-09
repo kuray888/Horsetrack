@@ -280,7 +280,7 @@ export default function CoachScreen() {
                 </View>
               ) : null}
               <Text className="text-caption leading-4 text-muted">
-                {t("Le coach ne remplace pas ton vétérinaire et ne donne aucun avis médical.")}
+                {t("Le coach est une IA et peut se tromper. Il ne remplace pas ton vétérinaire et ne donne aucun avis médical.")}
               </Text>
             </View>
           </FadeInView>

@@ -14,6 +14,7 @@ import { FadeInView } from "@/components/FadeInView";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { colors } from "@/theme/colors";
 import type { OnboardingStepId, Option } from "@/onboarding/options";
+import { HorseMonogram } from "@/horses/components/HorseMonogram";
 import { track } from "@/lib/analytics";
 import { hapticSelection, hapticTap } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -84,6 +85,7 @@ export function OnboardingShell({
   secondaryLabel,
   onSecondary,
   ctaTestID,
+  reaction,
 }: {
   /** Identifiant stable de l'étape pour le tunnel analytics — indépendant
    * de la langue et de l'ordre des écrans (contrairement au titre et à
@@ -108,6 +110,9 @@ export function OnboardingShell({
   secondaryLabel?: string;
   onSecondary?: () => void;
   ctaTestID?: string;
+  /** Réponse à l'écran d'avant (« Enchanté, Floy ! », onboarding/reactions.ts),
+   * dite à côté du médaillon du cheval. */
+  reaction?: { text: string; horseName: string; coat: string | null } | null;
 }) {
   const tc = useThemeColors();
   // Un double toucher sur « Retour » dépilait deux écrans d'un coup.
@@ -152,6 +157,16 @@ export function OnboardingShell({
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
+          {reaction ? (
+            <FadeInView>
+              <View className="flex-row items-center gap-3" accessibilityRole="text">
+                <HorseMonogram name={reaction.horseName} coat={reaction.coat} size={40} />
+                <View className="flex-1 rounded-field bg-highlight px-4 py-2">
+                  <Text className="text-subhead text-text">{reaction.text}</Text>
+                </View>
+              </View>
+            </FadeInView>
+          ) : null}
           <FadeInView>
             <View className="gap-2">
               {overline ? (

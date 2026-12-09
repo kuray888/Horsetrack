@@ -11,6 +11,8 @@ import { setCoachAvailability, useCoachAvailabilityState } from "@/coach/availab
 import { DAY_LABELS, formatDuration } from "@/lib/dateFormat";
 import { hapticSelection } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
+import { statusReaction, reactionOf } from "@/onboarding/reactions";
+import { statusOf } from "@/onboarding/horseStatus";
 import { t } from "@/i18n";
 
 function Chip({
@@ -79,6 +81,7 @@ export default function RiderScheduleStep() {
   return (
     <OnboardingShell
       stepId="rider_schedule"
+      reaction={reactionOf(statusReaction(statusOf(editingHorse), name), editingHorse)}
       step={steps.schedule ?? 4}
       total={steps.total}
       overline={t("Tes séances")}

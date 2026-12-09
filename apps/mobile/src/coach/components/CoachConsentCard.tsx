@@ -43,6 +43,9 @@ export function CoachConsentCard({ onDecline }: { onDecline?: () => void }) {
       <Text className="text-subhead leading-5 text-muted">
         {t("Ni ton nom, ni ton e-mail, ni le nom de ton cheval ne sont envoyés. Anthropic n'utilise pas ces données pour entraîner ses modèles. Tu peux retirer ton accord à tout moment, depuis l'écran du coach.")}
       </Text>
+      <Text className="text-subhead leading-5 text-muted">
+        {t("Le coach est une IA : il peut se tromper. Il ne pose aucun diagnostic, ne donne ni traitement ni dose, et ne remplace ni ton vétérinaire ni ton enseignant.")}
+      </Text>
       <PrimaryButton label={t("J'autorise")} onPress={() => void accept()} testID="coach-consent-accept" />
       <View className="flex-row flex-wrap items-center justify-between gap-3">
         {onDecline ? (

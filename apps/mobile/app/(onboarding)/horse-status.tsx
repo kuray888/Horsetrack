@@ -10,6 +10,7 @@ import { colors } from "@/theme/colors";
 import { hapticSelection } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
 import { track } from "@/lib/analytics";
+import { nameReaction, reactionOf } from "@/onboarding/reactions";
 import { t } from "@/i18n";
 
 const ADVANCE_DELAY_MS = 250;
@@ -57,6 +58,7 @@ export default function HorseStatusStep() {
   return (
     <OnboardingShell
       stepId="horse_status"
+      reaction={reactionOf(nameReaction(editingHorse.name), editingHorse)}
       step={steps.status ?? 3}
       total={steps.total}
       overline={t("Ton cheval")}
