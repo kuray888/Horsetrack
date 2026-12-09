@@ -34,6 +34,7 @@ import {
 } from "@/lib/biometrics";
 import { setRugRemindersEnabled, useRugRemindersEnabled } from "@/weather/rugReminderStore";
 import { setFirstName, useFirstName } from "@/rider/firstNameStore";
+import { setMorningCheckInEnabled, useMorningCheckInEnabled } from "@/today/morningCheckInStore";
 import { cancelComebackReminders, cancelWeeklySummary, ensureNotificationPermission, getNotificationStatus } from "@/lib/notifications";
 import { getSessionRemindersEnabled, setSessionRemindersEnabled } from "@/sessions/SessionReminders";
 import { AccountError, deleteAccount } from "@/lib/account";
@@ -234,6 +235,7 @@ function ProfileScreen() {
   const [sessionRemindersOn, setSessionRemindersOn] = useState(true);
   const rugRemindersOn = useRugRemindersEnabled();
   const firstName = useFirstName();
+  const morningOn = useMorningCheckInEnabled();
   const [bioLabel, setBioLabel] = useState(tr("Biométrie"));
   const [deletingAccount, setDeletingAccount] = useState(false);
 
@@ -625,6 +627,19 @@ function ProfileScreen() {
             onValueChange={(next) => {
               setSessionRemindersOn(next);
               setSessionRemindersEnabled(next).catch(() => {});
+            }}
+          />
+          <View className="border-t border-border" />
+          {/* Rappel du matin (today/morningCheckIn.ts), éteint par défaut. */}
+          <SettingRow
+            icon="weather-sunset-up"
+            label={tr("Rappel du matin")}
+            description={notifEnabled ? tr("À 8 h : « Comment va … aujourd'hui ? », pour adapter sa séance") : tr("Active d'abord les notifications ci-dessus")}
+            value={morningOn && notifEnabled}
+            disabled={!notifEnabled}
+            onValueChange={(next) => {
+              track("morning_checkin_toggled", { on: next });
+              setMorningCheckInEnabled(next);
             }}
           />
           <View className="border-t border-border" />

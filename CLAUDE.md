@@ -176,7 +176,7 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   la semaine, sur l'appareil `daily_checkin_v1`) : un toucher par jour ; ne
   vaut que pour le jour même ; le coach en tient compte (`feelsToday` dans
   les faits) : il boite → pas de séance (lien Urgence), raide ou fatigué →
-  léger, 30 min au plus. Gratuit, pas une relance (aucune notification).
+  léger, 30 min au plus. Gratuit, pas une relance (aucune notification, sauf le rappel du matin si on l'active).
 - **Coach IA, sources** : chaque réponse cite au plus deux sources d'une
   liste FERMÉE (`SOURCE_IDS` : carnet, IFCE, Galops FFE, règlement FFE,
   RESPE), revérifiée par le serveur, affichée sous la réponse ; jamais d'URL
@@ -329,6 +329,10 @@ ajouter une sans la placer dans ce tableau :
   seulement quand le cavalier touche « Me rappeler chaque étape » sur le
   programme du concours ; 9 h le jour de chaque étape à venir (6 au plus par
   concours) ; « les retirer » les annule.
+- Rappel du matin (`today/morningCheckIn.ts`, `scheduleMorningCheckIn`) :
+  ÉTEINT par défaut, activé dans Profil > Réglages ; 8 h chaque jour,
+  « Comment va … aujourd'hui ? », ouvre l'Accueil ; seulement si les
+  notifications sont déjà autorisées, cheval possédé. Jamais un reproche.
 - Bilan du mois (`monthlyReportReminderLogic.ts`) : notification le 1er à
   10 h, une par mois, cheval possédé, seulement si les notifications sont
   déjà autorisées ; ouvre le rapport (aperçu en gratuit).

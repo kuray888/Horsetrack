@@ -3679,4 +3679,7 @@ export const EN: Record<string, string> = {
   "À savoir": "Good to know",
   "Repères au repos : {tmin} à {tmax} °C, pouls {pmin} à {pmax} par minute.": "Resting values: {tmin} to {tmax} °C, pulse {pmin} to {pmax} per minute.",
   "En cas de doute, appelle le vétérinaire. Fiche envoyée depuis Horsetrack.": "If in doubt, call the vet. Sheet sent from Horsetrack.",
+  "Un toucher pour le dire : Gin adapte sa séance du jour.": "One tap to say: Gin adapts today's session.",
+  "Rappel du matin": "Morning reminder",
+  "À 8 h : « Comment va … aujourd'hui ? », pour adapter sa séance": "At 8 am: “How is … today?”, to adapt the session",
 };

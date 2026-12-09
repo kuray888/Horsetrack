@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { runNativeInteraction } from "@/lib/nativeInteraction";
 import { WEEKLY_SUMMARY_URL } from "@/lib/notificationLinks";
+import { MORNING_CHECKIN_HOUR, morningCheckInContent } from "@/today/morningCheckIn";
 import { weeklySummaryMessage, weeklySummaryUrl, type WeekHighlight } from "@/lib/weeklySummaryLogic";
 import { comebackMessage, comebackTriggers } from "@/lib/comebackReminderLogic";
 import { monthlyReportMessage, monthlyReportUrl, nextMonthlyReportTrigger } from "@/lib/monthlyReportReminderLogic";
@@ -15,6 +16,7 @@ const MONTHLY_REPORT_KEY = "monthly_report_notif_v1";
 const WRAPPED_KEY = "wrapped_notif_v1";
 const RUG_KEY = "rug_notif_v1";
 const CHECKLIST_KEY = "competition_checklist_notif_v1";
+const MORNING_KEY = "morning_checkin_notif_v1";
 
 export type ReminderOption = "none" | "1h" | "1d" | "1w";
 
@@ -446,4 +448,29 @@ export async function cancelChecklistReminders(key: string): Promise<void> {
 
 export async function hasChecklistReminders(key: string): Promise<boolean> {
   return ((await readChecklistNotifs())[key] ?? []).length > 0;
+}
+
+/** Rappel du matin (today/morningCheckIn.ts) : une notification quotidienne
+ * à 8 h, remplacée si le cheval change, annulée avec `null`. Jamais de
+ * demande d'autorisation ici. */
+export async function scheduleMorningCheckIn(horseName: string | null): Promise<void> {
+  try {
+    const raw = await SecureStore.getItemAsync(MORNING_KEY);
+    const saved = raw ? (JSON.parse(raw) as { id: string; name: string }) : null;
+    if (saved && horseName !== null && saved.name === horseName) return;
+    if (saved) await cancelReminder(saved.id);
+    if (horseName === null || !(await getNotificationStatus())) {
+      await SecureStore.deleteItemAsync(MORNING_KEY);
+      return;
+    }
+    await ensureAndroidChannel();
+    const { title, body } = morningCheckInContent(horseName);
+    const id = await Notifications.scheduleNotificationAsync({
+      content: { title, body, data: { url: "/(tabs)/today" } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: MORNING_CHECKIN_HOUR, minute: 0, channelId: CHANNEL_ID },
+    });
+    await SecureStore.setItemAsync(MORNING_KEY, JSON.stringify({ id, name: horseName }));
+  } catch {
+    // Best-effort, comme les autres rappels.
+  }
 }

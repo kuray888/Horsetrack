@@ -21,12 +21,14 @@ import {
   scheduleMonthlyReportReminder,
   scheduleWrappedReminder,
   scheduleRugReminders,
+  scheduleMorningCheckIn,
   type NotificationPermissionState,
 } from "@/lib/notifications";
 import { FadeInView } from "@/components/FadeInView";
 import { WeatherForecastStrip } from "@/components/WeatherForecastStrip";
 import { rugReminders } from "@/weather/rugReminder";
 import { useRugRemindersEnabled } from "@/weather/rugReminderStore";
+import { useMorningCheckInEnabled } from "@/today/morningCheckInStore";
 import { useWeather } from "@/weather/store";
 import { homeHelpCards } from "@/today/homeHelpCards";
 import { sessionWeatherWarning } from "@/weather/sessionWeather";
@@ -270,6 +272,13 @@ function TodayScreen() {
     // `rugKey` résume la prévision : pas de nouvelle programmation à chaque rendu.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rugRemindersOn, notifPermission, rugHorseName, rugKey]);
+
+  // Rappel du matin (today/morningCheckIn.ts) : activé dans le Profil.
+  const morningOn = useMorningCheckInEnabled();
+  useEffect(() => {
+    if (notifPermission === null) return;
+    void scheduleMorningCheckIn(morningOn && notifPermission && rugHorseName ? rugHorseName : null);
+  }, [morningOn, notifPermission, rugHorseName]);
 
   // Bilan du mois, le 1er à 10 h (cf. lib/monthlyReportReminderLogic.ts) :
   // seulement pour un cheval dont on est propriétaire.
