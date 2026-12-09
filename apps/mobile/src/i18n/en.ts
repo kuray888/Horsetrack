@@ -3685,4 +3685,8 @@ export const EN: Record<string, string> = {
   "Tu utilises Horsetrack depuis quelques jours": "You've been using Horsetrack for a few days",
   "Qu'est-ce qui te manque, qu'est-ce qui te gêne ? On lit chaque message.": "What's missing, what bothers you? We read every message.",
   "Donner mon avis": "Give feedback",
+  "Pas et trot, souvent avec un enseignant.": "Walk and trot, often with an instructor.",
+  "Les trois allures en club, premiers petits sauts.": "All three paces at a riding school, first small jumps.",
+  "Seul aux trois allures, premières reprises ou parcours.": "All three paces on my own, first tests or courses.",
+  "Travail avancé et compétition régulière.": "Advanced work and regular competition.",
 };

@@ -5,7 +5,8 @@ import { OnboardingShell } from "@/components/onboarding";
 import { ChoiceChip as Chip } from "@/onboarding/components/ChoiceChip";
 import { useOnboardingSteps } from "@/onboarding/useOnboardingSteps";
 import { useOnboarding, type RiderLevel } from "@/onboarding/store";
-import { RIDER_LEVELS } from "@/onboarding/options";
+import { DISCIPLINES, RIDER_LEVELS } from "@/onboarding/options";
+import { RIDER_LEVEL_STEPS, riderLevelHint } from "@/onboarding/riderLevels";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
 import { DEFAULT_AVAILABILITY, MINUTES_CHOICES, ONBOARDING_AVAILABILITY_KEY, availabilityFor, workloadFromDays } from "@/coach/availability";
 import { setCoachAvailability, useCoachAvailabilityState } from "@/coach/availabilityStore";
@@ -91,9 +92,43 @@ export default function RiderScheduleStep() {
         <View className="gap-3">
           <Text className="text-subhead font-semibold text-text">{t("Ton niveau")}</Text>
           <View className="flex-row flex-wrap gap-2">
-            {RIDER_LEVELS.map((o) => (
-              <Chip key={o.value} label={o.label} role="radio" on={rider.level === o.value} onPress={() => setRider({ level: o.value as RiderLevel })} />
+            {RIDER_LEVEL_STEPS.map((level) => (
+              <Chip
+                key={level}
+                label={RIDER_LEVELS.find((o) => o.value === level)?.label ?? level}
+                role="radio"
+                on={rider.level === level}
+                onPress={() => setRider({ level })}
+              />
             ))}
+          </View>
+          {/* Ce qu'on sait déjà faire à ce niveau : on se situe sans hésiter. */}
+          {riderLevelHint(rider.level) ? <Text className="text-footnote text-muted">{riderLevelHint(rider.level)}</Text> : null}
+        </View>
+        {/* Ses autres disciplines (1.4.0) : Gin varie entre elles dès sa première semaine. */}
+        <View className="gap-3">
+          <Text className="text-subhead font-semibold text-text">{t("{name} fait aussi", { name })}</Text>
+          <View className="flex-row flex-wrap gap-2">
+            {DISCIPLINES.filter((d) => d.value !== editingHorse.discipline).map((d) => {
+              const others = availabilityFor(all, ONBOARDING_AVAILABILITY_KEY).otherDisciplines ?? [];
+              const on = others.includes(d.value);
+              return (
+                <Chip
+                  key={d.value}
+                  label={d.label}
+                  role="checkbox"
+                  on={on}
+                  onPress={() =>
+                    setCoachAvailability(ONBOARDING_AVAILABILITY_KEY, {
+                      ...availabilityFor(all, ONBOARDING_AVAILABILITY_KEY),
+                      weekdays: days,
+                      minutes,
+                      otherDisciplines: on ? others.filter((x) => x !== d.value) : [...others, d.value],
+                    })
+                  }
+                />
+              );
+            })}
           </View>
         </View>
       </View>
