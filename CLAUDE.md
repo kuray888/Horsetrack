@@ -121,8 +121,9 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   visible toute sa semaine) ; Premium : toutes les séances détaillées.
   Verrou d'AFFICHAGE seulement, voulu (le plan est calculé sur
   l'appareil, rien à protéger côté serveur) — exception assumée à la règle
-  « limite aussi côté serveur ». Pas de personnage inventé (le concurrent a
-  « Jo ») : c'est le coach de l'app, le cheval reste la mascotte.
+  « limite aussi côté serveur ». Le coach a le visage de la mascotte
+  dessinée (`CoachMascot`, voir plus bas) ; jamais copier « Jo » (poney bai,
+  étoile, licol doré) ni ses phrases.
   Premium avec accord IA : la semaine est ensuite composée par Claude
   (`/api/coach/week`, une fois par cheval et par semaine, rangée dans
   coachSuggestion sous « week:… », chaque jour revérifié contre SES
@@ -184,16 +185,20 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   prochain soin ; flot, prochain badge et badges sur la fiche du cheval.
 - **Un seul système de progression** : noter en 2 touchers → le cheval
   réagit (récompense) → la semaine se remplit → le flot de la saison et les
-  badges → l'équipe applaudit. Le cheval de l'utilisateur est la MASCOTTE
-  (pas de personnage inventé) : sa photo, sinon son médaillon — initiale
+  badges → l'équipe applaudit. Deux visages, chacun son rôle (décision du
+  2026-12-09) : la **mascotte du coach** (`CoachMascot`, `theme/mascot.ts` :
+  cheval palomino en SVG, liste blanche, licol indigo du thème ; respire,
+  cligne, parle et sautille via `talkKey`, immobile avec « Réduire les
+  animations ») parle partout où le coach parle (accueil et réactions de
+  l'onboarding, visite, carte du coach, fin de séance guidée, accord IA) ;
+  le cheval de l'utilisateur reste le héros de SA semaine : sa photo, sinon son médaillon — initiale
   sur la couleur de sa robe (`HorseMonogram`, `theme/coats.ts`, contraste
   AA testé ; décision du 2026-12-08 : plus de dessin par robe, jugés
   « bizarres ») ; il scintille et sautille dans `WeekHorsePortrait` quand
   un besoin se remplit ; aussi dans la récompense et la carte du nouveau
   badge (`celebrateBadge`, même file que la récompense : jamais deux cartes).
   « Ajoute une photo » pour qui peut modifier le cheval. Pas d'illustration
-  de cheval ; un cheval en calques ou Rive seulement si les données
-  montrent que les comptes sans photo décrochent. Badges : un dessin par
+  du cheval de l'utilisateur (dessins par robe retirés le 2026-12-08). Badges : un dessin par
   famille, anneau au métal du palier (`Milestone.tier`, `BadgeMedal` :
   bronze, argent, or étalés dans la famille ; terracotta pour un secret) ;
   la forme du flot (rubans pendants) reste au flot de la saison.
