@@ -1,5 +1,4 @@
 import { memo, useMemo, useState } from "react";
-import { TabTip } from "@/onboarding/components/TabTip";
 import { sheetKind } from "@/lib/formSession";
 import { useStableCallbacks } from "@/hooks/useStableCallbacks";
 import { TouchableOpacity, View } from "react-native";
@@ -21,10 +20,9 @@ import { useHorseRights } from "@/horses/useHorseRights";
 import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { hapticTap } from "@/lib/haptics";
-import { lazyTab } from "@/components/LazyTab";
-import { ScreenTitle } from "@/components/ScreenTitle";
+import { SubScreenHeader } from "@/components/SubScreenHeader";
+import { IconButton } from "@/components/IconButton";
 import { SwipeableRow } from "@/components/SwipeableRow";
-import { QuickAddSheet, openQuickAddFromTab, type QuickAddOption } from "@/components/QuickAddSheet";
 import { LOCALE, t } from "@/i18n";
 import { GroupLabel } from "@/components/SectionHeader";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -33,7 +31,6 @@ import { ShowMoreButton } from "@/components/ShowMoreButton";
 import { useFreeTier } from "@/subscription/useFreeTier";
 import { OlderHistoryCard } from "@/subscription/OlderHistoryCard";
 import { EmptyStateButton } from "@/components/EmptyStateButton";
-import { BackToHorseChip } from "@/horses/components/BackToHorseChip";
 import { EmptyIllustration } from "@/components/EmptyIllustration";
 
 function monthKey(d: Date): string {
@@ -90,7 +87,6 @@ function JournalScreen() {
     }
   }
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [quickAddVisible, setQuickAddVisible] = useState(false);
 
   const filterHorse = filterHorseId ? horses.find((h) => h.id === filterHorseId) ?? null : null;
   // Cheval qui recevra la prochaine entrée créée depuis cet écran : celui du
@@ -165,14 +161,6 @@ function JournalScreen() {
     });
   }
 
-  // Même « + » que partout (cf. components/QuickAddSheet.tsx) : un souvenir
-  // s'écrit ici, le reste s'ouvre là où vit son formulaire.
-  function handleQuickAdd(option: QuickAddOption) {
-    setQuickAddVisible(false);
-    if (option === "journal") setShowJournalForm(true);
-    else openQuickAddFromTab(option);
-  }
-
   // Identité stable : saisir dans le formulaire ne redessine plus toutes
   // les cartes du Journal (cf. JournalRow, hooks/useStableCallbacks.ts).
   const journalHandlers = useStableCallbacks({
@@ -185,15 +173,14 @@ function JournalScreen() {
     <>
     <Screen>
       <FadeInView>
-        <BackToHorseChip />
-        <ScreenTitle
+        <SubScreenHeader
           title={t("Journal")}
           subtitle={t("Le carnet de souvenirs de tes chevaux")}
-          onAdd={showJournalForm ? undefined : () => setQuickAddVisible(true)}
-          addLabel={t("Ajouter")}
+          right={showJournalForm ? undefined : <IconButton accessibilityLabel={t("Ajouter un souvenir")} onPress={() => setShowJournalForm(true)}>
+                <MaterialCommunityIcons name="plus-circle" size={28} color={colors.primary} />
+              </IconButton>}
         />
       </FadeInView>
-      <TabTip tab="journal" />
 
       {horses.length > 1 ? (
         <FadeInView delay={40}>
@@ -296,12 +283,11 @@ function JournalScreen() {
       ) : null}
     </Screen>
     <PickerOverlaySlot />
-    <QuickAddSheet visible={quickAddVisible} onClose={() => setQuickAddVisible(false)} onSelect={handleQuickAdd} />
     </>
   );
 }
 
-export default lazyTab(JournalScreen);
+export default JournalScreen;
 
 type JournalHandlers = {
   onToggleExpand: (id: string) => void;

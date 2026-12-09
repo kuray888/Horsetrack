@@ -44,13 +44,14 @@ function IosTabs() {
         )}
         <NativeTabs.Trigger.Label>{t("Chevaux")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      {/* Gin, au centre : le coach se trouve sans le chercher (1.4.0). */}
+      <NativeTabs.Trigger name="coaching" contentStyle={content}>
+        <NativeTabs.Trigger.Icon renderingMode="template" src={<NativeTabs.Trigger.VectorIcon family={MaterialCommunityIcons} name="whistle" />} />
+        <NativeTabs.Trigger.Label>{t("Coach")}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="planning" contentStyle={content}>
         <NativeTabs.Trigger.Icon sf="calendar" />
         <NativeTabs.Trigger.Label>{t("Planning")}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="journal" contentStyle={content}>
-        <NativeTabs.Trigger.Icon sf={{ default: "book.closed", selected: "book.closed.fill" }} />
-        <NativeTabs.Trigger.Label>{t("Journal")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile" contentStyle={content}>
         <NativeTabs.Trigger.Icon sf={{ default: "person.crop.circle", selected: "person.crop.circle.fill" }} />
@@ -66,7 +67,7 @@ const TAB_ICONS: Record<string, keyof typeof MaterialCommunityIcons.glyphMap> = 
   // Calendrier plutôt qu'une tête de cheval : deux chevaux côte à côte
   // (Chevaux, Planning) ne disaient pas lequel menait où.
   planning: "calendar-month-outline",
-  journal: "notebook-outline",
+  coaching: "whistle-outline",
   agenda: "calendar-month-outline",
   profile: "account-circle-outline",
 };
@@ -74,7 +75,7 @@ const TAB_ICONS_FOCUSED: Record<string, keyof typeof MaterialCommunityIcons.glyp
   today: "home-variant",
   chevaux: "horse",
   planning: "calendar-month",
-  journal: "notebook",
+  coaching: "whistle",
   agenda: "calendar-month",
   profile: "account-circle",
 };
@@ -153,12 +154,12 @@ function JsTabs() {
         options={{ tabBarButtonTestID: "tab-chevaux", title: t("Chevaux"), tabBarIcon: ({ focused }) => <TabIcon name="chevaux" focused={focused} /> }}
       />
       <Tabs.Screen
-        name="planning"
-        options={{ tabBarButtonTestID: "tab-planning", title: t("Planning"), tabBarIcon: ({ focused }) => <TabIcon name="planning" focused={focused} /> }}
+        name="coaching"
+        options={{ tabBarButtonTestID: "tab-coaching", title: t("Coach"), tabBarIcon: ({ focused }) => <TabIcon name="coaching" focused={focused} /> }}
       />
       <Tabs.Screen
-        name="journal"
-        options={{ tabBarButtonTestID: "tab-journal", title: t("Journal"), tabBarIcon: ({ focused }) => <TabIcon name="journal" focused={focused} /> }}
+        name="planning"
+        options={{ tabBarButtonTestID: "tab-planning", title: t("Planning"), tabBarIcon: ({ focused }) => <TabIcon name="planning" focused={focused} /> }}
       />
       <Tabs.Screen
         name="profile"

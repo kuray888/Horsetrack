@@ -17,8 +17,8 @@ import { t } from "@/i18n";
 const TAB_LABEL: Record<TabKey, () => string> = {
   today: () => t("Accueil"),
   chevaux: () => t("Chevaux"),
+  coaching: () => t("Coach"),
   planning: () => t("Planning"),
-  journal: () => t("Journal"),
   profile: () => t("Profil"),
 };
 

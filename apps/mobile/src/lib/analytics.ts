@@ -56,6 +56,7 @@ export type AnalyticsEvent =
   | "daily_checkin"
   /** Semaine préparée modifiée : séance déplacée ou exercice remplacé. */
   | "coach_week_edited"
+  | "coach_tab_action"
   /** Gêne localisée notée (zone seulement) ou levée. */
   | "discomfort_noted"
   | "discomfort_cleared"

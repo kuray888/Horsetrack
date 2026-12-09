@@ -127,14 +127,17 @@ export default function PlanWeekScreen() {
   );
 }
 
-/** La semaine préparée par le coach (WEEK_COACH_ENABLED). */
-function CoachWeek({
+/** La semaine préparée par le coach (WEEK_COACH_ENABLED). Aussi dans
+ * l'onglet Coach, sans son en-tête (`header={false}`). */
+export function CoachWeek({
   horse,
   now,
   canPlan,
   onPlan,
   onAddOne,
+  header = true,
 }: {
+  header?: boolean;
   horse: NonNullable<ReturnType<typeof useHorses>["selectedHorse"]>;
   now: Date;
   canPlan: boolean;
@@ -153,9 +156,11 @@ function CoachWeek({
   const target = targetFor(weekNeeds, horse.id, defaultWeeklyTarget(horse.workload));
   return (
     <>
-      <FadeInView>
-        <SubScreenHeader title={t("Planifier ma semaine")} titleAccent={t("semaine")} subtitle={`${horse.name} · ${range}`} />
-      </FadeInView>
+      {header ? (
+        <FadeInView>
+          <SubScreenHeader title={t("Planifier ma semaine")} titleAccent={t("semaine")} subtitle={`${horse.name} · ${range}`} />
+        </FadeInView>
+      ) : null}
       {!canPlan ? (
         <ReadOnlyNote text={t("Seuls le propriétaire et l'équipe autorisée peuvent planifier les séances de ce cheval.")} />
       ) : null}

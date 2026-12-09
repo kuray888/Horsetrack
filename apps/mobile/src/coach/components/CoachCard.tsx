@@ -234,7 +234,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
         {WEEK_COACH_ENABLED ? (
           <TouchableOpacity
             accessibilityRole="button"
-            onPress={() => router.push({ pathname: "/plan-week", params: { horse: horse.id } })}
+            onPress={() => router.navigate("/(tabs)/coaching")}
             className="flex-row items-center gap-2 border-t border-border pt-3"
             testID="coach-week-open"
           >

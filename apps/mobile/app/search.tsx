@@ -149,7 +149,7 @@ export default function SearchScreen() {
       case "appointment":
         return () => router.dismissTo(planningFocusHref(`appt-${result.id}`, result.horseId));
       case "journal":
-        return () => router.dismissTo(result.horseId ? `/(tabs)/journal?horse=${result.horseId}` : "/(tabs)/journal");
+        return () => router.push(result.horseId ? `/journal?horse=${result.horseId}` : "/journal");
       case "expense":
         return result.horseId ? () => router.push(`/horse/${result.horseId}/budget`) : null;
       case "document":

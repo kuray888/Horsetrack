@@ -85,7 +85,7 @@ export function MemoryCard() {
         onPress={() => {
           hapticTap();
           track("memory_opened", { years: memory.years, months: memory.months });
-          router.navigate({ pathname: "/(tabs)/journal", params: horse ? { horse: horse.id } : {} });
+          router.push({ pathname: "/journal", params: horse ? { horse: horse.id } : {} });
         }}
         className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card"
       >

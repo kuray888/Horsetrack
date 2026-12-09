@@ -181,6 +181,14 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   sur une carrière 20 × 40 avec ses lettres, reconnue dans le titre ; rien en
   extérieur, à pied (sauf longe) ou sans déplacement. Bibliothèque et séance
   guidée.
+- **Onglet Coach** (1.4.0, `app/(tabs)/coaching.tsx`, au centre de la barre,
+  icône sifflet) : Gin, « Pose ta question à Gin… » (ouvre `coach.tsx`), sa
+  semaine (`CoachWeek` de plan-week, sans en-tête), les exercices animés
+  (`coach/showcase.ts`, une figure chacun) et la bibliothèque. Le Journal
+  n'est plus un onglet : page `app/journal.tsx` (fiche du cheval, recherche,
+  souvenirs, menu « … » du Planning) ; un onglet `hidden` de NativeTabs ne
+  peut plus être ouvert, d'où la page. Gratuit : UNE séance détaillée en tout
+  (`offeredDay`), jamais une par semaine.
 - **Visite d'accueil et bulles** (`onboarding/tabTips.ts`, `WelcomeTour`,
   `TabTip`) : seulement pour un compte qui vient de finir l'onboarding
   (`enableTabTips`) ; 4 écrans une fois, puis (iOS) Gin passe d'onglet en

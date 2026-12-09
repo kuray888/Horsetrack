@@ -603,8 +603,9 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             title={t("Journal")}
             value={journalValue}
             onPress={() => {
-              focusThisHorse();
-              goToTab(`/(tabs)/journal?horse=${horse.id}`);
+              // Le Journal est une page (plus un onglet depuis l'onglet Coach) :
+              // elle s'empile au-dessus de la fiche, retour en arrière inclus.
+              router.push(`/journal?horse=${horse.id}`);
             }}
           />
           {rights.can(horse.id, "manage_expenses") ? (

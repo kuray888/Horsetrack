@@ -29,32 +29,43 @@ const DRAW_MS = 2600;
  * montré entier, immobile. Le texte de l'exercice reste la référence ; la
  * figure est dite à VoiceOver en une phrase.
  */
-export function ArenaFigure({ figure }: { figure: ArenaFigureId }) {
+export function ArenaFigure({
+  figure,
+  compact = false,
+  still = false,
+}: {
+  figure: ArenaFigureId;
+  /** Vignette (onglet Coach, liste de la bibliothèque) : sans lettres ni cadre. */
+  compact?: boolean;
+  /** Tracé entier, immobile : les vignettes d'une longue liste ne s'animent
+   * pas toutes à la fois (seule celle qu'on ouvre s'anime). */
+  still?: boolean;
+}) {
   const colors = useThemeColors();
   const { path, length, marks } = FIGURES[figure];
-  const offset = useSharedValue(prefersReducedMotion() ? 0 : length);
+  const offset = useSharedValue(still || prefersReducedMotion() ? 0 : length);
 
   useEffect(() => {
-    if (prefersReducedMotion()) {
+    if (still || prefersReducedMotion()) {
       offset.set(0);
       return;
     }
     offset.set(length);
     offset.set(withRepeat(withDelay(400, withTiming(0, { duration: DRAW_MS, easing: Easing.inOut(Easing.cubic) })), -1, false));
-  }, [figure, length, offset]);
+  }, [figure, length, offset, still]);
 
   const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: offset.get() }));
 
   return (
     <View
-      className="rounded-card border border-border bg-surface p-3"
+      className={compact ? "" : "rounded-card border border-border bg-surface p-3"}
       accessible
       accessibilityRole="image"
       accessibilityLabel={FIGURE_LABEL[figure]()}
     >
       <Svg width="100%" style={{ aspectRatio: (ARENA.width + PAD * 2) / (ARENA.height + PAD * 2) }} viewBox={`${-PAD} ${-PAD} ${ARENA.width + PAD * 2} ${ARENA.height + PAD * 2}`}>
         <Rect x={0} y={0} width={ARENA.width} height={ARENA.height} rx={8} fill={colors.highlight} stroke={colors.border} strokeWidth={2} />
-        {ARENA_LETTERS.map(({ letter, x, y }) => (
+        {(compact ? [] : ARENA_LETTERS).map(({ letter, x, y }) => (
           <SvgText
             key={letter}
             x={x === 0 ? -12 : x === ARENA.width ? ARENA.width + 12 : x}

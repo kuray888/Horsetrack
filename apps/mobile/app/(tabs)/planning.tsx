@@ -773,6 +773,9 @@ function PlanningScreen() {
   function openMoreActions() {
     const actions: { label: string; run: () => void }[] = [
       { label: t("Bibliothèque d'exercices"), run: () => router.push("/library") },
+      // Le Journal n'est plus un onglet (onglet Coach, 1.4.0) : il reste ici,
+      // dans la fiche du cheval et dans la recherche.
+      { label: t("Journal des souvenirs"), run: () => router.push("/journal") },
     ];
     // Statistiques par cheval : absentes en vue « Tous » (cf. plus bas).
     if (!showingAllHorses) {

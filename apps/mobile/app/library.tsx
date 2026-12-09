@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Alert, Linking, ScrollView, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { Screen } from "@/components/Screen";
 import { useThemeColors } from "@/theme/ThemeProvider";
@@ -68,7 +68,11 @@ export default function LibraryScreen() {
   const [discipline, setDiscipline] = useState<Discipline | null>(selectedHorse?.discipline ?? null);
   const [noEquipment, setNoEquipment] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [drawnOnly, setDrawnOnly] = useState(false);
+  // Ouvert depuis la vitrine de l'onglet Coach : cet exercice, déplié, en tête.
+  const { open: openParam } = useLocalSearchParams<{ open?: string }>();
+  const featured = useMemo(() => (openParam ? (libraryExercises().find((e) => e.id === openParam) ?? null) : null), [openParam]);
+  const [openId, setOpenId] = useState<string | null>(featured?.id ?? null);
   // Bases communes repliées dès qu'une discipline est choisie : on montre
   // d'abord ce qui est propre à cette discipline (cf. splitByDiscipline).
   const [showCommon, setShowCommon] = useState(false);
@@ -85,7 +89,8 @@ export default function LibraryScreen() {
       }),
     [query, discipline, noEquipment, favoritesOnly, favorites, selectedHorse?.level]
   );
-  const { specific, common } = useMemo(() => splitByDiscipline(results, discipline), [results, discipline]);
+  const shown = useMemo(() => (drawnOnly ? results.filter((e) => !!figureFor(e)) : results), [results, drawnOnly]);
+  const { specific, common } = useMemo(() => splitByDiscipline(shown, discipline), [shown, discipline]);
 
   // Prochaine séance prévue du cheval actif (aujourd'hui compris).
   const nextPlanned = useMemo(() => {
@@ -156,11 +161,17 @@ export default function LibraryScreen() {
   function renderExercise(e: LibraryExercise) {
       const open = openId === e.id;
       const fav = favorites.has(e.id);
+      const figure = figureFor(e);
       return (
         <View key={e.id} className={`${CARD} gap-2`}>
-          <View className="flex-row items-start gap-2">
+          <View className="flex-row items-start gap-3">
+            {!open && figure ? (
+              <View className="w-20" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <ArenaFigure figure={figure} compact still />
+              </View>
+            ) : null}
             <TouchableOpacity
-              className="flex-1 gap-0.5"
+              className="flex-1 gap-1"
               accessibilityRole="button"
               accessibilityState={{ expanded: open }}
               onPress={() => {
@@ -187,10 +198,7 @@ export default function LibraryScreen() {
           </View>
           {open ? (
             <View className="gap-2">
-              {(() => {
-                const figure = figureFor(e);
-                return figure ? <ArenaFigure figure={figure} /> : null;
-              })()}
+              {figure ? <ArenaFigure figure={figure} /> : null}
               <RichText text={e.description} />
               <Text className="text-footnote text-muted">
                 {t("Matériel : {list}", { list: e.equipment.map((x) => x.replace(/\*\*/g, "")).join(", ") })}
@@ -231,6 +239,8 @@ export default function LibraryScreen() {
       }
     >
 
+      {featured ? renderExercise(featured) : null}
+
       <TextInput
         className={INPUT}
         value={query}
@@ -242,13 +252,14 @@ export default function LibraryScreen() {
       />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+        {chip(t("Avec figure animée"), drawnOnly, () => setDrawnOnly((v) => !v))}
         {chip(t("Favoris"), favoritesOnly, () => setFavoritesOnly((v) => !v))}
         {chip(t("Sans matériel"), noEquipment, () => setNoEquipment((v) => !v))}
         {chip(t("Toutes disciplines"), discipline === null, () => setDiscipline(null))}
         {DISCIPLINES.map((d) => chip(d.label, discipline === d.value, () => setDiscipline(d.value)))}
       </ScrollView>
 
-      {results.length === 0 ? (
+      {shown.length === 0 ? (
         <Text className="text-subhead text-muted">{t("Aucun exercice ne correspond.")}</Text>
       ) : (
         <>
@@ -257,7 +268,7 @@ export default function LibraryScreen() {
               {t("Aucun exercice propre à cette discipline ne correspond. Les bases communes sont juste en dessous.")}
             </Text>
           ) : null}
-          {specific.map(renderExercise)}
+          {specific.filter((e) => e.id !== featured?.id).map(renderExercise)}
           {common.length > 0 ? (
             <TouchableOpacity
               accessibilityRole="button"
@@ -277,7 +288,7 @@ export default function LibraryScreen() {
               <MaterialCommunityIcons name={showCommon ? "chevron-up" : "chevron-down"} size={20} color={colors.textMuted} />
             </TouchableOpacity>
           ) : null}
-          {showCommon ? common.map(renderExercise) : null}
+          {showCommon ? common.filter((e) => e.id !== featured?.id).map(renderExercise) : null}
         </>
       )}
     </Screen>

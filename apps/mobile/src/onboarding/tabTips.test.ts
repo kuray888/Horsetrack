@@ -3,7 +3,7 @@ import { shouldShowTabTip, shouldShowWelcome, TAB_ORDER, TAB_TIPS, tabAnchor, we
 
 describe("bulles d'aide des onglets (une fois chacune)", () => {
   it("chaque onglet a sa phrase", () => {
-    expect(Object.keys(TAB_TIPS).sort()).toEqual(["chevaux", "journal", "planning", "profile", "today"]);
+    expect(Object.keys(TAB_TIPS).sort()).toEqual(["chevaux", "coaching", "planning", "profile", "today"]);
   });
 
   it("montrée tant qu'elle n'a pas été fermée, jamais avant la fin de la lecture", () => {
@@ -35,6 +35,12 @@ describe("visite d'accueil (4 écrans, une fois, à l'arrivée après l'onboardi
   it("la bulle de l'Accueil attend la fin de la visite", () => {
     expect(shouldShowTabTip({ loaded: true, enabled: true, seen: [] }, "today")).toBe(false);
     expect(shouldShowTabTip({ loaded: true, enabled: true, seen: ["welcome"] }, "today")).toBe(true);
+  });
+});
+
+describe("onglet Coach (Gin) au centre de la barre", () => {
+  it("Accueil, Chevaux, Coach, Planning, Profil : le Journal n'est plus un onglet", () => {
+    expect(TAB_ORDER).toEqual(["today", "chevaux", "coaching", "planning", "profile"]);
   });
 });
 
