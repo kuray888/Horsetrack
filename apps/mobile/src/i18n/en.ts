@@ -3664,4 +3664,5 @@ export const EN: Record<string, string> = {
   "Ton prénom : {name}": "Your first name: {name}",
   "Ton prénom": "Your first name",
   "Pour que l'app te salue. Gardé sur ce téléphone, jamais envoyé à l'IA.": "So the app can greet you. Kept on this phone, never sent to the AI.",
+  "Gin lit à voix haute": "Gin reads aloud",
 };

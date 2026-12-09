@@ -1,3 +1,6 @@
+import { speak, stopSpeaking, voiceAvailable } from "@/lib/voice";
+import { setOnboardingVoice, useOnboardingVoice } from "@/onboarding/voiceStore";
+import { spokenLine } from "@/onboarding/voiceLine";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { IconChip } from "@/components/IconChip";
@@ -124,6 +127,16 @@ export function OnboardingShell({
     router.back();
   }
 
+  const voiceOn = useOnboardingVoice();
+  const line = spokenLine(reaction?.text, title);
+  useEffect(() => {
+    if (!voiceOn) return;
+    speak(line);
+    return () => stopSpeaking();
+    // Une lecture par écran (et quand on allume le son).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepId, voiceOn]);
+
   // Entonnoir d'onboarding : une vue par étape (cf. lib/analytics.ts).
   useEffect(() => {
     track("onboarding_step_viewed", { step: stepId, position: step, total });
@@ -147,6 +160,24 @@ export function OnboardingShell({
         <View className="flex-1">
           <StepProgress step={step} total={total} />
         </View>
+        {/* Gin lit l'écran à voix haute (éteint par défaut). */}
+        {voiceAvailable() ? (
+          <TouchableOpacity
+            onPress={() => {
+              const next = !voiceOn;
+              setOnboardingVoice(next);
+              track("onboarding_voice_toggled", { on: next });
+              if (!next) stopSpeaking();
+            }}
+            hitSlop={8}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: voiceOn }}
+            accessibilityLabel={t("Gin lit à voix haute")}
+            className="h-10 w-10 items-center justify-center rounded-full border border-border bg-surface"
+          >
+            <MaterialCommunityIcons name={voiceOn ? "volume-high" : "volume-off"} size={20} color={voiceOn ? tc.primary : tc.textMuted} />
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       {/* Le bouton principal remonte au-dessus du clavier : sans ça, un champ
