@@ -3456,4 +3456,11 @@ export const EN: Record<string, string> = {
   "{name} aujourd'hui : {state}": "{name} today: {state}",
   "Changer": "Change",
   "Gratuit pour toujours : 1 cheval, son carnet de santé, les rappels de rendez-vous, la séance GPS et l'Urgence.": "Free forever: 1 horse, its health log, appointment reminders, live GPS rides and Emergency.",
+  "Ton jour libre de la semaine": "Your free day this week",
+  "Tes {n} jours libres de la semaine": "Your {n} free days this week",
+  "Des séances de {n} min au plus": "Sessions of {n} min at most",
+  "Une reprise en douceur, adaptée à sa forme": "A gentle comeback, suited to his fitness",
+  "Le travail adapté à sa forme et à son niveau": "Work suited to his fitness and level",
+  "Son concours, avec une veille plus légère": "His competition, with a lighter day before",
+  "Au moins un jour sans monter": "At least one day off",
 };

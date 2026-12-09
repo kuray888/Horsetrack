@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
+import { prefersReducedMotion } from "@/lib/motion";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/AppText";
 import { Image } from "@/components/AppImage";
@@ -20,6 +22,29 @@ const dayLabel = (d: Date) => {
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
+const CHECK_STEP_MS = 450;
+
+/** Les lignes se cochent une à une (le plafond de FadeInView les
+ * écraserait) ; toutes d'un coup avec « Réduire les animations ». */
+function RevealChecks({ checks, color }: { checks: string[]; color: string }) {
+  const [shown, setShown] = useState(() => (prefersReducedMotion() ? checks.length : 0));
+  useEffect(() => {
+    if (shown >= checks.length) return;
+    const id = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 300 : CHECK_STEP_MS);
+    return () => clearTimeout(id);
+  }, [shown, checks.length]);
+  return (
+    <View className="gap-2" accessible accessibilityLabel={checks.join(". ")}>
+      {checks.map((c, i) => (
+        <View key={c} className="flex-row items-center gap-3" style={{ opacity: i < shown ? 1 : 0.25 }}>
+          <MaterialCommunityIcons name={i < shown ? "check-circle" : "circle-outline"} size={20} color={color} />
+          <Text className="flex-1 text-subhead text-text">{c}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /**
  * « Sa première semaine » (1.4.0, coach de la semaine) : page 1 du paywall
  * d'onboarding quand le cheval peut travailler. Les séances de sa semaine,
@@ -32,6 +57,7 @@ export function FirstWeekView({
   coat,
   plan,
   first,
+  checks = [],
   onNext,
   onSkip,
   skipLabel,
@@ -41,6 +67,8 @@ export function FirstWeekView({
   coat: string | null;
   plan: Extract<WeekPlan, { status: "ok" }>;
   first: Extract<WeekPlanDay, { kind: "session" }>;
+  /** « Ce qu'on a pris en compte » (onboarding/firstWeek.ts, firstWeekChecks). */
+  checks?: string[];
   onNext: () => void;
   onSkip: () => void;
   skipLabel: string;
@@ -76,6 +104,9 @@ export function FirstWeekView({
             </View>
           </FadeInView>
         </View>
+
+        {/* Coché une ligne après l'autre : ce que la semaine a pris en compte. */}
+        {checks.length > 0 ? <RevealChecks checks={checks} color={colors.success} /> : null}
 
         <FadeInView delay={160}>
           <View className="gap-3 rounded-card border border-border bg-surface p-5 shadow-card" testID="first-week-days">

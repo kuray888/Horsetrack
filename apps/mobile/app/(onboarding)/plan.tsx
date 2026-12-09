@@ -11,7 +11,8 @@ import { ACTIVITY_META } from "@/agenda/store";
 import { preloadPaywallOffer } from "@/subscription/paywall";
 import { track } from "@/lib/analytics";
 import { WEEK_COACH_ENABLED } from "@/lib/features";
-import { onboardingFirstWeek } from "@/onboarding/firstWeek";
+import { firstWeekChecks, onboardingFirstWeek } from "@/onboarding/firstWeek";
+import { statusOf } from "@/onboarding/horseStatus";
 import { FirstWeekView } from "@/onboarding/FirstWeekView";
 import { ONBOARDING_AVAILABILITY_KEY, availabilityFor } from "@/coach/availability";
 import { useCoachAvailabilityState } from "@/coach/availabilityStore";
@@ -91,6 +92,10 @@ export default function OnboardingPlanScreen() {
         coat={primary?.coat ?? null}
         plan={firstWeek.plan}
         first={firstWeek.first}
+        checks={(() => {
+          const a = availabilityFor(availability, ONBOARDING_AVAILABILITY_KEY);
+          return firstWeekChecks({ plan: firstWeek.plan, weekdays: a.weekdays, minutes: a.minutes, reopening: !!primary && statusOf(primary) === "reopening" });
+        })()}
         onNext={next}
         onSkip={skip}
         skipLabel={skipLabel}

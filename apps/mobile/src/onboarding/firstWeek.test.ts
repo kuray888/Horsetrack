@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { onboardingFirstWeek } from "./firstWeek";
+import { firstWeekChecks, onboardingFirstWeek } from "./firstWeek";
 import type { HorseDraft } from "./store";
 import { horseStatusPatch } from "./horseStatus";
 
@@ -44,5 +44,25 @@ describe("« Sa première semaine » (onboarding, page 1 du paywall)", () => {
   it("discipline et niveau du cheval pas encore saisis : ceux du cavalier", () => {
     const r = onboardingFirstWeek({ horse: horse({ discipline: null, level: null }), rider, firstAction: null, availability: { weekdays: [6], minutes: 45 }, now: NOW });
     expect(r.plan.status).toBe("ok");
+  });
+});
+
+describe("« Ce qu'on a pris en compte » (1.4.0)", () => {
+  it("des lignes vraies : jours, durée au plus, forme, repos", () => {
+    const r = onboardingFirstWeek({ horse: horse(), rider, firstAction: null, availability: { weekdays: [2, 4, 6], minutes: 45 }, now: NOW });
+    const checks = firstWeekChecks({ plan: r.plan, weekdays: [2, 4, 6], minutes: 45, reopening: false });
+    expect(checks[0]).toBe("Tes 3 jours libres de la semaine");
+    expect(checks[1]).toMatch(/^Des séances de \d+ min au plus$/);
+    const max = Number(checks[1].match(/\d+/)![0]);
+    expect(max).toBeLessThanOrEqual(45);
+    expect(checks).toContain("Le travail adapté à sa forme et à son niveau");
+    expect(checks).toContain("Au moins un jour sans monter");
+  });
+
+  it("en reprise, la ligne le dit ; sans plan, rien", () => {
+    const r = onboardingFirstWeek({ horse: horse(horseStatusPatch("reopening", [])), rider, firstAction: null, availability: { weekdays: [2, 4], minutes: 30 }, now: NOW });
+    expect(firstWeekChecks({ plan: r.plan, weekdays: [2, 4], minutes: 30, reopening: true })).toContain("Une reprise en douceur, adaptée à sa forme");
+    const vet = onboardingFirstWeek({ horse: horse(horseStatusPatch("injured", [])), rider, firstAction: null, availability: { weekdays: [6], minutes: 45 }, now: NOW });
+    expect(firstWeekChecks({ plan: vet.plan, weekdays: [6], minutes: 45, reopening: false })).toEqual([]);
   });
 });

@@ -6,7 +6,7 @@ import { defaultWeeklyTarget } from "@/today/weekNeeds";
 import { RIDER_LEVEL_TO_HORSE_LEVEL } from "@/onboarding/options";
 import { firstActionDate, type FirstActionDraft } from "@/onboarding/firstAction";
 import type { HorseDraft, RiderDraft } from "@/onboarding/store";
-import { LANG } from "@/i18n";
+import { LANG, t } from "@/i18n";
 
 /**
  * « Sa première semaine » (1.4.0, page 1 du paywall d'onboarding, coach de la
@@ -62,4 +62,32 @@ export function onboardingFirstWeek({
   const plan = weekPlan(ctx, { weekStart, availability: { ...availability, target: defaultWeeklyTarget(horse.workload) } });
   const first = plan.status === "ok" ? (plan.days.find((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session") ?? null) : null;
   return { plan, first, weekStart };
+}
+
+/**
+ * « Ce qu'on a pris en compte » (1.4.0) : au-dessus de sa première semaine,
+ * des lignes cochées une à une, tirées des seules réponses et du plan
+ * calculé — jamais une promesse que le plan ne tient pas.
+ */
+export function firstWeekChecks({
+  plan,
+  weekdays,
+  minutes,
+  reopening,
+}: {
+  plan: WeekPlan;
+  weekdays: readonly number[];
+  minutes: number;
+  reopening: boolean;
+}): string[] {
+  if (plan.status !== "ok") return [];
+  const sessions = plan.days.filter((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session");
+  const longest = Math.max(0, ...sessions.map((d) => d.suggestion.durationMin));
+  const checks: string[] = [];
+  if (weekdays.length > 0) checks.push(weekdays.length === 1 ? t("Ton jour libre de la semaine") : t("Tes {n} jours libres de la semaine", { n: weekdays.length }));
+  if (longest > 0) checks.push(t("Des séances de {n} min au plus", { n: Math.min(longest, minutes) }));
+  checks.push(reopening ? t("Une reprise en douceur, adaptée à sa forme") : t("Le travail adapté à sa forme et à son niveau"));
+  if (plan.days.some((d) => d.kind === "competition")) checks.push(t("Son concours, avec une veille plus légère"));
+  if (plan.days.some((d) => d.kind === "rest" || d.kind === "free")) checks.push(t("Au moins un jour sans monter"));
+  return checks;
 }
