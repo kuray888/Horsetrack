@@ -1,3 +1,4 @@
+import { weekCacheDecision, type StoredWeek } from "@/lib/coach/weekCache";
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma, db } from "@cheval/db";
@@ -35,9 +36,10 @@ export async function POST(req: NextRequest) {
   const day = `week:${body.weekStart}`;
   const dates = body.days.map((d) => d.targetDate).join(",");
   const cached = await db.coachSuggestion.findUnique({ where: { userId_horseId_day: { userId, horseId: body.horseId, day } } });
-  const stored = cached?.result as { lang?: string; dates?: string; days?: CoachSuggestion[] } | undefined;
-  // Relue telle quelle si la langue et les jours n'ont pas changé.
-  if (stored?.days && stored.lang === body.lang && stored.dates === dates) {
+  const stored = cached?.result as StoredWeek | undefined;
+  // Relue telle quelle si la langue et les jours n'ont pas changé, ou si elle
+  // a déjà été refaite assez de fois cette semaine (cf. lib/coach/weekCache.ts).
+  if (stored?.days && weekCacheDecision(stored, body.lang, dates) === "serve") {
     return NextResponse.json({ status: "ok", days: stored.days, cached: true });
   }
   const replacing = !!cached;
@@ -59,7 +61,7 @@ export async function POST(req: NextRequest) {
   });
   if (result.outcome === "error") return NextResponse.json({ status: "unavailable", days: fallback });
 
-  const record = { lang: body.lang, dates, days: result.value };
+  const record: StoredWeek = { lang: body.lang, dates, days: result.value, regenerations: replacing ? (stored?.regenerations ?? 0) + 1 : 0 };
   try {
     if (replacing) {
       await db.coachSuggestion.update({ where: { userId_horseId_day: { userId, horseId: body.horseId, day } }, data: { result: record } });
