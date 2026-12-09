@@ -31,6 +31,7 @@ import { clearHorseTeams } from "@/horses/team";
 import { clearGestures } from "@/horses/gestureStore";
 import { clearCoachAvailability } from "@/coach/availabilityStore";
 import { clearCheckIns } from "@/today/checkInStore";
+import { cancelAccountReminders } from "@/lib/accountReminders";
 import { clearWeekNeeds } from "@/today/weekNeedsStore";
 import { clearSlots } from "@/planning/slotsStore";
 import { clearFees } from "@/fees/feesStore";
@@ -167,6 +168,7 @@ export default function LoginScreen() {
           clearWeekNeeds(),
           clearCoachAvailability(),
           clearCheckIns(),
+          cancelAccountReminders(),
           clearSlots(),
           clearFees(),
           clearTasks(),

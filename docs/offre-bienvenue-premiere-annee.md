@@ -7,7 +7,8 @@ Store 3.1.2 et CLAUDE.md) : l'offre arrive après le refus, jamais à la place
 de la sortie gratuite.
 
 L'app est prête (thème `first_year`, cf. `subscription/offeringPromo.ts`,
-écran `app/promo-offer.tsx`). Il reste à faire, de ton côté :
+écran `app/promo-offer.tsx`). Elle n'apparaît JAMAIS en bandeau des autres
+paywalls (`paywallPromoBanner`) : sinon ce serait une remise permanente. Il reste à faire, de ton côté :
 
 1. **App Store Connect** > Horsetrack > Abonnements > Premium annuel >
    « Codes d'offre » : créer un code d'offre, par exemple `BIENVENUE`,

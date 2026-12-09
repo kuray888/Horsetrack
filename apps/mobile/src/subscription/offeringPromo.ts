@@ -128,3 +128,11 @@ export function promoBannerState(
 export function shouldShowExitOffer(input: { banner: PromoBannerState | null; alreadyShown: boolean }): boolean {
   return !input.alreadyShown && !!input.banner?.amounts;
 }
+
+/** Bandeau de promo du paywall : jamais l'offre de bienvenue, réservée à
+ * l'écran d'offre montré une fois après « Continuer gratuitement » — sinon
+ * elle deviendrait une remise permanente. */
+export function paywallPromoBanner<B extends PromoBannerState | null | undefined>(banner: B): B | null {
+  if (banner === undefined) return banner;
+  return banner && banner.theme !== "first_year" ? banner : null;
+}

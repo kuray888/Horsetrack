@@ -1,4 +1,4 @@
-import { promoThemeLabel } from "@/subscription/offeringPromo";
+import { promoThemeLabel, paywallPromoBanner } from "@/subscription/offeringPromo";
 import { useEffect, useRef, useState } from "react";
 import { WEEK_COACH_ENABLED } from "@/lib/features";
 import { Alert, Animated, Easing, View, TouchableOpacity, ScrollView, Linking, Platform, useWindowDimensions } from "react-native";
@@ -613,7 +613,8 @@ export function PaywallView({
   const [compareOpen, setCompareOpen] = useState(false);
   const { offer, retry: retryOffer } = usePaywallOfferState();
   const offeringInfo = useOfferingInfo();
-  const promoBanner = usePromoBanner();
+  // Jamais l'offre de bienvenue en bandeau (cf. paywallPromoBanner).
+  const promoBanner = paywallPromoBanner(usePromoBanner());
   // Jamais pour un abonné (le code d'offre ne le vise pas).
   const shownBanner = onPromoSelected && !currentPeriod && promoBanner ? promoBanner : null;
   const bannerTracked = useRef(false);

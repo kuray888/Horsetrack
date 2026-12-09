@@ -119,7 +119,7 @@ export function planningPushMessages(
   return recipients
     .filter((r) => isExpoPushToken(r.token))
     .map((r) => {
-      const lang = r.lang === "en" ? "en" : "fr";
+      const lang = r.lang === "fr" ? "fr" : "en";
       const { title, body } = planningMessage(event, lang, data(lang));
       return { to: r.token, title, body, sound: "default" as const, data: { url } };
     });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseOfferingPromo, promoBannerState, promoThemeLabel, shouldShowExitOffer } from "./offeringPromo";
+import { parseOfferingPromo, paywallPromoBanner, promoBannerState, promoThemeLabel, shouldShowExitOffer } from "./offeringPromo";
 
 const META = {
   theme: "noel",
@@ -122,5 +122,18 @@ describe("offre de bienvenue : la première année à moitié prix (à la sortie
     expect(promoThemeLabel("first_year")).toBe("Offre de bienvenue");
     expect(promoThemeLabel("noel")).toBe("Offre de Noël");
     expect(promoThemeLabel("generic")).toBe("Offre limitée");
+  });
+});
+
+describe("offre de bienvenue : jamais en bandeau du paywall, seulement après un refus", () => {
+  const base = { code: "BIENVENUE", endsAt: new Date(2027, 11, 31), daysLeft: 200, amounts: { promo: "24,99 €", reference: "49,99 €" }, trialFirst: false };
+  it("le bandeau du paywall montre Noël ou une offre limitée, pas l'offre de bienvenue", () => {
+    expect(paywallPromoBanner({ ...base, theme: "first_year" })).toBeNull();
+    expect(paywallPromoBanner({ ...base, theme: "noel" })?.theme).toBe("noel");
+    expect(paywallPromoBanner(null)).toBeNull();
+    expect(paywallPromoBanner(undefined)).toBeUndefined();
+  });
+  it("l'écran d'offre à la sortie gratuite la montre, une fois", () => {
+    expect(shouldShowExitOffer({ banner: { ...base, theme: "first_year" }, alreadyShown: false })).toBe(true);
   });
 });

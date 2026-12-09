@@ -474,3 +474,10 @@ export async function scheduleMorningCheckIn(horseName: string | null): Promise<
     // Best-effort, comme les autres rappels.
   }
 }
+
+/** Déconnexion : tous les rappels de la check-list des concours. */
+export async function cancelAllChecklistReminders(): Promise<void> {
+  const all = await readChecklistNotifs();
+  for (const ids of Object.values(all)) for (const id of ids) await cancelReminder(id);
+  await SecureStore.deleteItemAsync(CHECKLIST_KEY).catch(() => {});
+}

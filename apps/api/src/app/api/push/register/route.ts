@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { COACH_LANGS } from "@/lib/coach/language";
 import { db } from "@cheval/db";
 import { getUserIdFromRequest } from "@/lib/supabaseAdmin";
 import { isExpoPushToken } from "@/lib/communityPush";
@@ -7,7 +8,9 @@ import { isExpoPushToken } from "@/lib/communityPush";
 const schema = z.object({
   token: z.string().max(200),
   platform: z.enum(["ios", "android"]),
-  lang: z.enum(["fr", "en"]),
+  // Les 9 langues de l'app (1.4.0) : une autre valeur faisait échouer
+  // l'enregistrement du jeton, donc plus aucune notification.
+  lang: z.enum(COACH_LANGS),
 });
 
 /**

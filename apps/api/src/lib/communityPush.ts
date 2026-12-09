@@ -38,7 +38,8 @@ export function commentPushMessages(input: {
   return input.recipients
     .filter((r) => isExpoPushToken(r.token))
     .map((r) => {
-      const en = r.lang === "en";
+      // Français pour les francophones, anglais pour toutes les autres langues.
+      const en = r.lang !== "fr";
       const title = en
         ? `New comment on ${input.horseName}'s ${input.targetType === "session" ? "session" : "memory"}`
         : `Nouveau commentaire sur ${input.targetType === "session" ? "la séance" : "le souvenir"} de ${input.horseName}`;

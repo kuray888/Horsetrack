@@ -33,6 +33,7 @@ import {
   setBiometricLockEnabled,
 } from "@/lib/biometrics";
 import { setRugRemindersEnabled, useRugRemindersEnabled } from "@/weather/rugReminderStore";
+import { cancelAccountReminders } from "@/lib/accountReminders";
 import { setFirstName, useFirstName } from "@/rider/firstNameStore";
 import { setMorningCheckInEnabled, useMorningCheckInEnabled } from "@/today/morningCheckInStore";
 import { cancelComebackReminders, cancelWeeklySummary, ensureNotificationPermission, getNotificationStatus } from "@/lib/notifications";
@@ -309,6 +310,7 @@ function ProfileScreen() {
       await cancelWeeklySummary();
       await cancelComebackReminders();
       await cancelNearGoalNudge();
+      await cancelAccountReminders();
       await unregisterPushToken().catch(() => {});
       await supabase.auth.signOut();
     } catch {
@@ -360,6 +362,7 @@ function ProfileScreen() {
       cancelWeeklySummary(),
       cancelComebackReminders(),
       cancelNearGoalNudge(),
+      cancelAccountReminders(),
       resetOnboardingCompleted(),
       clearHorses(),
       clearRiderProfile(),
