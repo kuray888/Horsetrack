@@ -138,9 +138,11 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
 - **Séance guidée** (`app/guided-session.tsx`, `coach/guided.ts`) : les
   exercices pas à pas avec minuteur, écran allumé ; à l'écoute
   (`VOICE_GUIDE_ENABLED`, expo-speech + expo-audio pour parler en mode
-  silencieux, sans micro ni arrière-plan) ; « Téléphone dans la poche »
-  (écran de nuit qui ignore les touchers, appui long pour revenir). Écran
-  verrouillé : la séance s'arrête (pas d'audio en arrière-plan).
+  silencieux, sans micro) ; « Téléphone dans la poche » (écran de nuit qui
+  ignore les touchers, appui long pour revenir). Écran verrouillé : la
+  séance continue si la voix est allumée (`holdAudioInBackground`, silence
+  en boucle + lecture en arrière-plan ; `enableBackgroundPlayback` dans
+  app.json), sinon elle s'arrête.
 - **Onboarding conversationnel (1.4.0)** : l'écran suivant répond à la
   réponse d'avant, à côté du médaillon (`onboarding/reactions.ts`, prop
   `reaction` d'`OnboardingShell`), jamais de diagnostic. Après la première
@@ -161,6 +163,20 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   vaut que pour le jour même ; le coach en tient compte (`feelsToday` dans
   les faits) : il boite → pas de séance (lien Urgence), raide ou fatigué →
   léger, 30 min au plus. Gratuit, pas une relance (aucune notification).
+- **Coach IA, sources** : chaque réponse cite au plus deux sources d'une
+  liste FERMÉE (`SOURCE_IDS` : carnet, IFCE, Galops FFE, règlement FFE,
+  RESPE), revérifiée par le serveur, affichée sous la réponse ; jamais d'URL
+  ni d'organisme inventé. Les totaux de dépenses sont calculés par le
+  serveur (`lib/coach/totals.ts`), jamais par le modèle. Jeu de cas à
+  rejouer après tout changement du prompt (41 cas, ~0,025 $).
+- **Gêne localisée** (`today/discomfort.ts`, « Où ? » dans `CheckInCard`) :
+  dure jusqu'à « C'est passé » (21 j au plus), le coach allège toute la
+  semaine ; au-delà de 3 jours, l'avis du vétérinaire. Sur l'appareil.
+- **Avant un concours** (`agenda/competitionVaccine.ts`) : dernier vaccin
+  noté comparé à la date ; l'app compare des dates, le livret fait foi.
+- **Contacts de l'iPhone** (`lib/contactPicker.ts`, page Urgence) : module
+  natif vérifié par `requireOptionalNativeModule` avant le `require` (un
+  `require` d'expo-contacts sans natif est un plantage fatal en dev).
 - **Exercices dessinés** (`coach/arenaFigures.ts`, `ArenaFigure`) : la figure
   sur une carrière 20 × 40 avec ses lettres, reconnue dans le titre ; rien en
   extérieur, à pied (sauf longe) ou sans déplacement. Bibliothèque et séance
