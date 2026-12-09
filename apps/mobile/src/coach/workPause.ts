@@ -19,7 +19,7 @@ export const ONBOARDING_PAUSE_KEY = "onboarding";
 export type WorkPause = { reason: PauseReason; since: Date; length: PauseLength; vetSeen: boolean | null };
 
 /** Nom de la blessure créée par l'arrêt (reconnaissable dans la fiche). */
-export const PAUSE_INJURY_TYPE = { injury: "Blessure (arrêt)", illness: "Maladie (arrêt)" } as const;
+export const PAUSE_INJURY_TYPE = { injury: t("Blessure (arrêt)"), illness: t("Maladie (arrêt)") } as const;
 
 const DAY = 86_400_000;
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);

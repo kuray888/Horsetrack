@@ -23,7 +23,8 @@ export type Program =
 
 export type ProgramRequest =
   | { kind: "competition"; competitionDate: Date; availability: WeekAvailability }
-  | { kind: "reprise"; weeks: number; availability: WeekAvailability };
+  /** `elapsedWeeks` : semaines de reprise déjà passées (on reprend à la bonne phase). */
+  | { kind: "reprise"; weeks: number; elapsedWeeks?: number; availability: WeekAvailability };
 
 /** Préparation la plus longue : au-delà, le concours est trop loin pour que le détail ait un sens. */
 export const MAX_PREP_WEEKS = 12;
@@ -31,7 +32,7 @@ export const MAX_PREP_WEEKS = 12;
 const monday = (d: Date) => addDays(startOfDay(d), -((d.getDay() + 6) % 7));
 const WEEK = 7;
 
-function competitionPhase(weeksBefore: number): ProgramPhase {
+function competitionPhase(weeksBefore: number, competitionDate: Date): ProgramPhase {
   if (weeksBefore < 0)
     return {
       id: "recovery",
@@ -39,7 +40,13 @@ function competitionPhase(weeksBefore: number): ProgramPhase {
       goal: t("Au pas et en extérieur, sans saut : il récupère, tu fais le bilan."),
       limits: { maxIntensity: "MEDIUM", allowedTypes: ["DRESSAGE_BASICS", "ASSOUPLISSEMENT", "SORTIE_EXTERIEURE", "TRAVAIL_A_PIED", "RECUPERATION"] },
     };
-  if (weeksBefore === 0) return { id: "competition", title: t("Semaine du concours"), goal: t("Garder de la fraîcheur : séances légères, détente la veille."), limits: { maxIntensity: "MEDIUM" } };
+  if (weeksBefore === 0)
+    return {
+      id: "competition",
+      title: t("Semaine du concours"),
+      goal: t("Garder de la fraîcheur : séances légères, détente la veille."),
+      limits: { maxIntensity: "MEDIUM", anchorDay: addDays(startOfDay(competitionDate), -1) },
+    };
   if (weeksBefore === 1) return { id: "sharpen", title: t("Mise au point"), goal: t("Séances plus courtes : on révise ce qui est acquis, rien de nouveau."), limits: { maxDurationMin: 45 } };
   if (weeksBefore <= 3) return { id: "specific", title: t("Travail spécifique"), goal: t("Le travail de ta discipline, au niveau du concours.") };
   return { id: "base", title: t("Les bases"), goal: t("Condition et variété : plat, extérieur, assouplissements.") };
@@ -78,7 +85,7 @@ export function buildProgram(ctx: CoachContext, req: ProgramRequest): Program {
     const first = new Date(Math.max(thisWeek.getTime(), addDays(compWeek, -MAX_PREP_WEEKS * WEEK).getTime()));
     const count = Math.max(0, Math.round(dayDiff(first, compWeek) / WEEK)) + 2;
     starts = Array.from({ length: count }, (_, i) => addDays(first, i * WEEK));
-    phases = starts.map((s) => competitionPhase(Math.round(dayDiff(s, compWeek) / WEEK)));
+    phases = starts.map((s) => competitionPhase(Math.round(dayDiff(s, compWeek) / WEEK), req.competitionDate));
     // Le concours compte dans les règles (veille, jour J, lendemain), même
     // s'il n'est pas encore noté au planning.
     if (!appointments.some((a) => a.type === "concours" && dayDiff(a.date, req.competitionDate) === 0)) {
@@ -86,8 +93,9 @@ export function buildProgram(ctx: CoachContext, req: ProgramRequest): Program {
     }
   } else {
     const n = Math.max(1, Math.min(8, Math.round(req.weeks)));
-    starts = Array.from({ length: n }, (_, i) => addDays(thisWeek, i * WEEK));
-    phases = starts.map((_, i) => reprisePhase(i, n));
+    const done = Math.max(0, Math.min(n - 1, Math.floor(req.elapsedWeeks ?? 0)));
+    starts = Array.from({ length: n - done }, (_, i) => addDays(thisWeek, i * WEEK));
+    phases = starts.map((_, i) => reprisePhase(i + done, n));
   }
 
   const planned: CoachSessionInput[] = [];

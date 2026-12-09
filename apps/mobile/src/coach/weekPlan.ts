@@ -57,6 +57,9 @@ export type PhaseLimits = {
   maxIntensity?: CoachConstraints["maxIntensity"];
   maxDurationMin?: number;
   firstType?: SessionType;
+  /** Jour à garder en priorité s'il est possible (la veille d'un concours :
+   * la détente), même quand l'objectif ne laisse qu'une séance. */
+  anchorDay?: Date;
 };
 
 const INTENSITY_RANK = { LOW: 0, MEDIUM: 1, HIGH: 2 } as const;
@@ -110,7 +113,12 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
       !sessionOn(day) &&
       !competitionOn(day)
   );
-  const chosen = spreadDays(candidates, Math.max(0, opts.availability.target - alreadyPlanned));
+  const wanted = Math.max(0, opts.availability.target - alreadyPlanned);
+  const anchor = opts.phase?.anchorDay ? candidates.find((c) => dayDiff(c, opts.phase!.anchorDay!) === 0) : undefined;
+  const chosen =
+    anchor && wanted > 0
+      ? [...spreadDays(candidates.filter((c) => c !== anchor), wanted - 1), anchor].sort((a, b) => a.getTime() - b.getTime())
+      : spreadDays(candidates, wanted);
 
   // Jour par jour, dans l'ordre : les séances proposées avant comptent comme
   // faites (charge, variété), et les séances déjà prévues aussi.

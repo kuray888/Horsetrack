@@ -92,3 +92,24 @@ describe("programme de reprise et de remise en confiance", () => {
     }
   });
 });
+
+describe("reprise déjà commencée, concours avec peu de jours", () => {
+  it("ouverte 2 semaines après le début d'une reprise de 4 semaines : on en est au trot, 2 semaines restent", () => {
+    const ctx = baseContext({ sessions: [] }, { fitnessLevel: "REOPENING" });
+    const p = buildProgram(ctx, { kind: "reprise", weeks: 4, elapsedWeeks: 2, availability: ALL });
+    if (p.status !== "ok") throw new Error("programme attendu");
+    expect(p.weeks.map((w) => w.phase.id)).toEqual(["trot", "back"]);
+  });
+
+  it("une seule séance la semaine du concours : c'est la détente de la veille", () => {
+    const ctx = baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING" });
+    const p = buildProgram(ctx, { kind: "competition", competitionDate: COMPETITION, availability: { ...ALL, target: 1 } });
+    if (p.status !== "ok") throw new Error("programme attendu");
+    const week = p.weeks.find((w) => w.phase.id === "competition")!;
+    const s = sessions(week);
+    expect(s).toHaveLength(1);
+    expect(dayDiff(s[0].date, COMPETITION)).toBe(1);
+    expect(s[0].suggestion.durationMin).toBeLessThanOrEqual(40);
+  });
+});
+

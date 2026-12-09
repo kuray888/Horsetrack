@@ -12,6 +12,8 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { nameReaction, reactionOf } from "@/onboarding/reactions";
 import { t } from "@/i18n";
+import { saveWorkPause } from "@/today/checkInStore";
+import { ONBOARDING_PAUSE_KEY } from "@/coach/workPause";
 
 const ADVANCE_DELAY_MS = 250;
 
@@ -43,7 +45,11 @@ export default function HorseStatusStep() {
     if (!guard.tryAdvance()) return;
     if (timer.current) clearTimeout(timer.current);
     track("onboarding_horse_status", { status: chosen ?? "" });
-    if (coachCanPlan(chosen)) router.push("/(onboarding)/rider-schedule");
+    if (coachCanPlan(chosen)) {
+      // Revenu en arrière et passé « En forme » : l'arrêt noté avant ne vaut plus.
+      saveWorkPause(ONBOARDING_PAUSE_KEY, null);
+      router.push("/(onboarding)/rider-schedule");
+    }
     else router.push("/(onboarding)/horse-pause");
   }
 

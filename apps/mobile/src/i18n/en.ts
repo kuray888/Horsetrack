@@ -3607,4 +3607,6 @@ export const EN: Record<string, string> = {
   "{date} · déjà passé": "{date} · already passed",
   "1 séance déjà au planning cette semaine.": "1 session already in the planner this week.",
   "{n} séances déjà au planning cette semaine.": "{n} sessions already in the planner this week.",
+  "Blessure (arrêt)": "Injury (time off)",
+  "Maladie (arrêt)": "Illness (time off)",
 };

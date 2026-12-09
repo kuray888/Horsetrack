@@ -49,7 +49,7 @@ const dayName = (d: Date) => {
 export default function ProgramScreen() {
   const colors = useThemeColors();
   const toast = useToast();
-  const params = useLocalSearchParams<{ horse?: string; kind?: string; date?: string; weeks?: string }>();
+  const params = useLocalSearchParams<{ horse?: string; kind?: string; date?: string; weeks?: string; elapsed?: string }>();
   const { horses, selectedHorse } = useHorses();
   const horse = horses.find((h) => h.id === params.horse) ?? selectedHorse ?? null;
   const ctx = useCoachContext(horse);
@@ -74,10 +74,10 @@ export default function ProgramScreen() {
     const a = availabilityFor(allAvailability, horse.id);
     const availability = { ...a, target: targetFor(weekNeeds, horse.id, defaultWeeklyTarget(horse.workload)) };
     if (kind === "competition") return competitionDate ? buildProgram(ctx, { kind, competitionDate, availability }) : null;
-    return buildProgram({ ...ctx, horse: { ...ctx.horse, fitnessLevel: "REOPENING" } }, { kind, weeks: Number(params.weeks) || 2, availability });
+    return buildProgram({ ...ctx, horse: { ...ctx.horse, fitnessLevel: "REOPENING" } }, { kind, weeks: Number(params.weeks) || 2, elapsedWeeks: Number(params.elapsed) || 0, availability });
     // Calculé une fois à l'ouverture : planifier ne doit pas tout recalculer sous les yeux.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [horseId, hasCtx, kind, compTime, params.weeks]);
+  }, [horseId, hasCtx, kind, compTime, params.weeks, params.elapsed]);
 
   const all = program?.status === "ok" ? program.weeks.flatMap((w) => w.days.filter((d) => d.kind === "session")) : [];
 

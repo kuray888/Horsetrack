@@ -165,6 +165,7 @@ function CoachTab() {
                 length: record?.length ?? "unknown",
                 vetSeen: record?.vetSeen ?? null,
                 repriseUntil: repriseEnd(since, new Date()).toISOString(),
+                repriseFrom: new Date().toISOString(),
               });
             }}
             horse={horse}
@@ -192,7 +193,7 @@ function CoachTab() {
                   open("program_reprise", () =>
                     router.push({
                       pathname: "/program",
-                      params: { kind: "reprise", horse: horse.id, weeks: String(Math.max(1, Math.ceil((new Date(record.repriseUntil!).getTime() - now.getTime()) / (7 * 86_400_000)))) },
+                      params: { kind: "reprise", horse: horse.id, ...repriseWeeksParams(record.repriseFrom ?? null, record.repriseUntil!, now) },
                     })
                   )
                 }
@@ -253,6 +254,17 @@ function CoachTab() {
       </FadeInView>
     </Screen>
   );
+}
+
+const WEEK_MS = 7 * 86_400_000;
+
+/** Semaines de la reprise et semaines déjà passées : le programme reprend à
+ * la bonne phase au lieu de recommencer au pas. */
+function repriseWeeksParams(fromIso: string | null, untilIso: string, now: Date): { weeks: string; elapsed: string } {
+  const until = new Date(untilIso).getTime();
+  if (!fromIso) return { weeks: String(Math.max(1, Math.ceil((until - now.getTime()) / WEEK_MS))), elapsed: "0" };
+  const from = new Date(fromIso).getTime();
+  return { weeks: String(Math.max(1, Math.round((until - from) / WEEK_MS))), elapsed: String(Math.max(0, Math.floor((now.getTime() - from) / WEEK_MS))) };
 }
 
 function ProgramRow({ icon, title, detail, onPress }: { icon: "trophy-outline" | "sprout-outline"; title: string; detail: string; onPress: () => void }) {
