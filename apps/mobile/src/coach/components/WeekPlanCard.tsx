@@ -11,6 +11,7 @@ import { SESSION_META } from "@/lib/sessionContent";
 import { exerciseById } from "@/coach/exerciseLibrary";
 import { isoDate, type CoachContext } from "@/coach/facts";
 import { mergeWeek, weekPlan, weekRequestBody, type WeekPlanDay } from "@/coach/weekPlan";
+import { applyEdits, moveTargets, movedTo, replacementFor, withExercise, type EditedDay } from "@/coach/weekEdit";
 import { requestCoachWeek } from "@/coach/coachApi";
 import type { CoachSuggestion } from "@/coach/suggestion";
 import { plannedSessionFromSuggestion } from "@/coach/suggestion";
@@ -70,6 +71,9 @@ export function WeekPlanCard({
   const [editing, setEditing] = useState(false);
   const [unchecked, setUnchecked] = useState<ReadonlySet<number>>(new Set());
   const [open, setOpen] = useState<number | null>(null);
+  // Modifications de l'utilisateur (déplacer une séance, remplacer un
+  // exercice), par jour d'origine de la séance (cf. coach/weekEdit.ts).
+  const [edits, setEdits] = useState<Record<number, CoachSuggestion>>({});
 
   const codePlan = useMemo(
     () => weekPlan(ctx, { weekStart, availability: { ...availability, target } }),
@@ -98,10 +102,19 @@ export function WeekPlanCard({
   const plan = useMemo(() => (codePlan.status === "ok" && aiDays.length ? mergeWeek(codePlan, aiDays) : codePlan), [codePlan, aiDays]);
   const composed = aiDays.some((d) => d.source === "ai");
   const weekKey = isoDate(weekStart);
+  const shownDays = useMemo(() => (plan.status === "ok" ? applyEdits(plan.days, edits) : []), [plan, edits]);
   const sessions = plan.status === "ok" ? plan.days.filter((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session") : [];
+  const shownSessions = shownDays.filter((d): d is Extract<EditedDay, { kind: "session" }> => d.kind === "session");
   const offeredIso = isPremium ? null : offeredDay(offer, weekKey, sessions.map((d) => isoDate(d.date)));
   const offered = offeredIso ? (sessions.find((d) => isoDate(d.date) === offeredIso)?.date.getTime() ?? null) : null;
-  const detailed = (d: Date) => isPremium || d.getTime() === offered;
+  const detailed = (origin: number) => isPremium || origin === offered;
+
+  function edit(origin: number, next: CoachSuggestion, kind: "move" | "exercise") {
+    hapticSelection();
+    animateNextLayout();
+    setEdits((e) => ({ ...e, [origin]: next }));
+    track("coach_week_edited", { kind });
+  }
 
   useEffect(() => {
     if (offeredIso) markFreeOfferUsed({ week: weekKey, day: offeredIso });
@@ -113,7 +126,7 @@ export function WeekPlanCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const chosen = sessions.filter((d) => !unchecked.has(d.date.getTime()));
+  const chosen = shownSessions.filter((d) => !unchecked.has(d.origin));
 
   function toggleDay(iso: number) {
     hapticSelection();
@@ -126,7 +139,7 @@ export function WeekPlanCard({
       .map((d) => {
         const p = plannedSessionFromSuggestion(d.suggestion);
         // Sans Premium, le détail n'est écrit que pour la séance offerte.
-        return p && !detailed(d.date) ? { ...p, notes: "" } : p;
+        return p && !detailed(d.origin) ? { ...p, notes: "" } : p;
       })
       .filter((p): p is PlannedFromCoach => !!p);
     if (list.length === 0) return;
@@ -232,9 +245,9 @@ export function WeekPlanCard({
           </View>
         ) : null}
 
-        {plan.days.map((d) => {
+        {shownDays.map((d) => {
           if (d.kind === "past") return null;
-          const key = d.date.getTime();
+          const key = d.kind === "session" ? d.origin : d.date.getTime();
           if (d.kind !== "session") {
             const label =
               d.kind === "competition"
@@ -245,7 +258,7 @@ export function WeekPlanCard({
                     ? d.reason
                     : t("Repos");
             return (
-              <View key={key} className="flex-row items-center gap-3" accessible accessibilityLabel={`${dayLabel(d.date)}, ${label}`}>
+              <View key={`day-${key}`} className="flex-row items-center gap-3" accessible accessibilityLabel={`${dayLabel(d.date)}, ${label}`}>
                 <View className="h-10 w-10 items-center justify-center">
                   <MaterialCommunityIcons
                     name={d.kind === "competition" ? "trophy-outline" : d.kind === "planned" ? "calendar-check" : "sleep"}
@@ -262,11 +275,11 @@ export function WeekPlanCard({
           const s = d.suggestion;
           const meta = SESSION_META[s.sessionType!];
           const checked = !unchecked.has(key);
-          const show = detailed(d.date);
+          const show = detailed(d.origin);
           const expanded = open === key;
           const exercises = s.exerciseIds.map((id) => exerciseById(id)).filter((e): e is NonNullable<typeof e> => !!e);
           return (
-            <View key={key} className="gap-2">
+            <View key={`session-${key}`} className="gap-2">
               <View className="flex-row items-center gap-3">
                 <TouchableOpacity
                   className="flex-1 flex-row items-center gap-3"
@@ -288,7 +301,7 @@ export function WeekPlanCard({
                   <View className="flex-1">
                     <View className="flex-row items-center gap-2">
                       <Text className="text-subhead font-semibold text-text">{dayLabel(d.date)}</Text>
-                      {d.date.getTime() === offered ? (
+                      {d.origin === offered ? (
                         <View className="rounded-full bg-highlight px-2">
                           <Text className="text-caption font-bold text-link">{t("Offerte")}</Text>
                         </View>
@@ -323,12 +336,56 @@ export function WeekPlanCard({
               {show && expanded ? (
                 <View className="ml-11 gap-2 rounded-field bg-highlight p-3">
                   <Text className="text-footnote text-muted">{s.reason}</Text>
-                  {exercises.map((e) => (
-                    <View key={e.id} className="gap-1">
-                      <Text className="text-footnote font-semibold text-text">{e.title.replace(/\*\*/g, "")}</Text>
-                      <Text className="text-footnote text-muted">{e.description.replace(/\*\*/g, "")}</Text>
-                    </View>
-                  ))}
+                  {exercises.map((e, i) => {
+                    const alt = canPlan ? replacementFor(d, i) : null;
+                    return (
+                      <View key={e.id} className="gap-1">
+                        <View className="flex-row items-start gap-2">
+                          <Text className="flex-1 text-footnote font-semibold text-text">{e.title.replace(/\*\*/g, "")}</Text>
+                          {alt ? (
+                            <TouchableOpacity
+                              accessibilityRole="button"
+                              accessibilityLabel={t("Remplacer l'exercice {title}", { title: e.title.replace(/\*\*/g, "") })}
+                              hitSlop={8}
+                              onPress={() => edit(d.origin, withExercise(s, i, alt), "exercise")}
+                              className="flex-row items-center gap-1"
+                            >
+                              <MaterialCommunityIcons name="swap-horizontal" size={16} color={colors.link} />
+                              <Text className="text-footnote font-semibold text-link">{t("Remplacer")}</Text>
+                            </TouchableOpacity>
+                          ) : null}
+                        </View>
+                        <Text className="text-footnote text-muted">{e.description.replace(/\*\*/g, "")}</Text>
+                      </View>
+                    );
+                  })}
+                  {canPlan
+                    ? (() => {
+                        const targets = moveTargets(ctx, shownDays, d);
+                        if (targets.length === 0) return null;
+                        return (
+                          <View className="gap-2 pt-1">
+                            <Text className="text-footnote font-semibold text-muted">{t("Changer de jour")}</Text>
+                            <View className="flex-row flex-wrap gap-2">
+                              {targets.map((day) => (
+                                <TouchableOpacity
+                                  key={day.getTime()}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={t("Déplacer au {day}", { day: dayLabel(day) })}
+                                  onPress={() => {
+                                    edit(d.origin, movedTo(s, day), "move");
+                                    setOpen(d.origin);
+                                  }}
+                                  className="min-h-11 justify-center rounded-full border border-border bg-surface px-3"
+                                >
+                                  <Text className="text-footnote font-semibold text-text">{dayLabel(day)}</Text>
+                                </TouchableOpacity>
+                              ))}
+                            </View>
+                          </View>
+                        );
+                      })()
+                    : null}
                   <TouchableOpacity
                     accessibilityRole="button"
                     onPress={() => router.push({ pathname: "/guided-session", params: { ids: s.exerciseIds.join(",") } })}

@@ -54,6 +54,8 @@ export type AnalyticsEvent =
   | "emergency_vet_picked"
   /** « Comment va … aujourd'hui ? » répondu (état seulement). */
   | "daily_checkin"
+  /** Semaine préparée modifiée : séance déplacée ou exercice remplacé. */
+  | "coach_week_edited"
   /** Gêne localisée notée (zone seulement) ou levée. */
   | "discomfort_noted"
   | "discomfort_cleared"

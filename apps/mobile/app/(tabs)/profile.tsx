@@ -1087,7 +1087,7 @@ function ProfileScreen() {
                     setSection(row.id);
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`${row.label}, ${row.sub}`}
+                  accessibilityLabel={`${row.label}, ${row.sub}${row.value ? `, ${row.value}` : ""}`}
                   testID={`profile-section-${row.id}`}
                   className="flex-row items-center gap-3 py-3"
                 >

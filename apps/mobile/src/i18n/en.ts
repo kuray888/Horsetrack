@@ -3495,4 +3495,8 @@ export const EN: Record<string, string> = {
   "Ce contact n'a pas de numéro de téléphone. Choisis-en un autre ou écris le numéro à la main.": "This contact has no phone number. Choose another one or type the number.",
   "Mon vétérinaire": "My vet",
   "Les mains prises ? Touche le micro du clavier pour dicter.": "Hands full? Tap the keyboard microphone to dictate.",
+  "Remplacer l'exercice {title}": "Replace the exercise {title}",
+  "Remplacer": "Replace",
+  "Changer de jour": "Move to another day",
+  "Déplacer au {day}": "Move to {day}",
 };
