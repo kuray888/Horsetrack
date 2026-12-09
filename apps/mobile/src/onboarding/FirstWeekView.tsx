@@ -160,6 +160,10 @@ export function FirstWeekView({
             })}
           </View>
         </FadeInView>
+        {/* D'où viennent les règles de Gin, et son indépendance (comme les sources du coach). */}
+        <Text className="px-1 text-center text-footnote text-muted">
+          {t("Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.")}
+        </Text>
       </ScrollView>
 
       <View className="gap-3 px-5 pb-2 pt-3">

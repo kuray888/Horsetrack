@@ -271,6 +271,9 @@ function CoachTab() {
           </ScrollView>
         </View>
       </FadeInView>
+      <Text className="text-center text-footnote text-muted">
+        {t("Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.")}
+      </Text>
     </Screen>
   );
 }

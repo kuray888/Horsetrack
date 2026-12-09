@@ -3689,4 +3689,5 @@ export const EN: Record<string, string> = {
   "Les trois allures en club, premiers petits sauts.": "All three paces at a riding school, first small jumps.",
   "Seul aux trois allures, premières reprises ou parcours.": "All three paces on my own, first tests or courses.",
   "Travail avancé et compétition régulière.": "Advanced work and regular competition.",
+  "Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.": "Benchmarks drawn from the IFCE, the FFE Galops and the RESPE. Horsetrack is independent: neither the FFE nor the IFCE publishes it.",
 };
