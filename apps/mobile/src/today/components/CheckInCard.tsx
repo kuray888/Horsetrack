@@ -44,19 +44,23 @@ export function CheckInCard({
     track(zone ? "discomfort_noted" : "discomfort_cleared", zone ? { zone } : {});
   }
   const [editing, setEditing] = useState(false);
+  // La phrase de réponse se lit juste après avoir répondu ; ensuite la carte
+  // tient en une ligne (Accueil plus court), sauf s'il boite.
+  const [justAnswered, setJustAnswered] = useState(false);
   const showChoices = !answer || editing;
 
   function choose(state: CheckInState) {
     hapticSelection();
     animateNextLayout();
     setEditing(false);
+    setJustAnswered(true);
     saveCheckIn(horseId, state, now);
     track("daily_checkin", { state, changed: answer !== null });
   }
 
   return (
     <FadeInView delay={52}>
-      <View className="gap-3 rounded-card border border-border bg-surface p-5">
+      <View className={`gap-3 rounded-card border border-border bg-surface ${answer && !editing ? "px-5 py-4" : "p-5"}`}>
         <View className="flex-row items-center justify-between gap-2">
           <Text
             className="flex-1 text-body font-semibold text-text"
@@ -110,7 +114,7 @@ export function CheckInCard({
             })}
           </View>
         ) : null}
-        {answer && !editing ? (
+        {answer && !editing && (justAnswered || answer === "lame") ? (
           <PopOnChange value={answer}>
             <View className="gap-1" accessibilityLiveRegion="polite">
               <Text className="text-subhead text-muted">
