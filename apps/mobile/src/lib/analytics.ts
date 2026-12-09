@@ -58,6 +58,7 @@ export type AnalyticsEvent =
   | "coach_week_edited"
   | "coach_tab_action"
   | "emergency_shortcut"
+  | "rug_reminders_toggled"
   | "work_pause_saved"
   | "coach_program_viewed"
   | "coach_program_opened"

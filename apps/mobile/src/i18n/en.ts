@@ -3620,4 +3620,12 @@ export const EN: Record<string, string> = {
   "Le bilan du mois de {first}, écrit par Gin.": "{first}'s monthly review, written by Gin.",
   "Ce qui a avancé, ce qui manque, et ce qu'on prépare pour le mois prochain.": "What moved forward, what's missing, and what's planned for next month.",
   "Urgence : appeler le vétérinaire": "Emergency: call the vet",
+  "Rappels de couverture": "Rug reminders",
+  "Le soir si la nuit sera froide ou humide, le matin si la journée se radoucit (météo de l'écurie)": "In the evening if the night will be cold or wet, in the morning if the day warms up (yard weather)",
+  "avec de la pluie": "with rain",
+  "avec du vent": "with wind",
+  "Couverture de {name} ?": "{name}'s rug?",
+  "Nuit à {min} °C {why} : pense à la couverture de {name}.": "{min} °C tonight {why}: think about {name}'s rug.",
+  "Nuit à {min} °C : pense à la couverture de {name}.": "{min} °C tonight: think about {name}'s rug.",
+  "Journée à {max} °C : pense à retirer la couverture de {name}.": "{max} °C today: think about taking off {name}'s rug.",
 };

@@ -308,6 +308,12 @@ ajouter une sans la placer dans ce tableau :
   la semaine (« Belle régularité : 3 séances de plat »), sans notification
   de plus. Le rappel de séance propose « C'est fait »,
   « Jour de repos » et « Reporter à demain » (pas une relance de plus).
+- Rappels de couverture (`weather/rugReminder.ts`, `scheduleRugReminders`) :
+  ÉTEINTS par défaut, activés dans Profil > Réglages ; seulement si les
+  notifications sont déjà autorisées et le cheval possédé. 18 h si la nuit
+  sera froide (≤ 5 °C) ou fraîche (≤ 10 °C) avec pluie ou vent fort, 8 h le
+  lendemain si la journée monte à 15 °C ou plus ; 2 par jour au plus,
+  reprogrammés à chaque ouverture. Jamais quelle couverture mettre.
 - Bilan du mois (`monthlyReportReminderLogic.ts`) : notification le 1er à
   10 h, une par mois, cheval possédé, seulement si les notifications sont
   déjà autorisées ; ouvre le rapport (aperçu en gratuit).

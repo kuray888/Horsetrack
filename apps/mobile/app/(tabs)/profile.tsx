@@ -32,6 +32,7 @@ import {
   isBiometricLockEnabled,
   setBiometricLockEnabled,
 } from "@/lib/biometrics";
+import { setRugRemindersEnabled, useRugRemindersEnabled } from "@/weather/rugReminderStore";
 import { cancelComebackReminders, cancelWeeklySummary, ensureNotificationPermission, getNotificationStatus } from "@/lib/notifications";
 import { getSessionRemindersEnabled, setSessionRemindersEnabled } from "@/sessions/SessionReminders";
 import { AccountError, deleteAccount } from "@/lib/account";
@@ -230,6 +231,7 @@ function ProfileScreen() {
   const deviceLocale = Intl.DateTimeFormat().resolvedOptions().locale ?? "fr";
   const langSummary = languageSummary(langPref, LANG, { auto: tr("Automatique"), pending: tr("à la réouverture") }, resolveLang(langPref, deviceLocale));
   const [sessionRemindersOn, setSessionRemindersOn] = useState(true);
+  const rugRemindersOn = useRugRemindersEnabled();
   const [bioLabel, setBioLabel] = useState(tr("Biométrie"));
   const [deletingAccount, setDeletingAccount] = useState(false);
 
@@ -604,6 +606,24 @@ function ProfileScreen() {
             onValueChange={(next) => {
               setSessionRemindersOn(next);
               setSessionRemindersEnabled(next).catch(() => {});
+            }}
+          />
+          <View className="border-t border-border" />
+          {/* Rappels de couverture (weather/rugReminder.ts) : tirés de la
+              météo de la nuit, éteints par défaut. */}
+          <SettingRow
+            icon="weather-snowy-rainy"
+            label={tr("Rappels de couverture")}
+            description={
+              notifEnabled
+                ? tr("Le soir si la nuit sera froide ou humide, le matin si la journée se radoucit (météo de l'écurie)")
+                : tr("Active d'abord les notifications ci-dessus")
+            }
+            value={rugRemindersOn && notifEnabled}
+            disabled={!notifEnabled}
+            onValueChange={(next) => {
+              track("rug_reminders_toggled", { on: next });
+              setRugRemindersEnabled(next);
             }}
           />
           <View className="border-t border-border" />

@@ -20,10 +20,13 @@ import {
   scheduleComebackReminders,
   scheduleMonthlyReportReminder,
   scheduleWrappedReminder,
+  scheduleRugReminders,
   type NotificationPermissionState,
 } from "@/lib/notifications";
 import { FadeInView } from "@/components/FadeInView";
 import { WeatherForecastStrip } from "@/components/WeatherForecastStrip";
+import { rugReminders } from "@/weather/rugReminder";
+import { useRugRemindersEnabled } from "@/weather/rugReminderStore";
 import { useWeather } from "@/weather/store";
 import { homeHelpCards } from "@/today/homeHelpCards";
 import { sessionWeatherWarning } from "@/weather/sessionWeather";
@@ -216,7 +219,8 @@ function TodayScreen() {
   // plus bas) et les séances aussi, mais il fallait faire le rapprochement
   // soi-même. Toutes les séances du cheval affiché, pas seulement celles du
   // jour — l'intérêt est justement d'anticiper (cf. weather/sessionWeather.ts).
-  const { forecast, canEnable: weatherCanEnable } = useWeather();
+  const { forecast, hours: weatherHours, canEnable: weatherCanEnable } = useWeather();
+  const rugRemindersOn = useRugRemindersEnabled();
   const weatherWarning = useMemo(
     () => sessionWeatherWarning(horseSessions, forecast, today),
     [horseSessions, forecast, today]
@@ -253,6 +257,19 @@ function TodayScreen() {
     // weekBest se compare par son texte (objet recalculé à chaque rendu).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [horse?.id, horse?.name, weekActiveDays, notifPermission, canPlanWeek, weekBest ? `${weekBest.label}:${weekBest.count}` : ""]);
+
+  // Rappels de couverture (weather/rugReminder.ts) : seulement si activés
+  // dans le Profil et les notifications déjà autorisées ; refaits à chaque
+  // ouverture avec la prévision du jour, annulés sinon.
+  const rugHorseName = horse && !horse.sharedRole ? horse.name : null;
+  const rugKey = weatherHours ? `${weatherHours.length}:${weatherHours[0]?.time ?? ""}` : "";
+  useEffect(() => {
+    if (notifPermission === null) return;
+    const list = rugRemindersOn && notifPermission && rugHorseName ? rugReminders(weatherHours, rugHorseName, new Date()) : [];
+    void scheduleRugReminders(list);
+    // `rugKey` résume la prévision : pas de nouvelle programmation à chaque rendu.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rugRemindersOn, notifPermission, rugHorseName, rugKey]);
 
   // Bilan du mois, le 1er à 10 h (cf. lib/monthlyReportReminderLogic.ts) :
   // seulement pour un cheval dont on est propriétaire.

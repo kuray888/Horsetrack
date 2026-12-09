@@ -13,6 +13,7 @@ const WEEKLY_SUMMARY_KEY = "weekly_summary_notif_v1";
 const COMEBACK_KEY = "comeback_notif_v1";
 const MONTHLY_REPORT_KEY = "monthly_report_notif_v1";
 const WRAPPED_KEY = "wrapped_notif_v1";
+const RUG_KEY = "rug_notif_v1";
 
 export type ReminderOption = "none" | "1h" | "1d" | "1w";
 
@@ -380,5 +381,30 @@ export async function markWrappedOpened(year: number): Promise<void> {
     await SecureStore.setItemAsync(WRAPPED_KEY, JSON.stringify({ year, id: null, at: null, opened: true }));
   } catch {
     // Best-effort.
+  }
+}
+
+/** Rappels de couverture (weather/rugReminder.ts) : remplacent ceux déjà
+ * programmés à chaque ouverture de l'app, seulement si les notifications sont
+ * déjà autorisées (jamais de demande ici). Liste vide = tout annuler. */
+export async function scheduleRugReminders(reminders: readonly { at: Date; title: string; body: string }[]): Promise<void> {
+  try {
+    const raw = await SecureStore.getItemAsync(RUG_KEY);
+    const saved = raw ? (JSON.parse(raw) as { ids: string[]; key: string }) : null;
+    const key = reminders.map((r) => `${r.at.toISOString()}|${r.body}`).join(";");
+    if (saved && saved.key === key) return;
+    for (const id of saved?.ids ?? []) await cancelReminder(id);
+    if (reminders.length === 0 || !(await getNotificationStatus())) {
+      await SecureStore.setItemAsync(RUG_KEY, JSON.stringify({ ids: [], key: "" }));
+      return;
+    }
+    const ids: string[] = [];
+    for (const r of reminders) {
+      const id = await scheduleReminder(r.title, r.body, r.at);
+      if (id) ids.push(id);
+    }
+    await SecureStore.setItemAsync(RUG_KEY, JSON.stringify({ ids, key }));
+  } catch {
+    // Best-effort, comme les autres rappels.
   }
 }
