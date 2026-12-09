@@ -2,6 +2,7 @@ import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { allowedExercises, buildConstraints, type AllowedExercise, type CoachConstraints } from "@/coach/constraints";
 import { addDays, buildCoachFacts, dayDiff, isoDate, isWork, startOfDay, type CoachContext, type CoachFacts, type CoachSessionInput } from "@/coach/facts";
 import { codeSuggestion, type CoachSuggestion } from "@/coach/suggestion";
+import type { SessionType } from "@/lib/sessionContent";
 import { t } from "@/i18n";
 
 /**
@@ -89,6 +90,7 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
   // Jour par jour, dans l'ordre : les séances proposées avant comptent comme
   // faites (charge, variété), et les séances déjà prévues aussi.
   const planned: CoachSessionInput[] = [];
+  const weekTypes: SessionType[] = [];
   const result = new Map<number, WeekPlanDay>();
   for (const day of chosen) {
     const sessions: CoachSessionInput[] = [
@@ -100,7 +102,7 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
     const dayCtx: CoachContext = { ...ctx, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9), sessions };
     const facts = buildCoachFacts(dayCtx, day);
     const constraints = buildConstraints(facts);
-    const s = codeSuggestion(facts, constraints);
+    const s = codeSuggestion(facts, constraints, weekTypes);
     if (s.rest || !s.sessionType) {
       result.set(day.getTime(), { date: day, kind: "rest", reason: s.reason });
       continue;
@@ -108,6 +110,7 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
     const durationMin = Math.max(Math.min(s.durationMin, opts.availability.minutes), Math.min(constraints.minDurationMin, opts.availability.minutes));
     const suggestion = { ...s, durationMin };
     result.set(day.getTime(), { date: day, kind: "session", suggestion, facts, constraints });
+    weekTypes.push(s.sessionType);
     planned.push({
       date: day,
       activityType: SESSION_TYPE_INFO[s.sessionType].activity,

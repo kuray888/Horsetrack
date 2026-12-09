@@ -66,7 +66,12 @@ function restReason(constraints: CoachConstraints): string {
   return constraints.rules.find((r) => ["competition_day", "load_rest", "nothing_allowed"].includes(r.code))?.text ?? t("Journée de repos.");
 }
 
-export function codeSuggestion(facts: CoachFacts, constraints: CoachConstraints): CoachSuggestion {
+/** `weekTypes` : types déjà placés plus tôt dans la même semaine (planning de
+ * la semaine, coach/weekPlan.ts). Plusieurs types partagent une activité
+ * (dressage et assouplissements, barres et saut) : sans eux, l'historique ne
+ * les distingue pas et la semaine n'alternait que deux types, avec les mêmes
+ * exercices. */
+export function codeSuggestion(facts: CoachFacts, constraints: CoachConstraints, weekTypes: readonly SessionType[] = []): CoachSuggestion {
   const base = { targetDate: facts.targetDay.date, source: "code" as const };
   if (constraints.restRequired || constraints.allowedTypes.length === 0) {
     return { ...base, rest: true, sessionType: null, exerciseIds: [], durationMin: 0, intensity: "LOW", reason: restReason(constraints) };
@@ -78,14 +83,18 @@ export function codeSuggestion(facts: CoachFacts, constraints: CoachConstraints)
     (ty, i, all) => all.indexOf(ty) === i && constraints.allowedTypes.includes(ty) && ty !== "RECUPERATION"
   );
   const candidates = ranked.length ? ranked.slice(0, 3) : constraints.allowedTypes;
+  const usedThisWeek = (ty: SessionType) => weekTypes.filter((w) => w === ty).length;
   const type = [...candidates].sort(
-    (a, b) => daysSince(b, facts) - daysSince(a, facts) || candidates.indexOf(a) - candidates.indexOf(b)
+    (a, b) =>
+      usedThisWeek(a) - usedThisWeek(b) ||
+      daysSince(b, facts) - daysSince(a, facts) ||
+      candidates.indexOf(a) - candidates.indexOf(b)
   )[0];
 
   // Variante qui tourne avec le nombre de séances de ce type déjà faites.
   const doneOfType = facts.last28Days.filter((s) => s.done && (TYPES_OF_ACTIVITY[s.activity] ?? []).includes(type)).length;
   const variants = SESSION_META[type].exerciseVariants;
-  const v = doneOfType % variants.length;
+  const v = (doneOfType + usedThisWeek(type)) % variants.length;
   const exerciseIds = variants[v].map((_, i) => `${type}.${v}.${i}`);
 
   const typeIntensity = SESSION_TYPE_INFO[type].intensity;
