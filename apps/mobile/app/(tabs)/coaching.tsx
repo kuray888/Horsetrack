@@ -17,7 +17,9 @@ import { useHorses } from "@/horses/store";
 import { HorseSwitcher } from "@/horses/components/HorseSwitcher";
 import { useHorseRights } from "@/horses/useHorseRights";
 import { useSessions, type TrainingSession } from "@/sessions/store";
-import { saveWorkPause, useWorkPauses } from "@/today/checkInStore";
+import { saveWorkPause, useCheckIns, useWorkPauses } from "@/today/checkInStore";
+import { todayCheckIn } from "@/today/checkIn";
+import { ginMessages } from "@/coach/ginMessages";
 import { pauseStatus } from "@/coach/workPause";
 import { formatDate } from "@/lib/dateFormat";
 import { useAgenda } from "@/agenda/store";
@@ -46,6 +48,7 @@ function CoachTab() {
   const { horses, selectedHorse, updateHorse } = useHorses();
   const pauses = useWorkPauses();
   const { appointments } = useAgenda();
+  const checkIns = useCheckIns();
   const { addSession } = useSessions();
   const rights = useHorseRights();
   const horse = selectedHorse ?? horses[0] ?? null;
@@ -61,6 +64,11 @@ function CoachTab() {
       ? appointments.filter((a) => a.type === "concours" && a.horseId === horse.id && a.date >= today).sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, 3)
       : [];
   }, [appointments, horse, now]);
+  // Gin écrit le premier : ce que le carnet lui apprend aujourd'hui.
+  const messages = useMemo(
+    () => (horse ? ginMessages({ horseId: horse.id, horseName: horse.name, now, appointments, checkIn: todayCheckIn(checkIns, horse.id, now) }) : []),
+    [horse, now, appointments, checkIns]
+  );
   const showcase = useMemo(() => figureShowcase(libraryExercises(), horse?.discipline ?? null, 6), [horse?.discipline]);
 
   function open(action: string, go: () => void) {
@@ -104,6 +112,28 @@ function CoachTab() {
         </View>
       </FadeInView>
       <TabTip tab="coaching" />
+
+      {messages.length > 0 ? (
+        <View className="gap-2">
+          {messages.map((m, i) => (
+            <FadeInView key={m.id + i} delay={Math.min(30 + i * 60, 200)}>
+              <View className="gap-2 self-start rounded-card rounded-tl-md bg-highlight px-4 py-3" style={{ maxWidth: "92%" }}>
+                <Text className="text-subhead leading-5 text-text">{m.text}</Text>
+                {m.action ? (
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    hitSlop={6}
+                    onPress={() => open(`gin_${m.id}`, () => router.push(m.action!.href as never))}
+                    className="self-start rounded-full border border-border bg-surface px-3 py-1"
+                  >
+                    <Text className="text-footnote font-semibold text-link">{m.action.label}</Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+            </FadeInView>
+          ))}
+        </View>
+      ) : null}
 
       {horses.length > 1 ? (
         <FadeInView delay={30}>
