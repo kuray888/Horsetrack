@@ -122,6 +122,20 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
     rules.push({ code: "fitness_reopening", text: t("Remise en forme : 40 min au plus, sans saut ni côte.") });
   }
 
+  // « Comment va … aujourd'hui ? » (today/checkIn.ts), pour son jour seulement.
+  if (horse.feelsToday === "lame") {
+    rest = true;
+    rules.push({ code: "checkin_lame", text: t("Il boite aujourd'hui : pas de séance. Si ça dure ou s'aggrave, le vétérinaire.") });
+  } else if (horse.feelsToday === "stiff" || horse.feelsToday === "tired") {
+    exclude(["OBSTACLE", "RENFORCEMENT"]);
+    cap("LOW");
+    capDuration(30);
+    rules.push({
+      code: `checkin_${horse.feelsToday}`,
+      text: horse.feelsToday === "stiff" ? t("Un peu raide aujourd'hui : séance légère, longue détente au pas, 30 min au plus.") : t("Fatigué aujourd'hui : séance légère, 30 min au plus."),
+    });
+  }
+
   // Poney : séances un peu plus courtes.
   if (horse.pony) {
     capDuration(50);

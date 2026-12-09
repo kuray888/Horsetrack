@@ -3,6 +3,7 @@ import type { AppointmentType, CompetitionLevel, ExpenseCategory, Mood } from "@
 import type { Horse } from "@/horses/store";
 import type { Discipline, RiderGoal, RiderLevel } from "@/onboarding/store";
 import { knownHealthConditions } from "@/horses/healthConditions";
+import type { CheckInState } from "@/today/checkIn";
 
 /**
  * Faits envoyés au coach (cf. apps/api/src/lib/coach) — logique pure, testée
@@ -67,6 +68,8 @@ export type CoachContext = {
   forecast: { date: Date; tempMinC: number; tempMaxC: number; code: number; label: string }[] | null;
   /** Jours ISO (1 = lundi … 7 = dimanche) de la demi-pension. */
   partnerDays: number[];
+  /** « Comment va … aujourd'hui ? » (today/checkIn.ts) : ne vaut que pour son jour. */
+  checkIn?: { date: Date; state: CheckInState } | null;
 };
 
 // --- Dates -------------------------------------------------------------------
@@ -134,6 +137,8 @@ export type CoachFacts = {
     weaknesses: string[];
     strengths: string[];
     temperament: string[];
+    /** Réponse du jour visé à « Comment va … aujourd'hui ? », sinon null. */
+    feelsToday?: CheckInState | null;
   };
   rider: { level: string | null; goal: string | null; discipline: string | null };
   last28Days: {
@@ -218,6 +223,7 @@ export function buildCoachFacts(ctx: CoachContext, target: Date = pickTargetDay(
       weaknesses: horse.weaknesses,
       strengths: horse.strengths,
       temperament: horse.temperament,
+      feelsToday: ctx.checkIn && isoDate(ctx.checkIn.date) === isoDate(target) ? ctx.checkIn.state : null,
     },
     rider: { level: ctx.rider.level, goal: ctx.rider.goal, discipline: ctx.rider.discipline },
     last28Days: ctx.sessions

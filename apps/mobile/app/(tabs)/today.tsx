@@ -72,6 +72,7 @@ import { useHorseDetails } from "@/extras/store";
 import { isPartnerDay } from "@/extras/model";
 import { useTodayOverview } from "@/today/useTodayOverview";
 import { CoachCard } from "@/coach/components/CoachCard";
+import { CheckInCard } from "@/today/components/CheckInCard";
 import { TodoCard } from "@/todos/components/TodoCard";
 import { useTodos } from "@/todos/todosStore";
 import { TodayHeader } from "@/today/components/TodayHeader";
@@ -524,6 +525,9 @@ function TodayScreen() {
           />
         </FadeInView>
       ) : null}
+
+      {/* « Comment va … aujourd'hui ? » : une question par jour (1.4.0). */}
+      {horse ? <CheckInCard horseId={horse.id} horseName={horse.name} /> : null}
 
       <TodaySection
         todayEvents={todayEvents}

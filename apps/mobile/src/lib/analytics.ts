@@ -50,6 +50,8 @@ export type AnalyticsEvent =
    * (`who` : vet ou 112). */
   | "emergency_opened"
   | "emergency_call"
+  /** « Comment va … aujourd'hui ? » répondu (état seulement). */
+  | "daily_checkin"
   // Paywall
   | "paywall_viewed"
   | "paywall_plan_selected"

@@ -8,6 +8,8 @@ import { useRiderProfile } from "@/rider/store";
 import { useHorseDetails } from "@/extras/store";
 import { LANG } from "@/i18n";
 import type { CoachContext } from "@/coach/facts";
+import { useCheckIns } from "@/today/checkInStore";
+import { todayCheckIn } from "@/today/checkIn";
 
 /**
  * Données d'un cheval pour le coach, tirées des stores de l'app (donc à jour
@@ -21,6 +23,7 @@ export function useCoachContext(horse: Horse | null): CoachContext | null {
   const { forecast } = useWeather();
   const { riderProfile } = useRiderProfile();
   const details = useHorseDetails(horse?.id);
+  const checkIns = useCheckIns();
 
   return useMemo(() => {
     if (!horse) return null;
@@ -52,6 +55,11 @@ export function useCoachContext(horse: Horse | null): CoachContext | null {
       weights: measurements.filter((m) => m.horseId === horse.id).map((m) => ({ date: m.date, weightKg: m.weightKg })),
       forecast: forecast ?? null,
       partnerDays: details?.partnership.riderName.trim() ? details.partnership.days : [],
+      checkIn: (() => {
+        const now = new Date();
+        const state = todayCheckIn(checkIns, horse.id, now);
+        return state ? { date: now, state } : null;
+      })(),
     };
-  }, [horse, sessions, appointments, journal, expenses, measurements, forecast, riderProfile, details]);
+  }, [horse, sessions, appointments, journal, expenses, measurements, forecast, riderProfile, details, checkIns]);
 }
