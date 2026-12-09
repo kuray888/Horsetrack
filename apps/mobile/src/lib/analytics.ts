@@ -58,6 +58,9 @@ export type AnalyticsEvent =
   | "coach_week_edited"
   | "coach_tab_action"
   | "work_pause_saved"
+  | "coach_program_viewed"
+  | "coach_program_opened"
+  | "coach_program_planned"
   | "onboarding_horse_pause"
   | "work_pause_resumed"
   /** Gêne localisée notée (zone seulement) ou levée. */

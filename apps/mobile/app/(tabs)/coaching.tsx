@@ -20,6 +20,9 @@ import { useSessions, type TrainingSession } from "@/sessions/store";
 import { saveWorkPause, useWorkPauses } from "@/today/checkInStore";
 import { pauseStatus, repriseEnd } from "@/coach/workPause";
 import { formatDate } from "@/lib/dateFormat";
+import { useAgenda } from "@/agenda/store";
+import { isoDate } from "@/coach/facts";
+import { LOCALE, t } from "@/i18n";
 import { CoachWeek } from "../plan-week";
 import type { PlannedFromCoach } from "@/coach/components/WeekPlanCard";
 import { figureShowcase } from "@/coach/showcase";
@@ -27,7 +30,6 @@ import { libraryExercises } from "@/coach/exerciseLibrary";
 import { WEEK_COACH_ENABLED } from "@/lib/features";
 import { hapticSuccess, hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
-import { t } from "@/i18n";
 
 const CARD = "gap-3 rounded-card border border-border bg-surface p-5 shadow-card";
 
@@ -43,6 +45,7 @@ function CoachTab() {
   const toast = useToast();
   const { horses, selectedHorse, updateHorse } = useHorses();
   const pauses = useWorkPauses();
+  const { appointments } = useAgenda();
   const { addSession } = useSessions();
   const rights = useHorseRights();
   const horse = selectedHorse ?? horses[0] ?? null;
@@ -51,6 +54,13 @@ function CoachTab() {
   const canEdit = !!horse && rights.can(horse.id, "edit_details") && !horse.sharedRole;
   const record = horse ? (pauses[horse.id] ?? null) : null;
   const status = horse ? pauseStatus(horse, record, now) : "working";
+  // Concours à venir de ce cheval : chacun a sa préparation complète.
+  const competitions = useMemo(() => {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return horse
+      ? appointments.filter((a) => a.type === "concours" && a.horseId === horse.id && a.date >= today).sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, 3)
+      : [];
+  }, [appointments, horse, now]);
   const showcase = useMemo(() => figureShowcase(libraryExercises(), horse?.discipline ?? null, 6), [horse?.discipline]);
 
   function open(action: string, go: () => void) {
@@ -167,6 +177,48 @@ function CoachTab() {
         </View>
       ) : null}
 
+      {horse && WEEK_COACH_ENABLED && status !== "stopped" ? (
+        <FadeInView delay={80}>
+          <View className="gap-3">
+            <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
+              {t("Ses programmes")}
+            </Text>
+            {status === "reprise" && record?.repriseUntil ? (
+              <ProgramRow
+                icon="sprout-outline"
+                title={t("Programme de reprise")}
+                detail={t("Semaine par semaine, avec une séance à pied pour la confiance.")}
+                onPress={() =>
+                  open("program_reprise", () =>
+                    router.push({
+                      pathname: "/program",
+                      params: { kind: "reprise", horse: horse.id, weeks: String(Math.max(1, Math.ceil((new Date(record.repriseUntil!).getTime() - now.getTime()) / (7 * 86_400_000)))) },
+                    })
+                  )
+                }
+              />
+            ) : null}
+            {competitions.map((c) => (
+              <ProgramRow
+                key={c.id}
+                icon="trophy-outline"
+                title={t("Préparer le concours du {date}", { date: c.date.toLocaleDateString(LOCALE, { day: "numeric", month: "long" }) })}
+                detail={c.title || t("Toutes les séances jusqu'au jour J, et la check-list.")}
+                onPress={() => open("program_competition", () => router.push({ pathname: "/program", params: { kind: "competition", date: isoDate(c.date), horse: horse.id } }))}
+              />
+            ))}
+            {competitions.length === 0 ? (
+              <ProgramRow
+                icon="trophy-outline"
+                title={t("Préparer un concours")}
+                detail={t("Note la date du concours : Gin prépare tout le planning jusqu'au jour J.")}
+                onPress={() => open("add_competition", () => router.navigate({ pathname: "/(tabs)/planning", params: { openForm: "concours", ts: String(Date.now()) } }))}
+              />
+            ) : null}
+          </View>
+        </FadeInView>
+      ) : null}
+
       {/* Les exercices s'animent : on le voit avant même d'ouvrir la bibliothèque. */}
       <FadeInView delay={90}>
         <View className="gap-3">
@@ -200,6 +252,22 @@ function CoachTab() {
         </View>
       </FadeInView>
     </Screen>
+  );
+}
+
+function ProgramRow({ icon, title, detail, onPress }: { icon: "trophy-outline" | "sprout-outline"; title: string; detail: string; onPress: () => void }) {
+  const colors = useThemeColors();
+  return (
+    <TouchableOpacity accessibilityRole="button" onPress={onPress} activeOpacity={0.85} className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card">
+      <MaterialCommunityIcons name={icon} size={24} color={colors.accent} />
+      <View className="flex-1">
+        <Text className="text-subhead font-semibold text-text">{title}</Text>
+        <Text className="text-footnote text-muted" numberOfLines={2}>
+          {detail}
+        </Text>
+      </View>
+      <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
+    </TouchableOpacity>
   );
 }
 

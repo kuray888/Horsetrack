@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { buildProgram, competitionChecklist, type ProgramWeek } from "@/coach/program";
+import { EVAL_NOW, baseContext } from "@/coach/eval/scenarios";
+import { addDays, dayDiff } from "@/coach/facts";
+import type { WeekPlanDay } from "@/coach/weekPlan";
+
+// EVAL_NOW : mercredi 28 octobre 2026, 10 h.
+const ALL = { weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 60, target: 3 };
+const sessions = (w: ProgramWeek) => w.days.filter((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session");
+const COMPETITION = new Date(2026, 10, 28); // samedi 28 novembre
+
+describe("programme jusqu'à un concours (« concours le 28 novembre »)", () => {
+  const ctx = baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING" });
+  const program = buildProgram(ctx, { kind: "competition", competitionDate: COMPETITION, availability: ALL });
+  if (program.status !== "ok") throw new Error("programme attendu");
+
+  it("de cette semaine à la semaine après le concours, phase par phase", () => {
+    expect(program.weeks.map((w) => w.weekStart.getDate())).toEqual([26, 2, 9, 16, 23, 30]);
+    expect(program.weeks.map((w) => w.phase.id)).toEqual(["base", "specific", "specific", "sharpen", "competition", "recovery"]);
+  });
+
+  it("le jour du concours n'a pas de séance ; la veille, une détente courte", () => {
+    const week = program.weeks[4];
+    expect(week.days.find((d) => dayDiff(d.date, COMPETITION) === 0)?.kind).toBe("competition");
+    const eve = sessions(week).find((d) => dayDiff(d.date, COMPETITION) === -1);
+    if (eve) expect(eve.suggestion.durationMin).toBeLessThanOrEqual(40);
+  });
+
+  it("la semaine du concours et la suivante restent légères ; jamais plus que les jours voulus", () => {
+    for (const w of program.weeks.slice(4)) for (const s of sessions(w)) expect(s.suggestion.intensity).not.toBe("HIGH");
+    for (const s of sessions(program.weeks[5])) expect(s.suggestion.sessionType).not.toBe("OBSTACLE");
+    for (const w of program.weeks) expect(sessions(w).length).toBeLessThanOrEqual(3);
+  });
+
+  it("des séances propres à sa discipline pendant la préparation", () => {
+    const types = program.weeks.slice(0, 4).flatMap((w) => sessions(w).map((s) => s.suggestion.sessionType));
+    expect(types.some((t) => t === "OBSTACLE" || t === "BARRES_AU_SOL")).toBe(true);
+  });
+
+  it("concours dans plus de 12 semaines : la préparation commence 12 semaines avant", () => {
+    const far = buildProgram(ctx, { kind: "competition", competitionDate: addDays(EVAL_NOW, 200), availability: ALL });
+    if (far.status !== "ok") throw new Error("programme attendu");
+    expect(dayDiff(far.weeks[0].weekStart, addDays(EVAL_NOW, 200))).toBeLessThanOrEqual(12 * 7 + 6);
+    expect(far.weeks.length).toBeLessThanOrEqual(14);
+  });
+
+  it("cheval blessé : pas de programme, le vétérinaire décide", () => {
+    const hurt = baseContext({}, { injuries: [{ type: "Tendon", recoveryStatus: "IN_PROGRESS", occurredAt: addDays(EVAL_NOW, -3) }] as never });
+    expect(buildProgram(hurt, { kind: "competition", competitionDate: COMPETITION, availability: ALL }).status).toBe("vet");
+  });
+});
+
+describe("check-list du concours", () => {
+  it("datée, dans l'ordre, du vaccin au lendemain ; les étapes passées sont dites passées", () => {
+    const list = competitionChecklist(COMPETITION, EVAL_NOW);
+    expect(list.map((i) => i.id)).toEqual(["entry", "vaccine", "farrier", "gear", "eve", "after"]);
+    expect(list.every((i, k) => k === 0 || i.date >= list[k - 1].date)).toBe(true);
+    expect(list.find((i) => i.id === "eve")?.date.getDate()).toBe(27);
+    const late = competitionChecklist(COMPETITION, new Date(2026, 10, 25));
+    expect(late.find((i) => i.id === "entry")?.past).toBe(true);
+    expect(late.find((i) => i.id === "eve")?.past).toBe(false);
+  });
+});
+
+describe("programme de reprise et de remise en confiance", () => {
+  const ctx = baseContext({ sessions: [] }, { fitnessLevel: "REOPENING" });
+  const program = buildProgram(ctx, { kind: "reprise", weeks: 4, availability: ALL });
+  if (program.status !== "ok") throw new Error("programme attendu");
+
+  it("autant de semaines que prévu, de la plus douce à la plus proche du travail habituel", () => {
+    expect(program.weeks).toHaveLength(4);
+    expect(program.weeks[0].phase.id).toBe("walk");
+    expect(program.weeks[3].phase.id).toBe("back");
+  });
+
+  it("1re semaine : à pied et au pas, légère, 30 min au plus", () => {
+    for (const s of sessions(program.weeks[0])) {
+      expect(["TRAVAIL_A_PIED", "ASSOUPLISSEMENT", "RECUPERATION"]).toContain(s.suggestion.sessionType);
+      expect(s.suggestion.intensity).toBe("LOW");
+      expect(s.suggestion.durationMin).toBeLessThanOrEqual(30);
+    }
+  });
+
+  it("chaque semaine commence par une séance à pied (confiance), jamais d'obstacle, 45 min au plus", () => {
+    for (const w of program.weeks) {
+      const s = sessions(w);
+      if (s.length) expect(s[0].suggestion.sessionType).toBe("TRAVAIL_A_PIED");
+      for (const x of s) {
+        expect(x.suggestion.sessionType).not.toBe("OBSTACLE");
+        expect(x.suggestion.durationMin).toBeLessThanOrEqual(45);
+      }
+    }
+  });
+});

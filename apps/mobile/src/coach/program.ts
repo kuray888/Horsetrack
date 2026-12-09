@@ -1,0 +1,130 @@
+import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
+import { addDays, dayDiff, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
+import { weekPlan, type PhaseLimits, type WeekAvailability, type WeekPlanDay } from "@/coach/weekPlan";
+import type { SessionType } from "@/lib/sessionContent";
+import { t } from "@/i18n";
+
+/**
+ * Programmes de plusieurs semaines (1.4.0) : la préparation complète d'un
+ * concours (« concours le 18 décembre ») et la reprise après un arrêt, avec
+ * une séance à pied chaque semaine pour la confiance. Chaque semaine est
+ * celle du moteur de la semaine (coach/weekPlan.ts, mêmes règles de
+ * sécurité pour tous) ; la phase ne fait que les resserrer. Les séances
+ * proposées comptent comme faites pour les semaines suivantes (charge,
+ * variété). Calculé par le code, sans IA. Pur, testé.
+ */
+export type ProgramPhaseId = "base" | "specific" | "sharpen" | "competition" | "recovery" | "walk" | "trot" | "back";
+export type ProgramPhase = { id: ProgramPhaseId; title: string; goal: string; limits?: PhaseLimits };
+export type ProgramWeek = { weekStart: Date; phase: ProgramPhase; days: WeekPlanDay[] };
+export type ChecklistItem = { id: "entry" | "vaccine" | "farrier" | "gear" | "eve" | "after"; date: Date; text: string; past: boolean };
+export type Program =
+  | { status: "ok"; weeks: ProgramWeek[]; checklist: ChecklistItem[] }
+  | { status: "vet" | "pause"; reason: string };
+
+export type ProgramRequest =
+  | { kind: "competition"; competitionDate: Date; availability: WeekAvailability }
+  | { kind: "reprise"; weeks: number; availability: WeekAvailability };
+
+/** Préparation la plus longue : au-delà, le concours est trop loin pour que le détail ait un sens. */
+export const MAX_PREP_WEEKS = 12;
+
+const monday = (d: Date) => addDays(startOfDay(d), -((d.getDay() + 6) % 7));
+const WEEK = 7;
+
+function competitionPhase(weeksBefore: number): ProgramPhase {
+  if (weeksBefore < 0)
+    return {
+      id: "recovery",
+      title: t("Récupération"),
+      goal: t("Au pas et en extérieur, sans saut : il récupère, tu fais le bilan."),
+      limits: { maxIntensity: "MEDIUM", allowedTypes: ["DRESSAGE_BASICS", "ASSOUPLISSEMENT", "SORTIE_EXTERIEURE", "TRAVAIL_A_PIED", "RECUPERATION"] },
+    };
+  if (weeksBefore === 0) return { id: "competition", title: t("Semaine du concours"), goal: t("Garder de la fraîcheur : séances légères, détente la veille."), limits: { maxIntensity: "MEDIUM" } };
+  if (weeksBefore === 1) return { id: "sharpen", title: t("Mise au point"), goal: t("Séances plus courtes : on révise ce qui est acquis, rien de nouveau."), limits: { maxDurationMin: 45 } };
+  if (weeksBefore <= 3) return { id: "specific", title: t("Travail spécifique"), goal: t("Le travail de ta discipline, au niveau du concours.") };
+  return { id: "base", title: t("Les bases"), goal: t("Condition et variété : plat, extérieur, assouplissements.") };
+}
+
+function reprisePhase(index: number, total: number): ProgramPhase {
+  if (index === 0)
+    return {
+      id: "walk",
+      title: t("Pas et travail à pied"),
+      goal: t("Retrouver vos repères : à pied d'abord, puis au pas, 30 min au plus."),
+      limits: { allowedTypes: ["TRAVAIL_A_PIED", "ASSOUPLISSEMENT", "RECUPERATION"], maxIntensity: "LOW", maxDurationMin: 30, firstType: "TRAVAIL_A_PIED" },
+    };
+  if (index === total - 1)
+    return {
+      id: "back",
+      title: t("Retour au travail habituel"),
+      goal: t("Le plat et les barres au sol reviennent ; pas encore d'obstacle."),
+      limits: { allowedTypes: ["TRAVAIL_A_PIED", "ASSOUPLISSEMENT", "DRESSAGE_BASICS", "BARRES_AU_SOL", "SORTIE_EXTERIEURE", "RECUPERATION"], maxIntensity: "MEDIUM", maxDurationMin: 45, firstType: "TRAVAIL_A_PIED" },
+    };
+  return {
+    id: "trot",
+    title: t("Pas et trot"),
+    goal: t("Le trot revient peu à peu ; une séance à pied pour la confiance."),
+    limits: { allowedTypes: ["TRAVAIL_A_PIED", "ASSOUPLISSEMENT", "DRESSAGE_BASICS", "SORTIE_EXTERIEURE", "RECUPERATION"], maxIntensity: "MEDIUM", maxDurationMin: 40, firstType: "TRAVAIL_A_PIED" },
+  };
+}
+
+export function buildProgram(ctx: CoachContext, req: ProgramRequest): Program {
+  const thisWeek = monday(ctx.now);
+  let starts: Date[];
+  let phases: ProgramPhase[];
+  let appointments = ctx.appointments;
+  if (req.kind === "competition") {
+    const compWeek = monday(req.competitionDate);
+    const first = new Date(Math.max(thisWeek.getTime(), addDays(compWeek, -MAX_PREP_WEEKS * WEEK).getTime()));
+    const count = Math.max(0, Math.round(dayDiff(first, compWeek) / WEEK)) + 2;
+    starts = Array.from({ length: count }, (_, i) => addDays(first, i * WEEK));
+    phases = starts.map((s) => competitionPhase(Math.round(dayDiff(s, compWeek) / WEEK)));
+    // Le concours compte dans les règles (veille, jour J, lendemain), même
+    // s'il n'est pas encore noté au planning.
+    if (!appointments.some((a) => a.type === "concours" && dayDiff(a.date, req.competitionDate) === 0)) {
+      appointments = [...appointments, { type: "concours", date: startOfDay(req.competitionDate), endDate: null, nextDueDate: null }];
+    }
+  } else {
+    const n = Math.max(1, Math.min(8, Math.round(req.weeks)));
+    starts = Array.from({ length: n }, (_, i) => addDays(thisWeek, i * WEEK));
+    phases = starts.map((_, i) => reprisePhase(i, n));
+  }
+
+  const planned: CoachSessionInput[] = [];
+  const weeks: ProgramWeek[] = [];
+  for (const [i, weekStart] of starts.entries()) {
+    const plan = weekPlan({ ...ctx, appointments, sessions: [...ctx.sessions, ...planned] }, { weekStart, availability: req.availability, phase: phases[i].limits });
+    if (plan.status !== "ok") return plan;
+    weeks.push({ weekStart, phase: phases[i], days: plan.days });
+    for (const d of plan.days) {
+      if (d.kind !== "session" || !d.suggestion.sessionType) continue;
+      planned.push({
+        date: d.date,
+        activityType: SESSION_TYPE_INFO[d.suggestion.sessionType as SessionType].activity,
+        durationMinutes: d.suggestion.durationMin,
+        intensity: d.suggestion.intensity.toLowerCase() as "low" | "medium" | "high",
+        completed: true,
+      });
+    }
+  }
+  return { status: "ok", weeks, checklist: req.kind === "competition" ? competitionChecklist(req.competitionDate, ctx.now) : [] };
+}
+
+/** Les étapes datées autour du concours. Des repères : le règlement FFE et
+ * le livret font foi. */
+export function competitionChecklist(competitionDate: Date, now: Date): ChecklistItem[] {
+  const day = startOfDay(competitionDate);
+  const today = startOfDay(now);
+  const items: [ChecklistItem["id"], number, string][] = [
+    ["entry", -21, t("Engagement : vérifie la date de clôture sur FFE Compet.")],
+    ["vaccine", -14, t("Vaccins : son livret doit être à jour pour entrer sur le terrain.")],
+    ["farrier", -10, t("Maréchal : la ferrure une à deux semaines avant, pas la veille.")],
+    ["gear", -3, t("Matériel et papiers : livret, licence, tenue, harnachement propre.")],
+    ["eve", -1, t("La veille : van, eau, foin, trousse de secours, et une détente légère.")],
+    ["after", 1, t("Le lendemain : récupération au pas, et note son résultat.")],
+  ];
+  return items.map(([id, offset, text]) => {
+    const date = addDays(day, offset);
+    return { id, date, text, past: dayDiff(today, date) < 0 };
+  });
+}

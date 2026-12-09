@@ -190,6 +190,16 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   (`work_pause_v1`). Plan de Gin : vétérinaire pas vu → l'appeler d'abord ;
   jamais de diagnostic ni de traitement. « Il reprend le travail » note une
   reprise en douceur (1 à 6 semaines selon l'arrêt), puis « En forme ? ».
+- **Programmes de plusieurs semaines** (`coach/program.ts`, `app/program.tsx`) :
+  préparer un concours (onglet Coach « Ses programmes », bouton « Préparer ce
+  concours avec Gin » de la carte du concours ; phases bases → spécifique →
+  mise au point → semaine du concours → récupération, au plus 12 semaines,
+  check-list datée : engagement, vaccins, maréchal, matériel, veille,
+  lendemain) et la reprise après un arrêt (marche et pied → pas et trot →
+  retour au travail ; chaque semaine commence par une séance à pied pour la
+  confiance). Chaque semaine = `weekPlan` avec `PhaseLimits`, qui ne font
+  que RESSERRER les règles. Gratuit : jours, types, check-list ; Premium :
+  exercices et « Tout ajouter au planning » (paywall `coach_program`).
 - **Onglet Coach** (1.4.0, `app/(tabs)/coaching.tsx`, au centre de la barre,
   icône sifflet) : Gin, « Pose ta question à Gin… » (ouvre `coach.tsx`), sa
   semaine (`CoachWeek` de plan-week, sans en-tête), les exercices animés

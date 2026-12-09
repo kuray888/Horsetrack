@@ -20,6 +20,8 @@ import { track } from "@/lib/analytics";
 import { addToCalendar } from "@/agenda/addToCalendar";
 import { useHorses } from "@/horses/store";
 import { t } from "@/i18n";
+import { router } from "expo-router";
+import { isoDate } from "@/coach/facts";
 import { useContacts } from "@/extras/store";
 import { contactForAppointment, telUrl } from "@/extras/model";
 
@@ -158,6 +160,21 @@ export function AppointmentCard({
       {expanded ? (
         <View className="mt-4 gap-2 border-t border-border pt-4">
           {isConcours ? <CompetitionVaccineLine appt={appt} /> : null}
+          {isConcours && appt.date.getTime() >= new Date().setHours(0, 0, 0, 0) ? (
+            // Toute la préparation jusqu'au jour J (coach/program.ts).
+            <TouchableOpacity
+              accessibilityRole="button"
+              testID="appt-prepare-competition"
+              onPress={() => {
+                track("coach_program_opened", { from: "appointment" });
+                router.push({ pathname: "/program", params: { kind: "competition", date: isoDate(appt.date), horse: appt.horseId ?? "" } });
+              }}
+              className="min-h-11 flex-row items-center gap-2"
+            >
+              <MaterialCommunityIcons name="whistle-outline" size={16} color={colors.primary} />
+              <Text className="flex-1 text-subhead font-semibold text-link">{t("Préparer ce concours avec Gin")}</Text>
+            </TouchableOpacity>
+          ) : null}
           {appt.location ? (
             <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="map-marker-outline" size={16} color={colors.textMuted} />

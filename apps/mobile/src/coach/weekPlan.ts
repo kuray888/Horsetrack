@@ -46,6 +46,31 @@ export type WeekPlan =
   /** Cheval au repos (vacances, retraite) : son carnet seulement. */
   | { status: "pause"; reason: string };
 
+/**
+ * Limites d'une phase de programme (coach/program.ts : préparation d'un
+ * concours, reprise) : elles ne font que RESSERRER les règles de sécurité,
+ * jamais les élargir. `firstType` : la première séance de la semaine (ex. à
+ * pied pour la confiance), si les règles l'autorisent.
+ */
+export type PhaseLimits = {
+  allowedTypes?: readonly SessionType[];
+  maxIntensity?: CoachConstraints["maxIntensity"];
+  maxDurationMin?: number;
+  firstType?: SessionType;
+};
+
+const INTENSITY_RANK = { LOW: 0, MEDIUM: 1, HIGH: 2 } as const;
+
+export function tightenConstraints(c: CoachConstraints, phase: PhaseLimits | undefined, first: boolean): CoachConstraints {
+  if (!phase) return c;
+  let allowedTypes = phase.allowedTypes ? c.allowedTypes.filter((ty) => phase.allowedTypes!.includes(ty)) : c.allowedTypes;
+  if (first && phase.firstType && allowedTypes.includes(phase.firstType)) allowedTypes = [phase.firstType];
+  const maxIntensity =
+    phase.maxIntensity && INTENSITY_RANK[phase.maxIntensity] < INTENSITY_RANK[c.maxIntensity] ? phase.maxIntensity : c.maxIntensity;
+  const maxDurationMin = Math.min(c.maxDurationMin, phase.maxDurationMin ?? c.maxDurationMin);
+  return { ...c, allowedTypes, maxIntensity, maxDurationMin, minDurationMin: Math.min(c.minDurationMin, maxDurationMin) };
+}
+
 const isoWeekday = (d: Date) => ((d.getDay() + 6) % 7) + 1;
 
 /** `n` jours parmi `days` (triés), le plus étalés possible. */
@@ -58,7 +83,7 @@ export function spreadDays(days: Date[], n: number): Date[] {
   return days.filter((_, i) => picked.has(i));
 }
 
-export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availability: WeekAvailability }): WeekPlan {
+export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availability: WeekAvailability; phase?: PhaseLimits }): WeekPlan {
   const { horse } = ctx;
   if (horse.injuries.some((i) => i.recoveryStatus === "IN_PROGRESS")) {
     return { status: "vet", reason: t("Blessé ou en soins : c'est le vétérinaire qui décide du travail. Son carnet reste à jour.") };
@@ -101,7 +126,7 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
     // météo sont alors relatifs à ce jour.
     const dayCtx: CoachContext = { ...ctx, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9), sessions };
     const facts = buildCoachFacts(dayCtx, day);
-    const constraints = buildConstraints(facts);
+    const constraints = tightenConstraints(buildConstraints(facts), opts.phase, weekTypes.length === 0);
     const s = codeSuggestion(facts, constraints, weekTypes);
     if (s.rest || !s.sessionType) {
       result.set(day.getTime(), { date: day, kind: "rest", reason: s.reason });

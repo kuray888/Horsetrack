@@ -1,0 +1,255 @@
+import { useEffect, useMemo, useState } from "react";
+import { TouchableOpacity, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { Text } from "@/components/AppText";
+import { Screen } from "@/components/Screen";
+import { FadeInView } from "@/components/FadeInView";
+import { ModalHeader } from "@/components/ModalHeader";
+import { CoachMascot } from "@/components/CoachMascot";
+import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { PrimaryButton } from "@/components/onboarding";
+import { ReadOnlyNote } from "@/components/ReadOnlyNote";
+import { useToast } from "@/components/Toast";
+import { useThemeColors } from "@/theme/ThemeProvider";
+import { useHorses } from "@/horses/store";
+import { useHorseRights } from "@/horses/useHorseRights";
+import { useSessions, type TrainingSession } from "@/sessions/store";
+import { useSubscription } from "@/subscription/store";
+import { openPaywall } from "@/subscription/paywall";
+import { useCoachContext } from "@/coach/useCoachContext";
+import { useCoachAvailabilityState } from "@/coach/availabilityStore";
+import { availabilityFor } from "@/coach/availability";
+import { useWeekNeedsState } from "@/today/weekNeedsStore";
+import { targetFor } from "@/today/weekNeedsState";
+import { defaultWeeklyTarget } from "@/today/weekNeeds";
+import { buildProgram, type ProgramWeek } from "@/coach/program";
+import { plannedSessionFromSuggestion } from "@/coach/suggestion";
+import { exerciseById } from "@/coach/exerciseLibrary";
+import { SESSION_META } from "@/lib/sessionContent";
+import { formatDate } from "@/lib/dateFormat";
+import { hapticSuccess } from "@/lib/haptics";
+import { track } from "@/lib/analytics";
+import { LOCALE, t } from "@/i18n";
+
+const CARD = "gap-3 rounded-card border border-border bg-surface p-5 shadow-card";
+const INTENSITY = { LOW: t("légère"), MEDIUM: t("modérée"), HIGH: t("soutenue") } as const;
+
+const dayName = (d: Date) => {
+  const s = d.toLocaleDateString(LOCALE, { weekday: "short", day: "numeric" });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
+/**
+ * Programme de plusieurs semaines (1.4.0, coach/program.ts) : préparer un
+ * concours (`kind=competition&date=AAAA-MM-JJ`) ou reprendre après un arrêt
+ * (`kind=reprise&weeks=N`). Toutes les semaines, jour par jour, et la
+ * check-list du concours. Gratuit : les jours, les types et la check-list ;
+ * Premium : les exercices de chaque séance et « Tout ajouter au planning ».
+ */
+export default function ProgramScreen() {
+  const colors = useThemeColors();
+  const toast = useToast();
+  const params = useLocalSearchParams<{ horse?: string; kind?: string; date?: string; weeks?: string }>();
+  const { horses, selectedHorse } = useHorses();
+  const horse = horses.find((h) => h.id === params.horse) ?? selectedHorse ?? null;
+  const ctx = useCoachContext(horse);
+  const rights = useHorseRights();
+  const { sessions, addSession } = useSessions();
+  const { isActiveOrTrialing } = useSubscription();
+  const { availability: allAvailability } = useCoachAvailabilityState();
+  const weekNeeds = useWeekNeedsState();
+  const kind = params.kind === "reprise" ? "reprise" : "competition";
+  const competitionDate = useMemo(() => {
+    const [y, m, d] = (params.date ?? "").split("-").map(Number);
+    return y && m && d ? new Date(y, m - 1, d) : null;
+  }, [params.date]);
+  const canPlan = !!horse && (rights.can(horse.id, "manage_sessions") || rights.can(horse.id, "own_sessions"));
+  const [added, setAdded] = useState(false);
+
+  const hasCtx = !!ctx;
+  const compTime = competitionDate?.getTime() ?? null;
+  const horseId = horse?.id ?? null;
+  const program = useMemo(() => {
+    if (!horse || !ctx) return null;
+    const a = availabilityFor(allAvailability, horse.id);
+    const availability = { ...a, target: targetFor(weekNeeds, horse.id, defaultWeeklyTarget(horse.workload)) };
+    if (kind === "competition") return competitionDate ? buildProgram(ctx, { kind, competitionDate, availability }) : null;
+    return buildProgram({ ...ctx, horse: { ...ctx.horse, fitnessLevel: "REOPENING" } }, { kind, weeks: Number(params.weeks) || 2, availability });
+    // Calculé une fois à l'ouverture : planifier ne doit pas tout recalculer sous les yeux.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [horseId, hasCtx, kind, compTime, params.weeks]);
+
+  const all = program?.status === "ok" ? program.weeks.flatMap((w) => w.days.filter((d) => d.kind === "session")) : [];
+
+  useEffect(() => {
+    if (program?.status === "ok") track("coach_program_viewed", { kind, weeks: program.weeks.length, sessions: all.length, premium: isActiveOrTrialing });
+    // Une fois à l'ouverture.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [program?.status]);
+
+  function addAll() {
+    if (!horse || program?.status !== "ok") return;
+    if (!isActiveOrTrialing) {
+      openPaywall("coach", { feature: "coach_program", horseId: horse.id });
+      return;
+    }
+    const list = all
+      .map((d) => (d.kind === "session" ? plannedSessionFromSuggestion(d.suggestion) : null))
+      .filter((p): p is NonNullable<typeof p> => !!p)
+      // Jamais en double avec une séance déjà notée ce jour-là.
+      .filter((p) => !sessions.some((s) => s.horseId === horse.id && !s.cancelledAt && s.date.toDateString() === p.date.toDateString()));
+    for (const [index, p] of list.entries()) {
+      addSession(
+        { horseId: horse.id, activityType: p.activityType as TrainingSession["activityType"], customActivityLabel: null, date: p.date, time: "", durationMinutes: p.durationMinutes, intensity: p.intensity as TrainingSession["intensity"], notes: p.notes },
+        { source: "coach", batchSize: list.length, batchIndex: index }
+      );
+    }
+    hapticSuccess();
+    setAdded(true);
+    track("coach_program_planned", { kind, count: list.length });
+    toast.show(list.length === 1 ? t("1 séance planifiée") : t("{n} séances planifiées", { n: list.length }));
+  }
+
+  const name = horse?.name ?? t("ton cheval");
+  const title =
+    kind === "competition" && competitionDate
+      ? t("Concours du {date}", { date: competitionDate.toLocaleDateString(LOCALE, { day: "numeric", month: "long" }) })
+      : t("Reprise de {name}", { name });
+
+  return (
+    <Screen edges={["top", "bottom"]} header={<ModalHeader title={title} titleAccent={kind === "competition" ? null : name} onClose={() => router.back()} />}>
+      {!program ? null : program.status !== "ok" ? (
+        <View className={`${CARD} items-center`}>
+          <MaterialCommunityIcons name="medical-bag" size={28} color={colors.accent} />
+          <Text className="text-center text-subhead text-text">{program.reason}</Text>
+        </View>
+      ) : (
+        <>
+          <FadeInView>
+            <View className="flex-row items-center gap-3">
+              <CoachMascot size={56} talkKey={kind} />
+              <Text className="flex-1 text-subhead leading-5 text-text">
+                {kind === "competition"
+                  ? t("{n} semaines pour arriver prêts au concours. Chaque séance est préparée, tu ajustes quand tu veux.", { n: program.weeks.length - 1 })
+                  : t("{n} semaines pour reprendre en douceur, avec une séance à pied chaque semaine pour retrouver la confiance.", { n: program.weeks.length })}
+              </Text>
+            </View>
+          </FadeInView>
+
+          {program.checklist.length > 0 ? (
+            <FadeInView delay={30}>
+              <View className={CARD}>
+                <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
+                  {t("À ne pas oublier")}
+                </Text>
+                {program.checklist.map((item) => (
+                  <View key={item.id} className="flex-row items-start gap-3" style={{ opacity: item.past ? 0.5 : 1 }}>
+                    {/* Passée ne veut pas dire faite : on le dit, sans la cocher. */}
+                    <MaterialCommunityIcons name={item.past ? "calendar-remove-outline" : "calendar-alert"} size={20} color={item.past ? colors.textMuted : colors.accent} />
+                    <View className="flex-1">
+                      <Text className="text-footnote font-semibold text-muted">
+                        {item.past ? t("{date} · déjà passé", { date: formatDate(item.date) }) : formatDate(item.date)}
+                      </Text>
+                      <Text className="text-subhead text-text">{item.text}</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            </FadeInView>
+          ) : null}
+
+          {program.weeks.map((w, i) => (
+            <FadeInView key={w.weekStart.getTime()} delay={Math.min(60 + i * 20, 200)}>
+              <WeekBlock week={w} detailed={isActiveOrTrialing} />
+            </FadeInView>
+          ))}
+
+          {!canPlan ? (
+            <ReadOnlyNote text={t("Seuls le propriétaire et l'équipe autorisée peuvent planifier les séances de ce cheval.")} />
+          ) : all.length > 0 ? (
+            <PrimaryButton
+              label={added ? t("Ajouté au planning") : isActiveOrTrialing ? t("Tout ajouter au planning ({n} séances)", { n: all.length }) : t("Tout ajouter au planning avec Premium")}
+              onPress={addAll}
+              disabled={added}
+              testID="program-add-all"
+            />
+          ) : null}
+          <Text className="text-footnote text-muted">{t("Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.")}</Text>
+        </>
+      )}
+    </Screen>
+  );
+}
+
+function WeekBlock({ week, detailed }: { week: ProgramWeek; detailed: boolean }) {
+  const colors = useThemeColors();
+  const [open, setOpen] = useState<number | null>(null);
+  const shown = week.days.filter((d) => d.kind === "session" || d.kind === "competition");
+  return (
+    <View className={CARD}>
+      <View className="gap-1">
+        <Text className="text-footnote font-bold uppercase tracking-wide text-muted">
+          {t("Semaine du {date}", { date: week.weekStart.toLocaleDateString(LOCALE, { day: "numeric", month: "short" }) })}
+        </Text>
+        <Text className="font-display text-title3 text-text">{week.phase.title}</Text>
+        <Text className="text-subhead text-muted">{week.phase.goal}</Text>
+      </View>
+      {(() => {
+        // Ce qui est déjà au planning compte : on le dit plutôt que « rien ».
+        const planned = week.days.filter((d) => d.kind === "planned").length;
+        if (planned > 0)
+          return (
+            <Text className="text-subhead text-muted">
+              {planned === 1 ? t("1 séance déjà au planning cette semaine.") : t("{n} séances déjà au planning cette semaine.", { n: planned })}
+            </Text>
+          );
+        return shown.length === 0 ? <Text className="text-subhead text-muted">{t("Pas de séance à préparer cette semaine.")}</Text> : null;
+      })()}
+      {shown.map((d) => {
+        if (d.kind === "competition")
+          return (
+            <View key={d.date.getTime()} className="flex-row items-center gap-3">
+              <MaterialCommunityIcons name="trophy-outline" size={20} color={colors.accent} />
+              <Text className="flex-1 text-subhead font-semibold text-text">
+                {dayName(d.date)} · {t("Concours")}
+              </Text>
+            </View>
+          );
+        if (d.kind !== "session" || !d.suggestion.sessionType) return null;
+        const s = d.suggestion;
+        const isOpen = open === d.date.getTime();
+        const exercises = s.exerciseIds.map((id) => exerciseById(id)).filter((e): e is NonNullable<typeof e> => !!e);
+        return (
+          <TouchableOpacity
+            key={d.date.getTime()}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: isOpen }}
+            onPress={() => setOpen(isOpen ? null : d.date.getTime())}
+            className="gap-2"
+          >
+            <View className="flex-row items-center gap-3">
+              <MaterialCommunityIcons name={s.sessionType === "TRAVAIL_A_PIED" ? "shoe-print" : "horse-variant"} size={20} color={colors.primary} />
+              <Text className="flex-1 text-subhead text-text">
+                {dayName(d.date)} · {SESSION_META[s.sessionType!].title}
+              </Text>
+              <Text className="text-footnote text-muted">
+                {s.durationMin} min · {INTENSITY[s.intensity]}
+              </Text>
+            </View>
+            {isOpen ? (
+              detailed ? (
+                exercises.map((e) => (
+                  <Text key={e.id} className="pl-8 text-footnote text-text">
+                    • {e.title.replace(/\*\*/g, "")}
+                  </Text>
+                ))
+              ) : (
+                <Text className="pl-8 text-footnote text-muted">{t("Les exercices de chaque séance sont dans Premium.")}</Text>
+              )
+            ) : null}
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
