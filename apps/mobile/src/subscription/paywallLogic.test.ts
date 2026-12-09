@@ -287,3 +287,20 @@ describe("prix du 1er janvier 2027 (6,99 €/mois, 49,99 €/an)", () => {
     expect(annualSavingsPercent(6.99, 49.99)).toBe(40);
   });
 });
+
+describe("paywall du coach : le titre suit la fonction touchée (au nom du cheval)", () => {
+  it("questions, semaine, programme, bilan", () => {
+    expect(paywallCopy("coach", ["Recette"], null, "coach_question").title).toBe("Toutes tes questions à Gin sur Recette.");
+    expect(paywallCopy("coach", ["Recette"], null, "coach_free_used").title).toBe("Toutes tes questions à Gin sur Recette.");
+    expect(paywallCopy("coach", ["Recette"], null, "coach_week").title).toBe("Chaque séance de Recette, détaillée par Gin.");
+    expect(paywallCopy("coach", ["Recette"], null, "coach_program").title).toBe("Toute la préparation de Recette, jusqu'au jour J.");
+    expect(paywallCopy("coach", ["Recette"], null, "coach_summary").title).toBe("Le bilan du mois de Recette, écrit par Gin.");
+  });
+  it("fonction inconnue ou absente : le titre général du coach", () => {
+    expect(paywallCopy("coach", ["Recette"]).title).toBe("Un coach qui connaît ton cheval.");
+    expect(paywallCopy("coach", ["Recette"], null, "autre").title).toBe("Un coach qui connaît ton cheval.");
+  });
+  it("sans nom de cheval : « ton cheval »", () => {
+    expect(paywallCopy("coach", [], null, "coach_program").title).toBe("Toute la préparation de ton cheval, jusqu'au jour J.");
+  });
+});

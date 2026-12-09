@@ -90,6 +90,7 @@ export default function AppPaywall() {
   return (
     <PaywallView
       placement={placement}
+      feature={params.feature ?? null}
       horseNames={horseNames}
       heroPhotoUrl={horse?.photoUrl ?? null}
       onSubscribe={onSubscribe}

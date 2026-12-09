@@ -148,9 +148,15 @@ const ONBOARDING_LEAD_COPY: Partial<Record<BenefitId, PaywallPlacement>> = {
   coach: "coach",
 };
 
-export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = [], leadBenefit: BenefitId | null = null): PaywallCopy {
+/** `feature` : la fonction touchée (openPaywall(…, { feature })). Pour le
+ * coach, le titre la reprend : questions, semaine, programme, bilan. */
+export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = [], leadBenefit: BenefitId | null = null, feature?: string | null): PaywallCopy {
   const names = horseNames.map((n) => n.trim()).filter(Boolean);
   const first = names[0] ?? tr("ton cheval");
+  if (placement === "coach" && feature) {
+    const byFeature = coachFeatureCopy(feature, first);
+    if (byFeature) return byFeature;
+  }
   switch (placement) {
     case "onboarding": {
       if (names.length >= 2) {
@@ -283,6 +289,40 @@ export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = 
 }
 
 /** « A », « A et B », « A, B et C » ; au-delà de 3 : « A, B et 2 autres ». */
+function coachFeatureCopy(feature: string, first: string): PaywallCopy | null {
+  switch (feature) {
+    case "coach_question":
+    case "coach_free_used":
+    case "coach_screen":
+      return {
+        icon: "chat-question-outline",
+        title: tr("Toutes tes questions à Gin sur {first}.", { first }),
+        subtitle: tr("Jusqu'à 30 questions par mois, des réponses tirées de son carnet, avec leurs sources."),
+      };
+    case "coach_week":
+    case "coach_card":
+      return {
+        icon: "calendar-week",
+        title: tr("Chaque séance de {first}, détaillée par Gin.", { first }),
+        subtitle: tr("Les exercices, la durée et le pourquoi de chaque séance de sa semaine."),
+      };
+    case "coach_program":
+      return {
+        icon: "trophy-outline",
+        title: tr("Toute la préparation de {first}, jusqu'au jour J.", { first }),
+        subtitle: tr("Chaque séance de chaque semaine, ajoutée à ton planning en un toucher."),
+      };
+    case "coach_summary":
+      return {
+        icon: "text-box-outline",
+        title: tr("Le bilan du mois de {first}, écrit par Gin.", { first }),
+        subtitle: tr("Ce qui a avancé, ce qui manque, et ce qu'on prépare pour le mois prochain."),
+      };
+    default:
+      return null;
+  }
+}
+
 export function joinNames(names: string[]): string {
   if (names.length <= 1) return names[0] ?? "";
   if (names.length === 2) return tr("{v} et {v2}", { v: names[0], v2: names[1] });

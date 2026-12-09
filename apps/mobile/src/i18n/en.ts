@@ -3611,4 +3611,12 @@ export const EN: Record<string, string> = {
   "Maladie (arrêt)": "Illness (time off)",
   "Ses séances, ses soins et ses concours à venir, jour par jour.": "Upcoming sessions, care and competitions, day by day.",
   "L'onglet Coach prépare ses séances pour tes jours et sa forme, jusqu'à ses concours. Suis-les pas à pas, même à l'écoute.": "The Coach tab plans sessions around your days and their fitness, all the way to competitions. Follow them step by step, even hands-free.",
+  "Toutes tes questions à Gin sur {first}.": "Ask Gin anything about {first}.",
+  "Jusqu'à 30 questions par mois, des réponses tirées de son carnet, avec leurs sources.": "Up to 30 questions a month, answers drawn from their log, with sources.",
+  "Chaque séance de {first}, détaillée par Gin.": "Every session for {first}, detailed by Gin.",
+  "Les exercices, la durée et le pourquoi de chaque séance de sa semaine.": "The exercises, length and reason for every session of the week.",
+  "Toute la préparation de {first}, jusqu'au jour J.": "{first}'s full preparation, right up to the big day.",
+  "Chaque séance de chaque semaine, ajoutée à ton planning en un toucher.": "Every session of every week, added to your planner in one tap.",
+  "Le bilan du mois de {first}, écrit par Gin.": "{first}'s monthly review, written by Gin.",
+  "Ce qui a avancé, ce qui manque, et ce qu'on prépare pour le mois prochain.": "What moved forward, what's missing, and what's planned for next month.",
 };

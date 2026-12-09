@@ -562,6 +562,7 @@ export function PaywallView({
   onStoreOfferOpened,
   onPromoSelected,
   leadBenefit = null,
+  feature = null,
   submitting = false,
   restoring = false,
   currentPeriod = null,
@@ -592,6 +593,8 @@ export function PaywallView({
   onPromoSelected?: (banner: PromoBannerState) => void;
   /** Bénéfice à mettre en tête (besoin coché à l'onboarding). */
   leadBenefit?: BenefitId | null;
+  /** Fonction touchée (openPaywall) : le titre du coach la reprend. */
+  feature?: string | null;
   submitting?: boolean;
   restoring?: boolean;
   /** Formule de l'abonnement store en cours, pour un abonné qui ouvre le
@@ -625,7 +628,7 @@ export function PaywallView({
   const [annualFirst] = useState(() => variant("paywall_plans") === "annual_first");
   const [socialProof] = useState(() => variant("paywall_social_proof") === "rating");
   const [allPlans, setAllPlans] = useState(false);
-  const copy = paywallCopy(placement, horseNames, leadBenefit);
+  const copy = paywallCopy(placement, horseNames, leadBenefit, feature);
   // Une promo affichée prend la place d'une ligne : les prix restent visibles
   // dès l'arrivée, sans faire défiler.
   const valueLines = personalValueLines({ placement, horseNames, nextCare, leadBenefit, count: compact || shownBanner ? 2 : 3 });
