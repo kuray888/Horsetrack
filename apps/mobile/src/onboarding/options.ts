@@ -45,6 +45,8 @@ export type OnboardingStepId =
   | "horse_status"
   /** Galop, jours et temps pour monter, coach de la semaine, 1.4.0. */
   | "rider_schedule"
+  /** Son arrêt (depuis quand, combien de temps), cheval blessé ou au repos, 1.4.0. */
+  | "horse_pause"
   /** « Je te préviens ? » : aperçu des rappels et demande de notification, 1.4.0. */
   | "reminders";
 

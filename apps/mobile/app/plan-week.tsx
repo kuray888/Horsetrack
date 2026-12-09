@@ -136,8 +136,11 @@ export function CoachWeek({
   onPlan,
   onAddOne,
   header = true,
+  onResumed,
 }: {
   header?: boolean;
+  /** Après « Il reprend le travail » (onglet Coach : fin de la reprise notée). */
+  onResumed?: () => void;
   horse: NonNullable<ReturnType<typeof useHorses>["selectedHorse"]>;
   now: Date;
   canPlan: boolean;
@@ -179,6 +182,7 @@ export function CoachWeek({
                 ? () => {
                     track("coach_resume_work", { from: horse.fitnessLevel ?? "injured" });
                     updateHorse(horse.id, { ...horse, ...resumeWorkPatch(horse) });
+                    onResumed?.();
                   }
                 : undefined
             }

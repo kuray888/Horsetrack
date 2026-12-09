@@ -1,7 +1,8 @@
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import { router } from "expo-router";
 import { Text } from "@/components/AppText";
 import { OnboardingShell } from "@/components/onboarding";
+import { ChoiceChip as Chip } from "@/onboarding/components/ChoiceChip";
 import { useOnboardingSteps } from "@/onboarding/useOnboardingSteps";
 import { useOnboarding, type RiderLevel } from "@/onboarding/store";
 import { RIDER_LEVELS } from "@/onboarding/options";
@@ -9,43 +10,10 @@ import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
 import { DEFAULT_AVAILABILITY, MINUTES_CHOICES, ONBOARDING_AVAILABILITY_KEY, availabilityFor, workloadFromDays } from "@/coach/availability";
 import { setCoachAvailability, useCoachAvailabilityState } from "@/coach/availabilityStore";
 import { DAY_LABELS, formatDuration } from "@/lib/dateFormat";
-import { hapticSelection } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { statusReaction, reactionOf } from "@/onboarding/reactions";
 import { statusOf } from "@/onboarding/horseStatus";
 import { t } from "@/i18n";
-
-function Chip({
-  label,
-  on,
-  onPress,
-  role,
-  a11y,
-  round = false,
-}: {
-  label: string;
-  on: boolean;
-  onPress: () => void;
-  role: "radio" | "checkbox";
-  a11y?: string;
-  /** Pastille ronde de 44 pt (les 7 jours tiennent sur un iPhone SE). */
-  round?: boolean;
-}) {
-  return (
-    <TouchableOpacity
-      onPress={() => {
-        hapticSelection();
-        onPress();
-      }}
-      accessibilityRole={role}
-      accessibilityState={role === "radio" ? { selected: on } : { checked: on }}
-      accessibilityLabel={a11y ?? label}
-      className={`items-center justify-center rounded-full border ${round ? "h-11 w-11" : "min-h-11 px-4"} ${on ? "border-primary bg-primary" : "border-border bg-surface"}`}
-    >
-      <Text className={`text-subhead font-semibold ${on ? "text-on-primary" : "text-text"}`}>{label}</Text>
-    </TouchableOpacity>
-  );
-}
 
 const WEEKDAY_NAMES = () => [t("lundi"), t("mardi"), t("mercredi"), t("jeudi"), t("vendredi"), t("samedi"), t("dimanche")];
 

@@ -181,6 +181,15 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   sur une carrière 20 × 40 avec ses lettres, reconnue dans le titre ; rien en
   extérieur, à pied (sauf longe) ou sans déplacement. Bibliothèque et séance
   guidée.
+- **« Mon cheval s'arrête »** (`coach/workPause.ts`, `app/work-pause.tsx`,
+  ligne de l'onglet Coach ; onboarding : `horse-pause.tsx`, stepId
+  « horse_pause », à la place de « tes jours » pour un cheval blessé ou au
+  repos) : pourquoi, depuis quand, combien de temps, vétérinaire vu ; une
+  question à la fois. Blessé/malade = blessure en cours ; repos/retraite =
+  « au repos » (champs synchronisés) ; raison et dates sur l'appareil
+  (`work_pause_v1`). Plan de Gin : vétérinaire pas vu → l'appeler d'abord ;
+  jamais de diagnostic ni de traitement. « Il reprend le travail » note une
+  reprise en douceur (1 à 6 semaines selon l'arrêt), puis « En forme ? ».
 - **Onglet Coach** (1.4.0, `app/(tabs)/coaching.tsx`, au centre de la barre,
   icône sifflet) : Gin, « Pose ta question à Gin… » (ouvre `coach.tsx`), sa
   semaine (`CoachWeek` de plan-week, sans en-tête), les exercices animés

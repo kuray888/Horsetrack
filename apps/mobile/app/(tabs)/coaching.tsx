@@ -17,6 +17,9 @@ import { useHorses } from "@/horses/store";
 import { HorseSwitcher } from "@/horses/components/HorseSwitcher";
 import { useHorseRights } from "@/horses/useHorseRights";
 import { useSessions, type TrainingSession } from "@/sessions/store";
+import { saveWorkPause, useWorkPauses } from "@/today/checkInStore";
+import { pauseStatus, repriseEnd } from "@/coach/workPause";
+import { formatDate } from "@/lib/dateFormat";
 import { CoachWeek } from "../plan-week";
 import type { PlannedFromCoach } from "@/coach/components/WeekPlanCard";
 import { figureShowcase } from "@/coach/showcase";
@@ -38,12 +41,16 @@ const CARD = "gap-3 rounded-card border border-border bg-surface p-5 shadow-card
 function CoachTab() {
   const colors = useThemeColors();
   const toast = useToast();
-  const { horses, selectedHorse } = useHorses();
+  const { horses, selectedHorse, updateHorse } = useHorses();
+  const pauses = useWorkPauses();
   const { addSession } = useSessions();
   const rights = useHorseRights();
   const horse = selectedHorse ?? horses[0] ?? null;
   const [now] = useState(() => new Date());
   const canPlan = !!horse && (rights.can(horse.id, "manage_sessions") || rights.can(horse.id, "own_sessions"));
+  const canEdit = !!horse && rights.can(horse.id, "edit_details") && !horse.sharedRole;
+  const record = horse ? (pauses[horse.id] ?? null) : null;
+  const status = horse ? pauseStatus(horse, record, now) : "working";
   const showcase = useMemo(() => figureShowcase(libraryExercises(), horse?.discipline ?? null, 6), [horse?.discipline]);
 
   function open(action: string, go: () => void) {
@@ -122,8 +129,34 @@ function CoachTab() {
           <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
             {t("Sa semaine")}
           </Text>
+          {canEdit ? (
+            <PauseCard
+              name={horse.name}
+              status={status}
+              since={record?.since ?? null}
+              repriseUntil={record?.repriseUntil ?? null}
+              onStop={() => open("pause", () => router.push({ pathname: "/work-pause", params: { horse: horse.id } }))}
+              onFit={() => {
+                hapticSuccess();
+                track("work_pause_resumed", { step: "fit" });
+                updateHorse(horse.id, { ...horse, fitnessLevel: "GOOD" });
+                saveWorkPause(horse.id, null);
+              }}
+            />
+          ) : null}
           <CoachWeek
             key={horse.id}
+            onResumed={() => {
+              track("work_pause_resumed", { step: "reprise" });
+              const since = record?.since ?? new Date(now.getTime() - 14 * 86_400_000).toISOString();
+              saveWorkPause(horse.id, {
+                reason: record?.reason ?? "rest",
+                since,
+                length: record?.length ?? "unknown",
+                vetSeen: record?.vetSeen ?? null,
+                repriseUntil: repriseEnd(since, new Date()).toISOString(),
+              });
+            }}
             horse={horse}
             now={now}
             canPlan={canPlan}
@@ -167,6 +200,70 @@ function CoachTab() {
         </View>
       </FadeInView>
     </Screen>
+  );
+}
+
+/** L'arrêt du cheval vu de l'onglet Coach : le déclarer, suivre la reprise
+ * en douceur, puis le dire en forme (coach/workPause.ts). À l'arrêt, la
+ * carte de la semaine dit déjà pourquoi et porte « Il reprend le travail ». */
+function PauseCard({
+  name,
+  status,
+  since,
+  repriseUntil,
+  onStop,
+  onFit,
+}: {
+  name: string;
+  status: ReturnType<typeof pauseStatus>;
+  since: string | null;
+  repriseUntil: string | null;
+  onStop: () => void;
+  onFit: () => void;
+}) {
+  const colors = useThemeColors();
+  if (status === "working") {
+    return (
+      <TouchableOpacity
+        testID="coach-tab-pause"
+        accessibilityRole="button"
+        onPress={onStop}
+        className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-4 py-3"
+      >
+        <MaterialCommunityIcons name="pause-circle-outline" size={24} color={colors.accent} />
+        <View className="flex-1">
+          <Text className="text-subhead font-semibold text-text">{t("{name} s'arrête ?", { name })}</Text>
+          <Text className="text-footnote text-muted">{t("Blessure, repos, vacances : Gin adapte son plan.")}</Text>
+        </View>
+        <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
+      </TouchableOpacity>
+    );
+  }
+  if (status === "stopped") {
+    return since ? (
+      <View className="flex-row items-center gap-3 px-1">
+        <MaterialCommunityIcons name="pause-circle" size={20} color={colors.accent} />
+        <Text className="flex-1 text-subhead text-muted">{t("À l'arrêt depuis le {date}", { date: formatDate(new Date(since)) })}</Text>
+      </View>
+    ) : (
+      <TouchableOpacity accessibilityRole="button" onPress={onStop} className="min-h-11 flex-row items-center gap-2 px-1">
+        <MaterialCommunityIcons name="pause-circle" size={20} color={colors.accent} />
+        <Text className="flex-1 text-subhead font-semibold text-link">{t("Dis à Gin depuis quand et pour combien de temps")}</Text>
+      </TouchableOpacity>
+    );
+  }
+  return (
+    <View className="gap-3 rounded-card border border-border bg-surface p-4">
+      <View className="flex-row items-center gap-3">
+        <MaterialCommunityIcons name="sprout-outline" size={24} color={colors.success} />
+        <Text className="flex-1 text-subhead text-text">
+          {status === "reprise"
+            ? t("Reprise en douceur jusqu'au {date} : séances courtes, sans saut ni côte.", { date: formatDate(new Date(repriseUntil!)) })
+            : t("{name} a fini sa reprise. Il est en forme ?", { name })}
+        </Text>
+      </View>
+      {status === "reprise_done" ? <EmptyStateButton label={t("Oui, en forme")} onPress={onFit} /> : null}
+    </View>
   );
 }
 

@@ -44,7 +44,7 @@ export default function HorseStatusStep() {
     if (timer.current) clearTimeout(timer.current);
     track("onboarding_horse_status", { status: chosen ?? "" });
     if (coachCanPlan(chosen)) router.push("/(onboarding)/rider-schedule");
-    else router.push(steps.withRhythm ? "/(onboarding)/horse-rhythm" : "/(onboarding)/needs");
+    else router.push("/(onboarding)/horse-pause");
   }
 
   function choose(value: HorseStatus) {

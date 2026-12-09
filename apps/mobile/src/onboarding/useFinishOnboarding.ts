@@ -2,6 +2,8 @@ import { useRef } from "react";
 import { enableTabTips } from "@/onboarding/tabTipsStore";
 import { getCoachAvailability, markFreeOfferUsed, setCoachAvailability } from "@/coach/availabilityStore";
 import { DEFAULT_AVAILABILITY, ONBOARDING_AVAILABILITY_KEY } from "@/coach/availability";
+import { ONBOARDING_PAUSE_KEY } from "@/coach/workPause";
+import { getWorkPauses, saveWorkPause } from "@/today/checkInStore";
 import { onboardingFirstWeek } from "@/onboarding/firstWeek";
 import { plannedSessionFromSuggestion } from "@/coach/suggestion";
 import { isoDate } from "@/coach/facts";
@@ -250,6 +252,12 @@ export function useFinishOnboarding() {
       // identifiant (rider-schedule.tsx) : recopiés sur lui pour le coach.
       const onboardingSchedule = getCoachAvailability(ONBOARDING_AVAILABILITY_KEY);
       if (primaryId && onboardingSchedule) setCoachAvailability(primaryId, onboardingSchedule);
+      // Son arrêt (horse-pause.tsx), même principe.
+      const onboardingPause = getWorkPauses()[ONBOARDING_PAUSE_KEY];
+      if (onboardingPause) {
+        if (primaryId) saveWorkPause(primaryId, onboardingPause);
+        saveWorkPause(ONBOARDING_PAUSE_KEY, null);
+      }
       // La séance « Offerte » montrée sur « Sa première semaine » (plan.tsx)
       // devient une vraie séance prévue : premier lancement = premier succès.
       const primaryDraft = withinLimit.find((h) => h.isPrimary) ?? withinLimit[0];

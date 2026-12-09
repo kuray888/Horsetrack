@@ -4,31 +4,31 @@ import { onboardingSteps } from "./steps";
 describe("numéros des étapes d'onboarding", () => {
   it("parcours actuel (témoin) : discipline, cheval, besoins, première action", () => {
     expect(onboardingSteps({ livingHorse: false, rhythm: false, coach: false })).toEqual({
-      total: 4, coat: null, status: null, schedule: null, rhythm: null, needs: 3, firstAction: 4,
+      total: 4, coat: null, status: null, schedule: null, pause: null, rhythm: null, needs: 3, firstAction: 4,
     });
   });
 
   it("avec l'écran rythme (1.4.0) : une étape de plus, juste après le cheval", () => {
     expect(onboardingSteps({ livingHorse: false, rhythm: true, coach: false })).toEqual({
-      total: 5, coat: null, status: null, schedule: null, rhythm: 3, needs: 4, firstAction: 5,
+      total: 5, coat: null, status: null, schedule: null, pause: null, rhythm: 3, needs: 4, firstAction: 5,
     });
   });
 
   it("avec le coach (1.4.0) : son état, puis tes jours ; le rythme se déduit des jours (plus d'écran rythme)", () => {
     expect(onboardingSteps({ livingHorse: false, rhythm: true, coach: true, canPlan: true })).toEqual({
-      total: 6, coat: null, status: 3, schedule: 4, rhythm: null, needs: 5, firstAction: 6,
+      total: 6, coat: null, status: 3, schedule: 4, pause: null, rhythm: null, needs: 5, firstAction: 6,
     });
   });
 
-  it("avec le coach, cheval blessé ou au repos : pas d'écran des jours, la barre compte juste", () => {
+  it("avec le coach, cheval blessé ou au repos : son arrêt (depuis quand, combien de temps) à la place de tes jours", () => {
     expect(onboardingSteps({ livingHorse: false, rhythm: true, coach: true, canPlan: false })).toEqual({
-      total: 5, coat: null, status: 3, schedule: null, rhythm: null, needs: 4, firstAction: 5,
+      total: 6, coat: null, status: 3, schedule: null, pause: 4, rhythm: null, needs: 5, firstAction: 6,
     });
   });
 
   it("avec la robe en plus", () => {
     expect(onboardingSteps({ livingHorse: true, rhythm: true, coach: false })).toEqual({
-      total: 6, coat: 3, status: null, schedule: null, rhythm: 4, needs: 5, firstAction: 6,
+      total: 6, coat: 3, status: null, schedule: null, pause: null, rhythm: 4, needs: 5, firstAction: 6,
     });
   });
 });
