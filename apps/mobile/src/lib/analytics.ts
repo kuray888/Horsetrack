@@ -64,6 +64,7 @@ export type AnalyticsEvent =
   | "coach_disciplines_changed"
   | "first_name_set"
   | "onboarding_voice_toggled"
+  | "emergency_sheet_shared"
   | "work_pause_saved"
   | "coach_program_viewed"
   | "coach_program_opened"

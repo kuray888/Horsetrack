@@ -632,6 +632,15 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
             value={t("Appeler le vétérinaire, les signes à surveiller")}
             onPress={() => router.push("/emergency")}
           />
+          <View className="border-t border-border" />
+          {/* Carnet de santé en PDF (gratuit) : il était au bas de l'écran Santé. */}
+          <HorseModuleRow
+            icon="file-pdf-box"
+            iconColor={colors.primary}
+            title={t("Carnet de santé (PDF)")}
+            value={t("À envoyer au vétérinaire ou à l'acheteur")}
+            onPress={() => router.push({ pathname: "/horse/[id]/sante", params: { id: horse.id, export: "1" } })}
+          />
         </View>
       </FadeInView>
 

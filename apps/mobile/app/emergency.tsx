@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Alert, Linking, TouchableOpacity, View } from "react-native";
+import { Alert, Linking, Share, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import { Text } from "@/components/AppText";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -9,7 +9,9 @@ import { CoachMascot } from "@/components/CoachMascot";
 import { IconChip } from "@/components/IconChip";
 import { FadeInView } from "@/components/FadeInView";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { saveContact, useContacts } from "@/extras/store";
+import { saveContact, useContacts, useHorseDetails } from "@/extras/store";
+import { useHorses } from "@/horses/store";
+import { emergencySheetText } from "@/health/emergencySheet";
 import { contactPickerAvailable, pickContact } from "@/lib/contactPicker";
 import { EMERGENCY_SIGNS, VITAL_RANGES, emergencyVets, vetFromPicked } from "@/health/emergency";
 import { hapticSuccess, hapticTap } from "@/lib/haptics";
@@ -24,7 +26,10 @@ import { t } from "@/i18n";
  */
 export default function EmergencyScreen() {
   const colors = useThemeColors();
-  const vets = emergencyVets(useContacts());
+  const contacts = useContacts();
+  const vets = emergencyVets(contacts);
+  const { selectedHorse: horse } = useHorses();
+  const details = useHorseDetails(horse?.id);
 
   useEffect(() => {
     track("emergency_opened", { vets: vets.length });
@@ -146,6 +151,30 @@ export default function EmergencyScreen() {
         </View>
         <Text className="text-footnote italic text-muted">{t("Source : {source}", { source: t("IFCE, Institut français du cheval et de l'équitation") })}</Text>
       </View>
+      {horse ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          testID="emergency-share-sheet"
+          onPress={() => {
+            hapticTap();
+            track("emergency_sheet_shared");
+            const vet = vets[0] ? contacts.find((c) => c.id === vets[0].id) : null;
+            void Share.share({
+              message: emergencySheetText({
+                horse,
+                identity: details?.identity ?? null,
+                feedingNotes: details?.feeding.notes ?? "",
+                vet: vet ? { name: vet.name, phone: vet.phone } : null,
+                now: new Date(),
+              }),
+            });
+          }}
+          className="flex-row items-center justify-center gap-2 rounded-card border border-border p-4"
+        >
+          <MaterialCommunityIcons name="share-variant" size={20} color={colors.primary} />
+          <Text className="text-subhead font-semibold text-primary">{t("Partager la fiche d'urgence de {name}", { name: horse.name })}</Text>
+        </TouchableOpacity>
+      ) : null}
       <Text className="text-footnote text-muted">{t("Des informations générales, qui ne remplacent pas l'avis de ton vétérinaire.")}</Text>
     </Screen>
   );

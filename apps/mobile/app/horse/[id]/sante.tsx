@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sheetKind } from "@/lib/formSession";
 import { withAppointmentType } from "@/agenda/formDefaults";
 import { CategoryAccent } from "@/components/CategoryAccent";
@@ -12,7 +12,7 @@ import { FormSheet } from "@/components/FormSheet";
 import { FadeInView } from "@/components/FadeInView";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { useHorses } from "@/horses/store";
+import { useHorses, type Horse } from "@/horses/store";
 import { useHorseRights } from "@/horses/useHorseRights";
 import { useWeight } from "@/horses/weightStore";
 import { exportHealthRecord } from "@/horses/exportHealthRecord";
@@ -39,6 +39,46 @@ import { EmptyIllustration } from "@/components/EmptyIllustration";
 
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 
+/** Carnet de santé en PDF (horses/healthRecord.ts) : depuis le bas de cet
+ * écran, ou dès l'ouverture depuis « Carnet de santé (PDF) » de la fiche. */
+function exportRecordFor(horse: Horse, appointments: Appointment[], measurements: { horseId: string; date: Date; weightKg: number }[]) {
+  const history = appointments
+    .filter((a) => a.horseId === horse.id && (HEALTH_APPT_TYPES as readonly string[]).includes(a.type))
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
+  exportHealthRecord(
+    {
+      name: horse.name,
+      birthYear: horse.birthYear,
+      sex: horse.sex,
+      breed: horse.breed,
+      coat: horse.coat,
+      heightCm: horse.heightCm,
+      weightKg: horse.weightKg,
+      healthConditions: horse.healthConditions,
+      injuries: horse.injuries.map((i) => ({
+        type: i.type,
+        occurredAt: i.occurredAt,
+        // Le modèle porte un statut, pas une date de rétablissement (cf.
+        // horses/injuries.ts) : le carnet dit donc « rétabli », sans quand.
+        recovered: i.recoveryStatus === "RECOVERED",
+        note: i.note,
+      })),
+    },
+    // `history` est déjà filtré sur les types de santé : un concours n'a
+    // rien à faire dans un carnet de santé.
+    history.map((a) => ({
+      type: a.type,
+      typeLabel: APPT_META[a.type].label,
+      title: a.title,
+      date: a.date,
+      professional: a.professional,
+      nextDueDate: a.nextDueDate,
+      notes: a.notes,
+    })),
+    measurements.filter((m) => m.horseId === horse.id).map((m) => ({ date: m.date, weightKg: m.weightKg }))
+  );
+}
+
 /**
  * Historique santé + ajout/édition d'un rendez-vous de soin, en place sur cet
  * écran (cf. audit crash du 2026-09-05) : avant, "Ajouter ou modifier un
@@ -52,7 +92,7 @@ const CARD = "rounded-card bg-surface p-5 shadow-card";
  */
 export default function HorseSanteScreen() {
   const colors = useThemeColors();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, export: exportParam } = useLocalSearchParams<{ id: string; export?: string }>();
   const { horses } = useHorses();
   const { isActiveOrTrialing } = useSubscription();
   const { appointments, addAppointment, updateAppointment, removeAppointmentUndoable } = useAgenda();
@@ -96,6 +136,17 @@ export default function HorseSanteScreen() {
   const { scrollRef } = useScrollToOnOpen(false);
   const [visibleCount, setVisibleCount] = useState(LIST_PAGE_SIZE);
 
+  // Ouvert depuis « Carnet de santé (PDF) » de la fiche : l'export part tout
+  // de suite .
+  const exportedOnOpen = useRef(false);
+  useEffect(() => {
+    if (exportParam !== "1" || exportedOnOpen.current || !horse) return;
+    exportedOnOpen.current = true;
+    exportRecordFor(horse, appointments, measurements);
+    // Une fois, à l'ouverture.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exportParam, horse?.id]);
+
   if (!horse) {
     return (
       <Screen>
@@ -120,41 +171,7 @@ export default function HorseSanteScreen() {
    * mais ne sortait que sous forme de texte partagé, inutile face à un véto.
    * Les données sont préparées ici (l'écran les a déjà), la mise en forme
    * vit dans horses/healthRecord.ts. */
-  function handleExportRecord() {
-    if (!horse) return;
-    exportHealthRecord(
-      {
-        name: horse.name,
-        birthYear: horse.birthYear,
-        sex: horse.sex,
-        breed: horse.breed,
-        coat: horse.coat,
-        heightCm: horse.heightCm,
-        weightKg: horse.weightKg,
-        healthConditions: horse.healthConditions,
-        injuries: horse.injuries.map((i) => ({
-          type: i.type,
-          occurredAt: i.occurredAt,
-          // Le modèle porte un statut, pas une date de rétablissement (cf.
-          // horses/injuries.ts) : le carnet dit donc « rétabli », sans quand.
-          recovered: i.recoveryStatus === "RECOVERED",
-          note: i.note,
-        })),
-      },
-      // `history` est déjà filtré sur les types de santé : un concours n'a
-      // rien à faire dans un carnet de santé.
-      history.map((a) => ({
-        type: a.type,
-        typeLabel: APPT_META[a.type].label,
-        title: a.title,
-        date: a.date,
-        professional: a.professional,
-        nextDueDate: a.nextDueDate,
-        notes: a.notes,
-      })),
-      measurements.filter((m) => m.horseId === horse.id).map((m) => ({ date: m.date, weightKg: m.weightKg }))
-    );
-  }
+  const handleExportRecord = () => exportRecordFor(horse, appointments, measurements);
 
   function statusFor(appt: Appointment): { label: string; icon: keyof typeof MaterialCommunityIcons.glyphMap; color: string } {
     if (appt.date <= today) return { label: t("Effectué"), icon: "check-circle-outline", color: colors.success };
