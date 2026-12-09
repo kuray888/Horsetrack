@@ -14,7 +14,7 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import { guidedSteps, stepSpeech } from "@/coach/guided";
 import { useSessions } from "@/sessions/store";
 import { celebrateSave } from "@/today/saveRewardStore";
-import { speak, stopSpeaking, voiceAvailable } from "@/lib/voice";
+import { holdAudioInBackground, speak, stopSpeaking, voiceAvailable } from "@/lib/voice";
 import { VOICE_GUIDE_ENABLED } from "@/lib/features";
 import { hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
@@ -85,6 +85,12 @@ export default function GuidedSessionScreen() {
     // Une fois à l'ouverture.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Écran verrouillé : avec la voix, la séance continue (audio gardé actif).
+  useEffect(() => {
+    holdAudioInBackground(voice && running && !done);
+    return () => holdAudioInBackground(false);
+  }, [voice, running, done]);
 
   useEffect(() => {
     if (!running || done || !step) return;
