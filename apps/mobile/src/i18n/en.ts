@@ -3652,4 +3652,13 @@ export const EN: Record<string, string> = {
   "Concours demain : détente légère aujourd'hui, et tout est prêt dans sa préparation.": "Competition tomorrow: a light loosening ride today, and everything's ready in the preparation.",
   "Concours dans {n} jours : sa préparation est prête, semaine par semaine.": "Competition in {n} days: the preparation is ready, week by week.",
   "Voir son programme": "See the programme",
+  "Comment adapter ses séances quand il fait froid ou que le sol gèle ?": "How do I adapt sessions when it's cold or the ground is frozen?",
+  "Comment reprendre en douceur au printemps, avec l'herbe qui repousse ?": "How do I ease back into work in spring, with the grass coming back?",
+  "Comment travailler par forte chaleur sans le fatiguer ?": "How do I work in hot weather without tiring them?",
+  "Comment préparer l'hiver : foin, couverture, terrain ?": "How do I get ready for winter: hay, rugs, ground?",
+  "Quel écart entre deux barres au sol au trot ?": "What distance between two ground poles at trot?",
+  "Comment répartir le dressage, le saut et l'extérieur dans la semaine ?": "How do I balance dressage, jumping and hacking over the week?",
+  "Comment augmenter peu à peu la distance des sorties ?": "How do I gradually increase the distance of rides?",
+  "Quel exercice à pied pour gagner sa confiance ?": "Which groundwork exercise builds their trust?",
+  "Quel exercice pour le rendre plus souple ?": "Which exercise makes them more supple?",
 };

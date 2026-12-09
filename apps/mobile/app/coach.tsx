@@ -9,6 +9,8 @@ import { FadeInView } from "@/components/FadeInView";
 import { PrimaryButton } from "@/components/onboarding";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
+import { suggestedQuestions } from "@/coach/suggestedQuestions";
+import { TypedText } from "@/components/TypedText";
 import { useSubscription } from "@/subscription/store";
 import { openPaywall } from "@/subscription/paywall";
 import { useContacts } from "@/extras/store";
@@ -31,13 +33,6 @@ import { ListSkeleton, Skeleton } from "@/components/Skeleton";
 const CARD = "rounded-card bg-surface p-5 shadow-card";
 const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
-// Le carnet, et depuis la 1.4.0 l'équitation (base de connaissances du coach).
-const EXAMPLES = [
-  t("C'est quand le prochain vermifuge ?"),
-  t("Comment améliorer son incurvation ?"),
-  t("Combien j'ai dépensé en maréchal cette année ?"),
-  t("Comment préparer son premier concours ?"),
-];
 
 type Exchange = { question: string; answer: string; found: boolean; medical: boolean; sources: string[] };
 
@@ -55,6 +50,7 @@ function close() {
 export default function CoachScreen() {
   const colors = useThemeColors();
   const { selectedHorse } = useHorses();
+  const [freshAnswer, setFreshAnswer] = useState<string | null>(null);
   const { isActiveOrTrialing, isPro } = useSubscription();
   const contacts = useContacts();
   const { granted, revoke } = useCoachConsent();
@@ -142,6 +138,7 @@ export default function CoachScreen() {
     if (r.status === "ok") {
       hapticSuccess();
       animateNextLayout();
+      setFreshAnswer(r.answer);
       setHistory((h) => [{ question: q, answer: r.answer, found: r.found, medical: r.medical, sources: sourceLabels(r.sources) }, ...h]);
       setQuestion("");
       if (r.questionsLeft !== undefined) {
@@ -247,7 +244,7 @@ export default function CoachScreen() {
                 accessibilityLabel={t("Ta question")}
               />
               <View className="flex-row flex-wrap gap-2">
-                {EXAMPLES.map((ex) => (
+                {suggestedQuestions(new Date(), selectedHorse?.discipline).map((ex) => (
                   <TouchableOpacity
                     key={ex}
                     accessibilityRole="button"
@@ -308,7 +305,8 @@ export default function CoachScreen() {
             <FadeInView key={`${h.question}-${history.length - i}`}>
               <View className={`${CARD} gap-2 ${h.medical ? "border border-danger/40" : ""}`}>
                 <Text className="text-footnote font-semibold text-muted">{h.question}</Text>
-                <Text className="text-subhead leading-5 text-text">{h.answer}</Text>
+                {/* La réponse qui vient d'arriver s'écrit sous les yeux ; les autres d'un coup. */}
+                <TypedText text={h.answer} animate={i === 0 && freshAnswer === h.answer} />
                 {h.sources?.length ? (
                   <Text className="text-footnote italic text-muted">{t("Sources : {list}", { list: h.sources.join(" · ") })}</Text>
                 ) : null}
