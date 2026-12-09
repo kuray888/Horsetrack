@@ -490,6 +490,7 @@ struct HorsetrackWidgets: WidgetBundle {
     var body: some Widget {
         HorsetrackWidget()
         HorsetrackHorseWidget()
+        GuidedSessionLiveActivity()
     }
 }
 

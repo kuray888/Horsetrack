@@ -22,7 +22,8 @@
         "NSCalendarsWriteOnlyAccessUsageDescription": "Horsetrack ajoute à ton calendrier les rendez-vous et concours que tu choisis.",
         "NSCalendarsFullAccessUsageDescription": "Horsetrack ajoute à ton calendrier les rendez-vous et concours que tu choisis.",
         "NSRemindersUsageDescription": "Horsetrack n'utilise pas tes rappels.",
-        "NSRemindersFullAccessUsageDescription": "Horsetrack n'utilise pas tes rappels."
+        "NSRemindersFullAccessUsageDescription": "Horsetrack n'utilise pas tes rappels.",
+        "NSSupportsLiveActivities": true
       },
       "appleTeamId": "FLGK6A7S8X",
       "entitlements": {
@@ -208,7 +209,9 @@
       "expo-web-browser",
       [
         "expo-contacts",
-        { "contactsPermission": "Horsetrack ouvre tes contacts seulement quand tu choisis ton vétérinaire, pour l'appeler en un toucher depuis la page Urgence." }
+        {
+          "contactsPermission": "Horsetrack ouvre tes contacts seulement quand tu choisis ton vétérinaire, pour l'appeler en un toucher depuis la page Urgence."
+        }
       ],
       [
         "expo-audio",

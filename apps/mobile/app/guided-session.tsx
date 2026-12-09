@@ -15,6 +15,8 @@ import { guidedSteps, stepSpeech } from "@/coach/guided";
 import { useSessions } from "@/sessions/store";
 import { celebrateSave } from "@/today/saveRewardStore";
 import { holdAudioInBackground, speak, stopSpeaking, voiceAvailable } from "@/lib/voice";
+import { endGuidedActivity, startGuidedActivity, updateGuidedActivity } from "@/lib/guidedActivity";
+import { useHorses } from "@/horses/store";
 import { VOICE_GUIDE_ENABLED } from "@/lib/features";
 import { hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
@@ -85,6 +87,37 @@ export default function GuidedSessionScreen() {
     // Une fois à l'ouverture.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Live Activity (iOS 16.2+) : l'exercice et son compte à rebours sur
+  // l'écran verrouillé et dans la Dynamic Island, mis à jour à chaque étape,
+  // pause ou reprise, arrêtée à la fin.
+  const { horses } = useHorses();
+  const horseName = horses.find((h) => h.id === session?.horseId)?.name ?? "";
+  const activityStarted = useRef(false);
+  useEffect(() => {
+    if (!step) return;
+    if (done) {
+      endGuidedActivity();
+      activityStarted.current = false;
+      return;
+    }
+    const state = {
+      title: step.title,
+      step: index + 1,
+      total: steps.length,
+      endsAt: endsAt.current ?? Date.now() + remaining * 1000,
+      paused: !running,
+      remaining,
+    };
+    if (activityStarted.current) updateGuidedActivity(state);
+    else {
+      startGuidedActivity(horseName, state);
+      activityStarted.current = true;
+    }
+    // Seulement aux changements d'étape, de pause et à la fin.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, running, done]);
+  useEffect(() => () => endGuidedActivity(), []);
 
   // Écran verrouillé : avec la voix, la séance continue (audio gardé actif).
   useEffect(() => {
