@@ -3486,4 +3486,7 @@ export const EN: Record<string, string> = {
   "Gêne signalée ({zone}) : travail léger, 30 min au plus, sans saut, barres ni côte. Si elle dure, l'avis du vétérinaire.": "Discomfort reported ({zone}): light work, 30 min at most, no jumping, poles or hills. If it lasts, the vet's opinion.",
   "Où ? (facultatif)": "Where? (optional)",
   "C'est passé": "It's gone",
+  "Aucun vaccin noté : en concours, le vaccin contre la grippe doit être à jour. Vérifie son livret.": "No vaccination logged: for shows, the flu vaccine must be up to date. Check the passport.",
+  "Dernier vaccin noté le {date}, plus d'un an avant le concours : vérifie qu'il est à jour.": "Last vaccination logged on {date}, more than a year before the show: check it's up to date.",
+  "Vaccin noté le {date}. Vérifie dans son livret qu'il est bien à jour pour le concours.": "Vaccination logged on {date}. Check the passport to make sure it's up to date for the show.",
 };

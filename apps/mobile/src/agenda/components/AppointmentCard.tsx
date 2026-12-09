@@ -9,7 +9,8 @@ import { colors } from "@/theme/colors";
 import { formatDate } from "@/lib/dateFormat";
 import { Locked } from "@/components/Locked";
 import { ChipSelect } from "@/components/FormChips";
-import type { Appointment, CompetitionEntry } from "@/agenda/store";
+import { useAgenda, type Appointment, type CompetitionEntry } from "@/agenda/store";
+import { competitionVaccineCheck } from "@/agenda/competitionVaccine";
 import { APPT_META, REMINDER_META, DISCIPLINE_META, formatAmount, daysUntilLabel } from "@/agenda/meta";
 import { cleanCompetitionEntry, competitionEntryTimeLabel } from "@/agenda/competitionEntry";
 import type { Discipline } from "@/onboarding/store";
@@ -156,6 +157,7 @@ export function AppointmentCard({
 
       {expanded ? (
         <View className="mt-4 gap-2 border-t border-border pt-4">
+          {isConcours ? <CompetitionVaccineLine appt={appt} /> : null}
           {appt.location ? (
             <View className="flex-row items-center gap-2">
               <MaterialCommunityIcons name="map-marker-outline" size={16} color={colors.textMuted} />
@@ -589,6 +591,28 @@ function AddCompetitionEntryForm({ onAdd }: { onAdd: (entry: Omit<CompetitionEnt
 }
 
 /** « J-13 » et la barre de préparation d'un concours à venir. */
+/** Vaccin contre la grippe noté dans le carnet, comparé à la date du concours. */
+function CompetitionVaccineLine({ appt }: { appt: Appointment }) {
+  const { appointments } = useAgenda();
+  const vaccinations = appointments.filter((a) => a.horseId === appt.horseId && a.type === "vaccination").map((a) => a.date);
+  const check = competitionVaccineCheck(appt.date, vaccinations, new Date());
+  if (!check) return null;
+  return (
+    <View className="flex-row items-start gap-2" accessible>
+      <MaterialCommunityIcons
+        name={check.tone === "ok" ? "needle" : "alert-circle-outline"}
+        size={16}
+        color={check.tone === "ok" ? colors.textMuted : colors.warning}
+        style={{ marginTop: 2 }}
+      />
+      <View className="flex-1 gap-0.5">
+        <Text className="text-subhead text-text">{check.text}</Text>
+        <Text className="text-footnote italic text-muted">{t("Source : {source}", { source: t("FFE, règlement des compétitions") })}</Text>
+      </View>
+    </View>
+  );
+}
+
 function ConcoursGlance({ date, checklist }: { date: Date; checklist: { checked: boolean }[] }) {
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
