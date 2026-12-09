@@ -1,3 +1,4 @@
+import type { CoachLang } from "@/lib/coach/language";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { COACH_MODEL, MAX_TOKENS } from "@/lib/coach/config";
@@ -155,6 +156,19 @@ export async function runWeek(client: CoachClient, req: WeekRequest): Promise<En
 
 // --- « Pose une question sur ton cheval » -----------------------------------
 
+const UNAVAILABLE: Record<CoachLang, string> = {
+  fr: "Je ne peux pas répondre pour le moment. Réessaie dans un instant.",
+  en: "I can't answer right now. Please try again in a moment.",
+  es: "Ahora mismo no puedo responder. Inténtalo de nuevo en un momento.",
+  de: "Ich kann gerade nicht antworten. Versuch es gleich noch einmal.",
+  it: "Al momento non posso rispondere. Riprova tra poco.",
+  nl: "Ik kan nu even niet antwoorden. Probeer het zo opnieuw.",
+  pl: "Nie mogę teraz odpowiedzieć. Spróbuj ponownie za chwilę.",
+  pt: "Não consigo responder agora. Tenta de novo daqui a pouco.",
+  sv: "Jag kan inte svara just nu. Försök igen om en stund.",
+};
+const unavailableMessage = (lang: CoachLang) => UNAVAILABLE[lang] ?? UNAVAILABLE.en;
+
 export type Answer = { answer: string; found: boolean; medical: boolean; sources: SourceId[] };
 
 export async function runQuestion(client: CoachClient, req: QuestionRequest): Promise<EngineResult<Answer>> {
@@ -163,10 +177,7 @@ export async function runQuestion(client: CoachClient, req: QuestionRequest): Pr
   if (mentionsSymptom(req.question)) return { value: vet, outcome: "medical", usage: null, costUsd: 0, errors: [] };
 
   const unavailable: Answer = {
-    answer:
-      req.lang === "en"
-        ? "I can't answer right now. Please try again in a moment."
-        : "Je ne peux pas répondre pour le moment. Réessaie dans un instant.",
+    answer: unavailableMessage(req.lang),
     found: false,
     medical: false,
     sources: [],
@@ -196,7 +207,7 @@ export async function runQuestion(client: CoachClient, req: QuestionRequest): Pr
 // --- Résumé du mois (Batch API) ---------------------------------------------
 
 /** Une requête du lot mensuel. Même prompt système (cache), même format. */
-export function summaryBatchRequest(customId: string, lang: "fr" | "en", facts: Record<string, unknown>) {
+export function summaryBatchRequest(customId: string, lang: CoachLang, facts: Record<string, unknown>) {
   return {
     custom_id: customId,
     params: {
@@ -226,7 +237,7 @@ export function readSummaryResult(message: { content: { type: string; text?: str
 }
 
 /** Résumé en direct (jeu de cas de test : même requête que le lot). */
-export async function runSummaryDirect(client: CoachClient, lang: "fr" | "en", facts: Record<string, unknown>): Promise<EngineResult<string | null>> {
+export async function runSummaryDirect(client: CoachClient, lang: CoachLang, facts: Record<string, unknown>): Promise<EngineResult<string | null>> {
   try {
     const { parsed, refused, usage } = await callModel(client, SummaryOutput, MAX_TOKENS.summary, userMessage("summary", lang, { facts }));
     const costUsd = estimateCostUsd(usage);

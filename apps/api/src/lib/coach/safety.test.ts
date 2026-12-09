@@ -91,3 +91,48 @@ describe("redactPersonalData", () => {
     expect(redactPersonalData(q)).toBe(q);
   });
 });
+
+describe("garde-fou vétérinaire dans les 9 langues de l'app (1.4.0)", () => {
+  it("repère les symptômes et demandes de traitement en espagnol, allemand, italien, néerlandais, polonais, portugais, suédois", () => {
+    for (const q of [
+      "Mi caballo cojea de la mano derecha",
+      "Tiene cólicos desde esta mañana",
+      "Tiene fiebre, ¿qué hago?",
+      "Mein Pferd lahmt vorne links",
+      "Er hat eine Kolik, was soll ich tun?",
+      "Sie hat Fieber und frisst nicht",
+      "Il mio cavallo zoppica",
+      "Ha una colica",
+      "Mijn paard is kreupel",
+      "Hij heeft koliek",
+      "Mój koń kuleje",
+      "Ma kolkę od rana",
+      "O meu cavalo está a mancar",
+      "Tem cólicas",
+      "Min häst haltar",
+      "Hon har kolik",
+      "¿Qué antiinflamatorio le doy?",
+      "Welches Antibiotikum soll ich geben?",
+    ]) {
+      expect(mentionsSymptom(q), q).toBe(true);
+    }
+  });
+
+  it("laisse passer les questions d'entraînement dans ces langues", () => {
+    for (const q of ["¿Cuántas sesiones este mes?", "Wie verbessere ich die Biegung?", "Quando è il prossimo vermifugo?", "Hoe ver uit elkaar leg ik grondbalken?", "Jak poprawić zgięcie?", "Hur långt mellan bommarna?"]) {
+      expect(mentionsSymptom(q), q).toBe(false);
+    }
+  });
+
+  it("une réponse qui parle de médicament est filtrée dans ces langues", () => {
+    for (const a of ["Dale un antiinflamatorio", "Geben Sie ein Antibiotikum", "Somministra un antibiotico", "Geef een ontstekingsremmer", "Podaj antybiotyk", "Dê um anti-inflamatório", "Ge ett antibiotikum"]) {
+      expect(containsMedicalAdvice(a), a).toBe(true);
+    }
+  });
+
+  it("le message « appelle ton vétérinaire » existe dans chaque langue", () => {
+    for (const l of ["fr", "en", "es", "de", "it", "nl", "pl", "pt", "sv"] as const) expect(vetMessage(l).length).toBeGreaterThan(40);
+    expect(vetMessage("de")).toMatch(/Tierarzt/);
+    expect(vetMessage("es")).toMatch(/veterinario/);
+  });
+});

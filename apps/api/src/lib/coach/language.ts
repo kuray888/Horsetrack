@@ -7,7 +7,22 @@
  * (cf. audit du 2026-11-11). Un résultat sans langue enregistrée (écrit avant
  * ce correctif) est servi tel quel : on ne sait pas, on ne régénère pas.
  */
-export type CoachLang = "fr" | "en";
+/** Langues de l'app (1.4.0). */
+export const COACH_LANGS = ["fr", "en", "es", "de", "it", "nl", "pl", "pt", "sv"] as const;
+export type CoachLang = (typeof COACH_LANGS)[number];
+
+/** Nom de la langue, en anglais, pour la consigne au modèle. */
+export const LANG_NAMES: Record<CoachLang, string> = {
+  fr: "French",
+  en: "English",
+  es: "Spanish",
+  de: "German",
+  it: "Italian",
+  nl: "Dutch",
+  pl: "Polish",
+  pt: "Portuguese (European)",
+  sv: "Swedish",
+};
 
 export function cachedSuggestionUsable(result: unknown, lang: CoachLang): boolean {
   const stored = (result as { lang?: unknown } | null)?.lang;

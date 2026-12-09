@@ -1,3 +1,4 @@
+import { COACH_LANGS, type CoachLang } from "@/lib/coach/language";
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
 import { secretMatches } from "@/lib/rateLimit";
@@ -79,7 +80,7 @@ export async function GET(req: NextRequest) {
     const ready = pending.filter((p) => p.facts && typeof p.facts === "object");
     if (ready.length) {
       const batch = await client.messages.batches.create({
-        requests: ready.map((p) => summaryBatchRequest(p.id, p.lang === "en" ? "en" : "fr", p.facts as Record<string, unknown>)),
+        requests: ready.map((p) => summaryBatchRequest(p.id, (COACH_LANGS as readonly string[]).includes(p.lang) ? (p.lang as CoachLang) : "fr", p.facts as Record<string, unknown>)),
       });
       await db.coachSummary.updateMany({ where: { id: { in: ready.map((p) => p.id) } }, data: { status: "SUBMITTED", batchId: batch.id } });
       submitted = ready.length;

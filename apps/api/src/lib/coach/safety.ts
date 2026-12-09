@@ -1,3 +1,4 @@
+import type { CoachLang } from "@/lib/coach/language";
 /**
  * Garde-fou vétérinaire du coach — logique pure, testée (safety.test.ts).
  *
@@ -56,6 +57,24 @@ const SYMPTOM_PATTERNS: RegExp[] = [
   /\b(medication|medicine|antibiotic|anti-?inflammator|phenylbutazone|diagnos)/,
   /\b(bute|how (do i|to|should i) treat|cure)\b/,
   /\b(what does (he|she|it) have|qu'?est-ce qu'?il a)\b/,
+  // Les autres langues de l'app (1.4.0), sur le texte sans accents.
+  // Boiterie
+  /\b(coje(a|ar|ando|ra)|lahm(t|heit|en)?|manc(a|ar|ando|ou)|halt(ar|ande|het))\b/,
+  /\b(cojera|zoppic|zoppia|kreupel|kulej|manqueira|claudica)/,
+  // Coliques (« colic » couvre déjà cólico, colica, cólicas)
+  /\b(kolik|koliek|kolk)/,
+  // Fièvre
+  /\b(fiebre|fieber|febbre|koorts|goraczk|febre|feber)/,
+  // Plaies, saignements, gonflements
+  /\b(herida|sangr|wunde|blutet|ferita|sanguin|wond|bloedt|krwaw|ferida|blod(ar|ning))\b/,
+  /\b(hinchad|inflamad|geschwollen|schwellung|gonfi|gezwollen|zwelling|opuch|obrzek|inchad|svullen|svullnad)/,
+  // Toux
+  /\b(tos|tose|hustet|husten|tosse|hoest|kaszl|hostar|hosta)\b/,
+  // Ne mange plus
+  /\b(no come|frisst nicht|non mangia|eet niet|nie je|nao come|ater inte)\b/,
+  // Demandes de traitement
+  /\b(anti-?inflamator|antiinflammator|antibiotik|antybiotyk|entzundungshemm|antinfiammator|ontstekingsremm|przeciwzapaln|medicamento|medikament|farmaco|medicijn|medicin)/,
+  /\b(tratamiento para|curar|behandeln|curare|behandelen|leczyc|tratar|behandla)\b/,
 ];
 
 export function mentionsSymptom(text: string): boolean {
@@ -69,6 +88,7 @@ export function mentionsSymptom(text: string): boolean {
 const MEDICAL_ADVICE_PATTERNS: RegExp[] = [
   /\b(medicament|antibio|anti-?inflammatoire|phenylbutazone|cortico|posologie|diagnosti|medication|antibiotic|anti-?inflammator|diagnos)/,
   /\b(injection de|il souffre de|il a probablement|bute|probably has|suffers from)\b/,
+  /\b(anti-?inflamator|antiinflammator|antibiotik|antybiotyk|entzundungshemm|antinfiammator|ontstekingsremm|przeciwzapaln|antibiotico)/,
 ];
 
 export function containsMedicalAdvice(text: string): boolean {
@@ -76,10 +96,20 @@ export function containsMedicalAdvice(text: string): boolean {
   return MEDICAL_ADVICE_PATTERNS.some((re) => re.test(t));
 }
 
-export function vetMessage(lang: "fr" | "en"): string {
-  return lang === "en"
-    ? "This sounds like a health problem, and I can't give medical advice. Call your vet. In an emergency (colic, bleeding, a horse lying down that won't get up), call them right away."
-    : "Ça ressemble à un problème de santé, et je ne peux pas donner d'avis médical. Appelle ton vétérinaire. En cas d'urgence (colique, saignement, cheval couché qui ne se relève pas), appelle-le tout de suite.";
+const VET_MESSAGE: Record<CoachLang, string> = {
+  fr: "Ça ressemble à un problème de santé, et je ne peux pas donner d'avis médical. Appelle ton vétérinaire. En cas d'urgence (colique, saignement, cheval couché qui ne se relève pas), appelle-le tout de suite.",
+  en: "This sounds like a health problem, and I can't give medical advice. Call your vet. In an emergency (colic, bleeding, a horse lying down that won't get up), call them right away.",
+  es: "Parece un problema de salud y no puedo dar consejos médicos. Llama a tu veterinario. En caso de urgencia (cólico, sangrado, un caballo tumbado que no se levanta), llámalo enseguida.",
+  de: "Das klingt nach einem Gesundheitsproblem, und ich kann keinen medizinischen Rat geben. Ruf deinen Tierarzt an. Im Notfall (Kolik, Blutung, ein Pferd, das liegt und nicht aufsteht) sofort.",
+  it: "Sembra un problema di salute e non posso dare consigli medici. Chiama il tuo veterinario. In caso di urgenza (colica, sanguinamento, un cavallo a terra che non si rialza), chiamalo subito.",
+  nl: "Dit klinkt als een gezondheidsprobleem en ik kan geen medisch advies geven. Bel je dierenarts. Bij spoed (koliek, bloeding, een paard dat ligt en niet opstaat) meteen.",
+  pl: "To wygląda na problem zdrowotny, a ja nie mogę udzielać porad medycznych. Zadzwoń do weterynarza. W nagłym przypadku (kolka, krwawienie, koń, który leży i nie wstaje) od razu.",
+  pt: "Parece um problema de saúde e não posso dar conselhos médicos. Liga ao teu veterinário. Em caso de urgência (cólica, sangramento, um cavalo deitado que não se levanta), liga já.",
+  sv: "Det låter som ett hälsoproblem och jag kan inte ge medicinska råd. Ring din veterinär. Vid akut läge (kolik, blödning, en häst som ligger och inte reser sig) ring direkt.",
+};
+
+export function vetMessage(lang: CoachLang): string {
+  return VET_MESSAGE[lang] ?? VET_MESSAGE.en;
 }
 
 /** Masque e-mails et numéros de téléphone d'une question libre avant son envoi

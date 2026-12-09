@@ -1,3 +1,4 @@
+import { COACH_LANGS } from "@/lib/coach/language";
 import { z } from "zod";
 import * as z4 from "zod/v4";
 
@@ -34,7 +35,7 @@ const boundedJson = (maxBytes: number) =>
     .record(z.unknown())
     .refine((v) => JSON.stringify(v).length <= maxBytes, { message: "too_large" });
 
-export const langSchema = z.enum(["fr", "en"]);
+export const langSchema = z.enum(COACH_LANGS);
 
 export const suggestionSchema = z.object({
   targetDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
