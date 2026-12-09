@@ -8,18 +8,20 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import type { Horse } from "@/horses/store";
 import { greeting, todayDateLine } from "@/today/todayFormat";
 import { t } from "@/i18n";
+import { useFirstName } from "@/rider/firstNameStore";
 
 /** En-tête de l'Accueil : salutation, recherche, photo du cheval actif.
  * Charte Indigo Lin : posé sur le fond lin (plus de bandeau indigo), le nom
  * du cheval en italique terracotta, l'indigo réservé au bouton « + ». */
 export function TodayHeader({ horse, onAdd }: { horse: Horse | null; onAdd?: () => void }) {
   const colors = useThemeColors();
+  const firstName = useFirstName();
   return (
     <View className="flex-row items-center justify-between pt-2">
       <View className="flex-1 gap-1 pr-3">
         <Text className="text-footnote font-medium text-muted">{todayDateLine()}</Text>
         <Text className="text-title1 font-display tracking-tight text-text" accessibilityRole="header">
-          {greeting()}
+          {greeting(new Date(), firstName)}
         </Text>
         <Text className="text-subhead text-muted">
           {t("Prêt pour une séance avec ")}

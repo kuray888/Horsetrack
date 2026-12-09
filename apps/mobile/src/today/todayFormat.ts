@@ -26,11 +26,11 @@ export function todayDateLine(now: Date = new Date()): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export function greeting(now: Date = new Date()): string {
+export function greeting(now: Date = new Date(), firstName?: string | null): string {
   const h = now.getHours();
-  if (h < 12) return t("Bonjour");
-  if (h < 18) return t("Bon après-midi");
-  return t("Bonsoir");
+  const word = h < 12 ? t("Bonjour") : h < 18 ? t("Bon après-midi") : t("Bonsoir");
+  const name = firstName?.trim();
+  return name ? `${word} ${name}` : word;
 }
 
 export function weeklyRecapMessage(done: number, total: number): string {

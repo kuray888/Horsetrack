@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { readJson, writeJson } from "@/lib/localStore";
+import { setFirstName } from "@/rider/firstNameStore";
 import { withCheckIn, type CheckInMap, type CheckInState } from "@/today/checkIn";
 import { withDiscomfort, type DiscomfortMap, type DiscomfortZone } from "@/today/discomfort";
 import type { PauseRecord } from "@/coach/workPause";
@@ -91,6 +92,7 @@ export function clearCheckIns() {
   snapshot = { checkIns: state, discomfort, pauses };
   emit();
   void writeJson(PAUSE_KEY, {});
+  setFirstName("");
   void writeJson(KEY, {});
   void writeJson(DISCOMFORT_KEY, {});
 }

@@ -62,6 +62,7 @@ export type AnalyticsEvent =
   | "competition_checklist_reminders"
   | "coach_grounds_changed"
   | "coach_disciplines_changed"
+  | "first_name_set"
   | "work_pause_saved"
   | "coach_program_viewed"
   | "coach_program_opened"

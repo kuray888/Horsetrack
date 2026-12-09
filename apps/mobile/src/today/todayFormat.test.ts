@@ -14,6 +14,9 @@ describe("textes de l'Accueil", () => {
     expect(greeting(new Date(2026, 9, 28, 8))).toBe("Bonjour");
     expect(greeting(new Date(2026, 9, 28, 14))).toBe("Bon après-midi");
     expect(greeting(new Date(2026, 9, 28, 20))).toBe("Bonsoir");
+    // Avec le prénom (Profil > Réglages), sans espace en trop.
+    expect(greeting(new Date(2026, 9, 28, 20), " Anis ")).toBe("Bonsoir Anis");
+    expect(greeting(new Date(2026, 9, 28, 8), "")).toBe("Bonjour");
   });
 
   it("résume la semaine", () => {

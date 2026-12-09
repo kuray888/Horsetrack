@@ -33,6 +33,7 @@ import {
   setBiometricLockEnabled,
 } from "@/lib/biometrics";
 import { setRugRemindersEnabled, useRugRemindersEnabled } from "@/weather/rugReminderStore";
+import { setFirstName, useFirstName } from "@/rider/firstNameStore";
 import { cancelComebackReminders, cancelWeeklySummary, ensureNotificationPermission, getNotificationStatus } from "@/lib/notifications";
 import { getSessionRemindersEnabled, setSessionRemindersEnabled } from "@/sessions/SessionReminders";
 import { AccountError, deleteAccount } from "@/lib/account";
@@ -232,6 +233,7 @@ function ProfileScreen() {
   const langSummary = languageSummary(langPref, LANG, { auto: tr("Automatique"), pending: tr("à la réouverture") }, resolveLang(langPref, deviceLocale));
   const [sessionRemindersOn, setSessionRemindersOn] = useState(true);
   const rugRemindersOn = useRugRemindersEnabled();
+  const firstName = useFirstName();
   const [bioLabel, setBioLabel] = useState(tr("Biométrie"));
   const [deletingAccount, setDeletingAccount] = useState(false);
 
@@ -584,6 +586,23 @@ function ProfileScreen() {
       {/* Réglages */}
       <FadeInView delay={460}>
         <View className={CARD}>
+          {/* Prénom (1.4.0) : « Bonsoir Anis » sur l'Accueil ; sur l'appareil seulement. */}
+          {Platform.OS === "ios" ? (
+            <>
+              <LinkRow
+                icon="account-outline"
+                label={firstName ? tr("Ton prénom : {name}", { name: firstName }) : tr("Ton prénom")}
+                description={tr("Pour que l'app te salue. Gardé sur ce téléphone, jamais envoyé à l'IA.")}
+                onPress={() =>
+                  Alert.prompt(tr("Ton prénom"), undefined, (v) => {
+                    setFirstName(v ?? "");
+                    track("first_name_set", { filled: !!v?.trim() });
+                  }, "plain-text", firstName)
+                }
+              />
+              <View className="border-t border-border" />
+            </>
+          ) : null}
           <SettingRow
             icon="bell-outline"
             label={tr("Notifications")}

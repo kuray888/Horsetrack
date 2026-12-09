@@ -3661,4 +3661,7 @@ export const EN: Record<string, string> = {
   "Comment augmenter peu à peu la distance des sorties ?": "How do I gradually increase the distance of rides?",
   "Quel exercice à pied pour gagner sa confiance ?": "Which groundwork exercise builds their trust?",
   "Quel exercice pour le rendre plus souple ?": "Which exercise makes them more supple?",
+  "Ton prénom : {name}": "Your first name: {name}",
+  "Ton prénom": "Your first name",
+  "Pour que l'app te salue. Gardé sur ce téléphone, jamais envoyé à l'IA.": "So the app can greet you. Kept on this phone, never sent to the AI.",
 };
