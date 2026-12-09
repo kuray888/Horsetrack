@@ -167,7 +167,9 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   guidée.
 - **Visite d'accueil et bulles** (`onboarding/tabTips.ts`, `WelcomeTour`,
   `TabTip`) : seulement pour un compte qui vient de finir l'onboarding
-  (`enableTabTips`) ; 4 écrans une fois, puis une bulle par onglet ; sur
+  (`enableTabTips`) ; 4 écrans une fois, puis (iOS) Gin passe d'onglet en
+  onglet avec un halo (`tabAnchor`, zone de sécurité de l'ÉCRAN, pas de la
+  page) et les bulles sont marquées vues ; sinon une bulle par onglet ; sur
   l'Accueil la bulle passe par `homeHelpCards` (une carte d'aide à la fois).
 - **Coach IA, questions** : il répond aussi aux questions d'équitation à
   partir de la base de connaissances du prompt (en cache), jamais de
