@@ -22,12 +22,14 @@ describe("reserveQuestion", () => {
     const r = await reserveQuestion("u1", null);
     expect(tx.$executeRaw).toHaveBeenCalledTimes(1);
     expect(r.reservationId).toBe("res1");
-    expect(r.allowance).toMatchObject({ allowed: true, free: true, left: 3 });
+    // 3 de bienvenue + 1 la première semaine (cf. allowance.ts).
+    expect(r.allowance).toMatchObject({ allowed: true, free: true, left: 4 });
     expect(tx.coachCall.create.mock.calls[0][0].data).toMatchObject({ userId: "u1", kind: "question", status: "pending" });
   });
 
   it("compte les réservations en cours : pas de dépassement du quota gratuit", async () => {
-    tx.coachCall.count.mockResolvedValue(3);
+    // 4 posées cette semaine (bienvenue + semaine), réservations comprises.
+    tx.coachCall.count.mockResolvedValue(4);
     const r = await reserveQuestion("u1", null);
     expect(r.reservationId).toBeNull();
     expect(tx.coachCall.create).not.toHaveBeenCalled();

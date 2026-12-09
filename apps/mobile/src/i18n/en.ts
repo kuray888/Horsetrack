@@ -3639,4 +3639,6 @@ export const EN: Record<string, string> = {
   "Chemins pour sortir": "Tracks to hack out",
   "Seulement ce que permettent ton terrain et ton matériel.": "Only what your grounds and equipment allow.",
   "{name} fait aussi": "{name} also does",
+  "Tu as utilisé ta question de la semaine : la prochaine revient lundi. Avec Premium, pose-en jusqu'à 30 par mois et reçois chaque mois un résumé de votre travail.": "You've used this week's question: the next one comes back on Monday. With Premium, ask up to 30 a month and get a monthly summary of your work.",
+  "Tu as utilisé ta question de la semaine : la prochaine revient lundi. Avec Premium, pose-en jusqu'à 30 par mois.": "You've used this week's question: the next one comes back on Monday. With Premium, ask up to 30 a month.",
 };

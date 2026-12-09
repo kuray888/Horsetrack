@@ -5,7 +5,7 @@ import { runQuestion } from "@/lib/coach/engine";
 import { mentionsSymptom, redactPersonalData, vetMessage } from "@/lib/coach/safety";
 import { questionRequestSchema } from "@/lib/coach/schemas";
 import { questionAllowance } from "@/lib/coach/allowance";
-import { coachAvailable, coachAccess, hasCoachConsent, logCall, questionsUsedEver, questionsUsedThisMonth, reserveQuestion, settleQuestion } from "@/lib/coach/store";
+import { coachAvailable, coachAccess, hasCoachConsent, logCall, questionsUsedEver, questionsUsedThisMonth, questionsUsedThisWeek, reserveQuestion, settleQuestion } from "@/lib/coach/store";
 
 /**
  * « Pose une question sur ton cheval » (Premium, 30 par mois ; un compte
@@ -26,11 +26,12 @@ export async function POST(req: NextRequest) {
   if (!(await hasCoachConsent(userId))) return NextResponse.json({ status: "consent" }, { status: 428 });
 
   const quotas = await coachAccess(userId);
-  const [usedThisMonth, usedEver] = await Promise.all([
+  const [usedThisMonth, usedEver, usedThisWeek] = await Promise.all([
     questionsUsedThisMonth(userId),
     quotas ? Promise.resolve(0) : questionsUsedEver(userId),
+    quotas ? Promise.resolve(0) : questionsUsedThisWeek(userId),
   ]);
-  const allowance = questionAllowance({ quotas, usedThisMonth, usedEver });
+  const allowance = questionAllowance({ quotas, usedThisMonth, usedEver, usedThisWeek });
   // Compte gratuit sans question offerte restante : l'app ouvre le paywall.
   if (allowance.free && !allowance.allowed) return NextResponse.json({ status: "premium" }, { status: 403 });
 

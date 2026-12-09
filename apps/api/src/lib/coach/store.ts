@@ -14,6 +14,12 @@ export function monthStart(now: Date = new Date()): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 }
 
+/** Lundi 0 h (UTC) de la semaine en cours : la question offerte de la semaine. */
+export function weekStart(now: Date = new Date()): Date {
+  const day = (now.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - day));
+}
+
 export async function isPremiumUser(userId: string): Promise<boolean> {
   const rider = await db.riderProfile.findUnique({
     where: { userId },
@@ -89,6 +95,13 @@ export async function questionsUsedEver(userId: string): Promise<number> {
   return db.coachCall.count({ where: { userId, kind: "question", status: { in: ["ok", "fallback", "refusal"] } } });
 }
 
+/** Questions qui ont coûté un appel depuis lundi (compte gratuit). */
+export async function questionsUsedThisWeek(userId: string): Promise<number> {
+  return db.coachCall.count({
+    where: { userId, kind: "question", status: { in: ["ok", "fallback", "refusal"] }, createdAt: { gte: weekStart() } },
+  });
+}
+
 export async function logCall(input: {
   userId: string;
   kind: "suggestion" | "question" | "summary" | "week";
@@ -141,11 +154,12 @@ export async function reserveQuestion(
         { status: "pending", createdAt: { gte: new Date(now.getTime() - PENDING_TTL_MS) } },
       ],
     };
-    const [usedThisMonth, usedEver] = await Promise.all([
+    const [usedThisMonth, usedEver, usedThisWeek] = await Promise.all([
       tx.coachCall.count({ where: { ...counted, createdAt: { gte: monthStart(now) } } }),
       quotas ? Promise.resolve(0) : tx.coachCall.count({ where: counted }),
+      quotas ? Promise.resolve(0) : tx.coachCall.count({ where: { ...counted, createdAt: { gte: weekStart(now) } } }),
     ]);
-    const allowance = questionAllowance({ quotas, usedThisMonth, usedEver });
+    const allowance = questionAllowance({ quotas, usedThisMonth, usedEver, usedThisWeek });
     if (!allowance.allowed) return { allowance, reservationId: null };
     const row = await tx.coachCall.create({
       data: { userId, kind: "question", model: COACH_MODEL, status: "pending" },

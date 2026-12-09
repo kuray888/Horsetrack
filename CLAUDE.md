@@ -98,8 +98,8 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   `journal_photo`) ; bilan du mois des sorties (`RideMonthStatsCard`) ;
   rapport du mois (aperçu gratuit) ; budget (seulement avec
   `manage_expenses`) et comparaison du Wrapped.
-- **Quotas gratuits, côté serveur** : coach IA, 3 questions en tout
-  (`coach/allowance.ts`) ; scan IA, 3 offerts puis Premium (40 par mois).
+- **Quotas gratuits, côté serveur** : coach IA, 3 questions de bienvenue
+  + 1 par semaine, non cumulée (`coach/allowance.ts`, décision du 2026-12-09) ; scan IA, 3 offerts puis Premium (40 par mois).
 - **Gratuit resserré** : seuls les comptes GRATUITS créés à partir du
   2026-11-20 (`FREE_TIER_V2_SINCE`, `subscription/freeTier.ts`, même date
   dans `rider_free_tier_restricted`, rls.sql section objectifs-gratuits) :

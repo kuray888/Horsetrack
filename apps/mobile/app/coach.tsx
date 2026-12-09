@@ -208,7 +208,7 @@ export default function CoachScreen() {
           <View className={`${CARD} gap-3`}>
             <Text className="text-body text-text">
               {status?.freeQuestionsLeft === 0
-                ? t("Tu as utilisé tes questions offertes. Avec Premium, pose-en jusqu'à 30 par mois et reçois chaque mois un résumé de votre travail.")
+                ? t("Tu as utilisé ta question de la semaine : la prochaine revient lundi. Avec Premium, pose-en jusqu'à 30 par mois et reçois chaque mois un résumé de votre travail.")
                 : t("Pose une question sur ton cheval, et reçois chaque mois un résumé de votre travail. Réservé à Premium.")}
             </Text>
             <PrimaryButton label={t("Découvrir Premium")} onPress={() => openPaywall("coach", { feature: "coach_screen" })} />
@@ -282,7 +282,7 @@ export default function CoachScreen() {
               {freeExhausted ? (
                 <View className="gap-3">
                   <Text className="text-footnote text-text">
-                    {t("Tu as utilisé tes questions offertes. Avec Premium, pose-en jusqu'à 30 par mois.")}
+                    {t("Tu as utilisé ta question de la semaine : la prochaine revient lundi. Avec Premium, pose-en jusqu'à 30 par mois.")}
                   </Text>
                   <PrimaryButton label={t("Découvrir Premium")} onPress={() => openPaywall("coach", { feature: "coach_free_used" })} />
                 </View>
