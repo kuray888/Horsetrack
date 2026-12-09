@@ -4,9 +4,8 @@ import { t } from "@/i18n";
 /**
  * Réactions de l'onboarding (1.4.0) : l'écran suivant commence par une
  * courte phrase qui répond à la réponse d'avant (« Enchanté, Floy ! »), pour
- * que l'onboarding ressemble à une conversation et non à un formulaire. La
- * voix est celle de l'app (le cheval reste la mascotte, pas un personnage
- * inventé) ; jamais de diagnostic ni de promesse. Pur, testé.
+ * que l'onboarding ressemble à une conversation et non à un formulaire,
+ * dite par la mascotte du coach ; jamais de diagnostic ni de promesse. Pur, testé.
  */
 export function nameReaction(name: string): string | null {
   const n = name.trim();
@@ -42,10 +41,7 @@ export function needsReaction({ status, weekdays, name }: { status: HorseStatus 
   return coachCanPlan(status) ? scheduleReaction(weekdays, name) : statusReaction(status, name);
 }
 
-/** Réaction prête pour OnboardingShell, avec le médaillon du cheval. */
-export function reactionOf(
-  text: string | null,
-  horse: { name: string; coat: string | null } | undefined
-): { text: string; horseName: string; coat: string | null } | null {
-  return text && horse ? { text, horseName: horse.name.trim(), coat: horse.coat } : null;
+/** Réaction prête pour OnboardingShell (dite par la mascotte du coach). */
+export function reactionOf(text: string | null): { text: string } | null {
+  return text ? { text } : null;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, Pressable, TouchableOpacity, View } from "react-native";
 import { ArenaFigure } from "@/components/ArenaFigure";
+import { CoachMascot } from "@/components/CoachMascot";
 import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useKeepAwake } from "expo-keep-awake";
@@ -143,7 +144,7 @@ export default function GuidedSessionScreen() {
   if (done) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center gap-4 bg-background px-6">
-        <MaterialCommunityIcons name="check-decagram" size={28} color={colors.success} />
+        <CoachMascot size={112} mood="happy" talkKey="done" />
         <Text className="text-center font-display text-title2 text-text" accessibilityRole="header">
           {t("Séance terminée")}
         </Text>

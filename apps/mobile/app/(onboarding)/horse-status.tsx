@@ -58,7 +58,7 @@ export default function HorseStatusStep() {
   return (
     <OnboardingShell
       stepId="horse_status"
-      reaction={reactionOf(nameReaction(editingHorse.name), editingHorse)}
+      reaction={reactionOf(nameReaction(editingHorse.name))}
       step={steps.status ?? 3}
       total={steps.total}
       overline={t("Ton cheval")}

@@ -21,6 +21,7 @@ import { codeSuggestion, plannedSessionFromSuggestion, suggestionRequestBody, ty
 import { fetchCoachStatus, requestSuggestion, type SuggestionResponse } from "@/coach/coachApi";
 import { useCoachContext } from "@/coach/useCoachContext";
 import { useCoachConsent } from "@/coach/useCoachConsent";
+import { CoachMascot } from "@/components/CoachMascot";
 import { LANG, LOCALE, t } from "@/i18n";
 
 const INTENSITY_LABEL = { LOW: t("légère"), MEDIUM: t("modérée"), HIGH: t("soutenue") } as const;
@@ -119,9 +120,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
     <FadeInView delay={90}>
       <View className="gap-3 rounded-card border border-border bg-surface p-5 shadow-card">
         <View className="flex-row items-center gap-2">
-          <View className="h-8 w-8 items-center justify-center rounded-full bg-highlight">
-            <MaterialCommunityIcons name="lightbulb-on-outline" size={16} color={colors.primary} />
-          </View>
+          <CoachMascot size={36} />
           <Text className="flex-1 text-subhead font-bold uppercase tracking-wide text-primary" accessibilityRole="header">
             {t("Ton coach IA")}
           </Text>

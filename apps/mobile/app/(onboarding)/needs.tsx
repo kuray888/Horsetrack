@@ -37,7 +37,7 @@ export default function NeedsStep() {
   return (
     <OnboardingShell
       stepId="needs"
-      reaction={reactionOf(primary && WEEK_COACH_ENABLED ? needsReaction({ status: statusOf(primary), weekdays: availability[ONBOARDING_AVAILABILITY_KEY]?.weekdays ?? [], name }) : null, primary)}
+      reaction={reactionOf(primary && WEEK_COACH_ENABLED ? needsReaction({ status: statusOf(primary), weekdays: availability[ONBOARDING_AVAILABILITY_KEY]?.weekdays ?? [], name }) : null)}
       step={steps.needs}
       total={steps.total}
       overline={t("Ton suivi")}

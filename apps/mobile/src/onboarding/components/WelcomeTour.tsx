@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { Modal, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
-import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { PrimaryButton } from "@/components/onboarding";
 import { FadeInView } from "@/components/FadeInView";
-import { useThemeColors } from "@/theme/ThemeProvider";
 import { shouldShowWelcome, welcomeSlides } from "@/onboarding/tabTips";
 import { dismissTabTip, useTabTipsState } from "@/onboarding/tabTipsStore";
 import { hapticSelection, hapticSuccess } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
+import { CoachMascot } from "@/components/CoachMascot";
 import { t } from "@/i18n";
 
 /**
@@ -19,7 +18,6 @@ import { t } from "@/i18n";
  * bulles des onglets viennent après.
  */
 export function WelcomeTour({ horseName }: { horseName: string | null }) {
-  const colors = useThemeColors();
   const state = useTabTipsState();
   const [index, setIndex] = useState(0);
   if (!shouldShowWelcome(state)) return null;
@@ -49,9 +47,7 @@ export function WelcomeTour({ horseName }: { horseName: string | null }) {
           </View>
           <FadeInView key={index}>
             <View className="gap-3">
-              <View className="h-12 w-12 items-center justify-center rounded-full bg-highlight">
-                <MaterialCommunityIcons name={slide.icon as never} size={24} color={colors.primary} />
-              </View>
+              <CoachMascot size={64} mood={last ? "happy" : "neutral"} talkKey={index} />
               <Text className="font-display text-title2 text-text" accessibilityRole="header">
                 {slide.title}
               </Text>

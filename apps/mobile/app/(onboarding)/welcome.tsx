@@ -6,11 +6,11 @@ import { router } from "expo-router";
 import { PrimaryButton } from "@/components/onboarding";
 import { FadeInView } from "@/components/FadeInView";
 import { track } from "@/lib/analytics";
-import { BrandMark } from "@/components/BrandMark";
 import { StoreRatingLine } from "@/components/StoreRatingLine";
 import { useOnboarding } from "@/onboarding/store";
 import { hasResumableDraft } from "@/onboarding/draftPersistence";
 import { useAdvanceGuard } from "@/onboarding/useAdvanceGuard";
+import { CoachMascot } from "@/components/CoachMascot";
 import { t } from "@/i18n";
 
 /**
@@ -65,8 +65,14 @@ export default function Welcome() {
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <View className="flex-1 justify-center px-6">
+        {/* La mascotte du coach dit bonjour (1.4.0, à la place du logo). */}
         <FadeInView>
-          <BrandMark size={96} />
+          <View className="flex-row items-end gap-3">
+            <CoachMascot size={96} mood="happy" talkKey="hello" />
+            <View className="mb-6 flex-1 rounded-field bg-surface px-4 py-3">
+              <Text className="text-subhead text-text">{t("Bonjour ! Je prépare la semaine de ton cheval et je veille sur ses soins.")}</Text>
+            </View>
+          </View>
         </FadeInView>
         <FadeInView delay={100}>
           {/* Charte Indigo Lin : « ton cheval » en italique terracotta. */}

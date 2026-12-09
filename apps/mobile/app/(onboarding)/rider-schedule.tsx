@@ -81,7 +81,7 @@ export default function RiderScheduleStep() {
   return (
     <OnboardingShell
       stepId="rider_schedule"
-      reaction={reactionOf(statusReaction(statusOf(editingHorse), name), editingHorse)}
+      reaction={reactionOf(statusReaction(statusOf(editingHorse), name))}
       step={steps.schedule ?? 4}
       total={steps.total}
       overline={t("Tes séances")}

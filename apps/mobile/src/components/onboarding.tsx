@@ -14,7 +14,7 @@ import { FadeInView } from "@/components/FadeInView";
 import { PickerOverlaySlot } from "@/components/PickerOverlay";
 import { colors } from "@/theme/colors";
 import type { OnboardingStepId, Option } from "@/onboarding/options";
-import { HorseMonogram } from "@/horses/components/HorseMonogram";
+import { CoachMascot } from "@/components/CoachMascot";
 import { track } from "@/lib/analytics";
 import { hapticSelection, hapticTap } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -111,8 +111,8 @@ export function OnboardingShell({
   onSecondary?: () => void;
   ctaTestID?: string;
   /** Réponse à l'écran d'avant (« Enchanté, Floy ! », onboarding/reactions.ts),
-   * dite à côté du médaillon du cheval. */
-  reaction?: { text: string; horseName: string; coat: string | null } | null;
+   * dite par la mascotte du coach. */
+  reaction?: { text: string } | null;
 }) {
   const tc = useThemeColors();
   // Un double toucher sur « Retour » dépilait deux écrans d'un coup.
@@ -160,7 +160,7 @@ export function OnboardingShell({
           {reaction ? (
             <FadeInView>
               <View className="flex-row items-center gap-3" accessibilityRole="text">
-                <HorseMonogram name={reaction.horseName} coat={reaction.coat} size={40} />
+                <CoachMascot size={48} talkKey={reaction.text} />
                 <View className="flex-1 rounded-field bg-highlight px-4 py-2">
                   <Text className="text-subhead text-text">{reaction.text}</Text>
                 </View>

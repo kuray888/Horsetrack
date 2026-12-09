@@ -47,7 +47,7 @@ export default function HorseRhythmStep() {
   return (
     <OnboardingShell
       stepId="horse_rhythm"
-      reaction={reactionOf(nameReaction(editingHorse.name), editingHorse)}
+      reaction={reactionOf(nameReaction(editingHorse.name))}
       step={steps.rhythm ?? 3}
       total={steps.total}
       overline={t("Sa semaine")}
