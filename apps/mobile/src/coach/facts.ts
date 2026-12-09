@@ -4,6 +4,7 @@ import type { Horse } from "@/horses/store";
 import type { Discipline, RiderGoal, RiderLevel } from "@/onboarding/store";
 import { knownHealthConditions } from "@/horses/healthConditions";
 import type { CheckInState } from "@/today/checkIn";
+import type { DiscomfortZone } from "@/today/discomfort";
 
 /**
  * Faits envoyés au coach (cf. apps/api/src/lib/coach) — logique pure, testée
@@ -70,6 +71,8 @@ export type CoachContext = {
   partnerDays: number[];
   /** « Comment va … aujourd'hui ? » (today/checkIn.ts) : ne vaut que pour son jour. */
   checkIn?: { date: Date; state: CheckInState } | null;
+  /** Gêne localisée encore active (today/discomfort.ts) : vaut pour toute la semaine. */
+  discomfort?: { zone: DiscomfortZone; days: number } | null;
 };
 
 // --- Dates -------------------------------------------------------------------
@@ -139,6 +142,8 @@ export type CoachFacts = {
     temperament: string[];
     /** Réponse du jour visé à « Comment va … aujourd'hui ? », sinon null. */
     feelsToday?: CheckInState | null;
+    /** Gêne localisée en cours (zone, depuis combien de jours). */
+    discomfort?: { zone: DiscomfortZone; days: number } | null;
   };
   rider: { level: string | null; goal: string | null; discipline: string | null };
   last28Days: {
@@ -224,6 +229,7 @@ export function buildCoachFacts(ctx: CoachContext, target: Date = pickTargetDay(
       strengths: horse.strengths,
       temperament: horse.temperament,
       feelsToday: ctx.checkIn && isoDate(ctx.checkIn.date) === isoDate(target) ? ctx.checkIn.state : null,
+      discomfort: ctx.discomfort ?? null,
     },
     rider: { level: ctx.rider.level, goal: ctx.rider.goal, discipline: ctx.rider.discipline },
     last28Days: ctx.sessions

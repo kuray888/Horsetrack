@@ -11,6 +11,7 @@ import {
 } from "@/coach/exerciseLibrary";
 import { MAX_HARD_SESSIONS_3D, MAX_WORK_DAYS_7, type CoachFacts } from "@/coach/facts";
 import type { Discipline, HorseLevel, RiderLevel } from "@/onboarding/store";
+import { zoneLabel } from "@/today/discomfort";
 import { t } from "@/i18n";
 
 /**
@@ -133,6 +134,18 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
     rules.push({
       code: `checkin_${horse.feelsToday}`,
       text: horse.feelsToday === "stiff" ? t("Un peu raide aujourd'hui : séance légère, longue détente au pas, 30 min au plus.") : t("Fatigué aujourd'hui : séance légère, 30 min au plus."),
+    });
+  }
+
+  // Gêne localisée (today/discomfort.ts) : séances allégées tant qu'elle dure.
+  if (horse.discomfort) {
+    const leg = horse.discomfort.zone !== "back" && horse.discomfort.zone !== "neck";
+    exclude(leg ? ["OBSTACLE", "BARRES_AU_SOL", "RENFORCEMENT"] : ["OBSTACLE", "RENFORCEMENT"]);
+    cap("LOW");
+    capDuration(30);
+    rules.push({
+      code: "discomfort",
+      text: t("Gêne signalée ({zone}) : travail léger, 30 min au plus, sans saut, barres ni côte. Si elle dure, l'avis du vétérinaire.", { zone: zoneLabel(horse.discomfort.zone) }),
     });
   }
 

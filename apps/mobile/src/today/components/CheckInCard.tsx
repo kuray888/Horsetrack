@@ -11,7 +11,8 @@ import {
   todayCheckIn,
   type CheckInState,
 } from "@/today/checkIn";
-import { saveCheckIn, useCheckIns } from "@/today/checkInStore";
+import { saveCheckIn, saveDiscomfort, useCheckIns, useDiscomforts } from "@/today/checkInStore";
+import { DISCOMFORT_ZONES, activeDiscomfort, discomfortLine, zoneLabel, type DiscomfortZone } from "@/today/discomfort";
 import { hapticSelection } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
@@ -33,6 +34,15 @@ export function CheckInCard({
   const map = useCheckIns();
   const now = new Date();
   const answer = todayCheckIn(map, horseId, now);
+  const gene = activeDiscomfort(useDiscomforts(), horseId, now);
+  const askWhere = (answer === "stiff" || answer === "lame") && !gene;
+
+  function noteZone(zone: DiscomfortZone | null) {
+    hapticSelection();
+    animateNextLayout();
+    saveDiscomfort(horseId, zone, now);
+    track(zone ? "discomfort_noted" : "discomfort_cleared", zone ? { zone } : {});
+  }
   const [editing, setEditing] = useState(false);
   const showChoices = !answer || editing;
 
@@ -120,6 +130,32 @@ export function CheckInCard({
               ) : null}
             </View>
           </PopOnChange>
+        ) : null}
+        {/* « Où ? » : la gêne dure jusqu'à « C'est passé », le coach allège. */}
+        {askWhere ? (
+          <View className="gap-2">
+            <Text className="text-footnote font-semibold text-muted">{t("Où ? (facultatif)")}</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {DISCOMFORT_ZONES.map((z) => (
+                <TouchableOpacity
+                  key={z}
+                  accessibilityRole="button"
+                  onPress={() => noteZone(z)}
+                  className="min-h-11 justify-center rounded-full border border-border bg-background px-3"
+                >
+                  <Text className="text-footnote font-semibold text-text">{zoneLabel(z)}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        ) : null}
+        {gene ? (
+          <View className="flex-row items-center gap-3 rounded-field bg-highlight px-4 py-3" accessibilityLiveRegion="polite">
+            <Text className="flex-1 text-footnote text-text">{discomfortLine(gene.zone, gene.days)}</Text>
+            <TouchableOpacity accessibilityRole="button" hitSlop={8} onPress={() => noteZone(null)}>
+              <Text className="text-footnote font-semibold text-link">{t("C'est passé")}</Text>
+            </TouchableOpacity>
+          </View>
         ) : null}
       </View>
     </FadeInView>

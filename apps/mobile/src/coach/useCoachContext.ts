@@ -8,7 +8,8 @@ import { useRiderProfile } from "@/rider/store";
 import { useHorseDetails } from "@/extras/store";
 import { LANG } from "@/i18n";
 import type { CoachContext } from "@/coach/facts";
-import { useCheckIns } from "@/today/checkInStore";
+import { useCheckIns, useDiscomforts } from "@/today/checkInStore";
+import { activeDiscomfort } from "@/today/discomfort";
 import { todayCheckIn } from "@/today/checkIn";
 
 /**
@@ -24,6 +25,7 @@ export function useCoachContext(horse: Horse | null): CoachContext | null {
   const { riderProfile } = useRiderProfile();
   const details = useHorseDetails(horse?.id);
   const checkIns = useCheckIns();
+  const discomforts = useDiscomforts();
 
   return useMemo(() => {
     if (!horse) return null;
@@ -60,6 +62,7 @@ export function useCoachContext(horse: Horse | null): CoachContext | null {
         const state = todayCheckIn(checkIns, horse.id, now);
         return state ? { date: now, state } : null;
       })(),
+      discomfort: activeDiscomfort(discomforts, horse.id, new Date()),
     };
-  }, [horse, sessions, appointments, journal, expenses, measurements, forecast, riderProfile, details, checkIns]);
+  }, [horse, sessions, appointments, journal, expenses, measurements, forecast, riderProfile, details, checkIns, discomforts]);
 }

@@ -52,6 +52,9 @@ export type AnalyticsEvent =
   | "emergency_call"
   /** « Comment va … aujourd'hui ? » répondu (état seulement). */
   | "daily_checkin"
+  /** Gêne localisée notée (zone seulement) ou levée. */
+  | "discomfort_noted"
+  | "discomfort_cleared"
   // Paywall
   | "paywall_viewed"
   | "paywall_plan_selected"
