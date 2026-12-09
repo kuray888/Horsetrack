@@ -3638,4 +3638,5 @@ export const EN: Record<string, string> = {
   "Obstacles": "Jumps",
   "Chemins pour sortir": "Tracks to hack out",
   "Seulement ce que permettent ton terrain et ton matériel.": "Only what your grounds and equipment allow.",
+  "{name} fait aussi": "{name} also does",
 };

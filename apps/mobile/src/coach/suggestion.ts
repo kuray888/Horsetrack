@@ -79,10 +79,13 @@ export function codeSuggestion(facts: CoachFacts, constraints: CoachConstraints,
   // Parmi les trois types les plus propres à la discipline encore autorisés,
   // le moins travaillé récemment. Récupération seulement s'il ne reste rien.
   const preference = DISCIPLINE_PREFERENCE[facts.horse.discipline as Discipline] ?? DISCIPLINE_PREFERENCE.LEISURE;
-  const ranked = [...preference, ...constraints.allowedTypes].filter(
-    (ty, i, all) => all.indexOf(ty) === i && constraints.allowedTypes.includes(ty) && ty !== "RECUPERATION"
-  );
-  const candidates = ranked.length ? ranked.slice(0, 3) : constraints.allowedTypes;
+  const usable = (list: readonly SessionType[]) => list.filter((ty) => constraints.allowedTypes.includes(ty) && ty !== "RECUPERATION");
+  // Autres disciplines : leurs deux types les plus propres entrent dans la
+  // variété, à côté des trois de la discipline principale.
+  const others = (facts.horse.otherDisciplines ?? []).flatMap((d) => usable(DISCIPLINE_PREFERENCE[d as Discipline] ?? []).slice(0, 2));
+  const main = usable([...preference, ...constraints.allowedTypes]).filter((ty, i, all) => all.indexOf(ty) === i).slice(0, 3);
+  const ranked = [...main, ...others].filter((ty, i, all) => all.indexOf(ty) === i);
+  const candidates = ranked.length ? ranked : constraints.allowedTypes;
   const usedThisWeek = (ty: SessionType) => weekTypes.filter((w) => w === ty).length;
   const type = [...candidates].sort(
     (a, b) =>

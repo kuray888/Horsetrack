@@ -73,6 +73,8 @@ export type CoachContext = {
   checkIn?: { date: Date; state: CheckInState } | null;
   /** Gêne localisée encore active (today/discomfort.ts) : vaut pour toute la semaine. */
   discomfort?: { zone: DiscomfortZone; days: number } | null;
+  /** Disciplines pratiquées en plus de la principale (coach/availability.ts). */
+  otherDisciplines?: Discipline[];
   /** Terrain et matériel (coach/availability.ts) ; absent = tout est possible. */
   grounds?: { poles: boolean; jumps: boolean; trails: boolean } | null;
 };
@@ -146,6 +148,8 @@ export type CoachFacts = {
     feelsToday?: CheckInState | null;
     /** Gêne localisée en cours (zone, depuis combien de jours). */
     discomfort?: { zone: DiscomfortZone; days: number } | null;
+    /** Disciplines pratiquées en plus de `discipline`. */
+    otherDisciplines?: string[];
   };
   /** Ce qui manque pour travailler : pas de barres, d'obstacles ou de chemins. */
   grounds?: { poles: boolean; jumps: boolean; trails: boolean } | null;
@@ -234,6 +238,7 @@ export function buildCoachFacts(ctx: CoachContext, target: Date = pickTargetDay(
       temperament: horse.temperament,
       feelsToday: ctx.checkIn && isoDate(ctx.checkIn.date) === isoDate(target) ? ctx.checkIn.state : null,
       discomfort: ctx.discomfort ?? null,
+      otherDisciplines: (ctx.otherDisciplines ?? []).filter((d) => d !== horse.discipline),
     },
     rider: { level: ctx.rider.level, goal: ctx.rider.goal, discipline: ctx.rider.discipline },
     grounds: ctx.grounds ?? null,

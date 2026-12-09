@@ -136,6 +136,11 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   semaine » (`paywall_version` v4), séance offerte créée à la fin.
   « Il reprend le travail » : blessure en cours → rétablie + reprise
   (jamais « séquelle » d'office, qui interdirait le saut à vie).
+- **Plusieurs disciplines** (`otherDisciplines` dans coach/availability.ts,
+  « {cheval} fait aussi » dans l'éditeur de la semaine, sur l'appareil ; la
+  discipline principale reste celle du cheval, synchronisée) : un type de
+  séance est permis s'il concerne l'une d'elles ; la variété prend les 3
+  types de la principale et 2 de chaque autre.
 - **Terrain et matériel** (`Grounds` dans coach/availability.ts, avec les
   jours du cheval, sur l'appareil ; « Ton terrain et ton matériel » dans
   l'éditeur de la semaine) : sans barres → pas de barres au sol, sans

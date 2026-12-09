@@ -22,6 +22,7 @@ import { hapticSelection } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { openPaywall } from "@/subscription/paywall";
 import { track } from "@/lib/analytics";
+import { DISCIPLINES } from "@/onboarding/options";
 import { LANG, LOCALE, t } from "@/i18n";
 
 const CARD = "gap-3 rounded-card border border-border bg-surface p-4 shadow-card";
@@ -244,6 +245,29 @@ export function WeekPlanCard({
                     className={`flex-1 items-center rounded-full py-2 ${on ? "bg-primary" : "bg-surface"}`}
                   >
                     <Text className={`text-footnote font-bold ${on ? "text-on-primary" : "text-text"}`}>{formatDuration(m)}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            {/* Autres disciplines (1.4.0) : le coach varie entre elles. */}
+            <Text className="text-footnote font-semibold text-text">{t("{name} fait aussi", { name: horse.name })}</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {DISCIPLINES.filter((d) => d.value !== ctx.horse.discipline).map((d) => {
+                const list = availability.otherDisciplines ?? [];
+                const on = list.includes(d.value);
+                return (
+                  <TouchableOpacity
+                    key={d.value}
+                    onPress={() => {
+                      hapticSelection();
+                      track("coach_disciplines_changed", { discipline: d.value, on: !on });
+                      setCoachAvailability(horse.id, { ...availability, otherDisciplines: on ? list.filter((x) => x !== d.value) : [...list, d.value] });
+                    }}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: on }}
+                    className={`rounded-full px-3 py-2 ${on ? "bg-primary" : "bg-surface"}`}
+                  >
+                    <Text className={`text-footnote font-bold ${on ? "text-on-primary" : "text-text"}`}>{d.label}</Text>
                   </TouchableOpacity>
                 );
               })}

@@ -29,6 +29,7 @@ export function useCoachContext(horse: Horse | null): CoachContext | null {
   const discomforts = useDiscomforts();
   const { availability } = useCoachAvailabilityState();
   const grounds = horse ? (availability[horse.id]?.grounds ?? null) : null;
+  const otherDisciplines = horse ? availability[horse.id]?.otherDisciplines : undefined;
 
   return useMemo(() => {
     if (!horse) return null;
@@ -67,6 +68,7 @@ export function useCoachContext(horse: Horse | null): CoachContext | null {
       })(),
       discomfort: activeDiscomfort(discomforts, horse.id, new Date()),
       grounds,
+      otherDisciplines,
     };
-  }, [horse, sessions, appointments, journal, expenses, measurements, forecast, riderProfile, details, checkIns, discomforts, grounds]);
+  }, [horse, sessions, appointments, journal, expenses, measurements, forecast, riderProfile, details, checkIns, discomforts, grounds, otherDisciplines]);
 }

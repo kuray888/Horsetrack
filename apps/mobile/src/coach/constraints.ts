@@ -89,10 +89,12 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
   }
 
   // Discipline : seulement les types de séance qui la concernent.
-  const discipline = horse.discipline as Discipline;
+  // Avec ses autres disciplines (« il fait aussi de l'obstacle ») : un type
+  // est permis s'il concerne l'une d'elles.
+  const practised = [horse.discipline, ...(horse.otherDisciplines ?? [])] as Discipline[];
   for (const ty of SESSION_TYPES) {
     const ds = SESSION_TYPE_INFO[ty].disciplines;
-    if (ds.length > 0 && !ds.includes(discipline)) allowed.delete(ty);
+    if (ds.length > 0 && !ds.some((d) => practised.includes(d))) allowed.delete(ty);
   }
 
   // Conditions de santé déclarées (règles existantes de sessionContent.ts).
