@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { readJsonChecked, removeJson, writeJson } from "@/lib/localStore";
+import { usePersist } from "@/lib/usePersist";
 import { mergeRemote, unsyncedLocalIds } from "@/lib/mergeRemote";
 import { isHorseOnServer, noteRemoteSnapshot, syncGuard } from "@/lib/remoteIndex";
 import { pendingIdsFor } from "@/lib/syncQueue";
@@ -51,6 +52,8 @@ type WeightContextValue = {
 
 const WeightContext = createContext<WeightContextValue | null>(null);
 
+const NOOP = () => {};
+
 export function WeightProvider({ children }: { children: ReactNode }) {
   const { horses, selectedHorse, updateHorse } = useHorses();
   const [measurements, setMeasurements] = useState<WeightMeasurement[]>([]);
@@ -89,10 +92,7 @@ export function WeightProvider({ children }: { children: ReactNode }) {
     })();
   }, []);
 
-  useEffect(() => {
-    if (!loaded || loadFailed) return;
-    writeJson(WEIGHT_KEY, measurements);
-  }, [measurements, loaded, loadFailed]);
+  usePersist(WEIGHT_KEY, measurements, loaded && !loadFailed, NOOP);
 
   const addMeasurement = useCallback(
     (weightKg: number, date: Date) => {

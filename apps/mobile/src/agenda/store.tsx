@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { readJsonChecked, removeJson, writeJson } from "@/lib/localStore";
+import { usePersist } from "@/lib/usePersist";
 import type { MaterialCommunityIcons } from "@expo/vector-icons";
 import { colors } from "@/theme/colors";
 import { cancelAllReminders, cancelReminder, type ReminderOption } from "@/lib/notifications";
@@ -659,31 +660,17 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
   }, [loaded, journal]);
 
   // Persiste à chaque changement, une fois le chargement initial terminé
-  // (sinon on écraserait les données sauvegardées avec les mocks par défaut).
-  useEffect(() => {
-    if (!loaded || loadFailed) return;
-    writeJson(APPOINTMENTS_KEY, appointments).then(noteSaveResult);
-  }, [appointments, loaded, loadFailed, noteSaveResult]);
+  // (sinon on écraserait les données sauvegardées avec les mocks par défaut),
+  // sans réécrire l'état tout juste lu (cf. lib/persistDecision.ts).
+  usePersist(APPOINTMENTS_KEY, appointments, loaded && !loadFailed, noteSaveResult);
 
-  useEffect(() => {
-    if (!loaded || loadFailed) return;
-    writeJson(DOCUMENTS_KEY, documents).then(noteSaveResult);
-  }, [documents, loaded, loadFailed, noteSaveResult]);
+  usePersist(DOCUMENTS_KEY, documents, loaded && !loadFailed, noteSaveResult);
 
-  useEffect(() => {
-    if (!loaded || loadFailed) return;
-    writeJson(JOURNAL_KEY, journal).then(noteSaveResult);
-  }, [journal, loaded, loadFailed, noteSaveResult]);
+  usePersist(JOURNAL_KEY, journal, loaded && !loadFailed, noteSaveResult);
 
-  useEffect(() => {
-    if (!loaded || loadFailed) return;
-    writeJson(EXPENSES_KEY, expenses).then(noteSaveResult);
-  }, [expenses, loaded, loadFailed, noteSaveResult]);
+  usePersist(EXPENSES_KEY, expenses, loaded && !loadFailed, noteSaveResult);
 
-  useEffect(() => {
-    if (!loaded || loadFailed) return;
-    writeJson(CHECKLIST_TEMPLATE_KEY, checklistTemplate).then(noteSaveResult);
-  }, [checklistTemplate, loaded, loadFailed, noteSaveResult]);
+  usePersist(CHECKLIST_TEMPLATE_KEY, checklistTemplate, loaded && !loadFailed, noteSaveResult);
 
   const addAppointment = useCallback(
     // `horseId` optionnel : par défaut le cheval globalement sélectionné,

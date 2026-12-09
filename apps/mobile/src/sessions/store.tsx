@@ -1,6 +1,7 @@
 import { undoableRemoval, withoutPending } from "@/lib/undo/undoableRemoval";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useMemo, type ReactNode } from "react";
 import { readJsonChecked, removeJson, writeJson } from "@/lib/localStore";
+import { usePersist } from "@/lib/usePersist";
 import { mergeRemote, unsyncedLocalIds } from "@/lib/mergeRemote";
 import { isHorseOnServer, noteRemoteSnapshot, syncGuard } from "@/lib/remoteIndex";
 import { pendingIdsFor } from "@/lib/syncQueue";
@@ -206,10 +207,8 @@ export function SessionsProvider({ children }: { children: ReactNode }) {
     );
   }, [loaded, horsesLoading, horses, selectedHorse]);
 
-  useEffect(() => {
-    if (!loaded || loadFailed) return;
-    writeJson(SESSIONS_KEY, sessions).then((ok) => setSaveFailed(!ok));
-  }, [sessions, loaded, loadFailed]);
+  // Pas de réécriture de l'état tout juste lu (cf. lib/persistDecision.ts).
+  usePersist(SESSIONS_KEY, sessions, loaded && !loadFailed, useCallback((ok: boolean) => setSaveFailed(!ok), []));
 
   const addSession = useCallback(
     (session: NewTrainingSession & { horseId?: string | null; completed?: boolean }, meta: SessionCreateMeta) => {
