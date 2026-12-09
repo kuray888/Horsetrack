@@ -3494,4 +3494,5 @@ export const EN: Record<string, string> = {
   "Pas de numéro": "No number",
   "Ce contact n'a pas de numéro de téléphone. Choisis-en un autre ou écris le numéro à la main.": "This contact has no phone number. Choose another one or type the number.",
   "Mon vétérinaire": "My vet",
+  "Les mains prises ? Touche le micro du clavier pour dicter.": "Hands full? Tap the keyboard microphone to dictate.",
 };

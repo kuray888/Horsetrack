@@ -19,6 +19,7 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import { DURATION_OPTIONS, allowsFullDay, isFullDay, type SessionForm } from "@/planning/sessionForm";
 import { RiderField } from "@/planning/components/RiderField";
 import type { TeamMember } from "@/planning/riders";
+import { DictationHint } from "@/components/DictationHint";
 import { t } from "@/i18n";
 import { DateShortcuts } from "@/components/DateShortcuts";
 import { sessionDateChoices } from "@/agenda/formDefaults";
@@ -231,6 +232,7 @@ export function SessionFormCard({
               onChangeText={(notes) => setForm((f) => ({ ...f, notes }))}
               multiline
             />
+            <DictationHint />
           </Field>
         </>
       </FormDetails>

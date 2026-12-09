@@ -15,6 +15,7 @@ import { Locked } from "@/components/Locked";
 import { ActivityChoiceChips } from "@/agenda/components/ActivityChoiceChips";
 import type { JournalFormValue } from "@/agenda/hooks/useJournalForm";
 import { animateNextLayout } from "@/lib/motion";
+import { DictationHint } from "@/components/DictationHint";
 import { t } from "@/i18n";
 import { MoodPicker } from "@/components/MoodPicker";
 import { DateShortcuts } from "@/components/DateShortcuts";
@@ -155,6 +156,7 @@ export function JournalForm({
           onChangeText={(notes) => setForm((f) => ({ ...f, notes }))}
           multiline
         />
+        <DictationHint />
       </View>
       </FormDetails>
       <View className="flex-row gap-2">
