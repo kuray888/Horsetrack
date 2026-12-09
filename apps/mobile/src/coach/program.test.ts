@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildProgram, competitionChecklist, type ProgramWeek } from "@/coach/program";
+import { buildProgram, checklistReminders, competitionChecklist, type ProgramWeek } from "@/coach/program";
 import { EVAL_NOW, baseContext } from "@/coach/eval/scenarios";
 import { addDays, dayDiff } from "@/coach/facts";
 import type { WeekPlanDay } from "@/coach/weekPlan";
@@ -113,3 +113,17 @@ describe("reprise déjà commencée, concours avec peu de jours", () => {
   });
 });
 
+
+describe("rappels de la check-list du concours (demandés par le cavalier)", () => {
+  it("un rappel à 9 h chaque jour d'étape encore à venir, au nom du cheval", () => {
+    const list = competitionChecklist(COMPETITION, new Date(2026, 10, 25, 12));
+    const r = checklistReminders(list, "Recette", new Date(2026, 10, 25, 12));
+    expect(r.map((x) => x.at.getDate())).toEqual([27, 29]);
+    expect(r[0].at.getHours()).toBe(9);
+    expect(r.every((x) => x.title.includes("Recette"))).toBe(true);
+  });
+  it("le jour même après 9 h : pas de rappel pour aujourd'hui", () => {
+    const list = competitionChecklist(COMPETITION, new Date(2026, 10, 27, 10));
+    expect(checklistReminders(list, "Recette", new Date(2026, 10, 27, 10)).map((x) => x.at.getDate())).toEqual([29]);
+  });
+});

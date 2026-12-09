@@ -22,7 +22,9 @@ import { availabilityFor } from "@/coach/availability";
 import { useWeekNeedsState } from "@/today/weekNeedsStore";
 import { targetFor } from "@/today/weekNeedsState";
 import { defaultWeeklyTarget } from "@/today/weekNeeds";
-import { buildProgram, type ProgramWeek } from "@/coach/program";
+import { buildProgram, checklistReminders, type ProgramWeek } from "@/coach/program";
+import { cancelChecklistReminders, hasChecklistReminders, scheduleChecklistReminders } from "@/lib/notifications";
+import { isoDate } from "@/coach/facts";
 import { plannedSessionFromSuggestion } from "@/coach/suggestion";
 import { exerciseById } from "@/coach/exerciseLibrary";
 import { SESSION_META } from "@/lib/sessionContent";
@@ -65,6 +67,34 @@ export default function ProgramScreen() {
   }, [params.date]);
   const canPlan = !!horse && (rights.can(horse.id, "manage_sessions") || rights.can(horse.id, "own_sessions"));
   const [added, setAdded] = useState(false);
+  // Rappels de la check-list : demandés ici, par concours et par cheval.
+  const remindKey = horse && competitionDate ? `${horse.id}:${isoDate(competitionDate)}` : null;
+  const [reminding, setReminding] = useState(false);
+  useEffect(() => {
+    if (!remindKey) return;
+    let live = true;
+    void hasChecklistReminders(remindKey).then((on) => live && setReminding(on));
+    return () => {
+      live = false;
+    };
+  }, [remindKey]);
+
+  async function toggleReminders() {
+    if (!remindKey || !horse || program?.status !== "ok") return;
+    if (reminding) {
+      await cancelChecklistReminders(remindKey);
+      setReminding(false);
+      track("competition_checklist_reminders", { on: false });
+      return;
+    }
+    const n = await scheduleChecklistReminders(remindKey, checklistReminders(program.checklist, horse.name, new Date()));
+    setReminding(n > 0);
+    track("competition_checklist_reminders", { on: n > 0, count: n });
+    if (n > 0) {
+      hapticSuccess();
+      toast.show(n === 1 ? t("1 rappel programmé") : t("{n} rappels programmés", { n }));
+    } else toast.show(t("Autorise les notifications pour recevoir les rappels."));
+  }
 
   const hasCtx = !!ctx;
   const compTime = competitionDate?.getTime() ?? null;
@@ -147,6 +177,20 @@ export default function ProgramScreen() {
                 <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
                   {t("À ne pas oublier")}
                 </Text>
+                {program.checklist.some((i) => !i.past) ? (
+                  <TouchableOpacity
+                    accessibilityRole="switch"
+                    accessibilityState={{ checked: reminding }}
+                    onPress={() => void toggleReminders()}
+                    testID="program-checklist-reminders"
+                    className="min-h-11 flex-row items-center gap-2"
+                  >
+                    <MaterialCommunityIcons name={reminding ? "bell-check" : "bell-outline"} size={20} color={colors.primary} />
+                    <Text className="flex-1 text-subhead font-semibold text-link">
+                      {reminding ? t("Rappels programmés · les retirer") : t("Me rappeler chaque étape à 9 h")}
+                    </Text>
+                  </TouchableOpacity>
+                ) : null}
                 {program.checklist.map((item) => (
                   <View key={item.id} className="flex-row items-start gap-3" style={{ opacity: item.past ? 0.5 : 1 }}>
                     {/* Passée ne veut pas dire faite : on le dit, sans la cocher. */}

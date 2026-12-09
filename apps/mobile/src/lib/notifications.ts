@@ -14,6 +14,7 @@ const COMEBACK_KEY = "comeback_notif_v1";
 const MONTHLY_REPORT_KEY = "monthly_report_notif_v1";
 const WRAPPED_KEY = "wrapped_notif_v1";
 const RUG_KEY = "rug_notif_v1";
+const CHECKLIST_KEY = "competition_checklist_notif_v1";
 
 export type ReminderOption = "none" | "1h" | "1d" | "1w";
 
@@ -407,4 +408,42 @@ export async function scheduleRugReminders(reminders: readonly { at: Date; title
   } catch {
     // Best-effort, comme les autres rappels.
   }
+}
+
+type ChecklistNotifs = Record<string, string[]>;
+
+async function readChecklistNotifs(): Promise<ChecklistNotifs> {
+  try {
+    const raw = await SecureStore.getItemAsync(CHECKLIST_KEY);
+    return raw ? (JSON.parse(raw) as ChecklistNotifs) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Rappels de la check-list d'un concours (coach/program.ts), demandés par
+ * le cavalier : la demande d'autorisation a donc son contexte. `key` : un
+ * concours d'un cheval. Renvoie le nombre de rappels programmés. */
+export async function scheduleChecklistReminders(key: string, reminders: readonly { at: Date; title: string; body: string }[]): Promise<number> {
+  const all = await readChecklistNotifs();
+  for (const id of all[key] ?? []) await cancelReminder(id);
+  const ids: string[] = [];
+  for (const r of reminders) {
+    const id = await scheduleReminder(r.title, r.body, r.at);
+    if (id) ids.push(id);
+  }
+  all[key] = ids;
+  await SecureStore.setItemAsync(CHECKLIST_KEY, JSON.stringify(all)).catch(() => {});
+  return ids.length;
+}
+
+export async function cancelChecklistReminders(key: string): Promise<void> {
+  const all = await readChecklistNotifs();
+  for (const id of all[key] ?? []) await cancelReminder(id);
+  delete all[key];
+  await SecureStore.setItemAsync(CHECKLIST_KEY, JSON.stringify(all)).catch(() => {});
+}
+
+export async function hasChecklistReminders(key: string): Promise<boolean> {
+  return ((await readChecklistNotifs())[key] ?? []).length > 0;
 }

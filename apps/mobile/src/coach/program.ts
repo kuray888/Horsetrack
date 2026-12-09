@@ -136,3 +136,13 @@ export function competitionChecklist(competitionDate: Date, now: Date): Checklis
     return { id, date, text, past: dayDiff(today, date) < 0 };
   });
 }
+
+/** Rappels de la check-list (« Me rappeler chaque étape ») : à 9 h le jour
+ * de chaque étape encore à venir. Demandés par le cavalier sur l'écran du
+ * programme, annulés s'il les retire. */
+export function checklistReminders(list: readonly ChecklistItem[], horseName: string, now: Date): { at: Date; title: string; body: string }[] {
+  const name = horseName.trim() || t("ton cheval");
+  return list
+    .map((item) => ({ at: new Date(item.date.getFullYear(), item.date.getMonth(), item.date.getDate(), 9), title: t("Concours de {name}", { name }), body: item.text }))
+    .filter((r) => r.at > now);
+}

@@ -3628,4 +3628,10 @@ export const EN: Record<string, string> = {
   "Nuit à {min} °C {why} : pense à la couverture de {name}.": "{min} °C tonight {why}: think about {name}'s rug.",
   "Nuit à {min} °C : pense à la couverture de {name}.": "{min} °C tonight: think about {name}'s rug.",
   "Journée à {max} °C : pense à retirer la couverture de {name}.": "{max} °C today: think about taking off {name}'s rug.",
+  "Concours de {name}": "{name}'s competition",
+  "1 rappel programmé": "1 reminder scheduled",
+  "{n} rappels programmés": "{n} reminders scheduled",
+  "Autorise les notifications pour recevoir les rappels.": "Allow notifications to get the reminders.",
+  "Rappels programmés · les retirer": "Reminders scheduled · remove them",
+  "Me rappeler chaque étape à 9 h": "Remind me of each step at 9 am",
 };

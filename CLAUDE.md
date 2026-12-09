@@ -314,6 +314,10 @@ ajouter une sans la placer dans ce tableau :
   sera froide (≤ 5 °C) ou fraîche (≤ 10 °C) avec pluie ou vent fort, 8 h le
   lendemain si la journée monte à 15 °C ou plus ; 2 par jour au plus,
   reprogrammés à chaque ouverture. Jamais quelle couverture mettre.
+- Check-list d'un concours (`checklistReminders`, coach/program.ts) :
+  seulement quand le cavalier touche « Me rappeler chaque étape » sur le
+  programme du concours ; 9 h le jour de chaque étape à venir (6 au plus par
+  concours) ; « les retirer » les annule.
 - Bilan du mois (`monthlyReportReminderLogic.ts`) : notification le 1er à
   10 h, une par mois, cheval possédé, seulement si les notifications sont
   déjà autorisées ; ouvre le rapport (aperçu en gratuit).
