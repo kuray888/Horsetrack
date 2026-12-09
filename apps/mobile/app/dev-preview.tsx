@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { DailyTipCard } from "@/today/components/TodayCards";
 import { resetTabTipsForDev } from "@/onboarding/tabTipsStore";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { HorseMilestonesCard } from "@/horses/components/HorseMilestonesCard";
@@ -28,7 +29,7 @@ import type { TrainingSession } from "@/sessions/store";
 
 export default function DevPreview() {
   // horsetrack://dev-preview?flot=1 : la grande carte du flot gagné.
-  const { flot, coach, tour } = useLocalSearchParams<{ flot?: string; coach?: string; tour?: string }>();
+  const { flot, coach, tour, tip } = useLocalSearchParams<{ flot?: string; coach?: string; tour?: string; tip?: string }>();
   // horsetrack://dev-preview?tour=1 : visite d'accueil et bulles rejouées.
   useEffect(() => {
     if (tour !== "1") return;
@@ -57,6 +58,8 @@ export default function DevPreview() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+        {/* horsetrack://dev-preview?tip=1 : le conseil du jour (thème, détail, source). */}
+        {tip ? <DailyTipCard discipline={null} /> : null}
         {/* horsetrack://dev-preview?coach=1 (gratuit) ou ?coach=premium : la semaine préparée. */}
         {coach ? (
           <WeekPlanCard

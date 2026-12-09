@@ -44,6 +44,8 @@ export type AnalyticsEvent =
   /** Écran « Je te préviens ? » (aperçu des rappels), réponse à la demande
    * de notification (cf. (onboarding)/reminders.tsx). */
   | "onboarding_reminders_answered"
+  /** Conseil du jour ouvert (détail et source), par identifiant et thème. */
+  | "daily_tip_opened"
   // Paywall
   | "paywall_viewed"
   | "paywall_plan_selected"

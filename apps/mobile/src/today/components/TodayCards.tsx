@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Linking, TouchableOpacity, View } from "react-native";
 import { IconChip } from "@/components/IconChip";
 import { Text } from "@/components/AppText";
@@ -8,7 +9,11 @@ import { FadeInView } from "@/components/FadeInView";
 import { CircularProgress } from "@/components/CircularProgress";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { ensureNotificationPermission, type NotificationPermissionState } from "@/lib/notifications";
-import { dailyTip } from "@/lib/dailyTips";
+import { dailyTip, type TipTheme } from "@/lib/dailyTips";
+import { ExpandChevron } from "@/components/motion";
+import { hapticSelection } from "@/lib/haptics";
+import { animateNextLayout } from "@/lib/motion";
+import { track } from "@/lib/analytics";
 import type { Discipline } from "@/onboarding/store";
 import type { Horse } from "@/horses/store";
 import type { HorseAlert } from "@/horses/alerts";
@@ -43,19 +48,61 @@ export function YearReviewBanner({ horse, year }: { horse: Horse; year: number }
   );
 }
 
+const TIP_THEME_META: Record<TipTheme, { label: string; icon: keyof typeof MaterialCommunityIcons.glyphMap }> = {
+  health: { label: t("Santé"), icon: "stethoscope" },
+  feeding: { label: t("Alimentation"), icon: "barley" },
+  tack: { label: t("Matériel"), icon: "toolbox-outline" },
+  wellbeing: { label: t("Bien-être"), icon: "heart-outline" },
+  work: { label: t("Travail"), icon: "horse-variant" },
+  safety: { label: t("Sécurité"), icon: "shield-check-outline" },
+  season: { label: t("Saison"), icon: "weather-partly-cloudy" },
+};
+
+/** Conseil du jour (1.4.0) : son thème, la phrase, puis au toucher le
+ * détail et la source (cf. lib/dailyTips.ts). */
 export function DailyTipCard({ discipline }: { discipline: Discipline | null }) {
   const colors = useThemeColors();
+  const [open, setOpen] = useState(false);
+  const tip = dailyTip(new Date(), discipline);
+  const meta = TIP_THEME_META[tip.theme];
+  const canOpen = !!tip.detail;
+  function toggle() {
+    if (!canOpen) return;
+    hapticSelection();
+    animateNextLayout();
+    if (!open) track("daily_tip_opened", { id: tip.id, theme: tip.theme });
+    setOpen(!open);
+  }
   return (
     <FadeInView delay={53}>
-      <View className="flex-row gap-3 rounded-card bg-highlight p-5">
+      <TouchableOpacity
+        activeOpacity={canOpen ? 0.85 : 1}
+        disabled={!canOpen}
+        onPress={toggle}
+        accessibilityRole={canOpen ? "button" : undefined}
+        accessibilityState={canOpen ? { expanded: open } : undefined}
+        accessibilityHint={canOpen ? (open ? t("Réduire") : t("En savoir plus")) : undefined}
+        className="flex-row gap-3 rounded-card bg-highlight p-5"
+      >
         <View className="h-10 w-10 items-center justify-center rounded-full bg-surface">
-          <MaterialCommunityIcons name="lightbulb-on-outline" size={20} color={colors.primary} />
+          <MaterialCommunityIcons name={meta.icon} size={20} color={colors.primary} />
         </View>
-        <View className="flex-1 gap-0.5">
-          <Text className="text-subhead font-bold uppercase tracking-wide text-primary">{t("Conseil du jour")}</Text>
-          <Text className="text-subhead leading-5 text-text">{dailyTip(new Date(), discipline)}</Text>
+        <View className="flex-1 gap-1">
+          <View className="flex-row items-center justify-between gap-2">
+            <Text className="text-footnote font-bold uppercase tracking-wide text-primary">
+              {t("Conseil du jour")} · {meta.label}
+            </Text>
+            {canOpen ? <ExpandChevron expanded={open} color={colors.primary} /> : null}
+          </View>
+          <Text className="text-subhead leading-5 text-text">{tip.text}</Text>
+          {open && tip.detail ? (
+            <View className="gap-2 pt-1">
+              <Text className="text-subhead leading-5 text-muted">{tip.detail}</Text>
+              {tip.source ? <Text className="text-footnote italic text-muted">{t("Source : {source}", { source: tip.source })}</Text> : null}
+            </View>
+          ) : null}
         </View>
-      </View>
+      </TouchableOpacity>
     </FadeInView>
   );
 }
