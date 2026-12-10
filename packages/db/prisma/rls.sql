@@ -244,6 +244,9 @@ begin
   -- DATABASE_URL/Prisma du backend, seule habilitée à modifier ces champs.
   if auth.uid() is not null then
     if tg_op = 'UPDATE' then
+      -- Ancienneté du compte : lue par les codes promo « comptes récents »
+      -- (maxAccountAgeDays). Modifiable, un ancien compte se rajeunissait.
+      new."createdAt" := old."createdAt";
       new."subscriptionTier" := old."subscriptionTier";
       new."subscriptionStatus" := old."subscriptionStatus";
       new."trialEndsAt" := old."trialEndsAt";
@@ -251,6 +254,7 @@ begin
       new."revenuecatId" := old."revenuecatId";
       new."lastWebhookEventAt" := old."lastWebhookEventAt";
     elsif tg_op = 'INSERT' then
+      new."createdAt" := now();
       new."subscriptionTier" := 'FREE';
       new."subscriptionStatus" := 'EXPIRED';
       new."trialEndsAt" := null;
@@ -757,6 +761,10 @@ as $$
 begin
   if auth.uid() is not null and new.email is distinct from old.email then
     new.email := old.email;
+  end if;
+  -- Fenêtre de 30 jours du parrainage : calculée sur cette date.
+  if auth.uid() is not null then
+    new."createdAt" := old."createdAt";
   end if;
   return new;
 end;
@@ -2078,3 +2086,8 @@ create trigger todos_rules
   before insert or update on public.todos
   for each row execute function public.todo_rules();
 -- <<< a-faire
+
+-- E-mails de cycle de vie : backend seulement (cf. emails-cycle-de-vie-2026-11-29.sql).
+-- Recopié ici pour qu'une base recréée par rls.sql ne laisse pas la table ouverte.
+alter table if exists public.lifecycle_email_state enable row level security;
+revoke all on public.lifecycle_email_state from anon, authenticated;
