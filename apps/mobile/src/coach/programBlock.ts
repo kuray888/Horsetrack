@@ -1,0 +1,175 @@
+import { addDays, dayDiff, isoDate, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
+import { goalPhases, planWeeks, type Program, type ProgramFocus, type ProgramPhase } from "@/coach/program";
+import { toDate, type BlockSession, type ProgramBlock } from "@/coach/programHistory";
+import type { WeekAvailability } from "@/coach/weekPlan";
+import type { SessionIntensity, SessionType } from "@/lib/sessionContent";
+
+/**
+ * Un bloc de programme commencé (« Commencer ce programme ») : sa photo, ce
+ * qu'on en voit, où on en est, la suite refaite selon ce qui a été fait
+ * (Premium) et son bilan. Sur l'appareil, sans IA. Pur, testé.
+ */
+
+export type SessionView = { date: Date; type: SessionType; durationMin: number; intensity: SessionIntensity; exerciseIds: string[] };
+export type WeekView = { weekStart: Date; phase: ProgramPhase; sessions: SessionView[]; competitionDays: Date[]; alreadyPlanned: number };
+
+const DAY = 86_400_000;
+const WEEK = 7;
+
+/** Ce qu'un programme calculé montre, semaine par semaine. */
+export function programWeeksView(program: Extract<Program, { status: "ok" }>): WeekView[] {
+  return program.weeks.map((w) => ({
+    weekStart: w.weekStart,
+    phase: w.phase,
+    sessions: w.days.flatMap((d) =>
+      d.kind === "session" && d.suggestion.sessionType
+        ? [{ date: d.date, type: d.suggestion.sessionType as SessionType, durationMin: d.suggestion.durationMin, intensity: d.suggestion.intensity, exerciseIds: d.suggestion.exerciseIds }]
+        : []
+    ),
+    competitionDays: w.days.filter((d) => d.kind === "competition").map((d) => d.date),
+    alreadyPlanned: w.days.filter((d) => d.kind === "planned").length,
+  }));
+}
+
+/** La photo d'un programme qui commence. */
+export function snapshotBlock(
+  program: Extract<Program, { status: "ok" }>,
+  meta: { horseId: string; kind: "fitness" | "focus"; focus?: ProgramFocus; blockIndex: number; avoidExerciseIds: readonly string[] }
+): ProgramBlock {
+  const startedAt = isoDate(program.weeks[0].weekStart);
+  const sessions: BlockSession[] = programWeeksView(program).flatMap((w) =>
+    w.sessions.map((s) => ({ date: isoDate(s.date), type: s.type, durationMin: s.durationMin, intensity: s.intensity, exerciseIds: s.exerciseIds }))
+  );
+  return {
+    id: `${meta.horseId}:${meta.kind}:${meta.kind === "focus" ? meta.focus : "all"}:${startedAt}`,
+    horseId: meta.horseId,
+    kind: meta.kind,
+    ...(meta.kind === "focus" ? { focus: meta.focus } : {}),
+    startedAt,
+    weeks: program.weeks.length,
+    exerciseIds: sessions.flatMap((s) => s.exerciseIds),
+    sessions,
+    blockIndex: meta.blockIndex,
+    avoidExerciseIds: [...meta.avoidExerciseIds],
+    status: "active",
+  };
+}
+
+const goalKind = (b: ProgramBlock) => (b.kind === "fitness" ? "fitness" : "focus");
+const weekStartOf = (b: ProgramBlock, i: number) => addDays(toDate(b.startedAt), i * WEEK);
+export const blockEnd = (b: ProgramBlock) => weekStartOf(b, b.weeks);
+
+/** Le bloc tel qu'il a été commencé : jamais recalculé à l'ouverture. */
+export function blockWeeksView(b: ProgramBlock): WeekView[] {
+  const phases = goalPhases(goalKind(b), b.focus, b.weeks);
+  return phases.map((phase, i) => {
+    const start = weekStartOf(b, i);
+    const end = addDays(start, WEEK);
+    return {
+      weekStart: start,
+      phase,
+      sessions: (b.sessions ?? [])
+        .map((s) => ({ ...s, date: toDate(s.date) }))
+        .filter((s) => s.date >= start && s.date < end)
+        .sort((x, y) => x.date.getTime() - y.date.getTime()),
+      competitionDays: [],
+      alreadyPlanned: 0,
+    };
+  });
+}
+
+const isWork = (s: CoachSessionInput) => s.completed && s.activityType !== "repos";
+
+export type BlockProgress = {
+  /** Semaine en cours, de 1 au nombre de semaines. */
+  week: number;
+  totalWeeks: number;
+  done: number;
+  planned: number;
+  ended: boolean;
+  /** Séances faites / prévues la dernière semaine terminée ; null s'il n'y en a pas. */
+  lastWeekRatio: number | null;
+};
+
+/** Où en est le bloc : `sessions` = séances de CE cheval. */
+export function blockProgress(b: ProgramBlock, sessions: readonly CoachSessionInput[], now: Date): BlockProgress {
+  const start = toDate(b.startedAt);
+  const end = blockEnd(b);
+  const today = startOfDay(now);
+  const week = Math.min(b.weeks, Math.max(1, Math.floor(dayDiff(start, today) / WEEK) + 1));
+  const doneIn = (from: Date, to: Date) => sessions.filter((s) => isWork(s) && s.date >= from && s.date < to && s.date <= now).length;
+  const plannedIn = (from: Date, to: Date) => (b.sessions ?? []).filter((s) => toDate(s.date) >= from && toDate(s.date) < to).length;
+  const lastIndex = Math.floor(dayDiff(start, today) / WEEK) - 1;
+  let lastWeekRatio: number | null = null;
+  if (lastIndex >= 0 && lastIndex < b.weeks) {
+    const from = weekStartOf(b, lastIndex);
+    const to = addDays(from, WEEK);
+    const p = plannedIn(from, to);
+    if (p > 0) lastWeekRatio = Math.min(1, doneIn(from, to) / p);
+  }
+  return { week, totalWeeks: b.weeks, done: doneIn(start, end), planned: (b.sessions ?? []).length, ended: today >= end, lastWeekRatio };
+}
+
+/** État du bloc aujourd'hui. Cheval blessé ou en soins : en pause, c'est le vétérinaire qui décide. */
+export function blockState(b: ProgramBlock, ctx: Pick<CoachContext, "horse">, now: Date): "active" | "finished" | "paused" | "abandoned" {
+  if (b.status === "abandoned") return "abandoned";
+  if (startOfDay(now) >= blockEnd(b)) return "finished";
+  if (ctx.horse.injuries.some((i) => i.recoveryStatus === "IN_PROGRESS") || ctx.horse.fitnessLevel === "RESTING") return "paused";
+  return "active";
+}
+
+export type Adaptation = { status: "adapted"; block: ProgramBlock; held: boolean } | { status: "unchanged" } | { status: "paused"; reason: string };
+
+/**
+ * La suite du bloc refaite d'après ce qui a été fait (Premium). Seules les
+ * semaines pas encore commencées changent : ce qui est passé ou en cours
+ * reste tel quel, et rien n'est retiré du planning. Une semaine terminée à
+ * moins de la moitié des séances prévues : la suivante reprend la même phase,
+ * jamais plus soutenue. La semaine de souffle reste la dernière.
+ */
+export function adaptBlock(b: ProgramBlock, ctx: CoachContext, availability: WeekAvailability, now: Date): Adaptation {
+  const today = startOfDay(now);
+  const first = Array.from({ length: b.weeks }, (_, i) => i).find((i) => weekStartOf(b, i) > today);
+  if (first === undefined) return { status: "unchanged" };
+  const progress = blockProgress(b, ctx.sessions, now);
+  const held = progress.lastWeekRatio !== null && progress.lastWeekRatio < 0.5;
+  const phases = goalPhases(goalKind(b), b.focus, b.weeks);
+  const future = phases.slice(first).map((phase, k) => {
+    if (!held || k !== 0 || first === b.weeks - 1) return phase;
+    // On reprend la phase d'avant, plafonnée : jamais plus dur après une semaine manquée.
+    const previous = phases[Math.max(0, first - 1)];
+    return { ...previous, limits: { ...previous.limits, maxIntensity: "MEDIUM" as const } };
+  });
+  const starts = future.map((_, k) => weekStartOf(b, first + k));
+  // Les séances du bloc déjà proposées pour les semaines passées comptent dans la charge.
+  const plan = planWeeks(ctx, starts, future, availability, { blockIndex: b.blockIndex, avoidExerciseIds: b.avoidExerciseIds });
+  if (plan.status !== "ok") return { status: "paused", reason: plan.reason };
+  const cut = weekStartOf(b, first);
+  const kept = (b.sessions ?? []).filter((s) => toDate(s.date) < cut);
+  const fresh: BlockSession[] = programWeeksView({ status: "ok", weeks: plan.weeks, checklist: [] }).flatMap((w) =>
+    w.sessions.map((s) => ({ date: isoDate(s.date), type: s.type, durationMin: s.durationMin, intensity: s.intensity, exerciseIds: s.exerciseIds }))
+  );
+  const sessions = [...kept, ...fresh];
+  return {
+    status: "adapted",
+    held,
+    block: { ...b, sessions, exerciseIds: sessions.flatMap((s) => s.exerciseIds), adaptedAt: isoDate(today) },
+  };
+}
+
+export type BlockSummary = { done: number; planned: number; minutes: number; activeWeeks: number; totalWeeks: number };
+
+/** Le bilan d'un bloc, d'après les séances faites pendant ses semaines. */
+export function blockSummary(b: ProgramBlock, sessions: readonly CoachSessionInput[]): BlockSummary {
+  const start = toDate(b.startedAt);
+  const end = blockEnd(b);
+  const inBlock = sessions.filter((s) => isWork(s) && s.date >= start && s.date < end);
+  const weeks = new Set(inBlock.map((s) => Math.floor((startOfDay(s.date).getTime() - start.getTime()) / (WEEK * DAY))));
+  return {
+    done: inBlock.length,
+    planned: (b.sessions ?? []).length,
+    minutes: inBlock.reduce((sum, s) => sum + (s.durationMinutes ?? 0), 0),
+    activeWeeks: weeks.size,
+    totalWeeks: b.weeks,
+  };
+}

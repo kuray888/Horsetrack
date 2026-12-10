@@ -40,3 +40,15 @@ describe("carte « Ton avis »", () => {
     expect(feedbackCardDue(null, new Date("2026-12-20T11:00:00.000Z"))).toBe(false);
   });
 });
+
+describe("bilan d'un bloc terminé (1.4.0)", () => {
+  const base = { tabTip: false, notificationPrompt: false, weatherSetup: true, weekSessions: 0, streakWeeks: 0, feedback: true };
+  it("passe après les notifications, avant la météo, l'avis et le conseil", () => {
+    const r = homeHelpCards({ ...base, blockSummary: true });
+    expect(r).toMatchObject({ blockSummary: true, weatherSetup: false, feedback: false, dailyTip: false });
+    expect(homeHelpCards({ ...base, blockSummary: true, notificationPrompt: true }).blockSummary).toBe(false);
+  });
+  it("sans bloc terminé, rien ne change", () => {
+    expect(homeHelpCards({ ...base, blockSummary: false }).weatherSetup).toBe(true);
+  });
+});

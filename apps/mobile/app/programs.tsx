@@ -16,6 +16,8 @@ import { isoDate } from "@/coach/facts";
 import { hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { useNextBlock } from "@/coach/useNextBlock";
+import { useHorsePremium } from "@/subscription/useHorsePremium";
+import { openPaywall } from "@/subscription/paywall";
 import { LOCALE, t } from "@/i18n";
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
@@ -34,6 +36,7 @@ export default function ProgramsScreen() {
   const horse = horses.find((h) => h.id === params.horse) ?? selectedHorse ?? null;
   const [now] = useState(() => new Date());
   const next = useNextBlock(horse, now);
+  const premium = useHorsePremium(horse);
   const nextCompetition = useMemo(() => {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     return horse
@@ -61,12 +64,23 @@ export default function ProgramsScreen() {
         <Text className="text-subhead text-muted">{t("Ajoute ton cheval : Gin prépare ses séances.")}</Text>
       ) : (
         <View className="gap-3">
-          {next ? (
+          {next && premium ? (
             <Choice
               icon="calendar-star"
               title={next.kind === "fitness" ? t("Pour toi : remise en forme") : t("Pour toi : progresser sur {focus}", { focus: FOCUS_LABEL(next.focus) })}
               detail={next.reason}
               onPress={() => go(`next_${next.kind}`, "/program", next.kind === "fitness" ? { kind: "fitness" } : { kind: "focus", focus: next.focus })}
+            />
+          ) : next ? (
+            <Choice
+              icon="lock-outline"
+              title={t("Ton prochain bloc personnalisé")}
+              detail={t("Choisi d'après tes séances : l'axe le moins travaillé, jamais deux fois le même. Avec Premium.")}
+              onPress={() => {
+                hapticTap();
+                track("coach_program_chosen", { choice: "next_locked" });
+                openPaywall("coach", { feature: "coach_program_next", horseId: horse.id });
+              }}
             />
           ) : null}
           <Choice
@@ -78,7 +92,7 @@ export default function ProgramsScreen() {
           {PROGRAM_FOCUSES.map((f) => (
             <Choice
               key={f}
-              icon={f === "flat" ? "horse-variant" : f === "obstacles" ? "fence" : "tree-outline"}
+              icon={f === "flat" ? "horse-variant" : f === "obstacles" ? "fence" : f === "groundwork" ? "shoe-print" : "tree-outline"}
               title={t("Progresser : {focus}", { focus: FOCUS_LABEL(f) })}
               detail={t("{n} semaines centrées sur {focus}, puis une semaine de souffle.", { n: GOAL_PROGRAM_WEEKS, focus: FOCUS_LABEL(f) })}
               onPress={() => go(`focus_${f}`, "/program", { kind: "focus", focus: f })}

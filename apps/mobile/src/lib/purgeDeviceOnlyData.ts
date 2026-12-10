@@ -1,6 +1,7 @@
 import { clearHorseTeams } from "@/horses/team";
 import { clearGestures } from "@/horses/gestureStore";
 import { clearCoachAvailability } from "@/coach/availabilityStore";
+import { clearHorseOwnerPremium } from "@/subscription/useHorsePremium";
 import { clearProgramBlocks } from "@/coach/programHistoryStore";
 import { clearCheckIns } from "@/today/checkInStore";
 import { cancelAccountReminders } from "@/lib/accountReminders";
@@ -25,6 +26,7 @@ export function purgeDeviceOnlyData(): Promise<unknown> {
     clearWeekNeeds(),
     clearCoachAvailability(),
     clearProgramBlocks(),
+    clearHorseOwnerPremium(),
     clearCheckIns(),
     cancelAccountReminders(),
     clearSlots(),

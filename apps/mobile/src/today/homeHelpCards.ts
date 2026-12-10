@@ -3,7 +3,7 @@
  * pour que l'Accueil reste court.
  * Ordre : la bulle d'aide de l'Accueil (une seule fois, compte qui vient de
  * finir l'onboarding, 1.4.0), puis notifications (le levier de rétention),
- * puis météo à activer, puis conseil du jour. La météo déjà active n'est pas une carte d'aide :
+ * puis le bilan d'un bloc de programme terminé, puis météo à activer, puis conseil du jour. La météo déjà active n'est pas une carte d'aide :
  * elle s'affiche toujours. Le bilan de la semaine ne s'affiche que s'il
  * dit quelque chose (« Aujourd'hui » dit déjà qu'il n'y a rien de prévu).
  */
@@ -18,14 +18,18 @@ export function homeHelpCards(input: {
   streakWeeks: number;
   /** « Ton avis » est dû (feedbackCardDue). */
   feedback?: boolean;
-}): { tabTip: boolean; notificationPrompt: boolean; weatherSetup: boolean; dailyTip: boolean; weekRecap: boolean; feedback: boolean } {
+  /** Un bloc de programme est fini et son bilan pas encore ouvert (1.4.0). */
+  blockSummary?: boolean;
+}): { tabTip: boolean; notificationPrompt: boolean; weatherSetup: boolean; dailyTip: boolean; weekRecap: boolean; feedback: boolean; blockSummary: boolean } {
   const tip = input.tabTip;
+  const block = !!input.blockSummary && !input.notificationPrompt && !tip;
   return {
     tabTip: tip,
     notificationPrompt: input.notificationPrompt && !tip,
-    weatherSetup: input.weatherSetup && !input.notificationPrompt && !tip,
-    feedback: !!input.feedback && !input.notificationPrompt && !input.weatherSetup && !tip,
-    dailyTip: !input.feedback && !input.notificationPrompt && !input.weatherSetup && !tip,
+    blockSummary: block,
+    weatherSetup: input.weatherSetup && !input.notificationPrompt && !tip && !block,
+    feedback: !!input.feedback && !input.notificationPrompt && !input.weatherSetup && !tip && !block,
+    dailyTip: !input.feedback && !input.notificationPrompt && !input.weatherSetup && !tip && !block,
     weekRecap: input.weekSessions > 0 || input.streakWeeks > 0,
   };
 }

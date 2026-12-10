@@ -28,7 +28,15 @@ export function weekHighlight(
   return best && best.count >= 2 ? best : null;
 }
 
-export function weeklySummaryMessage(horseName: string, activeDays: number, highlight: WeekHighlight | null = null): { title: string; body: string } {
+/** Semaine qui vient d'un bloc de programme en cours (coach/programBlock.ts). */
+export type BlockWeek = { week: number; total: number; phase: string };
+
+export function weeklySummaryMessage(
+  horseName: string,
+  activeDays: number,
+  highlight: WeekHighlight | null = null,
+  block: BlockWeek | null = null
+): { title: string; body: string } {
   const title = t("Ta semaine avec {horseName}", { horseName });
   if (activeDays <= 0) return { title, body: t("Prépare la semaine de {horseName} en un toucher.", { horseName }) };
   const did = highlight
@@ -36,7 +44,10 @@ export function weeklySummaryMessage(horseName: string, activeDays: number, high
     : activeDays === 1
       ? t("1 jour actif cette semaine.")
       : t("{n} jours actifs cette semaine.", { n: activeDays });
-  return { title, body: `${did} ${t("Prépare la suivante en un toucher.")}` };
+  const next = block
+    ? t("Semaine {week} sur {total} de son bloc : « {phase} ».", { week: block.week, total: block.total, phase: block.phase })
+    : t("Prépare la suivante en un toucher.");
+  return { title, body: `${did} ${next}` };
 }
 
 export function weeklySummaryUrl(horseId: string): string {

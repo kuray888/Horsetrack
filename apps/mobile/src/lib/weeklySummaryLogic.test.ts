@@ -53,3 +53,14 @@ describe("régularité dans la notification du dimanche (1.4.0)", () => {
     ).toEqual({ label: "CSO", count: 2 });
   });
 });
+
+describe("dimanche : la semaine qui vient d'un bloc de programme (1.4.0)", () => {
+  it("annonce la phase de la semaine prochaine, sans notification de plus", () => {
+    const m = weeklySummaryMessage("Floy", 3, null, { week: 3, total: 6, phase: "Travail ciblé" });
+    expect(m.body).toContain("3");
+    expect(m.body).toContain("Travail ciblé");
+  });
+  it("sans bloc, le message d'avant", () => {
+    expect(weeklySummaryMessage("Floy", 3).body).toBe(weeklySummaryMessage("Floy", 3, null, null).body);
+  });
+});

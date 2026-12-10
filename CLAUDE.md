@@ -240,16 +240,37 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   Coach), qui liste tous les types ; l'onglet dit en une phrase ce que sont
   « Sa semaine » (les séances de cette semaine) et « Ses programmes » (un plan
   de plusieurs semaines vers un but). Événement `coach_program_chosen`.
-  **Blocs qui ne se répètent pas** (`coach/programHistory.ts`, `nextBlock.ts`,
-  `useNextBlock`, sur l'appareil `coach_program_blocks_v1`) : « Tout ajouter
-  au planning » mémorise le bloc ; le suivant renouvelle les exercices (les
-  variantes du bloc précédent sont écartées quand une autre existe), ajoute
-  5 min par séance (10 au plus, jamais au-delà des limites de sécurité du
-  jour) et change d'axe. « Prochain bloc » / « Pour toi » est choisi d'après
-  les séances faites : rythme des 4 dernières semaines trop bas → remise en
-  forme d'abord ; sinon l'axe le moins travaillé des 8 dernières semaines,
-  jamais deux fois le même de suite, terrain respecté. Un seul bloc en cours
-  à la fois. Pas d'IA.
+  **Blocs** (décision du 2026-12-10 : le plus en Premium pour le revenu,
+  un vrai socle gratuit ; `coach/programBlock.ts`, `programHistory.ts`,
+  `nextBlock.ts`, sur l'appareil `coach_program_blocks_v1`) : « Commencer ce
+  programme » enregistre une PHOTO du bloc (jours, types, durées, exercices,
+  rang) : rouvert (`/program?block=…`), il se montre tel qu'il a été
+  commencé, jamais recalculé. Un seul bloc en cours par cheval (en commencer
+  un autre arrête le premier ; ses séances au planning restent). Blessé, en
+  soins ou au repos : le bloc est en pause, le vétérinaire décide. Le bloc
+  suivant renouvelle les exercices, ajoute 5 min par séance (10 au plus,
+  jamais au-delà des limites du jour) et change d'axe ; le travail à pied
+  (`groundwork`) n'est jamais proposé d'office. Gratuit : voir tous les
+  programmes (jours, types), la check-list du concours, commencer un bloc
+  (6 semaines), le suivre (« Bloc en cours », semaine X/Y, séances faites),
+  une ligne de bilan et les semaines actives. Premium : exercices et « Suivre
+  pas à pas », tout ajouter au planning, 4 ou 8 semaines, « Adapter la
+  suite » (seulement les semaines pas commencées ; semaine faite à moins de
+  50 % → la suivante reprend la phase, jamais plus soutenue ; rien n'est
+  retiré du planning), bilan détaillé et prochain bloc personnalisé (« Pour
+  toi », raison tirée des séances). Verrous d'AFFICHAGE seulement, voulus
+  (tout est calculé sur l'appareil), même exception que le coach de la
+  semaine. Paywall seulement au toucher (`coach_program`,
+  `coach_program_length`, `coach_program_adapt`, `coach_program_summary`,
+  `coach_program_next`). Fin de bloc : carte « Bloc terminé » de l'Accueil
+  (`homeHelpCards`, après les notifications) jusqu'à l'ouverture du bilan.
+  Événements `program_block_started/adapted/finished/stopped`,
+  `program_block_summary_opened`, `guided_session_from_program`.
+  **Premium pour ce cheval** (`subscription/horsePremium.ts`,
+  `useHorsePremium`) : le contenu Premium du coach s'ouvre si le cavalier est
+  Premium OU si le cheval est partagé et que son propriétaire l'est
+  (`horse_owner_has_premium`, dernière réponse gardée hors ligne) : la DP, le
+  coach ou le groom en profitent sur ce cheval.
 - **Onglet Coach** (1.4.0, `app/(tabs)/coaching.tsx`, au centre de la barre,
   icône sifflet) : Gin, « Pose ta question à Gin… » (ouvre `coach.tsx`), sa
   semaine (`CoachWeek` de plan-week, sans en-tête), les exercices animés
@@ -353,7 +374,9 @@ ajouter une sans la placer dans ce tableau :
   (`app/plan-week.tsx`, reprend la semaine passée en un toucher). Jamais de
   pourcentage ni de reproche ; elle salue l'activité la plus régulière de
   la semaine (« Belle régularité : 3 séances de plat »), sans notification
-  de plus. Le rappel de séance propose « C'est fait »,
+  de plus. Bloc de programme en cours : elle annonce sa semaine qui vient
+  (« Semaine 3 sur 6 de son bloc : « Travail ciblé » ») et ouvre le bloc ; aucune
+  notification propre aux blocs. Le rappel de séance propose « C'est fait »,
   « Jour de repos » et « Reporter à demain » (pas une relance de plus).
 - Rappels de couverture (`weather/rugReminder.ts`, `scheduleRugReminders`) :
   ÉTEINTS par défaut, activés dans Profil > Réglages ; seulement si les

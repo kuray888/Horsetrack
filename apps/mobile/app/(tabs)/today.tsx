@@ -31,6 +31,10 @@ import { useRugRemindersEnabled } from "@/weather/rugReminderStore";
 import { useMorningCheckInEnabled } from "@/today/morningCheckInStore";
 import { useWeather } from "@/weather/store";
 import { feedbackCardDue, homeHelpCards } from "@/today/homeHelpCards";
+import { useProgramBlocks } from "@/coach/programHistoryStore";
+import { activeBlock, finishedUnseenBlock } from "@/coach/programHistory";
+import { blockProgress, blockWeeksView } from "@/coach/programBlock";
+import { BlockSummaryCard } from "@/coach/components/BlockSummaryCard";
 import { useFeedbackCardState } from "@/today/feedbackStore";
 import { FeedbackCard } from "@/today/components/FeedbackCard";
 import { sessionWeatherWarning } from "@/weather/sessionWeather";
@@ -231,6 +235,8 @@ function TodayScreen() {
   );
   const tabTips = useTabTipsState();
   const feedbackState = useFeedbackCardState();
+  const programBlocks = useProgramBlocks();
+  const finishedBlock = horse && !horse.sharedRole ? finishedUnseenBlock(programBlocks, horse.id, today) : null;
   const helpCards = homeHelpCards({
     tabTip: shouldShowTabTip(tabTips, "today"),
     notificationPrompt: notifPermission === false,
@@ -238,6 +244,7 @@ function TodayScreen() {
     weekSessions: weekSessions.length,
     streakWeeks: streak,
     feedback: feedbackCardDue(feedbackState, new Date()),
+    blockSummary: !!finishedBlock,
   });
 
   // Programme (ou met à jour) le bilan du dimanche soir — seulement si les
@@ -257,12 +264,20 @@ function TodayScreen() {
   // lecture seule n'a rien à préparer.
   const rights = useHorseRights();
   const canPlanWeek = !!horse && (rights.can(horse.id, "manage_sessions") || rights.can(horse.id, "own_sessions"));
+  // Bloc de programme en cours : le dimanche annonce sa semaine qui vient.
+  const runningBlock = horse ? activeBlock(programBlocks, horse.id, today) : null;
+  const blockWeek = useMemo(() => {
+    if (!runningBlock) return null;
+    const views = blockWeeksView(runningBlock);
+    const week = blockProgress(runningBlock, [], today).week + 1;
+    return week <= views.length ? { id: runningBlock.id, week, total: views.length, phase: views[week - 1].phase.title } : null;
+  }, [runningBlock, today]);
   useEffect(() => {
     if (!horse || !notifPermission || !canPlanWeek) return;
-    scheduleWeeklySummary(horse.id, horse.name, weekActiveDays, weekBest);
+    scheduleWeeklySummary(horse.id, horse.name, weekActiveDays, weekBest, blockWeek);
     // weekBest se compare par son texte (objet recalculé à chaque rendu).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [horse?.id, horse?.name, weekActiveDays, notifPermission, canPlanWeek, weekBest ? `${weekBest.label}:${weekBest.count}` : ""]);
+  }, [horse?.id, horse?.name, weekActiveDays, notifPermission, canPlanWeek, weekBest ? `${weekBest.label}:${weekBest.count}` : "", blockWeek ? `${blockWeek.id}:${blockWeek.week}` : ""]);
 
   // Rappels de couverture (weather/rugReminder.ts) : seulement si activés
   // dans le Profil et les notifications déjà autorisées ; refaits à chaque
@@ -595,6 +610,7 @@ function TodayScreen() {
       </FadeInView>
 
       {/* Une seule carte d'aide à la fois (cf. today/homeHelpCards.ts). */}
+      {helpCards.blockSummary && finishedBlock && horse ? <BlockSummaryCard block={finishedBlock} horseName={horse.name} /> : null}
       {helpCards.dailyTip ? <DailyTipCard discipline={riderProfile.mainDiscipline} /> : null}
       {helpCards.feedback ? <FeedbackCard /> : null}
 

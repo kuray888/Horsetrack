@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeBlock, addBlock, blockOptionsFor, type ProgramBlock } from "./programHistory";
+import { activeBlock, addBlock, blockOptionsFor, finishedUnseenBlock, type ProgramBlock } from "./programHistory";
 
 const block = (over: Partial<ProgramBlock>): ProgramBlock => ({ id: "b", horseId: "h1", kind: "focus", focus: "flat", startedAt: "2026-10-05", weeks: 6, exerciseIds: ["DRESSAGE_BASICS.0.0"], ...over });
 const MONDAY = new Date(2026, 11, 14);
@@ -27,5 +27,17 @@ describe("historique des blocs", () => {
     expect(activeBlock(h, "h1", new Date(2026, 11, 20))).not.toBeNull();
     expect(activeBlock(h, "h1", new Date(2027, 0, 5))).toBeNull();
     expect(activeBlock(h, "h2", new Date(2026, 11, 20))).toBeNull();
+  });
+});
+
+describe("bloc fini, bilan pas encore ouvert", () => {
+  const b = block({ startedAt: "2026-11-02" }); // fini le 14 décembre
+  it("apparaît après sa dernière semaine, une fois", () => {
+    expect(finishedUnseenBlock([b], "h1", new Date(2026, 11, 10))).toBeNull();
+    expect(finishedUnseenBlock([b], "h1", new Date(2026, 11, 15))?.id).toBe("b");
+    expect(finishedUnseenBlock([{ ...b, summarySeenAt: "2026-12-15" }], "h1", new Date(2026, 11, 16))).toBeNull();
+  });
+  it("jamais pour un bloc arrêté", () => {
+    expect(finishedUnseenBlock([{ ...b, status: "abandoned" }], "h1", new Date(2026, 11, 15))).toBeNull();
   });
 });

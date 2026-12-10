@@ -38,17 +38,21 @@ export type ProgramRequest = BlockOptions &
   /** Progresser sur un axe (plat, obstacles, extérieur), sans échéance. */
   | { kind: "focus"; focus: ProgramFocus; weeks: number; availability: WeekAvailability });
 
-export type ProgramFocus = "flat" | "obstacles" | "outdoor";
-export const PROGRAM_FOCUSES: readonly ProgramFocus[] = ["flat", "obstacles", "outdoor"];
+export type ProgramFocus = "flat" | "obstacles" | "outdoor" | "groundwork";
+export const PROGRAM_FOCUSES: readonly ProgramFocus[] = ["flat", "obstacles", "outdoor", "groundwork"];
 
 /** Programmes sans date : longueur choisie, bornée. */
 export const GOAL_PROGRAM_WEEKS = 6;
-const goalWeeks = (n: number) => Math.max(4, Math.min(8, Math.round(n)));
+export const goalWeeks = (n: number) => Math.max(4, Math.min(8, Math.round(n)));
+/** Longueurs proposées ; 6 semaines pour tous, 4 et 8 avec Premium. */
+export const GOAL_WEEK_CHOICES = [4, 6, 8] as const;
 
 const FOCUS_TYPES: Record<ProgramFocus, readonly SessionType[]> = {
   flat: ["DRESSAGE_BASICS", "ASSOUPLISSEMENT", "RENFORCEMENT", "TRAVAIL_A_PIED", "RECUPERATION"],
   obstacles: ["OBSTACLE", "BARRES_AU_SOL", "DRESSAGE_BASICS", "ASSOUPLISSEMENT", "RECUPERATION"],
   outdoor: ["SORTIE_EXTERIEURE", "RENFORCEMENT", "ASSOUPLISSEMENT", "DRESSAGE_BASICS", "RECUPERATION"],
+  // À pied : la relation, le respect, la confiance ; aucune séance montée.
+  groundwork: ["TRAVAIL_A_PIED", "RECUPERATION"],
 };
 
 /** La dernière semaine souffle : plus courte, jamais soutenue. */
@@ -124,6 +128,11 @@ function reprisePhase(index: number, total: number): ProgramPhase {
   };
 }
 
+/** Les phases d'un programme sans échéance de `n` semaines. */
+export function goalPhases(kind: "fitness" | "focus", focus: ProgramFocus | undefined, n: number): ProgramPhase[] {
+  return Array.from({ length: n }, (_, i) => (kind === "fitness" ? fitnessPhase(i, n) : focusPhase(focus ?? "flat", i, n)));
+}
+
 export function buildProgram(ctx: CoachContext, req: ProgramRequest): Program {
   const thisWeek = monday(ctx.now);
   let starts: Date[];
@@ -143,7 +152,7 @@ export function buildProgram(ctx: CoachContext, req: ProgramRequest): Program {
   } else if (req.kind === "fitness" || req.kind === "focus") {
     const n = goalWeeks(req.weeks);
     starts = Array.from({ length: n }, (_, i) => addDays(thisWeek, i * WEEK));
-    phases = starts.map((_, i) => (req.kind === "fitness" ? fitnessPhase(i, n) : focusPhase(req.focus, i, n)));
+    phases = goalPhases(req.kind, req.kind === "focus" ? req.focus : undefined, n);
   } else {
     const n = Math.max(1, Math.min(8, Math.round(req.weeks)));
     const done = Math.max(0, Math.min(n - 1, Math.floor(req.elapsedWeeks ?? 0)));
@@ -151,27 +160,9 @@ export function buildProgram(ctx: CoachContext, req: ProgramRequest): Program {
     phases = starts.map((_, i) => reprisePhase(i + done, n));
   }
 
-  const block = {
-    avoidVariants: new Set((req.avoidExerciseIds ?? []).map((id) => id.split(".").slice(0, 2).join("."))),
-    durationBonusMin: Math.min(BLOCK_DURATION_MAX_BONUS_MIN, Math.max(0, req.blockIndex ?? 0) * BLOCK_DURATION_STEP_MIN),
-  };
-  const planned: CoachSessionInput[] = [];
-  const weeks: ProgramWeek[] = [];
-  for (const [i, weekStart] of starts.entries()) {
-    const plan = weekPlan({ ...ctx, appointments, sessions: [...ctx.sessions, ...planned] }, { weekStart, availability: req.availability, phase: phases[i].limits, block });
-    if (plan.status !== "ok") return plan;
-    weeks.push({ weekStart, phase: phases[i], days: plan.days });
-    for (const d of plan.days) {
-      if (d.kind !== "session" || !d.suggestion.sessionType) continue;
-      planned.push({
-        date: d.date,
-        activityType: SESSION_TYPE_INFO[d.suggestion.sessionType as SessionType].activity,
-        durationMinutes: d.suggestion.durationMin,
-        intensity: d.suggestion.intensity.toLowerCase() as "low" | "medium" | "high",
-        completed: true,
-      });
-    }
-  }
+  const planned = planWeeks({ ...ctx, appointments }, starts, phases, req.availability, req);
+  if (planned.status !== "ok") return planned;
+  const weeks = planned.weeks;
   return { status: "ok", weeks, checklist: req.kind === "competition" ? competitionChecklist(req.competitionDate, ctx.now) : [] };
 }
 
@@ -202,4 +193,41 @@ export function checklistReminders(list: readonly ChecklistItem[], horseName: st
   return list
     .map((item) => ({ at: new Date(item.date.getFullYear(), item.date.getMonth(), item.date.getDate(), 9), title: t("Concours de {name}", { name }), body: item.text }))
     .filter((r) => r.at > now);
+}
+
+/** Les semaines d'un programme, une par une : chacune est celle du moteur de
+ * la semaine, resserrée par sa phase ; les séances proposées comptent comme
+ * faites pour les suivantes (charge, variété). Sert aussi à refaire la suite
+ * d'un bloc en cours (coach/programBlock.ts). */
+export function planWeeks(
+  ctx: CoachContext,
+  starts: readonly Date[],
+  phases: readonly ProgramPhase[],
+  availability: WeekAvailability,
+  options: BlockOptions
+): { status: "ok"; weeks: ProgramWeek[] } | { status: "vet" | "pause"; reason: string } {
+  const req = options;
+  const appointments = ctx.appointments;
+  const block = {
+    avoidVariants: new Set((req.avoidExerciseIds ?? []).map((id) => id.split(".").slice(0, 2).join("."))),
+    durationBonusMin: Math.min(BLOCK_DURATION_MAX_BONUS_MIN, Math.max(0, req.blockIndex ?? 0) * BLOCK_DURATION_STEP_MIN),
+  };
+  const planned: CoachSessionInput[] = [];
+  const weeks: ProgramWeek[] = [];
+  for (const [i, weekStart] of starts.entries()) {
+    const plan = weekPlan({ ...ctx, appointments, sessions: [...ctx.sessions, ...planned] }, { weekStart, availability, phase: phases[i].limits, block });
+    if (plan.status !== "ok") return plan;
+    weeks.push({ weekStart, phase: phases[i], days: plan.days });
+    for (const d of plan.days) {
+      if (d.kind !== "session" || !d.suggestion.sessionType) continue;
+      planned.push({
+        date: d.date,
+        activityType: SESSION_TYPE_INFO[d.suggestion.sessionType as SessionType].activity,
+        durationMinutes: d.suggestion.durationMin,
+        intensity: d.suggestion.intensity.toLowerCase() as "low" | "medium" | "high",
+        completed: true,
+      });
+    }
+  }
+  return { status: "ok", weeks };
 }

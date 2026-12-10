@@ -1,7 +1,7 @@
 import type { CoachSessionInput } from "@/coach/facts";
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import type { Grounds } from "@/coach/availability";
-import { PROGRAM_FOCUSES, type ProgramFocus } from "@/coach/program";
+import type { ProgramFocus } from "@/coach/program";
 import { FOCUS_LABEL } from "@/coach/programFocus";
 import type { ProgramBlock } from "@/coach/programHistory";
 import type { SessionType } from "@/lib/sessionContent";
@@ -16,13 +16,17 @@ import { t } from "@/i18n";
 export type NextBlock = ({ kind: "fitness" } | { kind: "focus"; focus: ProgramFocus }) & { reason: string; number: number };
 
 const DAY = 86_400_000;
-const AXIS_TYPES: Record<ProgramFocus, readonly SessionType[]> = {
+/** Axes de la rotation automatique. Le travail à pied reste un choix du
+ * cavalier : rarement pratiqué, il serait sinon toujours « le moins travaillé ». */
+type RotationFocus = "flat" | "obstacles" | "outdoor";
+const ROTATION: readonly RotationFocus[] = ["flat", "obstacles", "outdoor"];
+const AXIS_TYPES: Record<RotationFocus, readonly SessionType[]> = {
   flat: ["DRESSAGE_BASICS", "ASSOUPLISSEMENT"],
   obstacles: ["OBSTACLE", "BARRES_AU_SOL"],
   outdoor: ["SORTIE_EXTERIEURE"],
 };
-const axisOf = (activity: string): ProgramFocus | null =>
-  PROGRAM_FOCUSES.find((f) => AXIS_TYPES[f].some((ty) => SESSION_TYPE_INFO[ty].activity === activity)) ?? null;
+const axisOf = (activity: string): RotationFocus | null =>
+  ROTATION.find((f) => AXIS_TYPES[f].some((ty) => SESSION_TYPE_INFO[ty].activity === activity)) ?? null;
 
 export function nextBlock(input: {
   sessions: readonly CoachSessionInput[];
@@ -45,13 +49,14 @@ export function nextBlock(input: {
     return { kind: "fitness", number, reason: t("Ces 4 dernières semaines, tu as monté moins que prévu : on remet d'abord le rythme.") };
   }
 
-  const allowed = PROGRAM_FOCUSES.filter((f) => (f === "obstacles" ? grounds?.poles !== false || grounds?.jumps !== false : f === "outdoor" ? grounds?.trails !== false : true));
+  const allowed = ROTATION.filter((f) => (f === "obstacles" ? grounds?.poles !== false || grounds?.jumps !== false : f === "outdoor" ? grounds?.trails !== false : true));
   const lastFocus = last?.kind === "focus" ? (last.focus ?? null) : null;
+  const lastRotation = ROTATION.find((f) => f === lastFocus) ?? null;
   const choices = allowed.length > 1 ? allowed.filter((f) => f !== lastFocus) : allowed;
-  const count = (f: ProgramFocus) => worked.filter((s) => ago(s) <= 56 && axisOf(s.activityType) === f).length;
+  const count = (f: RotationFocus) => worked.filter((s) => ago(s) <= 56 && axisOf(s.activityType) === f).length;
   // Égalité : on prend l'axe qui suit celui du dernier bloc.
-  const order = (f: ProgramFocus) => (PROGRAM_FOCUSES.indexOf(f) - (lastFocus ? PROGRAM_FOCUSES.indexOf(lastFocus) : -1) + 3) % 3;
-  const focus = [...choices].sort((a, b) => count(a) - count(b) || order(a) - order(b))[0] ?? "flat";
+  const order = (f: RotationFocus) => (ROTATION.indexOf(f) - (lastRotation ? ROTATION.indexOf(lastRotation) : -1) + ROTATION.length) % ROTATION.length;
+  const focus: ProgramFocus = [...choices].sort((a, b) => count(a) - count(b) || order(a) - order(b))[0] ?? "flat";
 
   const reason = lastFocus
     ? t("Le dernier bloc portait sur {last}, on change d'axe. Le moins travaillé ces 8 dernières semaines : {focus}.", { last: FOCUS_LABEL(lastFocus), focus: FOCUS_LABEL(focus) })

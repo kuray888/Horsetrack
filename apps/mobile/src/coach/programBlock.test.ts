@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import { buildProgram } from "@/coach/program";
+import { adaptBlock, blockProgress, blockState, blockSummary, blockWeeksView, programWeeksView, snapshotBlock } from "@/coach/programBlock";
+import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
+import { addDays, type CoachSessionInput } from "@/coach/facts";
+
+// EVAL_NOW : mercredi 28 octobre 2026, 10 h ; le bloc commence le lundi 26.
+const ALL = { weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 60, target: 3 };
+const ctx = baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING" });
+const program = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability: ALL });
+if (program.status !== "ok") throw new Error("programme attendu");
+const block = snapshotBlock(program, { horseId: "h1", kind: "focus", focus: "flat", blockIndex: 0, avoidExerciseIds: [] });
+const done = (date: Date): CoachSessionInput => ({ date, activityType: "dressage", durationMinutes: 45, intensity: "medium", completed: true });
+const days = (v: ReturnType<typeof blockWeeksView>) => v.map((w) => w.sessions.map((s) => `${s.date.toDateString()} ${s.type} ${s.durationMin}`));
+
+describe("bloc commencé : une photo, jamais recalculée à l'ouverture", () => {
+  it("rouvert en 3e semaine, il montre exactement les jours du départ", () => {
+    expect(days(blockWeeksView(block))).toEqual(days(programWeeksView(program)));
+    expect(blockProgress(block, [], addDays(EVAL_NOW, 15)).week).toBe(3);
+  });
+  it("garde son rang et les exercices écartés pour refaire la suite", () => {
+    const b = snapshotBlock(program, { horseId: "h1", kind: "focus", focus: "flat", blockIndex: 2, avoidExerciseIds: ["X.0.0"] });
+    expect(b).toMatchObject({ blockIndex: 2, avoidExerciseIds: ["X.0.0"], status: "active", startedAt: "2026-10-26" });
+  });
+});
+
+describe("progression et état", () => {
+  it("séances faites sur prévues, et la dernière semaine terminée", () => {
+    const p = blockProgress(block, [done(new Date(2026, 9, 27)), done(new Date(2026, 10, 3))], new Date(2026, 10, 4, 10));
+    expect(p).toMatchObject({ week: 2, totalWeeks: 6, done: 2 });
+    expect(p.lastWeekRatio).not.toBeNull();
+  });
+  it("blessé en cours : en pause ; fini après sa dernière semaine ; arrêté reste arrêté", () => {
+    const hurt = baseContext({ sessions: [] }, { injuries: [{ id: "i", type: "Tendinite", occurredAt: null, recoveryStatus: "IN_PROGRESS", note: "" }] });
+    expect(blockState(block, hurt, addDays(EVAL_NOW, 3))).toBe("paused");
+    expect(blockState(block, ctx, addDays(EVAL_NOW, 45))).toBe("finished");
+    expect(blockState({ ...block, status: "abandoned" }, ctx, EVAL_NOW)).toBe("abandoned");
+  });
+});
+
+describe("adapter la suite (Premium)", () => {
+  const nextWeek = new Date(2026, 10, 4, 10); // mercredi de la 2e semaine
+  it("ne touche ni aux semaines passées ni à la semaine en cours", () => {
+    const r = adaptBlock(block, { ...ctx, now: nextWeek }, ALL, nextWeek);
+    if (r.status !== "adapted") throw new Error("adapté attendu");
+    const cut = new Date(2026, 10, 9);
+    const before = (b: typeof block) => (b.sessions ?? []).filter((s) => new Date(s.date) < cut).map((s) => JSON.stringify(s));
+    expect(before(r.block)).toEqual(before(block));
+  });
+  it("semaine manquée (moins de la moitié) : la suivante reprend la phase d'avant, jamais soutenue", () => {
+    const r = adaptBlock(block, { ...ctx, now: nextWeek }, ALL, nextWeek);
+    if (r.status !== "adapted") throw new Error("adapté attendu");
+    expect(r.held).toBe(true);
+    const week3 = (r.block.sessions ?? []).filter((s) => s.date >= "2026-11-09" && s.date < "2026-11-16");
+    for (const s of week3) expect(s.intensity).not.toBe("HIGH");
+  });
+  it("cheval blessé entre-temps : pas de suite, le vétérinaire décide", () => {
+    const hurt = baseContext({ sessions: [] }, { injuries: [{ id: "i", type: "Tendinite", occurredAt: null, recoveryStatus: "IN_PROGRESS", note: "" }] });
+    expect(adaptBlock(block, { ...hurt, now: nextWeek }, ALL, nextWeek).status).toBe("paused");
+  });
+  it("dernière semaine commencée : rien à refaire", () => {
+    expect(adaptBlock(block, ctx, ALL, new Date(2026, 11, 2)).status).toBe("unchanged");
+  });
+});
+
+describe("bilan du bloc", () => {
+  it("séances faites pendant ses semaines seulement, minutes et semaines actives", () => {
+    const s = blockSummary(block, [done(new Date(2026, 9, 27)), done(new Date(2026, 9, 29)), done(new Date(2026, 10, 10)), done(new Date(2026, 9, 1))]);
+    expect(s).toMatchObject({ done: 3, minutes: 135, activeWeeks: 2, totalWeeks: 6 });
+  });
+});
