@@ -547,7 +547,7 @@ export const SHORT_BENEFITS: Record<BenefitId, string> = {
   horses: tr("Chevaux illimités"),
   reminders: tr("Un rappel avant chaque soin"),
   vault: tr("Tous ses papiers rangés"),
-  sharing: tr("Partage avec ta DP ou ton coach"),
+  sharing: tr("Ta DP ou ton coach ajoutent séances et soins"),
   competitions: tr("Concours épreuve par épreuve"),
   budget: tr("Budget complet"),
   safety: tr("Sécurité en balade"),
@@ -555,7 +555,7 @@ export const SHORT_BENEFITS: Record<BenefitId, string> = {
   coach: tr("Sa semaine préparée, séance par séance"),
   ride: tr("Le bilan de tes sorties"),
   weather: tr("Le meilleur moment pour monter"),
-  history: tr("Tout l'historique, le bilan de l'année"),
+  history: tr("Tout l'historique, la comparaison de Mon année"),
 };
 
 /** Ligne de « Ce que Premium change pour … » (paywall v2, 1.3.2). */

@@ -1,6 +1,6 @@
+import { getPlanKind, paywallVersionFor } from "@/onboarding/planKind";
 import { promoThemeLabel, paywallPromoBanner } from "@/subscription/offeringPromo";
 import { useEffect, useRef, useState } from "react";
-import { WEEK_COACH_ENABLED } from "@/lib/features";
 import { Alert, Animated, Easing, View, TouchableOpacity, ScrollView, Linking, Platform, useWindowDimensions } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -57,7 +57,7 @@ const FREE_BULLETS: string[] = [
   t("1 rappel à la fois"),
   t("Journal d'entraînement"),
   t("Séances en direct (chrono, GPS, allures)"),
-  t("3 questions offertes au coach IA"),
+  t("3 questions offertes au coach IA, puis 1 par semaine"),
   t("Dépenses de base"),
   t("Objectifs"),
 ];
@@ -75,7 +75,7 @@ const PREMIUM_BULLETS: string[] = [
   t("Chevaux illimités"),
   t("Rappels illimités (notification et e-mail)"),
   t("Coffre-fort numérique"),
-  t("Partage de chaque cheval avec une personne (demi-pension, coach ou groom)"),
+  t("Rôles qui écrivent : demi-pension, coach ou groom ajoutent séances et soins"),
   t("Concours multi-épreuves"),
   t("Budget détaillé"),
   t("Sécurité en balade : position partagée, alerte si tu ne bouges plus"),
@@ -85,7 +85,7 @@ const PREMIUM_BULLETS: string[] = [
 
 const PREMIUM_BULLETS_RESTRICTED: string[] = [
   ...PREMIUM_BULLETS,
-  t("Tout l'historique et le bilan de l'année"),
+  t("Tout l'historique et la comparaison de Mon année"),
   t("Objectifs illimités"),
 ];
 
@@ -616,6 +616,7 @@ export function PaywallView({
   // Jamais l'offre de bienvenue en bandeau (cf. paywallPromoBanner).
   const promoBanner = paywallPromoBanner(usePromoBanner());
   // Jamais pour un abonné (le code d'offre ne le vise pas).
+  const paywallVersion = paywallVersionFor(placement, getPlanKind());
   const shownBanner = onPromoSelected && !currentPeriod && promoBanner ? promoBanner : null;
   const bannerTracked = useRef(false);
   // Instant d'ouverture, pour la durée passée sur le paywall (analytics) —
@@ -691,7 +692,7 @@ export function PaywallView({
       // Paywall v2 (1.3.2) : valeur personnelle, frise compacte, mode compact.
       // v3 (1.4.0) : paywall d'onboarding en 2 pages, après « Le mois de … ».
       // v4 : page 1 « Sa première semaine » (coach de la semaine, 1.4.0).
-      paywall_version: placement === "onboarding" ? (WEEK_COACH_ENABLED ? "v4" : "v3") : "v2",
+      paywall_version: paywallVersion,
       compact,
       personal_lines: valueLines.filter((l) => l.key === "care" || l.key === "horses").length,
       // Offering servie (standard, promo…) et promo affichée : pour séparer
@@ -713,7 +714,7 @@ export function PaywallView({
       promo_field: !!onRedeemPromoCode && !currentPeriod,
       ...promoAnalyticsProps(getPromoContext()),
     });
-  }, [loading, offer, placement, horseNames.length, onRedeemPromoCode, currentPeriod, offeringInfo, promoBanner, shownBanner, compact, valueLines]);
+  }, [loading, offer, placement, horseNames.length, onRedeemPromoCode, currentPeriod, offeringInfo, promoBanner, shownBanner, compact, valueLines, paywallVersion]);
 
   useEffect(() => {
     if (!shownBanner || bannerTracked.current) return;
@@ -725,11 +726,11 @@ export function PaywallView({
     if (submitting) return;
     if (p !== period) hapticSelection();
     setPeriod(p);
-    track("paywall_plan_selected", { placement, period: p });
+    track("paywall_plan_selected", { placement, period: p, paywall_version: paywallVersion });
   }
 
   function close() {
-    track("paywall_dismissed", { placement, seconds_on_screen: Math.round((Date.now() - openedAt.current) / 1000) });
+    track("paywall_dismissed", { placement, paywall_version: paywallVersion, seconds_on_screen: Math.round((Date.now() - openedAt.current) / 1000) });
     onClose?.();
   }
 
@@ -740,7 +741,7 @@ export function PaywallView({
   }
 
   function skip() {
-    track("free_tier_chosen", { placement, seconds_on_screen: Math.round((Date.now() - openedAt.current) / 1000) });
+    track("free_tier_chosen", { placement, page: "paywall", paywall_version: paywallVersion, seconds_on_screen: Math.round((Date.now() - openedAt.current) / 1000) });
     onSkip?.();
   }
 
@@ -952,7 +953,7 @@ export function PaywallView({
           label={ctaLabel}
           disabled={submitting || restoring || loading || isCurrent || storeUnavailable}
           onPress={() => {
-            track("paywall_cta_tapped", { placement, period, trial: trialConfirmed });
+            track("paywall_cta_tapped", { placement, period, trial: trialConfirmed, paywall_version: paywallVersion });
             onSubscribe(period);
           }}
         />

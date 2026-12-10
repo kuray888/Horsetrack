@@ -16,6 +16,7 @@ import { statusOf } from "@/onboarding/horseStatus";
 import { FirstWeekView } from "@/onboarding/FirstWeekView";
 import { ONBOARDING_AVAILABILITY_KEY, availabilityFor } from "@/coach/availability";
 import { useCoachAvailabilityState } from "@/coach/availabilityStore";
+import { setPlanKind } from "@/onboarding/planKind";
 
 /**
  * « Le mois de … » (1.4.0) : page 1 du paywall d'onboarding, après le compte
@@ -60,6 +61,7 @@ export default function OnboardingPlanScreen() {
   const showWeek = !!firstWeek && firstWeek.plan.status === "ok" && !!firstWeek.first;
 
   useEffect(() => {
+    setPlanKind(showWeek ? "first_week" : "month");
     preloadPaywallOffer();
     track("onboarding_step_viewed", {
       step: "plan",
