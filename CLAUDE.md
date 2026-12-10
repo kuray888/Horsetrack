@@ -215,6 +215,12 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   (`work_pause_v1`). Plan de Gin : vétérinaire pas vu → l'appeler d'abord ;
   jamais de diagnostic ni de traitement. « Il reprend le travail » note une
   reprise en douceur (1 à 6 semaines selon l'arrêt), puis « En forme ? ».
+- **Question → programme** (`coach/questionIntent.ts`, sur l'appareil, sans
+  IA ni coût) : une question à Gin qui parle d'un concours (date lue dans les
+  9 langues, jamais devinée) ou d'un arrêt / d'une reprise affiche sous la
+  réponse le bouton du programme (concours noté sinon formulaire du concours ;
+  « {cheval} s'arrête » si on peut modifier le cheval). Événement
+  `coach_intent_opened`.
 - **Programmes de plusieurs semaines** (`coach/program.ts`, `app/program.tsx`) :
   préparer un concours (onglet Coach « Ses programmes », bouton « Préparer ce
   concours avec Gin » de la carte du concours ; phases bases → spécifique →

@@ -10,6 +10,8 @@ import { PrimaryButton } from "@/components/onboarding";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { suggestedQuestions } from "@/coach/suggestedQuestions";
+import { questionIntent, type QuestionIntent } from "@/coach/questionIntent";
+import { useHorseRights } from "@/horses/useHorseRights";
 import { TypedText } from "@/components/TypedText";
 import { useSubscription } from "@/subscription/store";
 import { openPaywall } from "@/subscription/paywall";
@@ -19,14 +21,14 @@ import { telUrl } from "@/extras/model";
 import { track } from "@/lib/analytics";
 import { hapticSuccess, hapticTap } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
-import { buildMonthFacts, buildRecordsFacts } from "@/coach/facts";
+import { buildMonthFacts, buildRecordsFacts, isoDate } from "@/coach/facts";
 import { coachGate } from "@/coach/coachGate";
 import { askCoach, fetchCoachStatus, requestMonthSummary, type CoachStatus, type SummaryStatus } from "@/coach/coachApi";
 import { useCoachContext } from "@/coach/useCoachContext";
 import { useCoachConsent } from "@/coach/useCoachConsent";
 import { CoachConsentCard } from "@/coach/components/CoachConsentCard";
 import { monthName } from "@/lib/progress";
-import { LANG, t } from "@/i18n";
+import { LANG, LOCALE, t } from "@/i18n";
 import { ModalHeader } from "@/components/ModalHeader";
 import { ListSkeleton, Skeleton } from "@/components/Skeleton";
 
@@ -34,7 +36,7 @@ const CARD = "rounded-card bg-surface p-5 shadow-card";
 const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-text";
 
 
-type Exchange = { question: string; answer: string; found: boolean; medical: boolean; sources: string[] };
+type Exchange = { question: string; answer: string; found: boolean; medical: boolean; sources: string[]; intent?: QuestionIntent | null };
 
 /** Fermer : retour, ou Accueil si l'écran a été ouvert directement. */
 function close() {
@@ -139,7 +141,7 @@ export default function CoachScreen() {
       hapticSuccess();
       animateNextLayout();
       setFreshAnswer(r.answer);
-      setHistory((h) => [{ question: q, answer: r.answer, found: r.found, medical: r.medical, sources: sourceLabels(r.sources) }, ...h]);
+      setHistory((h) => [{ question: q, answer: r.answer, found: r.found, medical: r.medical, sources: sourceLabels(r.sources), intent: questionIntent(q, new Date()) }, ...h]);
       setQuestion("");
       if (r.questionsLeft !== undefined) {
         const left = r.questionsLeft;
@@ -310,6 +312,7 @@ export default function CoachScreen() {
                 {h.sources?.length ? (
                   <Text className="text-footnote italic text-muted">{t("Sources : {list}", { list: h.sources.join(" · ") })}</Text>
                 ) : null}
+                {!h.medical && h.intent ? <IntentAction intent={h.intent} /> : null}
                 {h.medical && vet ? (
                   <TouchableOpacity
                     accessibilityRole="button"
@@ -372,5 +375,54 @@ export default function CoachScreen() {
         </>
       )}
     </Screen>
+  );
+}
+
+/**
+ * Sous la réponse de Gin : le programme que la question appelle (concours,
+ * arrêt), calculé par l'app (questionIntent, sans IA). Concours sans date
+ * écrite : le prochain noté au carnet, sinon le formulaire pour le noter.
+ */
+function IntentAction({ intent }: { intent: QuestionIntent }) {
+  const colors = useThemeColors();
+  const { selectedHorse: horse } = useHorses();
+  const ctx = useCoachContext(horse ?? null);
+  const rights = useHorseRights();
+  if (!horse) return null;
+  let label: string;
+  let go: () => void;
+  if (intent.kind === "pause") {
+    if (!rights.can(horse.id, "edit_details") || horse.sharedRole) return null;
+    label = t("{name} s'arrête", { name: horse.name });
+    go = () => router.push({ pathname: "/work-pause", params: { horse: horse.id } });
+  } else {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const noted = ctx?.appointments
+      .filter((a) => a.type === "concours" && a.date >= today)
+      .sort((a, b) => a.date.getTime() - b.date.getTime())[0]?.date;
+    const date = intent.date ?? noted ?? null;
+    if (date) {
+      label = t("Préparer le concours du {date}", { date: date.toLocaleDateString(LOCALE, { day: "numeric", month: "long" }) });
+      go = () => router.push({ pathname: "/program", params: { kind: "competition", date: isoDate(date), horse: horse.id } });
+    } else {
+      label = t("Préparer un concours");
+      go = () => router.navigate({ pathname: "/(tabs)/planning", params: { openForm: "concours", ts: String(Date.now()) } });
+    }
+  }
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      onPress={() => {
+        hapticTap();
+        track("coach_intent_opened", { kind: intent.kind, dated: intent.kind === "competition" && !!intent.date });
+        go();
+      }}
+      className="mt-1 flex-row items-center gap-2 self-start rounded-full border border-primary bg-primary/10 px-4 py-2"
+    >
+      <MaterialCommunityIcons name={intent.kind === "pause" ? "sprout-outline" : "trophy-outline"} size={16} color={colors.primary} />
+      <Text className="text-footnote font-bold text-primary">{label}</Text>
+      <MaterialCommunityIcons name="chevron-right" size={16} color={colors.primary} />
+    </TouchableOpacity>
   );
 }
