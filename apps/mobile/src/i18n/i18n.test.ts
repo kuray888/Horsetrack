@@ -1,3 +1,4 @@
+import { STATUS_INJURY_TYPE } from "@/onboarding/horseStatus";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -84,6 +85,7 @@ describe("valeurs enregistrées", () => {
       ...REST_DAY_ACTIVITIES,
       ...HORSE_TEMPERAMENTS,
       ...HEALTH_CONDITIONS,
+      STATUS_INJURY_TYPE,
       ...INJURY_TYPES.map((i) => i.value).filter((v) => v !== OTHER_OPTION),
     ];
     expect(stored.filter((v) => !(v in EN))).toEqual([]);

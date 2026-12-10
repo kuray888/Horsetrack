@@ -4,6 +4,7 @@
  * fois à partir du code, puis tenu à la main : ajoute ici chaque nouveau `t("…")`.
  */
 export const EN: Record<string, string> = {
+  "Soins en cours": "Ongoing care",
   "Suivant": "Next",
   "Chaque semaine, trois besoins : bouger, soigner, un moment à deux. Une semaine active ajoute un ruban à son flot.": "Every week, three needs: move, care, a moment together. An active week adds a ribbon to their rosette.",
   "Tout se note en deux touchers": "Log anything in two taps",

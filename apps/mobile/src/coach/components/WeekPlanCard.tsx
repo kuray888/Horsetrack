@@ -18,12 +18,16 @@ import { plannedSessionFromSuggestion } from "@/coach/suggestion";
 import { availabilityFor, DEFAULT_GROUNDS, MINUTES_CHOICES, offeredDay, type Grounds } from "@/coach/availability";
 import { markFreeOfferUsed, setCoachAvailability, useCoachAvailabilityState } from "@/coach/availabilityStore";
 import { formatDuration, DAY_LABELS } from "@/lib/dateFormat";
+
 import { hapticSelection } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { openPaywall } from "@/subscription/paywall";
 import { track } from "@/lib/analytics";
 import { DISCIPLINES } from "@/onboarding/options";
 import { LANG, LOCALE, t } from "@/i18n";
+
+/** Noms entiers des jours : l'initiale seule se lit « M » pour mardi et mercredi. */
+const WEEKDAY_NAMES = () => [t("lundi"), t("mardi"), t("mercredi"), t("jeudi"), t("vendredi"), t("samedi"), t("dimanche")];
 
 const CARD = "gap-3 rounded-card border border-border bg-surface p-4 shadow-card";
 
@@ -221,6 +225,7 @@ export function WeekPlanCard({
                     key={i}
                     onPress={() => toggleDay(i + 1)}
                     accessibilityRole="checkbox"
+                    accessibilityLabel={WEEKDAY_NAMES()[i]}
                     accessibilityState={{ checked: on }}
                     className={`h-10 w-10 items-center justify-center rounded-full ${on ? "bg-primary" : "bg-surface"}`}
                   >

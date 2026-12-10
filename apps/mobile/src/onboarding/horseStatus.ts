@@ -1,5 +1,8 @@
 import type { HorseFitnessLevel, InjuryDraft } from "@/onboarding/store";
 
+/** Type de la blessure créée par « blessé » à l'onboarding : enregistré en français, traduit à l'affichage (t(type)). */
+export const STATUS_INJURY_TYPE = "Soins en cours";
+
 /**
  * « Comment va {cheval} ? » (onboarding, coach de la semaine, 1.4.0) : un
  * toucher, rangé dans les champs existants du cheval (forme, blessures).
@@ -18,7 +21,7 @@ export function horseStatusPatch(
   if (status === "injured") {
     return {
       fitnessLevel: null,
-      injuries: [...others, { localId: STATUS_INJURY_ID, type: "Soins en cours", occurredAt: null, recoveryStatus: "IN_PROGRESS", note: "" }],
+      injuries: [...others, { localId: STATUS_INJURY_ID, type: STATUS_INJURY_TYPE, occurredAt: null, recoveryStatus: "IN_PROGRESS", note: "" }],
     };
   }
   const fitnessLevel: HorseFitnessLevel = status === "fit" ? "GOOD" : status === "reopening" ? "REOPENING" : "RESTING";

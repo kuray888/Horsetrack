@@ -892,10 +892,12 @@ function ProfileScreen() {
       {/* Abonnement — teinté quand Premium est actif, pour que le statut se
           voie d'un coup d'œil plutôt que de se lire dans une carte neutre. */}
       <FadeInView delay={60}>
+        {/* Ombre en style en ligne : la classe shadow-card ne doit pas être portée
+            par un élément dont les classes changent (plantage NativeWind,
+            « Couldn't find a navigation context »). */}
         <View
-          className={`flex-row items-center gap-3 rounded-card p-5 shadow-card ${
-            isActiveOrTrialing ? "bg-primary" : "bg-surface"
-          }`}
+          className={`flex-row items-center gap-3 rounded-card p-5 ${isActiveOrTrialing ? "bg-primary" : "bg-surface"}`}
+          style={{ shadowColor: colors.text, shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 10 } }}
         >
           <View className={`h-10 w-10 items-center justify-center rounded-2xl ${isActiveOrTrialing ? "bg-on-primary/15" : "bg-highlight"}`}>
             <MaterialCommunityIcons
