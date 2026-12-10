@@ -1,6 +1,8 @@
 import { discardSupersededWrites, enqueueFailedWrite, flushSyncQueue, isNetworkError, isStillQueued, operationStartedAt, type SyncOperation } from "@/lib/syncQueue";
 import { supabase } from "@/lib/supabase";
 import { confirmWrite, hasNewerWrite, loadRemoteIndex, recordWriteSuccess, serializeWrite } from "@/lib/remoteIndex";
+import { getLocalDataOwner } from "@/lib/deviceOwner";
+import { mayReplayQueue } from "@/lib/queueOwner";
 import { clearRejectedWrite } from "@/lib/rejectedWrites";
 import { noteColumnsRead } from "@/lib/schemaGaps";
 import { isStaleWrite, noteWriteConflict } from "@/lib/writeConflicts";
@@ -45,6 +47,9 @@ export function generateId(): string {
  * une dépendance de détection de connectivité pour l'apprendre.
  */
 export async function retryPendingWrites(): Promise<void> {
+  // Pas de session, ou données d'un autre compte : la file attend (cf. lib/queueOwner.ts).
+  const { data } = await supabase.auth.getSession();
+  if (!mayReplayQueue(data.session?.user.id, await getLocalDataOwner())) return;
   // Les marques d'écritures non confirmées (cf. remoteIndex) décident de ce qui
   // est périmé ici : elles doivent être relues avant toute reprise — ce n'était
   // pas le cas de la reprise lancée dès le démarrage (cf. app/_layout.tsx).

@@ -23,6 +23,7 @@ import { useSessions } from "@/sessions/store";
 import { useHorses } from "@/horses/store";
 import { useRiderProfile } from "@/rider/store";
 import { clearSyncQueue } from "@/lib/syncQueue";
+import { purgeDeviceOnlyData } from "@/lib/purgeDeviceOnlyData";
 import { useAgenda } from "@/agenda/store";
 import { useGoals } from "@/goals/store";
 import { useWeight } from "@/horses/weightStore";
@@ -187,6 +188,7 @@ export default function OnboardingAccount() {
         // Écritures en attente d'un autre compte : elles ne doivent pas partir
         // sous cette identité-ci (cf. lib/syncQueue.ts).
         clearSyncQueue(),
+        purgeDeviceOnlyData(),
         // Tâches « À faire » : personnelles, jamais héritées d'un autre compte.
         clearTodos(),
       ]);

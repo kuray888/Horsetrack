@@ -53,6 +53,7 @@ vi.mock("@/lib/localStore", () => ({
   },
 }));
 
+vi.mock("@/lib/deviceOwner", () => ({ getLocalDataOwner: async () => "u1" }));
 vi.mock("expo-file-system", () => ({ File: class {}, Paths: {} }));
 
 vi.mock("@/lib/supabase", () => {

@@ -26,16 +26,8 @@ import {
   pullWeightMeasurements,
 } from "@/lib/cloudSync";
 import { clearSyncQueue } from "@/lib/syncQueue";
+import { purgeDeviceOnlyData } from "@/lib/purgeDeviceOnlyData";
 import { purgeAccountMediaFiles } from "@/lib/localMedia";
-import { clearHorseTeams } from "@/horses/team";
-import { clearGestures } from "@/horses/gestureStore";
-import { clearCoachAvailability } from "@/coach/availabilityStore";
-import { clearCheckIns } from "@/today/checkInStore";
-import { cancelAccountReminders } from "@/lib/accountReminders";
-import { clearWeekNeeds } from "@/today/weekNeedsStore";
-import { clearSlots } from "@/planning/slotsStore";
-import { clearFees } from "@/fees/feesStore";
-import { clearTasks } from "@/tasks/tasksStore";
 import { clearTodos } from "@/todos/todosStore";
 import { pullSharedHorses, pullPendingInvites } from "@/lib/sharing";
 import { withTimeout } from "@/lib/withTimeout";
@@ -162,16 +154,8 @@ export default function LoginScreen() {
           // au mauvais endroit — quand la RLS ne les refuserait pas
           // simplement (cf. lib/syncQueue.ts).
           clearSyncQueue(),
+          purgeDeviceOnlyData(),
           // Équipes des chevaux partagés de l'ancien compte.
-          clearHorseTeams(),
-          clearGestures(),
-          clearWeekNeeds(),
-          clearCoachAvailability(),
-          clearCheckIns(),
-          cancelAccountReminders(),
-          clearSlots(),
-          clearFees(),
-          clearTasks(),
           clearTodos(),
         ]);
         // Photos et pièces du coffre-fort de l'ancien compte, copiées sur le

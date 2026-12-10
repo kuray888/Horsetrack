@@ -33,7 +33,6 @@ import {
   setBiometricLockEnabled,
 } from "@/lib/biometrics";
 import { setRugRemindersEnabled, useRugRemindersEnabled } from "@/weather/rugReminderStore";
-import { cancelAccountReminders } from "@/lib/accountReminders";
 import { setFirstName, useFirstName } from "@/rider/firstNameStore";
 import { setMorningCheckInEnabled, useMorningCheckInEnabled } from "@/today/morningCheckInStore";
 import { cancelComebackReminders, cancelWeeklySummary, ensureNotificationPermission, getNotificationStatus } from "@/lib/notifications";
@@ -55,15 +54,9 @@ import { useFreeTier } from "@/subscription/useFreeTier";
 import { useWeight } from "@/horses/weightStore";
 import { useSessions } from "@/sessions/store";
 import { clearSyncQueue, ensureSyncQueueLoaded, pendingSyncCount } from "@/lib/syncQueue";
+import { purgeDeviceOnlyData } from "@/lib/purgeDeviceOnlyData";
+import { cancelAccountReminders } from "@/lib/accountReminders";
 import { unsentCountBeforeSignOut } from "@/lib/signOutGuard";
-import { clearHorseTeams } from "@/horses/team";
-import { clearGestures } from "@/horses/gestureStore";
-import { clearCoachAvailability } from "@/coach/availabilityStore";
-import { clearCheckIns } from "@/today/checkInStore";
-import { clearWeekNeeds } from "@/today/weekNeedsStore";
-import { clearSlots } from "@/planning/slotsStore";
-import { clearFees } from "@/fees/feesStore";
-import { clearTasks } from "@/tasks/tasksStore";
 import { clearTodos } from "@/todos/todosStore";
 import { DISCIPLINES, RIDER_LEVELS, RIDER_GOALS, RIDE_FREQUENCIES } from "@/onboarding/options";
 import { lazyTab } from "@/components/LazyTab";
@@ -362,7 +355,6 @@ function ProfileScreen() {
       cancelWeeklySummary(),
       cancelComebackReminders(),
       cancelNearGoalNudge(),
-      cancelAccountReminders(),
       resetOnboardingCompleted(),
       clearHorses(),
       clearRiderProfile(),
@@ -382,15 +374,8 @@ function ProfileScreen() {
       // l'identité du prochain. Même geste qu'au changement de compte (cf.
       // (auth)/login.tsx).
       clearSyncQueue(),
+      purgeDeviceOnlyData(),
       // Noms des équipes des chevaux partagés : données d'autres personnes.
-      clearHorseTeams(),
-      clearGestures(),
-      clearWeekNeeds(),
-      clearCoachAvailability(),
-      clearCheckIns(),
-      clearSlots(),
-      clearFees(),
-      clearTasks(),
       clearTodos(),
       clearCoachConsent(),
       clearLocalDataOwner(),
