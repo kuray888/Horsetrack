@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeBlock, addBlock, blockOptionsFor, finishedUnseenBlock, type ProgramBlock } from "./programHistory";
+import { activeBlock, addBlock, blockOptionsFor, finishedUnseenBlock, mergeBlocksFromServer, type ProgramBlock } from "./programHistory";
 
 const block = (over: Partial<ProgramBlock>): ProgramBlock => ({ id: "b", horseId: "h1", kind: "focus", focus: "flat", startedAt: "2026-10-05", weeks: 6, exerciseIds: ["DRESSAGE_BASICS.0.0"], ...over });
 const MONDAY = new Date(2026, 11, 14);
@@ -39,5 +39,37 @@ describe("bloc fini, bilan pas encore ouvert", () => {
   });
   it("jamais pour un bloc arrêté", () => {
     expect(finishedUnseenBlock([{ ...b, status: "abandoned" }], "h1", new Date(2026, 11, 15))).toBeNull();
+  });
+});
+
+describe("fusion avec le serveur", () => {
+  const at = (updatedAt: string, over: Partial<ProgramBlock> = {}) => block({ updatedAt, ...over });
+  it("la version la plus récente gagne, dans les deux sens", () => {
+    const newerRemote = mergeBlocksFromServer([at("2026-12-01T10:00:00Z")], [at("2026-12-02T10:00:00Z", { status: "abandoned" })]);
+    expect(newerRemote.items[0].status).toBe("abandoned");
+    expect(newerRemote.toPush).toEqual([]);
+    const newerLocal = mergeBlocksFromServer([at("2026-12-03T10:00:00Z", { status: "abandoned" })], [at("2026-12-02T10:00:00Z")]);
+    expect(newerLocal.items[0].status).toBe("abandoned");
+    expect(newerLocal.toPush).toHaveLength(1);
+  });
+  it("un bloc que le serveur n'a pas est gardé et renvoyé ; un bloc d'un autre appareil est ajouté", () => {
+    const r = mergeBlocksFromServer([at("2026-12-01T10:00:00Z", { id: "a" })], [at("2026-12-01T10:00:00Z", { id: "z", startedAt: "2026-11-02" })]);
+    expect(r.items.map((b) => b.id).sort()).toEqual(["a", "z"]);
+    expect(r.toPush.map((b) => b.id)).toEqual(["a"]);
+    expect(r.changed).toBe(true);
+  });
+  it("un bloc en cours d'envoi garde sa version locale, sans renvoi ; un bloc protégé du serveur n'est pas ajouté", () => {
+    const local = at("2026-12-05T10:00:00Z", { status: "abandoned" });
+    const r = mergeBlocksFromServer([local], [at("2026-12-09T10:00:00Z"), at("2026-12-09T10:00:00Z", { id: "z" })], (id) => id === "b" || id === "z");
+    expect(r.items.map((b) => [b.id, b.status])).toEqual([["b", "abandoned"]]);
+    expect(r.toPush).toEqual([]);
+  });
+  it("rien à faire quand tout est pareil", () => {
+    const r = mergeBlocksFromServer([at("2026-12-01T10:00:00Z")], [at("2026-12-01T10:00:00Z")]);
+    expect(r).toMatchObject({ changed: false, toPush: [] });
+  });
+  it("une ancienne ligne sans date est remplacée par celle du serveur", () => {
+    const r = mergeBlocksFromServer([block({})], [at("2026-12-01T10:00:00Z", { status: "abandoned" })]);
+    expect(r.items[0].status).toBe("abandoned");
   });
 });

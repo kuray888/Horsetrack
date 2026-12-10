@@ -242,7 +242,12 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   de plusieurs semaines vers un but). Événement `coach_program_chosen`.
   **Blocs** (décision du 2026-12-10 : le plus en Premium pour le revenu,
   un vrai socle gratuit ; `coach/programBlock.ts`, `programHistory.ts`,
-  `nextBlock.ts`, sur l'appareil `coach_program_blocks_v1`) : « Commencer ce
+  `nextBlock.ts`, table `program_blocks` : personnels, jamais visibles de
+  l'équipe d'un cheval partagé, rls.sql section blocs-programme, script
+  `blocs-programme-2026-12-10.sql` ; copie locale `coach_program_blocks_v1`,
+  qui reste la source : sans la table, tout marche et les blocs partent dès
+  qu'elle existe ; version la plus récente `updatedAt` gagnante entre
+  appareils) : « Commencer ce
   programme » enregistre une PHOTO du bloc (jours, types, durées, exercices,
   rang) : rouvert (`/program?block=…`), il se montre tel qu'il a été
   commencé, jamais recalculé. Un seul bloc en cours par cheval (en commencer

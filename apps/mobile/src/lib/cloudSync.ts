@@ -24,6 +24,8 @@ import type { Fee } from "@/fees/feesModel";
 import { deleteCompletionRemoteImpl, deleteTaskRemoteImpl, pushCompletionImpl, pushTaskImpl } from "./sync/tasks";
 import type { StableTask, TaskCompletion } from "@/tasks/tasksModel";
 import { deleteTodoRemoteImpl, pushTodoImpl } from "./sync/todos";
+import { pushProgramBlockImpl } from "./sync/programBlocks";
+import type { ProgramBlock } from "@/coach/programHistory";
 import type { Todo } from "@/todos/todosModel";
 
 /**
@@ -52,6 +54,7 @@ export { pullRideSlots, migratePartnershipSlots } from "./sync/slots";
 export { pullFees } from "./sync/fees";
 export { pullTasks, pullCompletions } from "./sync/tasks";
 export { pullTodos } from "./sync/todos";
+export { pullProgramBlocks } from "./sync/programBlocks";
 
 /**
  * Suppression d'une épreuve. Deux marques durables, posées avant l'envoi :
@@ -190,6 +193,9 @@ export function deleteCompletionRemote(id: string) {
 }
 export function pushTodo(todo: Todo) {
   return withWriteTracking("todos", todo.id, (stamp) => pushTodoImpl(todo, stamp));
+}
+export function pushProgramBlock(block: ProgramBlock) {
+  return withWriteTracking("program_blocks", block.id, (stamp) => pushProgramBlockImpl(block, stamp));
 }
 export function deleteTodoRemote(id: string) {
   return withWriteTracking("todos", id, (stamp) => deleteTodoRemoteImpl(id, stamp), "delete");

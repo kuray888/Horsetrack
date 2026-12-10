@@ -30,6 +30,8 @@ export type ProgramBlock = {
   adaptedAt?: string;
   /** Le bilan de fin a été ouvert. */
   summarySeenAt?: string;
+  /** Dernière modification (ISO) : la plus récente gagne entre deux appareils. */
+  updatedAt?: string;
 };
 
 const MAX_BLOCKS = 24;
@@ -81,4 +83,49 @@ export function finishedUnseenBlock(history: readonly ProgramBlock[], horseId: s
       return today >= end;
     }) ?? null
   );
+}
+
+/**
+ * Fusion avec le serveur : la version la plus récente (`updatedAt`) de chaque
+ * bloc gagne ; un bloc que le serveur n'a pas est gardé (il sera renvoyé), un
+ * bloc qu'il a et qu'on n'a pas est ajouté (autre appareil, réinstallation).
+ * Plafond de 24 blocs, comme `addBlock`. Pur, testé.
+ */
+export function mergeBlocksFromServer(
+  local: readonly ProgramBlock[],
+  remote: readonly ProgramBlock[],
+  /** Bloc en cours d'envoi, en attente ou envoyé sans confirmation : sa version locale gagne, sans renvoi. */
+  isProtected: (id: string) => boolean = () => false
+): { items: ProgramBlock[]; toPush: ProgramBlock[]; changed: boolean } {
+  const stamp = (b: ProgramBlock | undefined) => b?.updatedAt ?? "";
+  const remoteById = new Map(remote.map((b) => [b.id, b]));
+  const localById = new Map(local.map((b) => [b.id, b]));
+  const items: ProgramBlock[] = [];
+  const toPush: ProgramBlock[] = [];
+  let changed = false;
+  for (const l of local) {
+    const r = remoteById.get(l.id);
+    if (isProtected(l.id)) {
+      items.push(l);
+      continue;
+    }
+    if (!r) {
+      items.push(l);
+      toPush.push(l);
+    } else if (stamp(r) > stamp(l)) {
+      items.push(r);
+      changed = true;
+    } else {
+      items.push(l);
+      if (stamp(l) > stamp(r)) toPush.push(l);
+    }
+  }
+  for (const r of remote) {
+    if (localById.has(r.id) || isProtected(r.id)) continue;
+    items.push(r);
+    changed = true;
+  }
+  const capped = items.sort((a, b) => a.startedAt.localeCompare(b.startedAt)).slice(-MAX_BLOCKS);
+  if (capped.length !== local.length) changed = true;
+  return { items: capped, toPush, changed };
 }

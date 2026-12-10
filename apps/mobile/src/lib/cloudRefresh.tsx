@@ -4,6 +4,7 @@ import { refreshSlots } from "@/planning/slotsStore";
 import { refreshFees } from "@/fees/feesStore";
 import { refreshTasks } from "@/tasks/tasksStore";
 import { refreshTodos } from "@/todos/todosStore";
+import { refreshProgramBlocks } from "@/coach/programHistoryStore";
 import { AppState } from "react-native";
 import { supabase } from "@/lib/supabase";
 import {
@@ -174,6 +175,8 @@ export function CloudRefreshProvider({ children }: { children: ReactNode }) {
     await refreshTasks(pullStartedAt).catch(() => {});
     // Tâches « À faire » (cf. todos/todosStore.ts).
     await refreshTodos(pullStartedAt).catch(() => {});
+    // Blocs de programme (cf. coach/programHistoryStore.ts).
+    await refreshProgramBlocks(pullStartedAt).catch(() => {});
   }, []);
 
   const refresh = useCallback((): Promise<void> => {

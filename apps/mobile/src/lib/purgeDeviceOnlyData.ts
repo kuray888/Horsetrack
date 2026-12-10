@@ -11,7 +11,7 @@ import { clearFees } from "@/fees/feesStore";
 import { clearTasks } from "@/tasks/tasksStore";
 
 /**
- * Données qui ne vivent que sur l'appareil (équipes, gestes, ressenti du jour,
+ * Données qui ne vivent que sur l'appareil, ou que le téléphone garde en plus du compte (équipes, gestes, ressenti du jour,
  * prénom, séance offerte, rappels du matin et de la couverture, créneaux…) :
  * à vider quand l'appareil change de compte. UNE seule liste pour la
  * connexion, l'inscription et la suppression du compte : elles avaient

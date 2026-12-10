@@ -18,6 +18,7 @@ model User {
 
   sessions         Session[]
   todos            Todo[]
+  programBlocks    ProgramBlock[]
   riderProfile     RiderProfile?
   emailReminders   EmailReminder[]
   rideShares       RideShare[]
@@ -343,6 +344,30 @@ model Todo {
 
   @@index([userId])
   @@map("todos")
+}
+
+/// Bloc de programme commencé (coach/programBlock.ts) : la photo de ses séances
+/// et son état. Personnel : seul son auteur le voit et le modifie, jamais
+/// l'équipe d'un cheval partagé. `data` porte tout le reste (axe, séances,
+/// exercices, rang) : le schéma du bloc peut évoluer sans migration.
+model ProgramBlock {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  horseId   String
+  /// fitness | focus.
+  kind      String
+  /// Lundi de la première semaine, AAAA-MM-JJ.
+  startedAt String
+  weeks     Int
+  /// active | finished | paused | abandoned ; null = en cours.
+  status    String?
+  data      Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("program_blocks")
 }
 
 /// Objectif — rattaché au cavalier et optionnellement à un cheval précis.
