@@ -39,8 +39,10 @@ export const MEMORIES_ENABLED = true;
  * scan/useScanFlow.tsx). Le serveur a son propre interrupteur
  * (SCAN_ENABLED), éteint tant que la confidentialité n'est pas à jour :
  * passer ceci à false retire le bouton du build si la partie juridique n'est
- * pas prête à la soumission. */
-export const SCAN_ENABLED = true;
+ * pas prête à la soumission. Éteint pour la 1.4.0 (décision du 2026-12-10 :
+ * étiquette « Photos » d'App Store Connect et accord de confidentialité pas
+ * encore faits) ; à rallumer en 1.4.1 avec SCAN_ENABLED=1 sur Vercel. */
+export const SCAN_ENABLED = false;
 
 /** Coach de la semaine (1.4.0, décision du 2026-12-08) : la semaine de
  * séances préparée pour le cheval (coach/weekPlan.ts), dans « Planifier ma
