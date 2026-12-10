@@ -21,6 +21,14 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
   const body = parsed.data;
 
+  // Avant tout le reste (accord, quota, paywall) : un symptôme mène au
+  // vétérinaire, même pour un compte gratuit sans question restante. Aucun
+  // appel au modèle, aucun crédit consommé.
+  if (mentionsSymptom(body.question)) {
+    await logCall({ userId, kind: "question", status: "medical", usage: null, costUsd: 0 });
+    return NextResponse.json({ status: "ok", answer: vetMessage(body.lang), found: false, medical: true, sources: [] });
+  }
+
   // Accord pour l'IA : exigé ici aussi, pas seulement dans l'app (428 : l'app
   // renvoie l'accord déjà donné sur l'appareil, puis réessaie).
   if (!(await hasCoachConsent(userId))) return NextResponse.json({ status: "consent" }, { status: 428 });
@@ -34,12 +42,6 @@ export async function POST(req: NextRequest) {
   const allowance = questionAllowance({ quotas, usedThisMonth, usedEver, usedThisWeek });
   // Compte gratuit sans question offerte restante : l'app ouvre le paywall.
   if (allowance.free && !allowance.allowed) return NextResponse.json({ status: "premium" }, { status: 403 });
-
-  // Avant tout le reste : même coach coupé, un symptôme mène au vétérinaire.
-  if (mentionsSymptom(body.question)) {
-    await logCall({ userId, kind: "question", status: "medical", usage: null, costUsd: 0 });
-    return NextResponse.json({ status: "ok", answer: vetMessage(body.lang), found: false, medical: true, sources: [] });
-  }
 
   if (!(await coachAvailable())) return NextResponse.json({ status: "unavailable" });
 
