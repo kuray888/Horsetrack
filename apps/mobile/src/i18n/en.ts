@@ -4,6 +4,8 @@
  * fois à partir du code, puis tenu à la main : ajoute ici chaque nouveau `t("…")`.
  */
 export const EN: Record<string, string> = {
+  "Programme": "Programme",
+  "Ce bloc n'est plus sur ce téléphone. Choisis un programme pour repartir.": "This block is no longer on this phone. Choose a programme to start again.",
   "Semaine {week} sur {total} de son bloc : « {phase} ».": "Week {week} of {total} of the block: “{phase}”.",
   "Bloc en cours : {title}": "Current block: {title}",
   "Remise en forme, progresser (plat, obstacles, extérieur, à pied), concours.": "Getting fit, improving (flatwork, jumping, hacking out, groundwork), a competition.",

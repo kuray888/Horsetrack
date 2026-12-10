@@ -9,6 +9,8 @@ import { CoachMascot } from "@/components/CoachMascot";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { PrimaryButton } from "@/components/onboarding";
 import { ReadOnlyNote } from "@/components/ReadOnlyNote";
+import { ListSkeleton } from "@/components/Skeleton";
+import { EmptyStateButton } from "@/components/EmptyStateButton";
 import { useToast } from "@/components/Toast";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
@@ -26,9 +28,9 @@ import { GOAL_PROGRAM_WEEKS, GOAL_WEEK_CHOICES, PROGRAM_FOCUSES, buildProgram, c
 import { cancelChecklistReminders, hasChecklistReminders, scheduleChecklistReminders } from "@/lib/notifications";
 import { isoDate } from "@/coach/facts";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
-import { activeBlock, blockOptionsFor } from "@/coach/programHistory";
+import { activeBlock, blockOptionsFor, type ProgramBlock } from "@/coach/programHistory";
 import { recordProgramBlock, useProgramBlocks, useProgramBlocksReady } from "@/coach/programHistoryStore";
-import { blockWeeksView, programWeeksView, snapshotBlock, type SessionView, type WeekView } from "@/coach/programBlock";
+import { blockPlannedFuture, blockWeeksView, programWeeksView, snapshotBlock, type SessionView, type WeekView } from "@/coach/programBlock";
 import { BlockScreen, WeekBlock } from "@/coach/components/ProgramBlockView";
 import { exerciseById, SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { formatDate } from "@/lib/dateFormat";
@@ -79,7 +81,7 @@ export default function ProgramScreen() {
   const horse = horses.find((h) => h.id === (openedBlock?.horseId ?? params.horse)) ?? selectedHorse ?? null;
   const ctx = useCoachContext(horse);
   const rights = useHorseRights();
-  const { sessions, addSession } = useSessions();
+  const { sessions, addSession, deleteSession } = useSessions();
   const premium = useHorsePremium(horse);
   const { availability: allAvailability } = useCoachAvailabilityState();
   const weekNeeds = useWeekNeedsState();
@@ -162,13 +164,13 @@ export default function ProgramScreen() {
   }
 
   /** Ajoute au planning les séances à venir, jamais en double avec une séance déjà notée ce jour-là. */
-  function addToPlanning(list: SessionView[], title: string): number {
+  function addToPlanning(list: SessionView[], title: string, ignoreIds: ReadonlySet<string> = new Set()): number {
     if (!horse) return 0;
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const items = list
       .filter((s) => s.date >= today)
       .map((s) => plannedFromView(s, title))
-      .filter((p) => !sessions.some((s) => s.horseId === horse.id && !s.cancelledAt && s.date.toDateString() === p.date.toDateString()));
+      .filter((p) => !sessions.some((s) => !ignoreIds.has(s.id) && s.horseId === horse.id && !s.cancelledAt && s.date.toDateString() === p.date.toDateString()));
     for (const [index, p] of items.entries()) {
       addSession({ horseId: horse.id, customActivityLabel: null, time: "", ...p }, { source: "coach", batchSize: items.length, batchIndex: index });
     }
@@ -211,6 +213,21 @@ export default function ProgramScreen() {
     toast.show(count === 1 ? t("1 séance planifiée") : t("{n} séances planifiées", { n: count }));
   }
 
+  /** Après « Adapter la suite » : les séances que le bloc avait mises au
+   * planning pour la suite (pas faites) sont remplacées par les nouvelles ;
+   * jamais une séance du cavalier. Rien au planning : rien à remplacer. */
+  function replacePlanned(old: ProgramBlock, cut: Date, fresh: SessionView[], title: string): number {
+    if (!horse) return 0;
+    const owned = blockPlannedFuture(
+      old,
+      sessions.filter((s) => s.horseId === horse.id && !s.cancelledAt),
+      cut
+    );
+    if (owned.length === 0) return 0;
+    for (const o of owned) deleteSession(o.id);
+    return addToPlanning(fresh, title, new Set(owned.map((o) => o.id)));
+  }
+
   function chooseWeeks(n: number) {
     if (n !== GOAL_PROGRAM_WEEKS && !premium) return lock("coach_program_length");
     hapticSelection();
@@ -226,8 +243,28 @@ export default function ProgramScreen() {
   }
 
   const name = horse?.name ?? t("ton cheval");
+  // Bloc demandé (notification du dimanche, onglet Coach) : squelette tant que
+  // l'historique se charge, état vide s'il n'existe plus (autre appareil, arrêté).
+  if (params.block && (!blocksReady || (openedBlock && (!horse || !ctx || !availability)))) {
+    return (
+      <Screen edges={["top", "bottom"]} header={<ModalHeader title={t("Programme")} onClose={() => router.back()} />}>
+        <ListSkeleton rows={4} />
+      </Screen>
+    );
+  }
+  if (params.block && !openedBlock) {
+    return (
+      <Screen edges={["top", "bottom"]} header={<ModalHeader title={t("Programme")} onClose={() => router.back()} />}>
+        <View className={`${CARD} items-center`}>
+          <CoachMascot size={56} />
+          <Text className="text-center text-subhead text-text">{t("Ce bloc n'est plus sur ce téléphone. Choisis un programme pour repartir.")}</Text>
+          <EmptyStateButton label={t("Choisir un programme")} onPress={() => router.replace({ pathname: "/programs", params: horse ? { horse: horse.id } : {} })} />
+        </View>
+      </Screen>
+    );
+  }
   if (openedBlock && horse && ctx && availability) {
-    return <BlockScreen block={openedBlock} horse={horse} ctx={ctx} availability={availability} premium={premium} canPlan={canPlan} now={now} addToPlanning={addToPlanning} lock={lock} />;
+    return <BlockScreen block={openedBlock} horse={horse} ctx={ctx} availability={availability} premium={premium} canPlan={canPlan} now={now} addToPlanning={addToPlanning} replacePlanned={replacePlanned} lock={lock} />;
   }
 
   const title =

@@ -256,8 +256,10 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   une ligne de bilan et les semaines actives. Premium : exercices et « Suivre
   pas à pas », tout ajouter au planning, 4 ou 8 semaines, « Adapter la
   suite » (seulement les semaines pas commencées ; semaine faite à moins de
-  50 % → la suivante reprend la phase, jamais plus soutenue ; rien n'est
-  retiré du planning), bilan détaillé et prochain bloc personnalisé (« Pour
+  50 % → la suivante reprend la phase, jamais plus soutenue ; au planning,
+  seules les séances que le bloc y avait mises pour la suite et pas encore
+  faites sont remplacées — `blockPlannedFuture`, même jour et même activité —,
+  jamais une séance créée ou faite par le cavalier), bilan détaillé et prochain bloc personnalisé (« Pour
   toi », raison tirée des séances). Verrous d'AFFICHAGE seulement, voulus
   (tout est calculé sur l'appareil), même exception que le coach de la
   semaine. Paywall seulement au toucher (`coach_program`,
@@ -270,7 +272,14 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   `useHorsePremium`) : le contenu Premium du coach s'ouvre si le cavalier est
   Premium OU si le cheval est partagé et que son propriétaire l'est
   (`horse_owner_has_premium`, dernière réponse gardée hors ligne) : la DP, le
-  coach ou le groom en profitent sur ce cheval.
+  coach ou le groom en profitent sur ce cheval (programmes, exercices,
+  séances détaillées de la semaine via `detailUnlocked` de `WeekPlanCard`).
+  Jamais pour un appel IA (semaine composée par Claude, questions) : le
+  serveur vérifie l'abonnement du cavalier lui-même. Photos du journal
+  d'un cheval partagé : toujours la règle du serveur (Premium du
+  propriétaire, rls.sql), écart d'affichage côté app encore ouvert.
+  `program_block_finished` part à la première ouverture du bilan, pas à
+  la date de fin : un bilan jamais ouvert n'est pas compté.
 - **Onglet Coach** (1.4.0, `app/(tabs)/coaching.tsx`, au centre de la barre,
   icône sifflet) : Gin, « Pose ta question à Gin… » (ouvre `coach.tsx`), sa
   semaine (`CoachWeek` de plan-week, sans en-tête), les exercices animés

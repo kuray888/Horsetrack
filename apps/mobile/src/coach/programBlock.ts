@@ -2,6 +2,7 @@ import { addDays, dayDiff, isoDate, startOfDay, type CoachContext, type CoachSes
 import { goalPhases, planWeeks, type Program, type ProgramFocus, type ProgramPhase } from "@/coach/program";
 import { toDate, type BlockSession, type ProgramBlock } from "@/coach/programHistory";
 import type { WeekAvailability } from "@/coach/weekPlan";
+import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import type { SessionIntensity, SessionType } from "@/lib/sessionContent";
 
 /**
@@ -118,12 +119,25 @@ export function blockState(b: ProgramBlock, ctx: Pick<CoachContext, "horse">, no
   return "active";
 }
 
-export type Adaptation = { status: "adapted"; block: ProgramBlock; held: boolean } | { status: "unchanged" } | { status: "paused"; reason: string };
+/** Les séances que le bloc a mises au planning pour ses semaines à partir de
+ * `cut`, pas encore faites : même jour et même activité qu'une séance de sa
+ * photo. Ce sont les seules que « Adapter la suite » peut remplacer : jamais
+ * une séance créée ou faite par le cavalier. */
+export function blockPlannedFuture<T extends { date: Date; activityType: string; completed: boolean }>(b: ProgramBlock, sessions: readonly T[], cut: Date): T[] {
+  const keys = new Set(
+    (b.sessions ?? []).filter((s) => toDate(s.date) >= cut).map((s) => `${toDate(s.date).toDateString()}|${SESSION_TYPE_INFO[s.type].activity}`)
+  );
+  return sessions.filter((s) => !s.completed && s.date >= cut && keys.has(`${startOfDay(s.date).toDateString()}|${s.activityType}`));
+}
+
+export type Adaptation = { status: "adapted"; block: ProgramBlock; held: boolean; cut: Date } | { status: "unchanged" } | { status: "paused"; reason: string };
 
 /**
  * La suite du bloc refaite d'après ce qui a été fait (Premium). Seules les
  * semaines pas encore commencées changent : ce qui est passé ou en cours
- * reste tel quel, et rien n'est retiré du planning. Une semaine terminée à
+ * reste tel quel. Au planning, seules les séances que le bloc y avait mises
+ * pour la suite, pas encore faites, sont remplacées (blockPlannedFuture) ;
+ * jamais une séance du cavalier. Une semaine terminée à
  * moins de la moitié des séances prévues : la suivante reprend la même phase,
  * jamais plus soutenue. La semaine de souffle reste la dernière.
  */
@@ -141,10 +155,15 @@ export function adaptBlock(b: ProgramBlock, ctx: CoachContext, availability: Wee
     return { ...previous, limits: { ...previous.limits, maxIntensity: "MEDIUM" as const } };
   });
   const starts = future.map((_, k) => weekStartOf(b, first + k));
-  // Les séances du bloc déjà proposées pour les semaines passées comptent dans la charge.
-  const plan = planWeeks(ctx, starts, future, availability, { blockIndex: b.blockIndex, avoidExerciseIds: b.avoidExerciseIds });
-  if (plan.status !== "ok") return { status: "paused", reason: plan.reason };
   const cut = weekStartOf(b, first);
+  // Les séances que le bloc avait mises au planning pour la suite vont être
+  // remplacées : elles ne doivent ni occuper les jours ni compter dans l'objectif.
+  const owned = new Set(blockPlannedFuture(b, ctx.sessions, cut));
+  const plan = planWeeks({ ...ctx, sessions: ctx.sessions.filter((s) => !owned.has(s)) }, starts, future, availability, {
+    blockIndex: b.blockIndex,
+    avoidExerciseIds: b.avoidExerciseIds,
+  });
+  if (plan.status !== "ok") return { status: "paused", reason: plan.reason };
   const kept = (b.sessions ?? []).filter((s) => toDate(s.date) < cut);
   const fresh: BlockSession[] = programWeeksView({ status: "ok", weeks: plan.weeks, checklist: [] }).flatMap((w) =>
     w.sessions.map((s) => ({ date: isoDate(s.date), type: s.type, durationMin: s.durationMin, intensity: s.intensity, exerciseIds: s.exerciseIds }))
@@ -153,6 +172,7 @@ export function adaptBlock(b: ProgramBlock, ctx: CoachContext, availability: Wee
   return {
     status: "adapted",
     held,
+    cut,
     block: { ...b, sessions, exerciseIds: sessions.flatMap((s) => s.exerciseIds), adaptedAt: isoDate(today) },
   };
 }

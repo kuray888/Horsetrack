@@ -60,6 +60,7 @@ export function WeekPlanCard({
   weekStart,
   target,
   isPremium,
+  detailUnlocked = isPremium,
   canPlan,
   onPlan,
   onResume,
@@ -68,7 +69,11 @@ export function WeekPlanCard({
   ctx: CoachContext;
   weekStart: Date;
   target: number;
+  /** Premium du cavalier : la semaine composée par Claude (le serveur vérifie ce même abonnement). */
   isPremium: boolean;
+  /** Séances détaillées visibles : Premium du cavalier OU du propriétaire d'un cheval partagé
+   * (subscription/useHorsePremium.ts). Par défaut, `isPremium`. */
+  detailUnlocked?: boolean;
   canPlan: boolean;
   onPlan: (sessions: PlannedFromCoach[]) => void;
   /** « Il reprend le travail » (cheval blessé ou au repos) ; absent si
@@ -116,9 +121,9 @@ export function WeekPlanCard({
   const shownDays = useMemo(() => (plan.status === "ok" ? applyEdits(plan.days, edits) : []), [plan, edits]);
   const sessions = plan.status === "ok" ? plan.days.filter((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session") : [];
   const shownSessions = shownDays.filter((d): d is Extract<EditedDay, { kind: "session" }> => d.kind === "session");
-  const offeredIso = isPremium ? null : offeredDay(offer, weekKey, sessions.map((d) => isoDate(d.date)));
+  const offeredIso = detailUnlocked ? null : offeredDay(offer, weekKey, sessions.map((d) => isoDate(d.date)));
   const offered = offeredIso ? (sessions.find((d) => isoDate(d.date) === offeredIso)?.date.getTime() ?? null) : null;
-  const detailed = (origin: number) => isPremium || origin === offered;
+  const detailed = (origin: number) => detailUnlocked || origin === offered;
 
   function edit(origin: number, next: CoachSuggestion, kind: "move" | "exercise") {
     hapticSelection();
@@ -464,7 +469,7 @@ export function WeekPlanCard({
         ) : null}
       </View>
 
-      {!isPremium && sessions.length > 1 ? (
+      {!detailUnlocked && sessions.length > 1 ? (
         <TouchableOpacity
           onPress={() => openPaywall("coach", { feature: "coach_week", horseId: horse.id })}
           accessibilityRole="button"

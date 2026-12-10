@@ -26,6 +26,7 @@ import { LOCALE, t } from "@/i18n";
 import { WEEK_COACH_ENABLED } from "@/lib/features";
 import { WeekPlanCard, type PlannedFromCoach } from "@/coach/components/WeekPlanCard";
 import { useCoachContext } from "@/coach/useCoachContext";
+import { useHorsePremium } from "@/subscription/useHorsePremium";
 import { useSubscription } from "@/subscription/store";
 import { useWeekNeedsState } from "@/today/weekNeedsStore";
 import { targetFor } from "@/today/weekNeedsState";
@@ -155,6 +156,7 @@ export function CoachWeek({
   const rights = useHorseRights();
   const canEdit = rights.can(horse.id, "edit_details") && !horse.sharedRole;
   const { isActiveOrTrialing } = useSubscription();
+  const horsePremium = useHorsePremium(horse);
   const weekNeeds = useWeekNeedsState();
   const start = useMemo(() => targetWeekStart(now), [now]);
   const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
@@ -178,6 +180,7 @@ export function CoachWeek({
             weekStart={start}
             target={target}
             isPremium={isActiveOrTrialing}
+            detailUnlocked={horsePremium}
             canPlan={canPlan}
             onPlan={onPlan}
             onResume={

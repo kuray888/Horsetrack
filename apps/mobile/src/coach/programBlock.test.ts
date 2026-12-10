@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "@/coach/program";
-import { adaptBlock, blockProgress, blockState, blockSummary, blockWeeksView, programWeeksView, snapshotBlock } from "@/coach/programBlock";
+import { adaptBlock, blockPlannedFuture, blockProgress, blockState, blockSummary, blockWeeksView, programWeeksView, snapshotBlock } from "@/coach/programBlock";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
 import { addDays, type CoachSessionInput } from "@/coach/facts";
+import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 
 // EVAL_NOW : mercredi 28 octobre 2026, 10 h ; le bloc commence le lundi 26.
 const ALL = { weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 60, target: 3 };
@@ -67,5 +68,32 @@ describe("bilan du bloc", () => {
   it("séances faites pendant ses semaines seulement, minutes et semaines actives", () => {
     const s = blockSummary(block, [done(new Date(2026, 9, 27)), done(new Date(2026, 9, 29)), done(new Date(2026, 10, 10)), done(new Date(2026, 9, 1))]);
     expect(s).toMatchObject({ done: 3, minutes: 135, activeWeeks: 2, totalWeeks: 6 });
+  });
+});
+
+describe("adapter un bloc déjà ajouté au planning (Premium)", () => {
+  const nextWeek = new Date(2026, 10, 4, 10);
+  // Les séances du bloc ont été mises au planning, pas encore faites.
+  const onPlanning: CoachSessionInput[] = (block.sessions ?? []).map((s) => {
+    const [y, m, d] = s.date.split("-").map(Number);
+    return { date: new Date(y, m - 1, d), activityType: SESSION_TYPE_INFO[s.type].activity, durationMinutes: s.durationMin, intensity: "medium", completed: false };
+  });
+  const cut = new Date(2026, 10, 9);
+
+  it("les semaines à venir gardent leurs séances (celles du bloc ne bloquent pas le calcul)", () => {
+    const r = adaptBlock(block, { ...ctx, sessions: onPlanning, now: nextWeek }, ALL, nextWeek);
+    if (r.status !== "adapted") throw new Error("adapté attendu");
+    const future = (r.block.sessions ?? []).filter((s) => s.date >= "2026-11-09");
+    expect(future.length).toBeGreaterThanOrEqual((block.sessions ?? []).filter((s) => s.date >= "2026-11-09").length - 1);
+  });
+  it("seules les séances du bloc à venir, pas faites, sont à remplacer ; jamais celles du cavalier", () => {
+    const mine: CoachSessionInput = { date: new Date(2026, 10, 12), activityType: "balade", durationMinutes: 60, intensity: "low", completed: false };
+    const doneOne = { ...onPlanning.find((s) => s.date >= cut)!, completed: true };
+    const list = [...onPlanning, mine, doneOne];
+    const owned = blockPlannedFuture(block, list, cut);
+    expect(owned).not.toContain(mine);
+    expect(owned).not.toContain(doneOne);
+    expect(owned.every((s) => s.date >= cut && !s.completed)).toBe(true);
+    expect(owned.length).toBe(onPlanning.filter((s) => s.date >= cut).length);
   });
 });

@@ -42,6 +42,7 @@ export function BlockScreen({
   canPlan,
   now,
   addToPlanning,
+  replacePlanned,
   lock,
   record = recordProgramBlock,
 }: {
@@ -53,6 +54,8 @@ export function BlockScreen({
   canPlan: boolean;
   now: Date;
   addToPlanning: (list: SessionView[], title: string) => number;
+  /** Remplace au planning les séances à venir du bloc ; renvoie le nombre ajouté. */
+  replacePlanned: (old: ProgramBlock, cut: Date, fresh: SessionView[], title: string) => number;
   lock: (feature: string) => void;
   /** Enregistre le bloc modifié ; l'aperçu de dev passe une fonction qui ne garde rien. */
   record?: (block: ProgramBlock) => void;
@@ -82,6 +85,8 @@ export function BlockScreen({
     if (r.status === "paused") return toast.show(r.reason);
     if (r.status === "unchanged") return toast.show(t("La dernière semaine a commencé : rien à refaire."));
     record(r.block);
+    const fresh = blockWeeksView(r.block).flatMap((w) => w.sessions).filter((s) => s.date >= r.cut);
+    replacePlanned(block, r.cut, fresh, title);
     hapticSuccess();
     track("program_block_adapted", { kind, held: r.held });
     toast.show(r.held ? t("Suite refaite : la semaine prochaine reprend la même phase, en douceur.") : t("Suite refaite d'après tes séances."));
@@ -170,7 +175,7 @@ export function BlockScreen({
         </FadeInView>
       ))}
 
-      {state !== "finished" && canPlan ? (
+      {(state === "active" || state === "paused") && canPlan ? (
         <TouchableOpacity accessibilityRole="button" onPress={stop} className="min-h-11 items-center justify-center">
           <Text className="text-subhead font-semibold text-danger">{t("Arrêter ce bloc")}</Text>
         </TouchableOpacity>

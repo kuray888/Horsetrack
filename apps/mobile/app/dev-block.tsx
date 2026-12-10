@@ -39,6 +39,7 @@ export default function DevBlock() {
       canPlan
       now={new Date()}
       addToPlanning={() => 0}
+      replacePlanned={() => 0}
       lock={(feature) => Alert.alert("Aperçu", `Paywall : ${feature}`)}
       record={() => Alert.alert("Aperçu", "Rien n'est enregistré dans l'aperçu.")}
     />
