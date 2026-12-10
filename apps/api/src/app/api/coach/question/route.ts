@@ -9,7 +9,7 @@ import { coachAvailable, coachAccess, hasCoachConsent, logCall, questionsUsedEve
 
 /**
  * « Pose une question sur ton cheval » (Premium, 30 par mois ; un compte
- * gratuit a 3 questions offertes en tout, cf. coach/allowance.ts). Réponses tirées
+ * gratuit a 3 questions de bienvenue puis 1 par semaine, cf. coach/allowance.ts). Réponses tirées
  * uniquement du carnet envoyé par l'app. Un symptôme ou une demande de soin
  * reçoit « appelle ton vétérinaire », sans appel au modèle ni quota consommé.
  */

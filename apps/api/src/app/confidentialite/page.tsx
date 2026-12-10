@@ -7,7 +7,7 @@ import { LegalPage } from "@/components/LegalPage";
  * cf. /legal/politique-confidentialite.md). */
 export default function ConfidentialitePage() {
   return (
-    <LegalPage title="Politique de Confidentialité — Horsetrack" updated="9 décembre 2026">
+    <LegalPage title="Politique de Confidentialité — Horsetrack" updated="10 décembre 2026">
       <h2>1. Qui sommes-nous</h2>
       <p>
         Léa Lilou VERCASSON, Entrepreneur individuel (micro-entreprise), 14 Rue Robert Esnault-Pelterie, 78117
@@ -97,7 +97,7 @@ export default function ConfidentialitePage() {
             <td>Séance en direct</td>
           </tr>
           <tr>
-            <td>Coach (Premium, et 3 questions offertes aux comptes gratuits)</td>
+            <td>Coach (Premium ; comptes gratuits : 3 questions de bienvenue, puis 1 par semaine)</td>
             <td>
               Les questions que vous posez au coach. Pour y répondre, l&apos;Application envoie des faits calculés sur
               votre cheval (âge, niveau, discipline, conditions de santé, blessures en cours, séances des dernières
@@ -214,7 +214,7 @@ export default function ConfidentialitePage() {
           le fil de ce cheval (avec notification des participants, et traitement des signalements sous 24 h).
         </li>
         <li>
-          Faire fonctionner le coach (Premium, et 3 questions offertes aux comptes gratuits) : proposer la prochaine séance, répondre à vos questions sur le carnet
+          Faire fonctionner le coach (Premium ; comptes gratuits : 3 questions de bienvenue, puis 1 par semaine) : proposer la prochaine séance, répondre à vos questions sur le carnet
           du cheval, résumer chaque mois. Le coach ne donne aucun avis vétérinaire.
         </li>
         <li>

@@ -22,7 +22,7 @@ export const FEATURES: { icon: IconName; title: string; text: string }[] = [
   {
     icon: "bulb",
     title: "Coach IA",
-    text: "Posez vos questions sur votre cheval : le coach répond d'après son carnet. 3 questions offertes pour l'essayer, puis Premium.",
+    text: "Posez vos questions sur votre cheval : le coach répond d'après son carnet. 3 questions offertes pour l'essayer, puis 1 par semaine, ou 30 par mois avec Premium.",
   },
   {
     icon: "syringe",
@@ -89,7 +89,7 @@ export const STORIES: Story[] = [
       "Des réponses tirées de vos séances, soins et dépenses",
       "Une idée de séance chaque jour, expliquée",
       "Le résumé de votre mois",
-      "3 questions offertes pour l'essayer, puis Premium",
+      "3 questions offertes, puis 1 par semaine (30 par mois avec Premium)",
       "Rien n'est envoyé sans votre accord",
     ],
     screens: ["coach"],
@@ -229,7 +229,7 @@ export const PLANS = {
       "Séances en direct : chrono, GPS, allures",
       "Relecture de la séance sur carte, et carte à partager en Story ou Carré",
       "Partage d'un cheval en lecture seule",
-      "3 questions offertes au coach IA",
+      "3 questions offertes au coach IA, puis 1 par semaine",
       "Journal avec météo",
       "Suivi des dépenses",
       "Un objectif à la fois",
@@ -264,7 +264,7 @@ export const PLANS = {
 export const FAQ: { q: string; a: string }[] = [
   {
     q: "Horsetrack est-il gratuit ?",
-    a: `Oui. La version gratuite suit 1 cheval, sans limite de durée, avec le planning, l'agenda des soins, le journal, les dépenses, un objectif et un rappel à la fois, les séances en direct avec GPS et 3 questions au coach IA offertes. Pour les comptes gratuits créés à partir du 20 novembre 2026, l'historique et le journal s'affichent sur les 90 derniers jours ; les comptes créés avant cette date ne sont pas concernés. Horsetrack Premium ajoute le reste, avec ${PRICING.trial} d'essai gratuit.`,
+    a: `Oui. La version gratuite suit 1 cheval, sans limite de durée, avec le planning, l'agenda des soins, le journal, les dépenses, un objectif et un rappel à la fois, les séances en direct avec GPS et 3 questions au coach IA offertes, puis 1 par semaine. Pour les comptes gratuits créés à partir du 20 novembre 2026, l'historique et le journal s'affichent sur les 90 derniers jours ; les comptes créés avant cette date ne sont pas concernés. Horsetrack Premium ajoute le reste, avec ${PRICING.trial} d'essai gratuit.`,
   },
   {
     q: "Que contient Horsetrack Premium ?",
@@ -284,7 +284,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Comment fonctionne le coach IA ?",
-    a: "Posez une question sur votre cheval (3 questions offertes, puis 30 par mois avec Premium) : le coach répond d'après son carnet (séances, soins, dépenses, poids), propose une idée de séance et résume votre mois. Il ne s'active qu'après votre accord explicite, retirable à tout moment : seuls les faits utiles sont envoyés à notre prestataire d'IA, sans votre nom ni votre email. Il ne donne aucun avis médical ; pour un symptôme, il vous oriente vers votre vétérinaire.",
+    a: "Posez une question sur votre cheval (3 questions offertes, puis 1 par semaine, ou 30 par mois avec Premium) : le coach répond d'après son carnet (séances, soins, dépenses, poids), propose une idée de séance et résume votre mois. Il ne s'active qu'après votre accord explicite, retirable à tout moment : seuls les faits utiles sont envoyés à notre prestataire d'IA, sans votre nom ni votre email. Il ne donne aucun avis médical ; pour un symptôme, il vous oriente vers votre vétérinaire.",
   },
   {
     q: "La séance en direct consomme-t-elle ma batterie ?",
