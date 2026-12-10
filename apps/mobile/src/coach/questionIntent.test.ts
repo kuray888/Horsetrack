@@ -41,6 +41,28 @@ describe("questionIntent", () => {
     expect(r).toEqual({ kind: "competition", date: null });
   });
 
+  it("ne prend pas une hauteur d'obstacle ou une fréquence pour une date", () => {
+    expect(questionIntent("Je prépare un concours en 1.10", NOW)).toEqual({ kind: "competition", date: null });
+    expect(questionIntent("Je fais 2-3 séances par semaine avant mon concours", NOW)).toEqual({ kind: "competition", date: null });
+  });
+
+  it("lit la vraie date même après une hauteur d'obstacle", () => {
+    const r = questionIntent("Concours 1.20 m le 18/12, comment me préparer ?", NOW);
+    expect(iso(r?.kind === "competition" ? r.date : null)).toBe("2026-12-18");
+  });
+
+  it("une date avec points ou tirets reste lue quand elle est annoncée", () => {
+    const cases: [string, string][] = [
+      ["concours le 18.12", "2026-12-18"],
+      ["Turnier am 18.12.", "2026-12-18"],
+      ["competition on 18-12-2026", "2026-12-18"],
+    ];
+    for (const [q, want] of cases) {
+      const r = questionIntent(q, NOW);
+      expect(iso(r?.kind === "competition" ? r.date : null), q).toBe(want);
+    }
+  });
+
   it("ignore une date au-delà d'un an ou impossible", () => {
     expect(questionIntent("concours le 31/02", NOW)).toEqual({ kind: "competition", date: null });
     expect(questionIntent("concours le 18/12/2028", NOW)).toEqual({ kind: "competition", date: null });

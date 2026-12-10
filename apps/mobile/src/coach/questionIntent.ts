@@ -90,13 +90,18 @@ function resolve(day: number, month: number, year: number | null, now: Date): Da
 }
 
 function findDate(q: string, now: Date): Date | null {
-  // 18/12, 18.12., 18-12-2026 (jour d'abord ; mois d'abord si le jour est impossible).
-  const num = q.match(/\b(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2}|\d{4}))?(?!\d)/);
-  if (num) {
-    const a = Number(num[1]);
-    const b = Number(num[2]);
-    const y = num[3] ? Number(num[3]) : null;
-    return b <= 12 ? resolve(a, b - 1, y, now) : a <= 12 ? resolve(b, a - 1, y, now) : null;
+  // 18/12, « le 18.12 », 18-12-2026 (jour d'abord ; mois d'abord si le jour est
+  // impossible). Le point et le tiret ne comptent que s'ils sont annoncés
+  // (« le », « am »…) ou suivis d'une année : « 1.10 », « 1.20 m » (hauteurs
+  // d'obstacle) ou « 2-3 séances » ne sont pas des dates.
+  for (const m of q.matchAll(/(?:\b(le|am|on|el|il|op|dia|den|dnia|w|po|vom|til)\s+)?\b(\d{1,2})([/.-])(\d{1,2})(?:[/.-](\d{2}|\d{4}))?(?!\d)/g)) {
+    const announced = m[1] !== undefined || m[3] === "/" || m[5]?.length === 4;
+    if (!announced) continue;
+    const a = Number(m[2]);
+    const b = Number(m[4]);
+    const y = m[5] ? Number(m[5]) : null;
+    const date = b <= 12 ? resolve(a, b - 1, y, now) : a <= 12 ? resolve(b, a - 1, y, now) : null;
+    if (date) return date;
   }
   // 18 décembre, 18. Dezember, 18 de diciembre, 18th of December.
   for (const m of q.matchAll(/\b(\d{1,2})(?:er|st|nd|rd|th|e)?\.?\s+(?:de |of |di )?([a-z]{3,}\.?)(?:\s+(\d{4}))?/g)) {
