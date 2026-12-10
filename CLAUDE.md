@@ -240,6 +240,16 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   Coach), qui liste tous les types ; l'onglet dit en une phrase ce que sont
   « Sa semaine » (les séances de cette semaine) et « Ses programmes » (un plan
   de plusieurs semaines vers un but). Événement `coach_program_chosen`.
+  **Blocs qui ne se répètent pas** (`coach/programHistory.ts`, `nextBlock.ts`,
+  `useNextBlock`, sur l'appareil `coach_program_blocks_v1`) : « Tout ajouter
+  au planning » mémorise le bloc ; le suivant renouvelle les exercices (les
+  variantes du bloc précédent sont écartées quand une autre existe), ajoute
+  5 min par séance (10 au plus, jamais au-delà des limites de sécurité du
+  jour) et change d'axe. « Prochain bloc » / « Pour toi » est choisi d'après
+  les séances faites : rythme des 4 dernières semaines trop bas → remise en
+  forme d'abord ; sinon l'axe le moins travaillé des 8 dernières semaines,
+  jamais deux fois le même de suite, terrain respecté. Un seul bloc en cours
+  à la fois. Pas d'IA.
 - **Onglet Coach** (1.4.0, `app/(tabs)/coaching.tsx`, au centre de la barre,
   icône sifflet) : Gin, « Pose ta question à Gin… » (ouvre `coach.tsx`), sa
   semaine (`CoachWeek` de plan-week, sans en-tête), les exercices animés

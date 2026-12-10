@@ -72,7 +72,17 @@ function restReason(constraints: CoachConstraints): string {
  * (dressage et assouplissements, barres et saut) : sans eux, l'historique ne
  * les distingue pas et la semaine n'alternait que deux types, avec les mêmes
  * exercices. */
-export function codeSuggestion(facts: CoachFacts, constraints: CoachConstraints, weekTypes: readonly SessionType[] = []): CoachSuggestion {
+/** Rotation d'un programme de plusieurs semaines (coach/program.ts) : les
+ * variantes d'exercices du bloc précédent (`avoidVariants`, « TYPE.v ») sont
+ * écartées quand une autre existe, pour que deux blocs ne se ressemblent pas. */
+export type VariantRotation = { avoidVariants?: ReadonlySet<string> };
+
+export function codeSuggestion(
+  facts: CoachFacts,
+  constraints: CoachConstraints,
+  weekTypes: readonly SessionType[] = [],
+  rotation: VariantRotation = {}
+): CoachSuggestion {
   const base = { targetDate: facts.targetDay.date, source: "code" as const };
   if (constraints.restRequired || constraints.allowedTypes.length === 0) {
     return { ...base, rest: true, sessionType: null, exerciseIds: [], durationMin: 0, intensity: "LOW", reason: restReason(constraints) };
@@ -98,7 +108,10 @@ export function codeSuggestion(facts: CoachFacts, constraints: CoachConstraints,
   // Variante qui tourne avec le nombre de séances de ce type déjà faites.
   const doneOfType = facts.last28Days.filter((s) => s.done && (TYPES_OF_ACTIVITY[s.activity] ?? []).includes(type)).length;
   const variants = SESSION_META[type].exerciseVariants;
-  const v = (doneOfType + usedThisWeek(type)) % variants.length;
+  const start = (doneOfType + usedThisWeek(type)) % variants.length;
+  // La première variante qui n'était pas dans le bloc précédent ; sinon la rotation habituelle.
+  const v =
+    [...variants.keys()].map((k) => (start + k) % variants.length).find((cand) => !rotation.avoidVariants?.has(`${type}.${cand}`)) ?? start;
   const exerciseIds = variants[v].map((_, i) => `${type}.${v}.${i}`);
 
   const typeIntensity = SESSION_TYPE_INFO[type].intensity;

@@ -23,14 +23,20 @@ export type Program =
   | { status: "ok"; weeks: ProgramWeek[]; checklist: ChecklistItem[] }
   | { status: "vet" | "pause"; reason: string };
 
-export type ProgramRequest =
-  | { kind: "competition"; competitionDate: Date; availability: WeekAvailability }
+/** Ce qui distingue un bloc des précédents : son rang (0 = le premier) et les
+ * exercices déjà vus. Chaque bloc ajoute 5 min aux séances (10 au plus). */
+export type BlockOptions = { blockIndex?: number; avoidExerciseIds?: readonly string[] };
+export const BLOCK_DURATION_STEP_MIN = 5;
+export const BLOCK_DURATION_MAX_BONUS_MIN = 10;
+
+export type ProgramRequest = BlockOptions &
+  (| { kind: "competition"; competitionDate: Date; availability: WeekAvailability }
   /** `elapsedWeeks` : semaines de reprise déjà passées (on reprend à la bonne phase). */
   | { kind: "reprise"; weeks: number; elapsedWeeks?: number; availability: WeekAvailability }
   /** Remise en forme, sans échéance : monter doucement en durée et en variété. */
   | { kind: "fitness"; weeks: number; availability: WeekAvailability }
   /** Progresser sur un axe (plat, obstacles, extérieur), sans échéance. */
-  | { kind: "focus"; focus: ProgramFocus; weeks: number; availability: WeekAvailability };
+  | { kind: "focus"; focus: ProgramFocus; weeks: number; availability: WeekAvailability });
 
 export type ProgramFocus = "flat" | "obstacles" | "outdoor";
 export const PROGRAM_FOCUSES: readonly ProgramFocus[] = ["flat", "obstacles", "outdoor"];
@@ -145,10 +151,14 @@ export function buildProgram(ctx: CoachContext, req: ProgramRequest): Program {
     phases = starts.map((_, i) => reprisePhase(i + done, n));
   }
 
+  const block = {
+    avoidVariants: new Set((req.avoidExerciseIds ?? []).map((id) => id.split(".").slice(0, 2).join("."))),
+    durationBonusMin: Math.min(BLOCK_DURATION_MAX_BONUS_MIN, Math.max(0, req.blockIndex ?? 0) * BLOCK_DURATION_STEP_MIN),
+  };
   const planned: CoachSessionInput[] = [];
   const weeks: ProgramWeek[] = [];
   for (const [i, weekStart] of starts.entries()) {
-    const plan = weekPlan({ ...ctx, appointments, sessions: [...ctx.sessions, ...planned] }, { weekStart, availability: req.availability, phase: phases[i].limits });
+    const plan = weekPlan({ ...ctx, appointments, sessions: [...ctx.sessions, ...planned] }, { weekStart, availability: req.availability, phase: phases[i].limits, block });
     if (plan.status !== "ok") return plan;
     weeks.push({ weekStart, phase: phases[i], days: plan.days });
     for (const d of plan.days) {

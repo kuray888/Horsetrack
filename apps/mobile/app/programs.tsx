@@ -15,6 +15,7 @@ import { FOCUS_LABEL } from "@/coach/programFocus";
 import { isoDate } from "@/coach/facts";
 import { hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
+import { useNextBlock } from "@/coach/useNextBlock";
 import { LOCALE, t } from "@/i18n";
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
@@ -32,6 +33,7 @@ export default function ProgramsScreen() {
   const { appointments } = useAgenda();
   const horse = horses.find((h) => h.id === params.horse) ?? selectedHorse ?? null;
   const [now] = useState(() => new Date());
+  const next = useNextBlock(horse, now);
   const nextCompetition = useMemo(() => {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     return horse
@@ -59,6 +61,14 @@ export default function ProgramsScreen() {
         <Text className="text-subhead text-muted">{t("Ajoute ton cheval : Gin prépare ses séances.")}</Text>
       ) : (
         <View className="gap-3">
+          {next ? (
+            <Choice
+              icon="calendar-star"
+              title={next.kind === "fitness" ? t("Pour toi : remise en forme") : t("Pour toi : progresser sur {focus}", { focus: FOCUS_LABEL(next.focus) })}
+              detail={next.reason}
+              onPress={() => go(`next_${next.kind}`, "/program", next.kind === "fitness" ? { kind: "fitness" } : { kind: "focus", focus: next.focus })}
+            />
+          ) : null}
           <Choice
             icon="heart-pulse"
             title={t("Remise en forme")}

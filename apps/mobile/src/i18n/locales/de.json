@@ -1,4 +1,12 @@
 {
+ "Prochain bloc : remise en forme": "Nächster Block: fit werden",
+ "Prochain bloc : progresser sur {focus}": "Nächster Block: besser werden bei {focus}",
+ "Bloc {n} : des exercices renouvelés et des séances un peu plus longues que le bloc précédent.": "Block {n}: neue Übungen und etwas längere Einheiten als im vorherigen Block.",
+ "Pour toi : remise en forme": "Für dich: fit werden",
+ "Pour toi : progresser sur {focus}": "Für dich: besser werden bei {focus}",
+ "Ces 4 dernières semaines, tu as monté moins que prévu : on remet d'abord le rythme.": "In den letzten 4 Wochen bist du weniger geritten als geplant: Zuerst bauen wir den Rhythmus wieder auf.",
+ "Le dernier bloc portait sur {last}, on change d'axe. Le moins travaillé ces 8 dernières semaines : {focus}.": "Der letzte Block ging um {last}, also wechseln wir den Schwerpunkt. Am wenigsten gearbeitet in den letzten 8 Wochen: {focus}.",
+ "Ce que tu as le moins travaillé ces 8 dernières semaines : {focus}.": "Was du in den letzten 8 Wochen am wenigsten gemacht hast: {focus}.",
  "Les séances préparées pour cette semaine.": "Die für diese Woche vorbereiteten Einheiten.",
  "Un plan de plusieurs semaines vers un but : remise en forme, progresser, concours.": "Ein Plan über mehrere Wochen zu einem Ziel: fit werden, besser werden, ein Turnier.",
  "Choisir un programme": "Programm wählen",

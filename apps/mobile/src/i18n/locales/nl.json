@@ -1,4 +1,12 @@
 {
+ "Prochain bloc : remise en forme": "Volgend blok: fit worden",
+ "Prochain bloc : progresser sur {focus}": "Volgend blok: beter worden in {focus}",
+ "Bloc {n} : des exercices renouvelés et des séances un peu plus longues que le bloc précédent.": "Blok {n}: nieuwe oefeningen en iets langere sessies dan in het vorige blok.",
+ "Pour toi : remise en forme": "Voor jou: fit worden",
+ "Pour toi : progresser sur {focus}": "Voor jou: beter worden in {focus}",
+ "Ces 4 dernières semaines, tu as monté moins que prévu : on remet d'abord le rythme.": "In de afgelopen 4 weken reed je minder dan gepland: eerst bouwen we het ritme weer op.",
+ "Le dernier bloc portait sur {last}, on change d'axe. Le moins travaillé ces 8 dernières semaines : {focus}.": "Het vorige blok ging over {last}, dus we wisselen van focus. Het minst gedaan in de afgelopen 8 weken: {focus}.",
+ "Ce que tu as le moins travaillé ces 8 dernières semaines : {focus}.": "Wat je de afgelopen 8 weken het minst hebt gedaan: {focus}.",
  "Les séances préparées pour cette semaine.": "De sessies die voor deze week klaarstaan.",
  "Un plan de plusieurs semaines vers un but : remise en forme, progresser, concours.": "Een plan over meerdere weken naar een doel: fit worden, beter worden, een wedstrijd.",
  "Choisir un programme": "Kies een programma",

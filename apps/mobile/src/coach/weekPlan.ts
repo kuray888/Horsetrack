@@ -87,7 +87,15 @@ export function spreadDays(days: Date[], n: number): Date[] {
   return days.filter((_, i) => picked.has(i));
 }
 
-export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availability: WeekAvailability; phase?: PhaseLimits }): WeekPlan {
+/** Ce qui change d'un bloc de programme à l'autre (coach/program.ts). */
+export type BlockVariation = {
+  /** Variantes d'exercices du bloc précédent (« TYPE.v »), à éviter. */
+  avoidVariants?: ReadonlySet<string>;
+  /** Minutes en plus par séance (borné par les règles de sécurité du jour). */
+  durationBonusMin?: number;
+};
+
+export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availability: WeekAvailability; phase?: PhaseLimits; block?: BlockVariation }): WeekPlan {
   const { horse } = ctx;
   if (horse.injuries.some((i) => i.recoveryStatus === "IN_PROGRESS")) {
     return { status: "vet", reason: t("Blessé ou en soins : c'est le vétérinaire qui décide du travail. Son carnet reste à jour.") };
@@ -136,12 +144,14 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
     const dayCtx: CoachContext = { ...ctx, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9), sessions };
     const facts = buildCoachFacts(dayCtx, day);
     const constraints = tightenConstraints(buildConstraints(facts), opts.phase, weekTypes.length === 0);
-    const s = codeSuggestion(facts, constraints, weekTypes);
+    const s = codeSuggestion(facts, constraints, weekTypes, { avoidVariants: opts.block?.avoidVariants });
     if (s.rest || !s.sessionType) {
       result.set(day.getTime(), { date: day, kind: "rest", reason: s.reason });
       continue;
     }
-    const durationMin = Math.max(Math.min(s.durationMin, opts.availability.minutes), Math.min(constraints.minDurationMin, opts.availability.minutes));
+    // Le bonus d'un bloc ne dépasse jamais la limite du jour (charge, phase, soins).
+    const grown = Math.min(constraints.maxDurationMin, s.durationMin + (opts.block?.durationBonusMin ?? 0));
+    const durationMin = Math.max(Math.min(grown, opts.availability.minutes), Math.min(constraints.minDurationMin, opts.availability.minutes));
     const suggestion = { ...s, durationMin };
     result.set(day.getTime(), { date: day, kind: "session", suggestion, facts, constraints });
     weekTypes.push(s.sessionType);

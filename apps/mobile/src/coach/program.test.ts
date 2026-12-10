@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { buildProgram, checklistReminders, competitionChecklist, type ProgramWeek } from "@/coach/program";
 import { EVAL_NOW, baseContext } from "@/coach/eval/scenarios";
 import { addDays, dayDiff } from "@/coach/facts";
+import { SESSION_META } from "@/lib/sessionContent";
+import type { SessionType } from "@/lib/sessionContent";
 import type { WeekPlanDay } from "@/coach/weekPlan";
+
+const exerciseExists = (type: string, v: number) => v < SESSION_META[type as SessionType].exerciseVariants.length;
 
 // EVAL_NOW : mercredi 28 octobre 2026, 10 h.
 const ALL = { weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 60, target: 3 };
@@ -176,5 +180,42 @@ describe("programme pour progresser sur un axe (plat, obstacles, extérieur)", (
       expect(s.suggestion.intensity).not.toBe("HIGH");
       expect(s.suggestion.durationMin).toBeLessThanOrEqual(40);
     }
+  });
+});
+
+describe("un bloc ne ressemble pas au précédent", () => {
+  const ctx = baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING" });
+  const build = (extra: { blockIndex?: number; avoidExerciseIds?: string[] }) => {
+    const p = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability: ALL, ...extra });
+    if (p.status !== "ok") throw new Error("programme attendu");
+    return p;
+  };
+  const sessionsOf = (p: ReturnType<typeof build>) => p.weeks.flatMap((w) => sessions(w));
+  const variantKey = (id: string) => id.split(".").slice(0, 2).join(".");
+
+  it("les exercices du bloc précédent sont renouvelés quand une autre variante existe", () => {
+    const first = build({});
+    const used = first.weeks.flatMap((w) => sessions(w)).flatMap((s) => s.suggestion.exerciseIds);
+    const avoided = new Set(used.map(variantKey));
+    const second = build({ blockIndex: 1, avoidExerciseIds: used });
+    const reused = sessionsOf(second).filter((s) => {
+      const type = s.suggestion.sessionType!;
+      const key = variantKey(s.suggestion.exerciseIds[0]);
+      const hasOther = [...Array(8).keys()].some((v) => !avoided.has(`${type}.${v}`) && exerciseExists(type, v));
+      return hasOther && avoided.has(key);
+    });
+    expect(reused).toEqual([]);
+    expect(sessionsOf(second).map((s) => s.suggestion.exerciseIds.join())).not.toEqual(sessionsOf(first).map((s) => s.suggestion.exerciseIds.join()));
+  });
+
+  it("chaque bloc monte un peu la durée, sans jamais dépasser le temps voulu ni la limite de la séance", () => {
+    const avg = (p: ReturnType<typeof build>) => {
+      const l = sessionsOf(p).filter((s) => s.suggestion.intensity !== "HIGH");
+      return l.reduce((a, s) => a + s.suggestion.durationMin, 0) / Math.max(1, l.length);
+    };
+    expect(avg(build({ blockIndex: 2 }))).toBeGreaterThanOrEqual(avg(build({})));
+    for (const s of sessionsOf(build({ blockIndex: 5 }))) expect(s.suggestion.durationMin).toBeLessThanOrEqual(ALL.minutes);
+    // La semaine de souffle reste courte, même au 3e bloc.
+    for (const s of sessions(build({ blockIndex: 3 }).weeks[5])) expect(s.suggestion.durationMin).toBeLessThanOrEqual(40);
   });
 });

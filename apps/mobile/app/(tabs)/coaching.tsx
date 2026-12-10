@@ -24,6 +24,9 @@ import { pauseStatus } from "@/coach/workPause";
 import { formatDate } from "@/lib/dateFormat";
 import { useAgenda } from "@/agenda/store";
 import { isoDate } from "@/coach/facts";
+import { useNextBlock } from "@/coach/useNextBlock";
+import { FOCUS_LABEL } from "@/coach/programFocus";
+import { GOAL_PROGRAM_WEEKS } from "@/coach/program";
 import { LOCALE, t } from "@/i18n";
 import { CoachWeek } from "../plan-week";
 import type { PlannedFromCoach } from "@/coach/components/WeekPlanCard";
@@ -53,6 +56,7 @@ function CoachTab() {
   const rights = useHorseRights();
   const horse = selectedHorse ?? horses[0] ?? null;
   const [now] = useState(() => new Date());
+  const next = useNextBlock(horse, now);
   const canPlan = !!horse && (rights.can(horse.id, "manage_sessions") || rights.can(horse.id, "own_sessions"));
   const canEdit = !!horse && rights.can(horse.id, "edit_details") && !horse.sharedRole;
   const record = horse ? (pauses[horse.id] ?? null) : null;
@@ -205,6 +209,21 @@ function CoachTab() {
               {t("Ses programmes")}
             </Text>
             <Text className="-mt-2 text-footnote text-muted">{t("Un plan de plusieurs semaines vers un but : remise en forme, progresser, concours.")}</Text>
+            {next && status === "working" ? (
+              <ProgramRow
+                icon="calendar-star"
+                title={next.kind === "fitness" ? t("Prochain bloc : remise en forme") : t("Prochain bloc : progresser sur {focus}", { focus: FOCUS_LABEL(next.focus) })}
+                detail={next.reason}
+                onPress={() =>
+                  open("program_next_block", () =>
+                    router.push({
+                      pathname: "/program",
+                      params: { kind: next.kind, horse: horse.id, weeks: String(GOAL_PROGRAM_WEEKS), ...(next.kind === "focus" ? { focus: next.focus } : {}) },
+                    })
+                  )
+                }
+              />
+            ) : null}
             <ProgramRow
               icon="calendar-star"
               title={t("Choisir un programme")}

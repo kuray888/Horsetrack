@@ -4,6 +4,14 @@
  * fois à partir du code, puis tenu à la main : ajoute ici chaque nouveau `t("…")`.
  */
 export const EN: Record<string, string> = {
+  "Prochain bloc : remise en forme": "Next block: getting fit",
+  "Prochain bloc : progresser sur {focus}": "Next block: improve {focus}",
+  "Bloc {n} : des exercices renouvelés et des séances un peu plus longues que le bloc précédent.": "Block {n}: fresh exercises and slightly longer sessions than the previous block.",
+  "Pour toi : remise en forme": "For you: getting fit",
+  "Pour toi : progresser sur {focus}": "For you: improve {focus}",
+  "Ces 4 dernières semaines, tu as monté moins que prévu : on remet d'abord le rythme.": "Over the last 4 weeks you rode less than planned: let's rebuild the rhythm first.",
+  "Le dernier bloc portait sur {last}, on change d'axe. Le moins travaillé ces 8 dernières semaines : {focus}.": "The last block was about {last}, so we switch focus. The least worked over the last 8 weeks: {focus}.",
+  "Ce que tu as le moins travaillé ces 8 dernières semaines : {focus}.": "What you have worked the least over the last 8 weeks: {focus}.",
   "Les séances préparées pour cette semaine.": "The sessions prepared for this week.",
   "Un plan de plusieurs semaines vers un but : remise en forme, progresser, concours.": "A plan over several weeks towards a goal: getting fit, improving, a competition.",
   "Choisir un programme": "Choose a programme",

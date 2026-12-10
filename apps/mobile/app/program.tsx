@@ -26,6 +26,8 @@ import { GOAL_PROGRAM_WEEKS, PROGRAM_FOCUSES, buildProgram, checklistReminders, 
 import { cancelChecklistReminders, hasChecklistReminders, scheduleChecklistReminders } from "@/lib/notifications";
 import { isoDate } from "@/coach/facts";
 import { FOCUS_LABEL } from "@/coach/programFocus";
+import { blockOptionsFor } from "@/coach/programHistory";
+import { recordProgramBlock, useProgramBlocks, useProgramBlocksReady } from "@/coach/programHistoryStore";
 import { plannedSessionFromSuggestion } from "@/coach/suggestion";
 import { exerciseById } from "@/coach/exerciseLibrary";
 import { SESSION_META } from "@/lib/sessionContent";
@@ -36,6 +38,8 @@ import { LOCALE, t } from "@/i18n";
 
 const CARD = "gap-3 rounded-card border border-border bg-surface p-5 shadow-card";
 const INTENSITY = { LOW: t("légère"), MEDIUM: t("modérée"), HIGH: t("soutenue") } as const;
+
+const programMonday = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
 
 const dayName = (d: Date) => {
   const s = d.toLocaleDateString(LOCALE, { weekday: "short", day: "numeric" });
@@ -61,6 +65,8 @@ export default function ProgramScreen() {
   const { isActiveOrTrialing } = useSubscription();
   const { availability: allAvailability } = useCoachAvailabilityState();
   const weekNeeds = useWeekNeedsState();
+  const blocks = useProgramBlocks();
+  const blocksReady = useProgramBlocksReady();
   const kind = params.kind === "reprise" || params.kind === "fitness" || params.kind === "focus" ? params.kind : "competition";
   const focus: ProgramFocus = PROGRAM_FOCUSES.find((f) => f === params.focus) ?? "flat";
   const competitionDate = useMemo(() => {
@@ -102,17 +108,20 @@ export default function ProgramScreen() {
   const compTime = competitionDate?.getTime() ?? null;
   const horseId = horse?.id ?? null;
   const program = useMemo(() => {
-    if (!horse || !ctx) return null;
+    if (!horse || !ctx || !blocksReady) return null;
     const a = availabilityFor(allAvailability, horse.id);
     const availability = { ...a, target: targetFor(weekNeeds, horse.id, defaultWeeklyTarget(horse.workload)) };
     if (kind === "competition") return competitionDate ? buildProgram(ctx, { kind, competitionDate, availability }) : null;
-    if (kind === "fitness") return buildProgram(ctx, { kind, weeks: Number(params.weeks) || GOAL_PROGRAM_WEEKS, availability });
-    if (kind === "focus") return buildProgram(ctx, { kind, focus, weeks: Number(params.weeks) || GOAL_PROGRAM_WEEKS, availability });
+    // Le rang du bloc et les exercices du précédent : un bloc ne ressemble pas au dernier.
+    const monday = new Date(ctx.now.getFullYear(), ctx.now.getMonth(), ctx.now.getDate() - ((ctx.now.getDay() + 6) % 7));
+    if (kind === "fitness") return buildProgram(ctx, { kind, weeks: Number(params.weeks) || GOAL_PROGRAM_WEEKS, availability, ...blockOptionsFor(blocks, horse.id, monday) });
+    if (kind === "focus") return buildProgram(ctx, { kind, focus, weeks: Number(params.weeks) || GOAL_PROGRAM_WEEKS, availability, ...blockOptionsFor(blocks, horse.id, monday) });
     return buildProgram({ ...ctx, horse: { ...ctx.horse, fitnessLevel: "REOPENING" } }, { kind, weeks: Number(params.weeks) || 2, elapsedWeeks: Number(params.elapsed) || 0, availability });
     // Calculé une fois à l'ouverture : planifier ne doit pas tout recalculer sous les yeux.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [horseId, hasCtx, kind, focus, compTime, params.weeks, params.elapsed]);
+  }, [horseId, hasCtx, blocksReady, kind, focus, compTime, params.weeks, params.elapsed]);
 
+  const blockIndex = horse && (kind === "fitness" || kind === "focus") ? blockOptionsFor(blocks, horse.id, programMonday(new Date())).blockIndex : 0;
   const all = program?.status === "ok" ? program.weeks.flatMap((w) => w.days.filter((d) => d.kind === "session")) : [];
 
   useEffect(() => {
@@ -140,7 +149,19 @@ export default function ProgramScreen() {
     }
     hapticSuccess();
     setAdded(true);
-    track("coach_program_planned", { kind, count: list.length });
+    track("coach_program_planned", { kind, count: list.length, block: blockIndex + 1 });
+    if (program?.status === "ok" && (kind === "fitness" || kind === "focus")) {
+      const first = program.weeks[0].weekStart;
+      recordProgramBlock({
+        id: `${horse.id}:${kind}:${kind === "focus" ? focus : "all"}:${isoDate(first)}`,
+        horseId: horse.id,
+        kind,
+        ...(kind === "focus" ? { focus } : {}),
+        startedAt: isoDate(first),
+        weeks: program.weeks.length,
+        exerciseIds: all.flatMap((d) => (d.kind === "session" ? d.suggestion.exerciseIds : [])),
+      });
+    }
     toast.show(list.length === 1 ? t("1 séance planifiée") : t("{n} séances planifiées", { n: list.length }));
   }
 
@@ -182,6 +203,12 @@ export default function ProgramScreen() {
               </Text>
             </View>
           </FadeInView>
+
+          {blockIndex > 0 ? (
+            <Text className="text-footnote text-muted">
+              {t("Bloc {n} : des exercices renouvelés et des séances un peu plus longues que le bloc précédent.", { n: blockIndex + 1 })}
+            </Text>
+          ) : null}
 
           {program.checklist.length > 0 ? (
             <FadeInView delay={30}>
