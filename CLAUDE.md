@@ -231,6 +231,15 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   confiance). Chaque semaine = `weekPlan` avec `PhaseLimits`, qui ne font
   que RESSERRER les règles. Gratuit : jours, types, check-list ; Premium :
   exercices et « Tout ajouter au planning » (paywall `coach_program`).
+  **Programmes sans échéance** (décision du 2026-12-10, pour ne plus monter à
+  l'aveugle) : « Remise en forme » (`fitness`) et « Progresser : le plat / les
+  obstacles / l'extérieur » (`focus`), 6 semaines (4 à 8), la dernière « de
+  souffle » (plus courte, jamais soutenue) ; mêmes règles de sécurité, mêmes
+  limites gratuit / Premium. Un seul point d'entrée : « Choisir un
+  programme » (`app/programs.tsx`, ligne de « Ses programmes » de l'onglet
+  Coach), qui liste tous les types ; l'onglet dit en une phrase ce que sont
+  « Sa semaine » (les séances de cette semaine) et « Ses programmes » (un plan
+  de plusieurs semaines vers un but). Événement `coach_program_chosen`.
 - **Onglet Coach** (1.4.0, `app/(tabs)/coaching.tsx`, au centre de la barre,
   icône sifflet) : Gin, « Pose ta question à Gin… » (ouvre `coach.tsx`), sa
   semaine (`CoachWeek` de plan-week, sans en-tête), les exercices animés

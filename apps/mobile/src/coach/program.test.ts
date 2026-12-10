@@ -127,3 +127,54 @@ describe("rappels de la check-list du concours (demandés par le cavalier)", () 
     expect(checklistReminders(list, "Recette", new Date(2026, 10, 27, 10)).map((x) => x.at.getDate())).toEqual([29]);
   });
 });
+
+describe("programme de remise en forme (sans échéance)", () => {
+  const ctx = baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING" });
+  const program = buildProgram(ctx, { kind: "fitness", weeks: 6, availability: ALL });
+  if (program.status !== "ok") throw new Error("programme attendu");
+
+  it("6 semaines à partir de cette semaine, de plus en plus soutenues, la dernière plus légère", () => {
+    expect(program.weeks).toHaveLength(6);
+    expect(program.weeks.map((w) => w.phase.id)).toEqual(["fit_start", "fit_start", "fit_build", "fit_build", "fit_hold", "breath"]);
+  });
+  it("le début est doux : jamais soutenu, 40 min au plus", () => {
+    for (const w of program.weeks.slice(0, 2)) for (const s of sessions(w)) {
+      expect(s.suggestion.intensity).not.toBe("HIGH");
+      expect(s.suggestion.durationMin).toBeLessThanOrEqual(40);
+    }
+  });
+  it("aucune check-list (pas de date) et jamais plus que les jours voulus", () => {
+    expect(program.checklist).toEqual([]);
+    for (const w of program.weeks) expect(sessions(w).length).toBeLessThanOrEqual(3);
+  });
+  it("blessé : pas de programme, le vétérinaire décide", () => {
+    const hurt = baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING", injuries: [{ recoveryStatus: "IN_PROGRESS" } as never] });
+    expect(buildProgram(hurt, { kind: "fitness", weeks: 6, availability: ALL }).status).toBe("vet");
+  });
+});
+
+describe("programme pour progresser sur un axe (plat, obstacles, extérieur)", () => {
+  const ctx = baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING" });
+  const build = (focus: "flat" | "obstacles" | "outdoor") => {
+    const p = buildProgram(ctx, { kind: "focus", focus, weeks: 6, availability: ALL });
+    if (p.status !== "ok") throw new Error("programme attendu");
+    return p;
+  };
+
+  it("6 semaines : bases, travail ciblé, puis une semaine de souffle", () => {
+    expect(build("flat").weeks.map((w) => w.phase.id)).toEqual(["focus_base", "focus_base", "focus_work", "focus_work", "focus_work", "breath"]);
+  });
+  it("le plat ne propose ni obstacle ni sortie ; les obstacles restent dans leur axe", () => {
+    const types = (f: "flat" | "obstacles" | "outdoor") => build(f).weeks.flatMap((w) => sessions(w).map((s) => s.suggestion.sessionType));
+    expect(types("flat")).not.toContain("OBSTACLE");
+    expect(types("flat")).not.toContain("SORTIE_EXTERIEURE");
+    expect(types("obstacles").every((t) => ["OBSTACLE", "BARRES_AU_SOL", "DRESSAGE_BASICS", "ASSOUPLISSEMENT", "RECUPERATION"].includes(t as string))).toBe(true);
+    expect(types("outdoor")).not.toContain("OBSTACLE");
+  });
+  it("la semaine de souffle est légère", () => {
+    for (const s of sessions(build("flat").weeks[5])) {
+      expect(s.suggestion.intensity).not.toBe("HIGH");
+      expect(s.suggestion.durationMin).toBeLessThanOrEqual(40);
+    }
+  });
+});

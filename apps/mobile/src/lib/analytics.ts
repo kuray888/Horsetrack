@@ -114,6 +114,7 @@ export type AnalyticsEvent =
   | "coach_session_planned"
   | "coach_question_asked"
   | "coach_intent_opened"
+  | "coach_program_chosen"
   | "coach_summary_viewed"
   | "coach_consent_given"
   | "coach_consent_declined"

@@ -133,6 +133,9 @@ describe("offre de bienvenue : jamais en bandeau du paywall, seulement après un
     expect(paywallPromoBanner(null)).toBeNull();
     expect(paywallPromoBanner(undefined)).toBeUndefined();
   });
+  it("sans montants vérifiés, pas de bandeau : le prix doit être lisible près du bouton (3.1.2)", () => {
+    expect(paywallPromoBanner({ ...base, theme: "noel", amounts: null })).toBeNull();
+  });
   it("l'écran d'offre à la sortie gratuite la montre, une fois", () => {
     expect(shouldShowExitOffer({ banner: { ...base, theme: "first_year" }, alreadyShown: false })).toBe(true);
   });

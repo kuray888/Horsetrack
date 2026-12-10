@@ -169,6 +169,7 @@ function CoachTab() {
           <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
             {t("Sa semaine")}
           </Text>
+          <Text className="-mt-2 text-footnote text-muted">{t("Les séances préparées pour cette semaine.")}</Text>
           {canEdit ? (
             <PauseCard
               name={horse.name}
@@ -203,6 +204,13 @@ function CoachTab() {
             <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
               {t("Ses programmes")}
             </Text>
+            <Text className="-mt-2 text-footnote text-muted">{t("Un plan de plusieurs semaines vers un but : remise en forme, progresser, concours.")}</Text>
+            <ProgramRow
+              icon="calendar-star"
+              title={t("Choisir un programme")}
+              detail={t("Remise en forme, progresser sur le plat, les obstacles ou l'extérieur, concours.")}
+              onPress={() => open("program_picker", () => router.push({ pathname: "/programs", params: { horse: horse.id } }))}
+            />
             {status === "reprise" && record?.repriseUntil ? (
               <ProgramRow
                 icon="sprout-outline"
@@ -289,7 +297,7 @@ function repriseWeeksParams(fromIso: string | null, untilIso: string, now: Date)
   return { weeks: String(Math.max(1, Math.round((until - from) / WEEK_MS))), elapsed: String(Math.max(0, Math.floor((now.getTime() - from) / WEEK_MS))) };
 }
 
-function ProgramRow({ icon, title, detail, onPress }: { icon: "trophy-outline" | "sprout-outline"; title: string; detail: string; onPress: () => void }) {
+function ProgramRow({ icon, title, detail, onPress }: { icon: "trophy-outline" | "sprout-outline" | "calendar-star"; title: string; detail: string; onPress: () => void }) {
   const colors = useThemeColors();
   return (
     <TouchableOpacity accessibilityRole="button" onPress={onPress} activeOpacity={0.85} className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card">

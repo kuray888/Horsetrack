@@ -13,7 +13,9 @@ import { t } from "@/i18n";
  * proposées comptent comme faites pour les semaines suivantes (charge,
  * variété). Calculé par le code, sans IA. Pur, testé.
  */
-export type ProgramPhaseId = "base" | "specific" | "sharpen" | "competition" | "recovery" | "walk" | "trot" | "back";
+export type ProgramPhaseId =
+  | "base" | "specific" | "sharpen" | "competition" | "recovery" | "walk" | "trot" | "back"
+  | "fit_start" | "fit_build" | "fit_hold" | "focus_base" | "focus_work" | "breath";
 export type ProgramPhase = { id: ProgramPhaseId; title: string; goal: string; limits?: PhaseLimits };
 export type ProgramWeek = { weekStart: Date; phase: ProgramPhase; days: WeekPlanDay[] };
 export type ChecklistItem = { id: "entry" | "vaccine" | "farrier" | "gear" | "eve" | "after"; date: Date; text: string; past: boolean };
@@ -24,7 +26,48 @@ export type Program =
 export type ProgramRequest =
   | { kind: "competition"; competitionDate: Date; availability: WeekAvailability }
   /** `elapsedWeeks` : semaines de reprise déjà passées (on reprend à la bonne phase). */
-  | { kind: "reprise"; weeks: number; elapsedWeeks?: number; availability: WeekAvailability };
+  | { kind: "reprise"; weeks: number; elapsedWeeks?: number; availability: WeekAvailability }
+  /** Remise en forme, sans échéance : monter doucement en durée et en variété. */
+  | { kind: "fitness"; weeks: number; availability: WeekAvailability }
+  /** Progresser sur un axe (plat, obstacles, extérieur), sans échéance. */
+  | { kind: "focus"; focus: ProgramFocus; weeks: number; availability: WeekAvailability };
+
+export type ProgramFocus = "flat" | "obstacles" | "outdoor";
+export const PROGRAM_FOCUSES: readonly ProgramFocus[] = ["flat", "obstacles", "outdoor"];
+
+/** Programmes sans date : longueur choisie, bornée. */
+export const GOAL_PROGRAM_WEEKS = 6;
+const goalWeeks = (n: number) => Math.max(4, Math.min(8, Math.round(n)));
+
+const FOCUS_TYPES: Record<ProgramFocus, readonly SessionType[]> = {
+  flat: ["DRESSAGE_BASICS", "ASSOUPLISSEMENT", "RENFORCEMENT", "TRAVAIL_A_PIED", "RECUPERATION"],
+  obstacles: ["OBSTACLE", "BARRES_AU_SOL", "DRESSAGE_BASICS", "ASSOUPLISSEMENT", "RECUPERATION"],
+  outdoor: ["SORTIE_EXTERIEURE", "RENFORCEMENT", "ASSOUPLISSEMENT", "DRESSAGE_BASICS", "RECUPERATION"],
+};
+
+/** La dernière semaine souffle : plus courte, jamais soutenue. */
+const BREATH: ProgramPhase = {
+  id: "breath",
+  title: t("Semaine de souffle"),
+  goal: t("Plus court et plus léger : il assimile ce que vous avez construit."),
+  limits: { maxIntensity: "MEDIUM", maxDurationMin: 40 },
+};
+
+function fitnessPhase(index: number, total: number): ProgramPhase {
+  if (index === total - 1) return BREATH;
+  if (index < Math.ceil(total / 3))
+    return { id: "fit_start", title: t("Reprendre le rythme"), goal: t("Des séances courtes et douces pour installer la régularité."), limits: { maxIntensity: "MEDIUM", maxDurationMin: 40 } };
+  if (index < total - 2) return { id: "fit_build", title: t("Monter en régime"), goal: t("La durée et la variété augmentent peu à peu.") };
+  return { id: "fit_hold", title: t("Consolider"), goal: t("Garder ce rythme : c'est lui qui fait la condition.") };
+}
+
+function focusPhase(focus: ProgramFocus, index: number, total: number): ProgramPhase {
+  const allowedTypes = FOCUS_TYPES[focus];
+  if (index === total - 1) return { ...BREATH, limits: { ...BREATH.limits, allowedTypes } };
+  if (index < Math.ceil(total / 3))
+    return { id: "focus_base", title: t("Poser les bases"), goal: t("On installe le travail sans forcer : régularité avant intensité."), limits: { allowedTypes, maxIntensity: "MEDIUM" } };
+  return { id: "focus_work", title: t("Travail ciblé"), goal: t("Le cœur du programme : chaque séance sert l'axe choisi."), limits: { allowedTypes } };
+}
 
 /** Préparation la plus longue : au-delà, le concours est trop loin pour que le détail ait un sens. */
 export const MAX_PREP_WEEKS = 12;
@@ -91,6 +134,10 @@ export function buildProgram(ctx: CoachContext, req: ProgramRequest): Program {
     if (!appointments.some((a) => a.type === "concours" && dayDiff(a.date, req.competitionDate) === 0)) {
       appointments = [...appointments, { type: "concours", date: startOfDay(req.competitionDate), endDate: null, nextDueDate: null }];
     }
+  } else if (req.kind === "fitness" || req.kind === "focus") {
+    const n = goalWeeks(req.weeks);
+    starts = Array.from({ length: n }, (_, i) => addDays(thisWeek, i * WEEK));
+    phases = starts.map((_, i) => (req.kind === "fitness" ? fitnessPhase(i, n) : focusPhase(req.focus, i, n)));
   } else {
     const n = Math.max(1, Math.min(8, Math.round(req.weeks)));
     const done = Math.max(0, Math.min(n - 1, Math.floor(req.elapsedWeeks ?? 0)));

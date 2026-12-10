@@ -22,9 +22,10 @@ import { availabilityFor } from "@/coach/availability";
 import { useWeekNeedsState } from "@/today/weekNeedsStore";
 import { targetFor } from "@/today/weekNeedsState";
 import { defaultWeeklyTarget } from "@/today/weekNeeds";
-import { buildProgram, checklistReminders, type ProgramWeek } from "@/coach/program";
+import { GOAL_PROGRAM_WEEKS, PROGRAM_FOCUSES, buildProgram, checklistReminders, type ProgramFocus, type ProgramWeek } from "@/coach/program";
 import { cancelChecklistReminders, hasChecklistReminders, scheduleChecklistReminders } from "@/lib/notifications";
 import { isoDate } from "@/coach/facts";
+import { FOCUS_LABEL } from "@/coach/programFocus";
 import { plannedSessionFromSuggestion } from "@/coach/suggestion";
 import { exerciseById } from "@/coach/exerciseLibrary";
 import { SESSION_META } from "@/lib/sessionContent";
@@ -51,7 +52,7 @@ const dayName = (d: Date) => {
 export default function ProgramScreen() {
   const colors = useThemeColors();
   const toast = useToast();
-  const params = useLocalSearchParams<{ horse?: string; kind?: string; date?: string; weeks?: string; elapsed?: string }>();
+  const params = useLocalSearchParams<{ horse?: string; kind?: string; date?: string; weeks?: string; elapsed?: string; focus?: string }>();
   const { horses, selectedHorse } = useHorses();
   const horse = horses.find((h) => h.id === params.horse) ?? selectedHorse ?? null;
   const ctx = useCoachContext(horse);
@@ -60,7 +61,8 @@ export default function ProgramScreen() {
   const { isActiveOrTrialing } = useSubscription();
   const { availability: allAvailability } = useCoachAvailabilityState();
   const weekNeeds = useWeekNeedsState();
-  const kind = params.kind === "reprise" ? "reprise" : "competition";
+  const kind = params.kind === "reprise" || params.kind === "fitness" || params.kind === "focus" ? params.kind : "competition";
+  const focus: ProgramFocus = PROGRAM_FOCUSES.find((f) => f === params.focus) ?? "flat";
   const competitionDate = useMemo(() => {
     const [y, m, d] = (params.date ?? "").split("-").map(Number);
     return y && m && d ? new Date(y, m - 1, d) : null;
@@ -104,10 +106,12 @@ export default function ProgramScreen() {
     const a = availabilityFor(allAvailability, horse.id);
     const availability = { ...a, target: targetFor(weekNeeds, horse.id, defaultWeeklyTarget(horse.workload)) };
     if (kind === "competition") return competitionDate ? buildProgram(ctx, { kind, competitionDate, availability }) : null;
+    if (kind === "fitness") return buildProgram(ctx, { kind, weeks: Number(params.weeks) || GOAL_PROGRAM_WEEKS, availability });
+    if (kind === "focus") return buildProgram(ctx, { kind, focus, weeks: Number(params.weeks) || GOAL_PROGRAM_WEEKS, availability });
     return buildProgram({ ...ctx, horse: { ...ctx.horse, fitnessLevel: "REOPENING" } }, { kind, weeks: Number(params.weeks) || 2, elapsedWeeks: Number(params.elapsed) || 0, availability });
     // Calculé une fois à l'ouverture : planifier ne doit pas tout recalculer sous les yeux.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [horseId, hasCtx, kind, compTime, params.weeks, params.elapsed]);
+  }, [horseId, hasCtx, kind, focus, compTime, params.weeks, params.elapsed]);
 
   const all = program?.status === "ok" ? program.weeks.flatMap((w) => w.days.filter((d) => d.kind === "session")) : [];
 
@@ -144,10 +148,14 @@ export default function ProgramScreen() {
   const title =
     kind === "competition" && competitionDate
       ? t("Concours du {date}", { date: competitionDate.toLocaleDateString(LOCALE, { day: "numeric", month: "long" }) })
-      : t("Reprise de {name}", { name });
+      : kind === "fitness"
+        ? t("Remise en forme de {name}", { name })
+        : kind === "focus"
+          ? t("Progresser : {focus}", { focus: FOCUS_LABEL(focus) })
+          : t("Reprise de {name}", { name });
 
   return (
-    <Screen edges={["top", "bottom"]} header={<ModalHeader title={title} titleAccent={kind === "competition" ? null : name} onClose={() => router.back()} />}>
+    <Screen edges={["top", "bottom"]} header={<ModalHeader title={title} titleAccent={kind === "competition" || kind === "focus" ? null : name} onClose={() => router.back()} />}>
       {!horse ? (
         <View className={`${CARD} items-center`}>
           <CoachMascot size={56} />
@@ -166,7 +174,11 @@ export default function ProgramScreen() {
               <Text className="flex-1 text-subhead leading-5 text-text">
                 {kind === "competition"
                   ? t("{n} semaines pour arriver prêts au concours. Chaque séance est préparée, tu ajustes quand tu veux.", { n: program.weeks.length - 1 })
-                  : t("{n} semaines pour reprendre en douceur, avec une séance à pied chaque semaine pour retrouver la confiance.", { n: program.weeks.length })}
+                  : kind === "fitness"
+                    ? t("{n} semaines pour remettre {name} en forme, sans échéance : de plus en plus de durée et de variété, puis une semaine de souffle.", { n: program.weeks.length, name })
+                    : kind === "focus"
+                      ? t("{n} semaines pour progresser sur {focus} avec {name}. Chaque séance est préparée, tu ajustes quand tu veux.", { n: program.weeks.length, focus: FOCUS_LABEL(focus), name })
+                      : t("{n} semaines pour reprendre en douceur, avec une séance à pied chaque semaine pour retrouver la confiance.", { n: program.weeks.length })}
               </Text>
             </View>
           </FadeInView>

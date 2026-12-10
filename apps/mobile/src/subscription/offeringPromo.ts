@@ -131,8 +131,10 @@ export function shouldShowExitOffer(input: { banner: PromoBannerState | null; al
 
 /** Bandeau de promo du paywall : jamais l'offre de bienvenue, réservée à
  * l'écran d'offre montré une fois après « Continuer gratuitement » — sinon
- * elle deviendrait une remise permanente. */
+ * elle deviendrait une remise permanente. Jamais sans montants vérifiés
+ * contre le prix du store (autre devise, prix changé) : l'écran d'offre qu'il
+ * ouvre n'afficherait aucun prix près du bouton (règle 3.1.2). */
 export function paywallPromoBanner<B extends PromoBannerState | null | undefined>(banner: B): B | null {
   if (banner === undefined) return banner;
-  return banner && banner.theme !== "first_year" ? banner : null;
+  return banner && banner.theme !== "first_year" && banner.amounts ? banner : null;
 }
