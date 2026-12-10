@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { cachedSuggestionUsable, summaryNeedsTranslation } from "./language";
+import { cachedSuggestionUsable, MAX_SUGGESTION_REGENERATIONS, summaryNeedsTranslation } from "./language";
 
 describe("idée de séance en cache", () => {
   it("même langue : servie", () => expect(cachedSuggestionUsable({ lang: "en" }, "en")).toBe(true));
   it("autre langue : refaite", () => expect(cachedSuggestionUsable({ lang: "fr" }, "en")).toBe(false));
+  it("refaite au plus 2 fois : ensuite l'ancienne est relue, même dans une autre langue", () => {
+    expect(cachedSuggestionUsable({ lang: "fr", regenerations: MAX_SUGGESTION_REGENERATIONS - 1 }, "en")).toBe(false);
+    expect(cachedSuggestionUsable({ lang: "fr", regenerations: MAX_SUGGESTION_REGENERATIONS }, "en")).toBe(true);
+  });
   it("ancienne ligne sans langue : servie telle quelle", () => {
     expect(cachedSuggestionUsable({ reason: "…" }, "en")).toBe(true);
     expect(cachedSuggestionUsable(null, "en")).toBe(true);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkAnswer, checkSuggestion, checkSummary, suggestionDay } from "@/lib/coach/validate";
+import { checkAnswer, checkSuggestion, checkSummary, suggestionDay, weekStartAllowed } from "@/lib/coach/validate";
 import { suggestionRequest } from "@/lib/coach/fixtures";
 
 const good = {
@@ -83,5 +83,23 @@ describe("jour de la suggestion (quota)", () => {
     expect(suggestionDay("2026-11-05", now)).toBe("2026-10-28");
     expect(suggestionDay("2026-13-45", now)).toBe("2026-10-28");
     expect(suggestionDay(undefined, now)).toBe("2026-10-28");
+  });
+});
+
+
+describe("weekStartAllowed : une date inventée n'ouvre pas un nouveau quota", () => {
+  const now = new Date("2026-12-10T15:00:00Z");
+  it("la semaine en cours et la suivante passent", () => {
+    expect(weekStartAllowed("2026-12-07", now)).toBe(true);
+    expect(weekStartAllowed("2026-12-14", now)).toBe(true);
+    expect(weekStartAllowed("2026-12-10", now)).toBe(true);
+  });
+  it("une date lointaine ou passée est refusée", () => {
+    expect(weekStartAllowed("2020-01-06", now)).toBe(false);
+    expect(weekStartAllowed("2027-03-01", now)).toBe(false);
+    expect(weekStartAllowed("2026-11-30", now)).toBe(false);
+  });
+  it("une date impossible est refusée", () => {
+    expect(weekStartAllowed("2026-13-45", now)).toBe(false);
   });
 });

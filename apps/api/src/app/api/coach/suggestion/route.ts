@@ -64,7 +64,8 @@ export async function POST(req: NextRequest) {
   }
 
   // La langue est gardée avec l'idée, pour la relire dans la bonne langue.
-  const stored = { ...suggestion, lang: body.lang };
+  const previous = (cached?.result as { regenerations?: number } | null)?.regenerations ?? 0;
+  const stored = { ...suggestion, lang: body.lang, regenerations: replacing ? previous + 1 : 0 };
   try {
     if (replacing) {
       await db.coachSuggestion.update({ where: { userId_horseId_day: { userId, horseId: body.horseId, day } }, data: { result: stored } });

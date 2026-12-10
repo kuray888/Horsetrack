@@ -24,9 +24,16 @@ export const LANG_NAMES: Record<CoachLang, string> = {
   sv: "Swedish",
 };
 
+/** Refontes de l'idée du jour pour changer de langue : au-delà, l'ancienne est
+ * relue. Sans cette borne, alterner la langue relançait Claude à chaque requête
+ * (la ligne existe déjà, donc le quota du jour ne comptait rien). */
+export const MAX_SUGGESTION_REGENERATIONS = 2;
+
 export function cachedSuggestionUsable(result: unknown, lang: CoachLang): boolean {
-  const stored = (result as { lang?: unknown } | null)?.lang;
-  return stored === undefined || stored === lang;
+  const stored = result as { lang?: unknown; regenerations?: unknown } | null;
+  if (stored?.lang === undefined || stored.lang === lang) return true;
+  const regenerations = typeof stored.regenerations === "number" ? stored.regenerations : 0;
+  return regenerations >= MAX_SUGGESTION_REGENERATIONS;
 }
 
 /** Un résumé terminé dans une autre langue que celle de l'app se refait (il

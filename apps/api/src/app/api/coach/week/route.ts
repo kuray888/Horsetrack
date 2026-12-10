@@ -1,3 +1,4 @@
+import { weekStartAllowed } from "@/lib/coach/validate";
 import { weekCacheDecision, type StoredWeek } from "@/lib/coach/weekCache";
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
@@ -26,6 +27,7 @@ export async function POST(req: NextRequest) {
   const parsed = weekRequestSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
   const body = parsed.data;
+  if (!weekStartAllowed(body.weekStart)) return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
   const fallback: CoachSuggestion[] = body.days.map((d) => ({ ...d.fallback, source: "code" }));
 
   const quotas = await coachAccess(userId);
