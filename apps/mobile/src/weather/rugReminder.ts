@@ -23,7 +23,9 @@ export function rugReminders(hours: readonly WeatherHour[] | null, horseName: st
   if (!hours?.length) return [];
   const name = horseName.trim() || t("ton cheval");
   const evening = at(now, 0, 18);
-  if (now >= evening) return [];
+  // Après 18 h le rappel du soir n'a plus lieu d'être, mais celui de 8 h le
+  // lendemain reste valable : sans lui, ouvrir l'app le soir l'annulait.
+  const eveningPassed = now >= evening;
   const between = (from: Date, to: Date) => hours.filter((h) => {
     const d = new Date(h.time);
     return d >= from && d < to;
@@ -37,16 +39,18 @@ export function rugReminders(hours: readonly WeatherHour[] | null, horseName: st
   if (!coverNight) return [];
 
   const why = wet ? t("avec de la pluie") : windy ? t("avec du vent") : null;
-  const out: RugReminder[] = [
-    {
-      id: "evening",
-      at: evening,
-      title: t("Couverture de {name} ?", { name }),
-      body: why
-        ? t("Nuit à {min} °C {why} : pense à la couverture de {name}.", { min, why, name })
-        : t("Nuit à {min} °C : pense à la couverture de {name}.", { min, name }),
-    },
-  ];
+  const out: RugReminder[] = eveningPassed
+    ? []
+    : [
+        {
+          id: "evening",
+          at: evening,
+          title: t("Couverture de {name} ?", { name }),
+          body: why
+            ? t("Nuit à {min} °C {why} : pense à la couverture de {name}.", { min, why, name })
+            : t("Nuit à {min} °C : pense à la couverture de {name}.", { min, name }),
+        },
+      ];
   const dayHours = between(at(now, 1, 10), at(now, 1, 17));
   const max = dayHours.length ? Math.round(Math.max(...dayHours.map((h) => h.tempC))) : null;
   if (max !== null && max >= MILD_DAY_C) {

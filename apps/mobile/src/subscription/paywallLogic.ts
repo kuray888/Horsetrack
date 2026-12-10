@@ -202,7 +202,7 @@ export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = 
     case "sharing":
       return {
         icon: "account-multiple-outline",
-        title: tr("Partage {v} avec ta demi-pension.", { v: names.length ? first : "ton cheval" }),
+        title: tr("Partage {v} avec ta demi-pension.", { v: first }),
         subtitle: tr("Ta DP, ton coach ou ton groom retrouvent son planning, ses soins et ses rendez-vous."),
       };
     case "competitions":

@@ -74,7 +74,7 @@ async function endReminderText(state: Persisted, end: Date): Promise<{ title: st
   const pkg = await getSubscriptionPackage(period).catch(() => null);
   // Prix du store uniquement : sans lui, on n'annonce aucun montant plutôt
   // qu'un prix écrit en dur qui pourrait différer de celui facturé.
-  const priceNote = pkg ? t(" ({storePriceString} par {v})", { storePriceString: storePriceString(pkg, period), v: period === "ANNUAL" ? "an" : "mois" }) : "";
+  const priceNote = pkg ? t(" ({storePriceString} par {v})", { storePriceString: storePriceString(pkg, period), v: period === "ANNUAL" ? t("an") : t("mois") }) : "";
   return {
     title: t("Ton essai Premium se termine le {day}", { day: day }),
     body: t("Sans action de ta part, l'abonnement démarre ce jour-là{priceNote}. Pour l'arrêter : {CANCEL_WHERE}. Si tu l'as déjà résilié, rien ne sera prélevé.", { priceNote: priceNote, CANCEL_WHERE: CANCEL_WHERE }),

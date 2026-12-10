@@ -37,6 +37,11 @@ describe("rappels de couverture (tirés de la météo, jamais un choix de couver
   it("après 18 h : plus de rappel du soir pour ce soir", () => {
     expect(rugReminders(night(2), "Recette", new Date(2026, 11, 9, 19))).toEqual([]);
   });
+  it("après 18 h : le rappel de 8 h du lendemain reste programmé (ouverture à froid le soir)", () => {
+    const r = rugReminders([...night(1), ...day(16)], "Recette", new Date(2026, 11, 9, 20));
+    expect(r.map((x) => x.id)).toEqual(["morning"]);
+    expect(r[0].at).toEqual(new Date(2026, 11, 10, 8));
+  });
   it("pas de prévision : rien", () => {
     expect(rugReminders(null, "Recette", now)).toEqual([]);
   });

@@ -241,6 +241,9 @@ export async function cancelAllReminders(): Promise<void> {
     await SecureStore.deleteItemAsync(WEEKLY_SUMMARY_KEY);
     await SecureStore.deleteItemAsync(COMEBACK_KEY);
     await SecureStore.deleteItemAsync(MONTHLY_REPORT_KEY);
+    // Sans ça, le suivi du Wrapped de l'ancien compte restait : le suivant ne
+    // recevait jamais sa notification de l'année.
+    await SecureStore.deleteItemAsync(WRAPPED_KEY);
   } catch {
     // Best-effort : voir cancelReminder ci-dessus.
   }
