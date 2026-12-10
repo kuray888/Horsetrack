@@ -1,0 +1,274 @@
+import { useEffect, useState } from "react";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { router } from "expo-router";
+import { Text } from "@/components/AppText";
+import { Screen } from "@/components/Screen";
+import { FadeInView } from "@/components/FadeInView";
+import { ModalHeader } from "@/components/ModalHeader";
+import { MaterialCommunityIcons } from "@/components/ThemedIcon";
+import { useToast } from "@/components/Toast";
+import { useThemeColors } from "@/theme/ThemeProvider";
+import type { useCoachContext } from "@/coach/useCoachContext";
+import { isoDate } from "@/coach/facts";
+import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
+import type { ProgramBlock } from "@/coach/programHistory";
+import { recordProgramBlock } from "@/coach/programHistoryStore";
+import { adaptBlock, blockProgress, blockState, blockSummary, blockWeeksView, type SessionView, type WeekView } from "@/coach/programBlock";
+import { useNextBlock } from "@/coach/useNextBlock";
+import { exerciseById } from "@/coach/exerciseLibrary";
+import { SESSION_META } from "@/lib/sessionContent";
+import { hapticSuccess, hapticTap } from "@/lib/haptics";
+import { track } from "@/lib/analytics";
+import { LOCALE, t } from "@/i18n";
+
+const CARD = "gap-3 rounded-card border border-border bg-surface p-5 shadow-card";
+const INTENSITY = { LOW: t("légère"), MEDIUM: t("modérée"), HIGH: t("soutenue") } as const;
+
+const dayName = (d: Date) => {
+  const s = d.toLocaleDateString(LOCALE, { weekday: "short", day: "numeric" });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
+/**
+ * Un bloc commencé : sa photo, où on en est, la suite adaptée (Premium),
+ * l'arrêter ; fini, son bilan et le prochain bloc.
+ */
+export function BlockScreen({
+  block,
+  horse,
+  ctx,
+  availability,
+  premium,
+  canPlan,
+  now,
+  addToPlanning,
+  lock,
+  record = recordProgramBlock,
+}: {
+  block: ProgramBlock;
+  horse: { id: string; name: string; sharedRole?: unknown };
+  ctx: NonNullable<ReturnType<typeof useCoachContext>>;
+  availability: { weekdays: number[]; minutes: number; target: number };
+  premium: boolean;
+  canPlan: boolean;
+  now: Date;
+  addToPlanning: (list: SessionView[], title: string) => number;
+  lock: (feature: string) => void;
+  /** Enregistre le bloc modifié ; l'aperçu de dev passe une fonction qui ne garde rien. */
+  record?: (block: ProgramBlock) => void;
+}) {
+  const colors = useThemeColors();
+  const toast = useToast();
+  const kind = block.kind === "fitness" ? "fitness" : "focus";
+  const title = goalTitle(kind, block.focus, horse.name);
+  const state = blockState(block, ctx, now);
+  const progress = blockProgress(block, ctx.sessions, now);
+  const weeks = blockWeeksView(block);
+  const summary = blockSummary(block, ctx.sessions);
+  const next = useNextBlock(state === "finished" ? (horse as never) : null, now);
+
+  // Bilan ouvert : noté une fois (fin du bloc, carte de l'Accueil).
+  useEffect(() => {
+    if (state !== "finished" || block.summarySeenAt) return;
+    record({ ...block, summarySeenAt: isoDate(now) });
+    track("program_block_finished", { kind, done: summary.done, planned: summary.planned, active_weeks: summary.activeWeeks, weeks: summary.totalWeeks, premium });
+    // Une fois, à la première ouverture du bilan.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+
+  function adapt() {
+    if (!premium) return lock("coach_program_adapt");
+    const r = adaptBlock(block, ctx, availability, now);
+    if (r.status === "paused") return toast.show(r.reason);
+    if (r.status === "unchanged") return toast.show(t("La dernière semaine a commencé : rien à refaire."));
+    record(r.block);
+    hapticSuccess();
+    track("program_block_adapted", { kind, held: r.held });
+    toast.show(r.held ? t("Suite refaite : la semaine prochaine reprend la même phase, en douceur.") : t("Suite refaite d'après tes séances."));
+  }
+
+  function addRest() {
+    if (!premium) return lock("coach_program");
+    const n = addToPlanning(weeks.flatMap((w) => w.sessions), title);
+    hapticSuccess();
+    track("coach_program_planned", { kind, count: n, from: "block" });
+    toast.show(n === 0 ? t("Tout est déjà au planning.") : n === 1 ? t("1 séance planifiée") : t("{n} séances planifiées", { n }));
+  }
+
+  function stop() {
+    Alert.alert(t("Arrêter ce bloc ?"), t("Ses séances déjà au planning restent. Tu pourras en commencer un autre."), [
+      { text: t("Annuler"), style: "cancel" },
+      {
+        text: t("Arrêter"),
+        style: "destructive",
+        onPress: () => {
+          hapticTap();
+          record({ ...block, status: "abandoned" });
+          track("program_block_stopped", { kind, week: progress.week, weeks: progress.totalWeeks });
+          router.back();
+        },
+      },
+    ]);
+  }
+
+  return (
+    <Screen edges={["top", "bottom"]} header={<ModalHeader title={title} titleAccent={kind === "fitness" ? horse.name : null} onClose={() => router.back()} />}>
+      <View className={CARD}>
+        <Text className="text-footnote font-bold uppercase tracking-wide text-muted">
+          {state === "finished" ? t("Bloc terminé") : t("Semaine {week} sur {total}", { week: progress.week, total: progress.totalWeeks })}
+        </Text>
+        <Text className="font-display text-title3 text-text">{t("Séances faites : {done} / {planned}", { done: progress.done, planned: progress.planned })}</Text>
+        {state === "paused" ? (
+          <View className="flex-row items-start gap-2">
+            <MaterialCommunityIcons name="medical-bag" size={20} color={colors.accent} />
+            <Text className="flex-1 text-subhead text-text">{t("En pause : blessé, en soins ou au repos, c'est le vétérinaire qui décide de la reprise.")}</Text>
+          </View>
+        ) : null}
+        {state === "active" && canPlan ? (
+          <View className="gap-2">
+            <LockableAction icon="refresh" label={t("Adapter la suite à ce qui a été fait")} locked={!premium} onPress={adapt} />
+            <LockableAction icon="calendar-plus" label={t("Ajouter les séances à venir au planning")} locked={!premium} onPress={addRest} />
+          </View>
+        ) : null}
+      </View>
+
+      {state === "finished" ? (
+        <View className={CARD}>
+          <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
+            {t("Le bilan")}
+          </Text>
+          <Text className="text-subhead text-text">{t("Semaines actives : {n} / {total}", { n: summary.activeWeeks, total: summary.totalWeeks })}</Text>
+          {premium ? (
+            <>
+              <Text className="text-subhead text-text">{t("Temps en selle et à pied : {minutes} min", { minutes: summary.minutes })}</Text>
+              {next ? (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() => {
+                    hapticTap();
+                    track("coach_program_chosen", { choice: `next_${next.kind}`, from: "summary" });
+                    router.replace({ pathname: "/program", params: { kind: next.kind, horse: horse.id, ...(next.kind === "focus" ? { focus: next.focus } : {}) } });
+                  }}
+                  className="gap-1 rounded-field bg-highlight p-4"
+                >
+                  <Text className="text-subhead font-semibold text-text">
+                    {next.kind === "fitness" ? t("Prochain bloc : remise en forme") : t("Prochain bloc : progresser sur {focus}", { focus: FOCUS_LABEL(next.focus) })}
+                  </Text>
+                  <Text className="text-footnote text-muted">{next.reason}</Text>
+                </TouchableOpacity>
+              ) : null}
+            </>
+          ) : (
+            <LockableAction icon="chart-timeline-variant" label={t("Le bilan détaillé et ton prochain bloc personnalisé")} locked onPress={() => lock("coach_program_summary")} />
+          )}
+        </View>
+      ) : null}
+
+      {weeks.map((w, i) => (
+        <FadeInView key={w.weekStart.getTime()} delay={Math.min(60 + i * 20, 200)}>
+          <WeekBlock week={w} detailed={premium} onLocked={() => lock("coach_program")} current={state === "active" && i === progress.week - 1} />
+        </FadeInView>
+      ))}
+
+      {state !== "finished" && canPlan ? (
+        <TouchableOpacity accessibilityRole="button" onPress={stop} className="min-h-11 items-center justify-center">
+          <Text className="text-subhead font-semibold text-danger">{t("Arrêter ce bloc")}</Text>
+        </TouchableOpacity>
+      ) : null}
+      <Text className="text-footnote text-muted">{t("Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.")}</Text>
+    </Screen>
+  );
+}
+
+function LockableAction({ icon, label, locked, onPress }: { icon: "refresh" | "calendar-plus" | "chart-timeline-variant"; label: string; locked: boolean; onPress: () => void }) {
+  const colors = useThemeColors();
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={locked ? t("{label}, avec Premium", { label }) : label}
+      onPress={onPress}
+      className="min-h-11 flex-row items-center gap-2"
+    >
+      <MaterialCommunityIcons name={locked ? "lock-outline" : icon} size={20} color={colors.primary} />
+      <Text className="flex-1 text-subhead font-semibold text-link">{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+export function WeekBlock({ week, detailed, onLocked, current = false }: { week: WeekView; detailed: boolean; onLocked: () => void; current?: boolean }) {
+  const colors = useThemeColors();
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <View className={CARD} style={current ? { borderColor: colors.primary } : undefined}>
+      <View className="gap-1">
+        <Text className="text-footnote font-bold uppercase tracking-wide text-muted">
+          {current ? t("Cette semaine") : t("Semaine du {date}", { date: week.weekStart.toLocaleDateString(LOCALE, { day: "numeric", month: "short" }) })}
+        </Text>
+        <Text className="font-display text-title3 text-text">{week.phase.title}</Text>
+        <Text className="text-subhead text-muted">{week.phase.goal}</Text>
+      </View>
+      {week.alreadyPlanned > 0 ? (
+        <Text className="text-subhead text-muted">
+          {week.alreadyPlanned === 1 ? t("1 séance déjà au planning cette semaine.") : t("{n} séances déjà au planning cette semaine.", { n: week.alreadyPlanned })}
+        </Text>
+      ) : week.sessions.length === 0 && week.competitionDays.length === 0 ? (
+        <Text className="text-subhead text-muted">{t("Pas de séance à préparer cette semaine.")}</Text>
+      ) : null}
+      {week.competitionDays.map((d) => (
+        <View key={d.getTime()} className="flex-row items-center gap-3">
+          <MaterialCommunityIcons name="trophy-outline" size={20} color={colors.accent} />
+          <Text className="flex-1 text-subhead font-semibold text-text">
+            {dayName(d)} · {t("Concours")}
+          </Text>
+        </View>
+      ))}
+      {week.sessions.map((s) => {
+        const isOpen = open === s.date.getTime();
+        const exercises = s.exerciseIds.map((id) => exerciseById(id)).filter((e): e is NonNullable<typeof e> => !!e);
+        return (
+          <View key={s.date.getTime()} className="gap-2">
+            <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: isOpen }} onPress={() => setOpen(isOpen ? null : s.date.getTime())} className="flex-row items-center gap-3">
+              <MaterialCommunityIcons name={s.type === "TRAVAIL_A_PIED" ? "shoe-print" : "horse-variant"} size={20} color={colors.primary} />
+              <Text className="flex-1 text-subhead text-text">
+                {dayName(s.date)} · {SESSION_META[s.type].title}
+              </Text>
+              <Text className="text-footnote text-muted">
+                {s.durationMin} min · {INTENSITY[s.intensity]}
+              </Text>
+            </TouchableOpacity>
+            {isOpen ? (
+              detailed ? (
+                <View className="gap-1 pl-8">
+                  {exercises.map((e) => (
+                    <Text key={e.id} className="text-footnote text-text">
+                      • {e.title.replace(/\*\*/g, "")}
+                    </Text>
+                  ))}
+                  {exercises.length ? (
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      onPress={() => {
+                        hapticTap();
+                        track("guided_session_from_program", { type: s.type });
+                        router.push({ pathname: "/guided-session", params: { ids: s.exerciseIds.join(",") } });
+                      }}
+                      className="min-h-11 flex-row items-center gap-2"
+                    >
+                      <MaterialCommunityIcons name="play-circle-outline" size={20} color={colors.primary} />
+                      <Text className="text-subhead font-semibold text-link">{t("Suivre pas à pas")}</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              ) : (
+                <TouchableOpacity accessibilityRole="button" onPress={onLocked} className="min-h-11 flex-row items-center gap-2 pl-8">
+                  <MaterialCommunityIcons name="lock-outline" size={16} color={colors.textMuted} />
+                  <Text className="flex-1 text-footnote text-muted">{t("Les exercices de chaque séance et « Suivre pas à pas » sont dans Premium.")}</Text>
+                </TouchableOpacity>
+              )
+            ) : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
