@@ -242,7 +242,6 @@ export function planWeeks(
   const req = options;
   const appointments = ctx.appointments;
   const block = {
-    avoidVariants: new Set((req.avoidExerciseIds ?? []).map((id) => id.split(".").slice(0, 2).join("."))),
     durationBonusMin: Math.min(BLOCK_DURATION_MAX_BONUS_MIN, Math.max(0, req.blockIndex ?? 0) * BLOCK_DURATION_STEP_MIN),
     rotationOffset: Math.max(0, req.blockIndex ?? 0),
   };

@@ -181,7 +181,19 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   ignore les touchers, appui long pour revenir). Écran verrouillé : la
   séance continue si la voix est allumée (`holdAudioInBackground`, silence
   en boucle + lecture en arrière-plan ; `enableBackgroundPlayback` dans
-  app.json), sinon elle s'arrête.
+  app.json), sinon elle s'arrête. La séance vit hors de l'écran
+  (`coach/guidedRunner.ts`, logique `guidedRunnerLogic.ts`, comme
+  l'enregistreur GPS) : on quitte l'écran sans l'arrêter, et la barre
+  « séance en cours » (`ActiveSessionBar`, montée à la racine,
+  `lib/activeSessionBarLogic.ts`) la montre sur toutes les pages, au-dessus
+  des onglets (étape, compte à rebours, pause ; ou chrono et distance de la
+  séance en direct), jamais sur l'écran de la séance, à l'onboarding ou à
+  la connexion. Minuteur en anneau (`CircularProgress`). En fin de séance,
+  « Comment c'était ? » (Facile / Bien / Dur, `today/sessionFeel.ts`, sur
+  l'appareil `session_feel_v1`, événement `session_feel_given`) ne vaut que
+  pour la séance SUIVANTE (10 jours au plus) : « Dur » → règle `feel_hard`
+  (intensité moyenne, 40 min au plus), « Facile » → 5 min de plus, jamais
+  au-delà de la limite du jour. Jamais une relance ni une notification.
 - **Onboarding conversationnel (1.4.0)** : l'écran suivant répond à la
   réponse d'avant, à côté du médaillon (`onboarding/reactions.ts`, prop
   `reaction` d'`OnboardingShell`), jamais de diagnostic. Après la première
@@ -274,8 +286,12 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   (`groundwork`) n'est jamais proposé d'office. Seuls les axes possibles
   pour ce cheval sont proposés (`possibleFocuses` : terrain, discipline,
   niveaux, santé ; jamais l'état du jour). Les exercices tournent avec la
-  SEMAINE du jour visé, décalée du rang du bloc (`codeSuggestion`) : jamais
-  la même variante deux semaines de suite. Chaque séance du bloc à venir est
+  SEMAINE du jour visé, décalée du rang du bloc : chaque séance assemble
+  l'échauffement, les deux exercices et le retour au calme de variantes
+  différentes (`composeExercises`, coach/suggestion.ts ; 16 corps de séance
+  par type au lieu de 4, tous déjà écrits) ; à une séance par semaine,
+  aucun exercice du corps ne revient la semaine suivante ni dans un bloc de
+  6 semaines (testé). Plus de variété = plus d'exercices écrits (à relire). Chaque séance du bloc à venir est
   revérifiée avec les règles de son jour (`blockSessionCheck` : il boite,
   gêne, vaccin, gel… → « Pas cette séance » sans « Suivre pas à pas », ou
   « En plus léger ») : la photo ne fait jamais faire ce que la semaine

@@ -3815,5 +3815,17 @@
  "{minutes} min": "{minutes} min",
  "Aller à cet exercice": "Naar deze oefening",
  "{n} exercices, environ {minutes} minutes. Je te guide pas à pas.": "{n} oefeningen, ongeveer {minutes} minuten. Ik begeleid je stap voor stap.",
- "Maintenant : {label}, {minutes} minutes.": "Nu: {label}, {minutes} minuten."
+ "Maintenant : {label}, {minutes} minutes.": "Nu: {label}, {minutes} minuten.",
+ "Facile": "Makkelijk",
+ "Dur": "Zwaar",
+ "Noté : Gin allongera un peu la prochaine séance, si c'est possible.": "Genoteerd: Gin maakt de volgende training iets langer, als het kan.",
+ "Noté : on garde ce rythme.": "Genoteerd: we houden dit tempo aan.",
+ "Noté : la prochaine séance sera plus douce.": "Genoteerd: de volgende training wordt rustiger.",
+ "Comment c'était pour {name} ?": "Hoe was het voor {name}?",
+ "Comment c'était ?": "Hoe was het?",
+ "durée estimée": "geschatte duur",
+ "restant": "over",
+ "Tu as trouvé la dernière séance dure : celle-ci plus douce, 40 min au plus.": "Je vond de vorige training zwaar: deze is rustiger, hooguit 40 min.",
+ "La dernière séance t'a paru facile : 5 min de plus.": "De vorige training voelde makkelijk: 5 min langer.",
+ "Ouvrir la séance": "Training openen"
 }

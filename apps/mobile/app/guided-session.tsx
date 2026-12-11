@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { ScrollView, Pressable, TouchableOpacity, View } from "react-native";
 import { CoachMascot } from "@/components/CoachMascot";
 import { router, useLocalSearchParams } from "expo-router";
@@ -8,22 +8,47 @@ import { Text } from "@/components/AppText";
 import { BackButton } from "@/components/BackButton";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { PrimaryButton } from "@/components/onboarding";
-import { ProgressFill } from "@/components/motion";
+import { CircularProgress } from "@/components/CircularProgress";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { guidedSteps, introSpeech, segmentSpeech, sessionOverview, stepSpeech } from "@/coach/guided";
-import { GuidedStepList, PHASE_LABEL, StepDetail, stepDuration } from "@/coach/components/GuidedStepList";
+import { guidedSteps, sessionOverview, stepSpeech } from "@/coach/guided";
+import { remainingSeconds } from "@/coach/guidedRunnerLogic";
+import {
+  clearGuidedRun,
+  extendGuidedStep,
+  finishGuidedRun,
+  goToGuidedStep,
+  setGuidedVoice,
+  startGuidedRun,
+  toggleGuidedPause,
+  useGuidedRun,
+} from "@/coach/guidedRunner";
+import { useNow } from "@/rides/useRide";
+import { GuidedStepList, PHASE_LABEL, StepDetail } from "@/coach/components/GuidedStepList";
 import { useSessions } from "@/sessions/store";
 import { celebrateSave } from "@/today/saveRewardStore";
-import { holdAudioInBackground, speak, stopSpeaking, voiceAvailable } from "@/lib/voice";
-import { endGuidedActivity, startGuidedActivity, updateGuidedActivity } from "@/lib/guidedActivity";
+import { speak, voiceAvailable } from "@/lib/voice";
 import { useHorses } from "@/horses/store";
 import { VOICE_GUIDE_ENABLED } from "@/lib/features";
 import { hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
+import { saveSessionFeel } from "@/today/checkInStore";
+import { SESSION_FEELS, type SessionFeel } from "@/today/sessionFeel";
 import { t } from "@/i18n";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(2, "0")}`;
+
+const FEEL_LABEL: Record<SessionFeel, () => string> = {
+  easy: () => t("Facile"),
+  right: () => t("Bien"),
+  hard: () => t("Dur"),
+};
+/** Ce que Gin en fait, dit tout de suite (today/sessionFeel.ts). */
+const FEEL_ANSWER: Record<SessionFeel, () => string> = {
+  easy: () => t("Noté : Gin allongera un peu la prochaine séance, si c'est possible."),
+  right: () => t("Noté : on garde ce rythme."),
+  hard: () => t("Noté : la prochaine séance sera plus douce."),
+};
 
 /** Minutes ajoutées par « + 2 min » : un exercice qui dure plus que prévu. */
 const EXTEND_SECONDS = 120;
@@ -44,159 +69,81 @@ const EXTEND_SECONDS = 120;
 export default function GuidedSessionScreen() {
   useKeepAwake();
   const colors = useThemeColors();
-  const params = useLocalSearchParams<{ ids?: string; sessionId?: string }>();
+  const params = useLocalSearchParams<{ ids?: string; sessionId?: string; horseId?: string }>();
   const { sessions, toggleCompleted } = useSessions();
-  const session = sessions.find((s) => s.id === params.sessionId) ?? null;
-  const steps = useMemo(() => guidedSteps((params.ids ?? "").split(",").filter(Boolean)), [params.ids]);
+  const idsKey = params.ids ?? "";
+  const live = useGuidedRun();
+  // La séance en cours, si c'est celle-ci (on peut quitter l'écran et revenir).
+  const active = live && live.ids === idsKey ? live : null;
+  const sessionId = active?.sessionId ?? params.sessionId ?? null;
+  const session = sessions.find((s) => s.id === sessionId) ?? null;
+  const steps = useMemo(() => guidedSteps(idsKey.split(",").filter(Boolean)), [idsKey]);
   const overview = useMemo(() => sessionOverview(steps), [steps]);
   const canSpeak = VOICE_GUIDE_ENABLED && voiceAvailable();
 
-  const [started, setStarted] = useState(false);
   const [showList, setShowList] = useState(false);
-  const [index, setIndex] = useState(0);
-  const [voice, setVoice] = useState(canSpeak);
-  const [running, setRunning] = useState(true);
-  const [remaining, setRemaining] = useState(steps[0]?.seconds ?? 0);
-  const [total, setTotal] = useState(steps[0]?.seconds ?? 0);
-  const [done, setDone] = useState(false);
+  const [voicePref, setVoicePref] = useState(canSpeak);
   // Mode poche : écran noir qui ignore les touchers (téléphone dans la
   // poche), déverrouillé par un appui long. Minuteur et voix continuent.
   const [pocket, setPocket] = useState(false);
-  const endsAt = useRef<number | null>(null);
-  const warned = useRef(false);
-  /** Temps du titre déjà annoncés (indices de `segments`). */
-  const announced = useRef<Set<number>>(new Set());
-  const totalRef = useRef(steps[0]?.seconds ?? 0);
+  const started = !!active;
+  const done = !!active?.done;
+  const running = !!active?.running;
+  const voice = active ? active.voice : voicePref;
+  const index = active?.index ?? 0;
+  const now = useNow(running);
+  const remaining = active ? remainingSeconds(active, now) : (steps[0]?.seconds ?? 0);
+  const total = active?.total ?? steps[0]?.seconds ?? 0;
   const step = steps[index];
 
-  function finish() {
-    setDone(true);
-    setRunning(false);
-    if (voice) speak(t("Séance terminée. Bravo à vous deux."));
-    track("guided_session_finished", { steps: steps.length });
-  }
-
-  /** Passe à l'étape `i` : minuteur remis, étape annoncée. */
-  function goTo(i: number, withVoice = voice, intro = false) {
-    const next = steps[i];
-    if (!next) return;
-    warned.current = false;
-    announced.current = new Set();
-    endsAt.current = Date.now() + next.seconds * 1000;
-    totalRef.current = next.seconds;
-    setIndex(i);
-    setRemaining(next.seconds);
-    setTotal(next.seconds);
-    setRunning(true);
-    if (withVoice) speak(`${intro ? `${introSpeech(steps)} ` : ""}${stepSpeech(next, i, steps.length)}`);
+  const { horses } = useHorses();
+  const horseId = active?.horseId ?? session?.horseId ?? params.horseId ?? null;
+  const horseName = horses.find((h) => h.id === horseId)?.name ?? "";
+  const [feel, setFeel] = useState<SessionFeel | null>(null);
+  function chooseFeel(value: SessionFeel) {
+    if (!horseId) return;
+    hapticSelection();
+    animateNextLayout();
+    setFeel(value);
+    saveSessionFeel(horseId, value);
+    track("session_feel_given", { feel: value, source: "guided" });
   }
 
   function start() {
     hapticSuccess();
     animateNextLayout();
-    setStarted(true);
     track("guided_session_started", { steps: steps.length, voice, from_session: !!session, minutes: overview.minutes });
-    goTo(0, voice, true);
+    startGuidedRun({ ids: idsKey, steps, horseId, horseName, sessionId, voice: voicePref });
   }
 
-  useEffect(() => () => stopSpeaking(), []);
-
-  // Live Activity (iOS 16.2+) : l'exercice et son compte à rebours sur
-  // l'écran verrouillé et dans la Dynamic Island, mis à jour à chaque étape,
-  // pause ou reprise, arrêtée à la fin.
-  const { horses } = useHorses();
-  const horseName = horses.find((h) => h.id === session?.horseId)?.name ?? "";
-  const activityStarted = useRef(false);
-  useEffect(() => {
-    if (!step || !started) return;
-    if (done) {
-      endGuidedActivity();
-      activityStarted.current = false;
+  function toggleVoice() {
+    hapticSelection();
+    if (!active) {
+      setVoicePref((v) => !v);
       return;
     }
-    const state = {
-      title: step.title,
-      step: index + 1,
-      total: steps.length,
-      endsAt: endsAt.current ?? Date.now() + remaining * 1000,
-      paused: !running,
-      remaining,
-    };
-    if (activityStarted.current) updateGuidedActivity(state);
-    else {
-      startGuidedActivity(horseName, state);
-      activityStarted.current = true;
-    }
-    // Seulement aux changements d'étape, de pause et à la fin.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, running, done, started]);
-  useEffect(() => () => endGuidedActivity(), []);
-
-  // Écran verrouillé : avec la voix, la séance continue (audio gardé actif).
-  useEffect(() => {
-    holdAudioInBackground(voice && started && running && !done);
-    return () => holdAudioInBackground(false);
-  }, [voice, started, running, done]);
-
-  useEffect(() => {
-    if (!started || !running || done || !step) return;
-    const tick = setInterval(() => {
-      const left = Math.max(0, Math.round(((endsAt.current ?? Date.now()) - Date.now()) / 1000));
-      setRemaining(left);
-      const elapsed = totalRef.current - left;
-      // Un exercice en deux temps : « Maintenant : trot, 7 minutes. »
-      let boundary = 0;
-      step.segments.forEach((seg, i) => {
-        boundary += seg.seconds;
-        const nextSeg = step.segments[i + 1];
-        if (nextSeg && elapsed >= boundary && !announced.current.has(i)) {
-          announced.current.add(i);
-          hapticTap();
-          if (voice) speak(segmentSpeech(nextSeg));
-        }
-      });
-      if (left === 60 && !warned.current && totalRef.current > 120) {
-        warned.current = true;
-        if (voice) speak(t("Encore une minute."));
-      }
-      if (left === 0) {
-        hapticSuccess();
-        if (index < steps.length - 1) goTo(index + 1);
-        else finish();
-      }
-    }, 500);
-    return () => clearInterval(tick);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started, running, done, index, voice]);
+    if (!voice && step) speak(stepSpeech(step, index, steps.length));
+    setGuidedVoice(!voice);
+  }
 
   function togglePause() {
     hapticTap();
-    if (running) {
-      setRunning(false);
-    } else {
-      endsAt.current = Date.now() + remaining * 1000;
-      setRunning(true);
-    }
+    toggleGuidedPause();
   }
 
   function go(delta: number) {
     const next = index + delta;
     if (next < 0) return;
     hapticSelection();
-    if (next >= steps.length) finish();
-    else goTo(next);
+    if (next >= steps.length) finishGuidedRun();
+    else goToGuidedStep(next);
   }
 
   /** « + 2 min » : l'exercice dure plus que prévu. */
   function extend() {
     hapticSelection();
     track("guided_session_extended", { estimated: step.estimated });
-    // En pause, le minuteur repart de `remaining` à la reprise ; sinon on repousse l'heure de fin.
-    if (running) endsAt.current = (endsAt.current ?? Date.now()) + EXTEND_SECONDS * 1000;
-    totalRef.current += EXTEND_SECONDS;
-    warned.current = false;
-    setTotal(totalRef.current);
-    setRemaining((r) => r + EXTEND_SECONDS);
+    extendGuidedStep(EXTEND_SECONDS);
   }
 
   function markDone() {
@@ -205,6 +152,7 @@ export default function GuidedSessionScreen() {
       if (session.horseId) celebrateSave("session", session.horseId);
     }
     hapticSuccess();
+    clearGuidedRun();
     router.back();
   }
 
@@ -225,6 +173,30 @@ export default function GuidedSessionScreen() {
           {t("Séance terminée")}
         </Text>
         <Text className="text-center text-body text-muted">{t("Bravo à vous deux. Un petit pas de plus pour sa semaine.")}</Text>
+        {horseId ? (
+          <View className="w-full gap-3 rounded-card bg-surface p-4">
+            <Text className="text-center text-subhead font-semibold text-text">
+              {horseName ? t("Comment c'était pour {name} ?", { name: horseName }) : t("Comment c'était ?")}
+            </Text>
+            <View className="flex-row gap-2" accessibilityRole="radiogroup">
+              {SESSION_FEELS.map((f) => {
+                const on = feel === f;
+                return (
+                  <TouchableOpacity
+                    key={f}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => chooseFeel(f)}
+                    className={`min-h-11 flex-1 items-center justify-center rounded-full border ${on ? "border-primary bg-primary" : "border-border bg-background"}`}
+                  >
+                    <Text className={`text-subhead font-semibold ${on ? "text-on-primary" : "text-text"}`}>{FEEL_LABEL[f]()}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            {feel ? <Text className="text-center text-footnote text-muted">{FEEL_ANSWER[feel]()}</Text> : null}
+          </View>
+        ) : null}
         <View className="w-full gap-2">
           <PrimaryButton label={session && !session.completed ? t("C'est fait") : t("Fermer")} onPress={markDone} />
         </View>
@@ -263,10 +235,7 @@ export default function GuidedSessionScreen() {
         <View className="gap-3 px-5 pb-2 pt-3">
           {canSpeak ? (
             <TouchableOpacity
-              onPress={() => {
-                hapticSelection();
-                setVoice((v) => !v);
-              }}
+              onPress={toggleVoice}
               accessibilityRole="switch"
               accessibilityState={{ checked: voice }}
               accessibilityLabel={t("Lire la séance à voix haute")}
@@ -310,12 +279,7 @@ export default function GuidedSessionScreen() {
         </TouchableOpacity>
         {canSpeak ? (
           <TouchableOpacity
-            onPress={() => {
-              hapticSelection();
-              if (voice) stopSpeaking();
-              else speak(stepSpeech(step, index, steps.length));
-              setVoice((v) => !v);
-            }}
+            onPress={toggleVoice}
             accessibilityRole="switch"
             accessibilityState={{ checked: voice }}
             accessibilityLabel={t("Lire la séance à voix haute")}
@@ -340,7 +304,7 @@ export default function GuidedSessionScreen() {
             current={index}
             onSelect={(i) => {
               setShowList(false);
-              goTo(i);
+              goToGuidedStep(i);
             }}
           />
         </ScrollView>
@@ -359,12 +323,20 @@ export default function GuidedSessionScreen() {
         </ScrollView>
       )}
 
-      <View className="items-center gap-2 px-6 pb-2" accessible accessibilityLabel={t("Temps restant : {time}", { time: clock(remaining) })} accessibilityLiveRegion="polite">
-        <Text className="font-display text-3xl text-text">{clock(remaining)}</Text>
-        {step.estimated ? <Text className="text-footnote text-muted">{t("Durée estimée : {duration}", { duration: stepDuration(step) })}</Text> : null}
-        <View className="h-2 w-full overflow-hidden rounded-full bg-highlight">
-          <ProgressFill current={Math.max(0, total - remaining)} target={Math.max(1, total)} color={colors.primary} />
-        </View>
+      {/* Le compte à rebours dans un anneau : le temps de l'exercice, d'un coup d'œil. */}
+      <View className="items-center gap-1 px-6 pb-1" accessible accessibilityLabel={t("Temps restant : {time}", { time: clock(remaining) })} accessibilityLiveRegion="polite">
+        <CircularProgress
+          progress={Math.max(0, total - remaining) / Math.max(1, total)}
+          size={148}
+          strokeWidth={10}
+          trackColor={colors.highlight}
+          progressColor={running ? colors.primary : colors.textMuted}
+        >
+          <Text className="font-display text-3xl text-text" style={{ fontVariant: ["tabular-nums"] }}>
+            {clock(remaining)}
+          </Text>
+          <Text className="text-footnote text-muted">{running ? (step.estimated ? t("durée estimée") : t("restant")) : t("En pause")}</Text>
+        </CircularProgress>
       </View>
 
       <View className="flex-row items-center justify-center gap-3 px-5 pb-1 pt-2">

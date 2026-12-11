@@ -89,8 +89,6 @@ export function spreadDays(days: Date[], n: number): Date[] {
 
 /** Ce qui change d'un bloc de programme à l'autre (coach/program.ts). */
 export type BlockVariation = {
-  /** Variantes d'exercices du bloc précédent (« TYPE.v »), à éviter. */
-  avoidVariants?: ReadonlySet<string>;
   /** Minutes en plus par séance (borné par les règles de sécurité du jour). */
   durationBonusMin?: number;
   /** Rang du bloc : décale la rotation des exercices d'un bloc à l'autre. */
@@ -146,7 +144,7 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
     const dayCtx: CoachContext = { ...ctx, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9), sessions };
     const facts = buildCoachFacts(dayCtx, day);
     const constraints = tightenConstraints(buildConstraints(facts), opts.phase, weekTypes.length === 0);
-    const s = codeSuggestion(facts, constraints, weekTypes, { avoidVariants: opts.block?.avoidVariants, offset: opts.block?.rotationOffset });
+    const s = codeSuggestion(facts, constraints, weekTypes, { offset: opts.block?.rotationOffset });
     if (s.rest || !s.sessionType) {
       result.set(day.getTime(), { date: day, kind: "rest", reason: s.reason });
       continue;

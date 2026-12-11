@@ -3,6 +3,7 @@ import { readJson, writeJson } from "@/lib/localStore";
 import { setFirstName } from "@/rider/firstNameStore";
 import { withCheckIn, type CheckInMap, type CheckInState } from "@/today/checkIn";
 import { withDiscomfort, type DiscomfortMap, type DiscomfortZone } from "@/today/discomfort";
+import { withFeel, type FeelMap, type SessionFeel } from "@/today/sessionFeel";
 import type { PauseRecord } from "@/coach/workPause";
 export type { PauseRecord };
 
@@ -14,22 +15,26 @@ const DISCOMFORT_KEY = "discomfort_v1";
  * l'arrêt, puis la fin de la reprise. Le fait qu'il s'arrête, lui, est
  * synchronisé (blessure en cours ou « au repos » sur le cheval). */
 const PAUSE_KEY = "work_pause_v1";
+/** « Comment c'était ? » après une séance guidée (today/sessionFeel.ts). */
+const FEEL_KEY = "session_feel_v1";
+let feels: FeelMap = {};
 export type PauseMap = Record<string, PauseRecord>;
 let pauses: PauseMap = {};
 let state: CheckInMap = {};
 let discomfort: DiscomfortMap = {};
 /** Instantané stable pour useSyncExternalStore (nouvel objet à chaque écriture). */
-let snapshot = { checkIns: state, discomfort, pauses };
+let snapshot = { checkIns: state, discomfort, pauses, feels };
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 function load() {
-  loading ??= Promise.all([readJson<CheckInMap>(KEY, {}), readJson<DiscomfortMap>(DISCOMFORT_KEY, {}), readJson<PauseMap>(PAUSE_KEY, {})]).then(([v, d, p]) => {
+  loading ??= Promise.all([readJson<CheckInMap>(KEY, {}), readJson<DiscomfortMap>(DISCOMFORT_KEY, {}), readJson<PauseMap>(PAUSE_KEY, {}), readJson<FeelMap>(FEEL_KEY, {})]).then(([v, d, p, f]) => {
+    feels = { ...(f && typeof f === "object" ? f : {}), ...feels };
     state = { ...(v && typeof v === "object" ? v : {}), ...state };
     discomfort = { ...(d && typeof d === "object" ? d : {}), ...discomfort };
     pauses = { ...(p && typeof p === "object" ? p : {}), ...pauses };
-    snapshot = { checkIns: state, discomfort, pauses };
+    snapshot = { checkIns: state, discomfort, pauses, feels };
     emit();
   });
   return loading;
@@ -50,6 +55,17 @@ export function useDiscomforts(): DiscomfortMap {
   return useSyncExternalStore(subscribe, get, get).discomfort;
 }
 
+export function useSessionFeels(): FeelMap {
+  return useSyncExternalStore(subscribe, get, get).feels;
+}
+
+export function saveSessionFeel(horseId: string, feel: SessionFeel, now: Date = new Date()) {
+  feels = withFeel(feels, horseId, feel, now);
+  snapshot = { checkIns: state, discomfort, pauses, feels };
+  emit();
+  void load().then(() => writeJson(FEEL_KEY, feels));
+}
+
 export function useWorkPauses(): PauseMap {
   return useSyncExternalStore(subscribe, get, get).pauses;
 }
@@ -64,7 +80,7 @@ export function saveWorkPause(horseId: string, record: PauseRecord | null) {
   if (record) next[horseId] = record;
   else delete next[horseId];
   pauses = next;
-  snapshot = { checkIns: state, discomfort, pauses };
+  snapshot = { checkIns: state, discomfort, pauses, feels };
   emit();
   void load().then(() => writeJson(PAUSE_KEY, pauses));
 }
@@ -72,14 +88,14 @@ export function saveWorkPause(horseId: string, record: PauseRecord | null) {
 /** « Où ? » (zone) ou « C'est passé » (null). */
 export function saveDiscomfort(horseId: string, zone: DiscomfortZone | null, now: Date = new Date()) {
   discomfort = withDiscomfort(discomfort, horseId, zone, now);
-  snapshot = { checkIns: state, discomfort, pauses };
+  snapshot = { checkIns: state, discomfort, pauses, feels };
   emit();
   void load().then(() => writeJson(DISCOMFORT_KEY, discomfort));
 }
 
 export function saveCheckIn(horseId: string, value: CheckInState, now: Date = new Date()) {
   state = withCheckIn(state, horseId, value, now);
-  snapshot = { checkIns: state, discomfort, pauses };
+  snapshot = { checkIns: state, discomfort, pauses, feels };
   emit();
   void load().then(() => writeJson(KEY, state));
 }
@@ -89,10 +105,12 @@ export function clearCheckIns() {
   state = {};
   discomfort = {};
   pauses = {};
-  snapshot = { checkIns: state, discomfort, pauses };
+  feels = {};
+  snapshot = { checkIns: state, discomfort, pauses, feels };
   emit();
   void writeJson(PAUSE_KEY, {});
   setFirstName("");
   void writeJson(KEY, {});
   void writeJson(DISCOMFORT_KEY, {});
+  void writeJson(FEEL_KEY, {});
 }

@@ -388,7 +388,7 @@ export default function ProgramScreen() {
 
           {weeksView.map((w, i) => (
             <FadeInView key={w.weekStart.getTime()} delay={Math.min(60 + i * 20, 200)}>
-              <WeekBlock week={w} detailed={premium} onLocked={() => lock(kind === "competition" ? "coach_program" : "coach_program_block")} />
+              <WeekBlock week={w} detailed={premium} horseId={horse.id} onLocked={() => lock(kind === "competition" ? "coach_program" : "coach_program_block")} />
             </FadeInView>
           ))}
 

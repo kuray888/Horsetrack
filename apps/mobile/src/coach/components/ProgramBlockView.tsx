@@ -198,6 +198,7 @@ export function BlockScreen({
             onLocked={() => lock("coach_program_block")}
             current={state === "active" && i === progress.week - 1}
             check={state === "active" ? (s) => (s.date >= today ? blockSessionCheck(s, ctx) : null) : undefined}
+            horseId={horse.id}
           />
         </FadeInView>
       ))}
@@ -233,8 +234,11 @@ export function WeekBlock({
   onLocked,
   current = false,
   check,
+  horseId,
 }: {
   week: WeekView;
+  /** Cheval de la séance guidée (son nom, « Comment c'était ? »). */
+  horseId?: string;
   detailed: boolean;
   onLocked: () => void;
   current?: boolean;
@@ -306,7 +310,7 @@ export function WeekBlock({
                       onPress={() => {
                         hapticTap();
                         track("guided_session_from_program", { type: s.type });
-                        router.push({ pathname: "/guided-session", params: { ids: s.exerciseIds.join(",") } });
+                        router.push({ pathname: "/guided-session", params: { ids: s.exerciseIds.join(","), ...(horseId ? { horseId } : {}) } });
                       }}
                       className="min-h-11 flex-row items-center gap-2"
                     >

@@ -151,6 +151,14 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
     });
   }
 
+  // « Comment c'était ? » (today/sessionFeel.ts) : la séance d'avant a été
+  // dure → celle-ci plus douce. Seulement la suivante.
+  if (horse.lastFeel?.feel === "hard") {
+    cap("MEDIUM");
+    capDuration(40);
+    rules.push({ code: "feel_hard", text: t("Tu as trouvé la dernière séance dure : celle-ci plus douce, 40 min au plus.") });
+  }
+
   // Gêne localisée (today/discomfort.ts) : séances allégées tant qu'elle dure.
   if (horse.discomfort) {
     const leg = horse.discomfort.zone !== "back" && horse.discomfort.zone !== "neck";

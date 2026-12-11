@@ -13,7 +13,6 @@ import { sheetKind } from "@/lib/formSession";
 import { recordedCareForm, withAppointmentType } from "@/agenda/formDefaults";
 import { AppState, RefreshControl } from "react-native";
 import { router } from "expo-router";
-import { RideInProgressBanner } from "@/rides/components/RideInProgressBanner";
 import {
   getNotificationPermissionState,
   scheduleWeeklySummary,
@@ -545,8 +544,6 @@ function TodayScreen() {
       <FadeInView delay={52}>
         <SessionDonePrompt session={prompted} onDismiss={dismissPrompt} />
       </FadeInView>
-
-      <RideInProgressBanner />
 
       {horse && reviewYear !== null ? <YearReviewBanner horse={horse} year={reviewYear} /> : null}
 

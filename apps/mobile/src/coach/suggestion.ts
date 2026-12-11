@@ -72,10 +72,46 @@ function restReason(constraints: CoachConstraints): string {
  * (dressage et assouplissements, barres et saut) : sans eux, l'historique ne
  * les distingue pas et la semaine n'alternait que deux types, avec les mêmes
  * exercices. */
-/** Rotation d'un programme de plusieurs semaines (coach/program.ts) : les
- * variantes d'exercices du bloc précédent (`avoidVariants`, « TYPE.v ») sont
- * écartées quand une autre existe, pour que deux blocs ne se ressemblent pas. */
-export type VariantRotation = { avoidVariants?: ReadonlySet<string>; /** Décalage de la rotation : le rang du bloc. */ offset?: number };
+/** Rotation d'un programme de plusieurs semaines (coach/program.ts) : le rang
+ * du bloc décale le cycle, pour que deux blocs ne se ressemblent pas. */
+export type VariantRotation = { /** Décalage de la rotation : le rang du bloc. */ offset?: number };
+
+/**
+ * Les exercices d'une séance (« TYPE.variante.rang »). Chaque variante de la
+ * bibliothèque a la même forme (échauffement, deux exercices, retour au
+ * calme) : on prend chaque partie dans une variante différente. Avec 4
+ * variantes, 16 corps de séance par type au lieu de 4, tous déjà écrits.
+ * Avant, une séance reprenait une variante entière et revenait toutes les 4
+ * semaines ; trois blocs de suite ne comptaient que 12 séances différentes.
+ *
+ * `cycle` avance d'une unité par semaine (et du rang du bloc) : à une séance
+ * par semaine, les 16 combinaisons passent avant qu'une revienne, et aucun
+ * exercice du corps ne revient la semaine suivante. `used` (séances du même
+ * type plus tôt dans la semaine) décale tout de 2. Une partie dont la phase ne
+ * correspond pas (variante de forme différente) reste celle du premier
+ * exercice. Pur, testé.
+ */
+export function composeExercises(type: SessionType, cycle: number, used = 0): string[] {
+  const variants = SESSION_META[type].exerciseVariants;
+  const n = variants.length;
+  if (n === 0) return [];
+  const c = Math.max(0, cycle);
+  const first = (c + 2 * used) % n;
+  const second = (c + 1 + Math.floor(c / n) + 2 * used) % n;
+  const warmUp = (c + 2 + 3 * used) % n;
+  const coolDown = (c + 3 + used) % n;
+  const template = variants[first];
+  let bodySeen = 0;
+  return template.map((step, j) => {
+    const source =
+      step.phase === "ECHAUFFEMENT" ? warmUp : step.phase === "RETOUR_AU_CALME" ? coolDown : bodySeen++ === 0 ? first : second;
+    const v = variants[source]?.[j]?.phase === step.phase ? source : first;
+    return `${type}.${v}.${j}`;
+  });
+}
+
+/** « Facile » à la séance d'avant (today/sessionFeel.ts) : minutes en plus. */
+export const FEEL_EASY_BONUS_MIN = 5;
 
 /** Numéro de la semaine (du lundi) d'un jour « AAAA-MM-JJ », compté depuis 1970. */
 function weekNumber(isoDay: string): number {
@@ -113,16 +149,7 @@ export function codeSuggestion(
       candidates.indexOf(a) - candidates.indexOf(b)
   )[0];
 
-  // Variante qui tourne avec la semaine du jour visé (et le rang dans la
-  // semaine). Avant, elle suivait le nombre de séances des 28 derniers
-  // jours : à rythme régulier ce nombre ne bouge plus, et la même variante
-  // revenait chaque semaine.
-  const variants = SESSION_META[type].exerciseVariants;
-  const start = (weekNumber(facts.targetDay.date) + usedThisWeek(type) + (rotation.offset ?? 0)) % variants.length;
-  // La première variante qui n'était pas dans le bloc précédent ; sinon la rotation habituelle.
-  const v =
-    [...variants.keys()].map((k) => (start + k) % variants.length).find((cand) => !rotation.avoidVariants?.has(`${type}.${cand}`)) ?? start;
-  const exerciseIds = variants[v].map((_, i) => `${type}.${v}.${i}`);
+  const exerciseIds = composeExercises(type, weekNumber(facts.targetDay.date) + (rotation.offset ?? 0) * 5, usedThisWeek(type));
 
   const typeIntensity = SESSION_TYPE_INFO[type].intensity;
   const intensity = intensityAtMost(typeIntensity, constraints.maxIntensity) ? typeIntensity : constraints.maxIntensity;
@@ -134,15 +161,17 @@ export function codeSuggestion(
   // La règle du terrain s'applique à toutes les séances : pas besoin de la
   // répéter dans chaque raison.
   const ruleNote = constraints.rules.find((r) => r.code !== "grounds")?.text;
+  // « Comment c'était ? » : facile → un peu plus long, jamais au-delà de la limite du jour.
+  const easy = facts.horse.lastFeel?.feel === "easy" && clampDuration(type, constraints) < constraints.maxDurationMin;
 
   return {
     ...base,
     rest: false,
     sessionType: type,
     exerciseIds,
-    durationMin: clampDuration(type, constraints),
+    durationMin: easy ? Math.min(constraints.maxDurationMin, clampDuration(type, constraints) + FEEL_EASY_BONUS_MIN) : clampDuration(type, constraints),
     intensity,
-    reason: ruleNote ? `${reason} ${ruleNote}` : reason,
+    reason: [reason, ruleNote, easy ? t("La dernière séance t'a paru facile : 5 min de plus.") : null].filter(Boolean).join(" "),
   };
 }
 

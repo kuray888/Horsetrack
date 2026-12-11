@@ -3815,5 +3815,17 @@
  "{minutes} min": "{minutes} min",
  "Aller à cet exercice": "Vai a questo esercizio",
  "{n} exercices, environ {minutes} minutes. Je te guide pas à pas.": "{n} esercizi, circa {minutes} minuti. Ti guido passo passo.",
- "Maintenant : {label}, {minutes} minutes.": "Ora: {label}, {minutes} minuti."
+ "Maintenant : {label}, {minutes} minutes.": "Ora: {label}, {minutes} minuti.",
+ "Facile": "Facile",
+ "Dur": "Dura",
+ "Noté : Gin allongera un peu la prochaine séance, si c'est possible.": "Annotato: Gin allungherà un po' la prossima sessione, se possibile.",
+ "Noté : on garde ce rythme.": "Annotato: manteniamo questo ritmo.",
+ "Noté : la prochaine séance sera plus douce.": "Annotato: la prossima sessione sarà più leggera.",
+ "Comment c'était pour {name} ?": "Com'è andata per {name}?",
+ "Comment c'était ?": "Com'è andata?",
+ "durée estimée": "durata stimata",
+ "restant": "rimanenti",
+ "Tu as trouvé la dernière séance dure : celle-ci plus douce, 40 min au plus.": "Hai trovato dura l'ultima sessione: questa è più leggera, 40 min al massimo.",
+ "La dernière séance t'a paru facile : 5 min de plus.": "L'ultima sessione ti è sembrata facile: 5 min in più.",
+ "Ouvrir la séance": "Apri la sessione"
 }

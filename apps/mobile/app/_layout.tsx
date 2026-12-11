@@ -60,6 +60,7 @@ import { PickerOverlayProvider } from "@/components/PickerOverlay";
 import { ToastProvider } from "@/components/Toast";
 import { MilestoneWatcher } from "@/horses/components/MilestoneWatcher";
 import { SaveRewardHost } from "@/today/components/SaveRewardHost";
+import { ActiveSessionBar } from "@/components/ActiveSessionBar";
 import { markReferralFirstSeen } from "@/lib/referralNudge";
 import { CrashFallback } from "@/components/CrashFallback";
 import { retryPendingWrites } from "@/lib/cloudSync";
@@ -215,6 +216,8 @@ function RootLayout() {
                     <MilestoneWatcher />
                     {/* Récompense juste après une saisie (séance, soin, souvenir). */}
                     <SaveRewardHost />
+                    {/* Séance guidée ou en direct en cours : visible sur toutes les pages. */}
+                    <ActiveSessionBar />
                     <BiometricGate />
                     <LastCrashNotice />
                   </CloudRefreshProvider>

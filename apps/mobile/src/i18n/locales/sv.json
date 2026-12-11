@@ -3815,5 +3815,17 @@
  "{minutes} min": "{minutes} min",
  "Aller à cet exercice": "Gå till den här övningen",
  "{n} exercices, environ {minutes} minutes. Je te guide pas à pas.": "{n} övningar, ungefär {minutes} minuter. Jag guidar dig steg för steg.",
- "Maintenant : {label}, {minutes} minutes.": "Nu: {label}, {minutes} minuter."
+ "Maintenant : {label}, {minutes} minutes.": "Nu: {label}, {minutes} minuter.",
+ "Facile": "Lätt",
+ "Dur": "Tungt",
+ "Noté : Gin allongera un peu la prochaine séance, si c'est possible.": "Noterat: Gin gör nästa pass lite längre, om det går.",
+ "Noté : on garde ce rythme.": "Noterat: vi håller det här tempot.",
+ "Noté : la prochaine séance sera plus douce.": "Noterat: nästa pass blir lugnare.",
+ "Comment c'était pour {name} ?": "Hur gick det för {name}?",
+ "Comment c'était ?": "Hur gick det?",
+ "durée estimée": "uppskattad tid",
+ "restant": "kvar",
+ "Tu as trouvé la dernière séance dure : celle-ci plus douce, 40 min au plus.": "Du tyckte att förra passet var tungt: det här är lugnare, högst 40 min.",
+ "La dernière séance t'a paru facile : 5 min de plus.": "Förra passet kändes lätt: 5 min till.",
+ "Ouvrir la séance": "Öppna passet"
 }

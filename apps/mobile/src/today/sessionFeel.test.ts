@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { feelForNext, feelsOf, withFeel, type SessionFeel } from "./sessionFeel";
+import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
+import { addDays, buildCoachFacts } from "@/coach/facts";
+import { buildConstraints } from "@/coach/constraints";
+import { codeSuggestion } from "@/coach/suggestion";
+import { weekPlan } from "@/coach/weekPlan";
+
+const day = (n: number) => addDays(EVAL_NOW, n);
+const feel = (n: number, f: SessionFeel) => ({ date: day(n), feel: f });
+
+describe("« Comment c'était ? »", () => {
+  it("garde un ressenti par jour et par cheval, relit sans les valeurs inconnues", () => {
+    let map = withFeel({}, "h1", "hard", day(-2));
+    map = withFeel(map, "h1", "easy", day(-2));
+    map = withFeel(map, "h1", "right", day(-1));
+    expect(map.h1.map((r) => r.feel)).toEqual(["easy", "right"]);
+    expect(feelsOf({ h1: [{ day: "2026-10-27", feel: "bof" as SessionFeel }, { day: "x", feel: "easy" }] }, "h1")).toEqual([]);
+    expect(feelsOf(null, "h1")).toEqual([]);
+  });
+
+  it("ne vaut que pour la séance suivante, et 10 jours au plus", () => {
+    expect(feelForNext([feel(-2, "hard")], [], EVAL_NOW)).toEqual({ feel: "hard", daysAgo: 2 });
+    // Une séance faite entre-temps : c'était déjà « la suivante ».
+    expect(feelForNext([feel(-3, "hard")], [{ date: day(-1), completed: true, activityType: "dressage" }], EVAL_NOW)).toBeNull();
+    // Un repos noté entre-temps ne compte pas comme une séance.
+    expect(feelForNext([feel(-3, "hard")], [{ date: day(-1), completed: true, activityType: "repos" }], EVAL_NOW)?.feel).toBe("hard");
+    expect(feelForNext([feel(-11, "hard")], [], EVAL_NOW)).toBeNull();
+    // Le jour même ne compte pas pour une séance le même jour.
+    expect(feelForNext([feel(0, "hard")], [], EVAL_NOW)).toBeNull();
+  });
+
+  it("« Dur » : la séance suivante plus douce, jamais plus intense ni plus longue que la règle", () => {
+    const ctx = baseContext({ sessions: [], feels: [feel(-1, "hard")] });
+    const facts = buildCoachFacts(ctx);
+    const c = buildConstraints(facts);
+    expect(c.rules.some((r) => r.code === "feel_hard")).toBe(true);
+    expect(c.maxIntensity).not.toBe("HIGH");
+    expect(c.maxDurationMin).toBeLessThanOrEqual(40);
+  });
+
+  it("« Facile » : 5 min de plus, jamais au-delà de la limite du jour", () => {
+    const plain = baseContext({ sessions: [] });
+    const easy = baseContext({ sessions: [], feels: [feel(-1, "easy")] });
+    const a = codeSuggestion(buildCoachFacts(plain), buildConstraints(buildCoachFacts(plain)));
+    const factsEasy = buildCoachFacts(easy);
+    const constraints = buildConstraints(factsEasy);
+    const b = codeSuggestion(factsEasy, constraints);
+    expect(a.durationMin).toBeLessThan(constraints.maxDurationMin);
+    expect(b.durationMin).toBe(Math.min(constraints.maxDurationMin, a.durationMin + 5));
+    expect(b.reason).toContain("5 min de plus");
+  });
+
+  it("dans le plan de la semaine, seule la première séance en tient compte", () => {
+    const ctx = baseContext({ sessions: [], feels: [feel(-1, "hard")] });
+    const plan = weekPlan(ctx, { weekStart: day(-2), availability: { weekdays: [3, 5, 7], minutes: 60, target: 3 } });
+    if (plan.status !== "ok") throw new Error("plan attendu");
+    const sessions = plan.days.filter((d) => d.kind === "session");
+    expect(sessions.length).toBeGreaterThan(1);
+    const hasRule = sessions.map((d) => (d.kind === "session" ? d.constraints.rules.some((r) => r.code === "feel_hard") : false));
+    expect(hasRule[0]).toBe(true);
+    expect(hasRule.slice(1).every((x) => !x)).toBe(true);
+  });
+});

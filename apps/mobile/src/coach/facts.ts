@@ -6,6 +6,7 @@ import type { Discipline, RiderGoal, RiderLevel } from "@/onboarding/store";
 import { knownHealthConditions } from "@/horses/healthConditions";
 import type { CheckInState } from "@/today/checkIn";
 import type { DiscomfortZone } from "@/today/discomfort";
+import { feelForNext, type SessionFeel } from "@/today/sessionFeel";
 
 /**
  * Faits envoyés au coach (cf. apps/api/src/lib/coach) — logique pure, testée
@@ -74,6 +75,8 @@ export type CoachContext = {
   checkIn?: { date: Date; state: CheckInState } | null;
   /** Gêne localisée encore active (today/discomfort.ts) : vaut pour toute la semaine. */
   discomfort?: { zone: DiscomfortZone; days: number } | null;
+  /** « Comment c'était ? » après les séances guidées (today/sessionFeel.ts). */
+  feels?: readonly { date: Date; feel: SessionFeel }[];
   /** Disciplines pratiquées en plus de la principale (coach/availability.ts). */
   otherDisciplines?: Discipline[];
   /** Terrain et matériel (coach/availability.ts) ; absent = tout est possible. */
@@ -149,6 +152,8 @@ export type CoachFacts = {
     feelsToday?: CheckInState | null;
     /** Gêne localisée en cours (zone, depuis combien de jours). */
     discomfort?: { zone: DiscomfortZone; days: number } | null;
+    /** Ressenti de la séance précédente, s'il vaut pour celle-ci (today/sessionFeel.ts). */
+    lastFeel?: { feel: SessionFeel; daysAgo: number } | null;
     /** Disciplines pratiquées en plus de `discipline`. */
     otherDisciplines?: string[];
   };
@@ -239,6 +244,7 @@ export function buildCoachFacts(ctx: CoachContext, target: Date = pickTargetDay(
       temperament: horse.temperament,
       feelsToday: ctx.checkIn && isoDate(ctx.checkIn.date) === isoDate(target) ? ctx.checkIn.state : null,
       discomfort: ctx.discomfort ?? null,
+      lastFeel: ctx.feels?.length ? feelForNext(ctx.feels, ctx.sessions, target) : null,
       otherDisciplines: (ctx.otherDisciplines ?? []).filter((d) => d !== horse.discipline),
     },
     rider: { level: ctx.rider.level, goal: ctx.rider.goal, discipline: ctx.rider.discipline },

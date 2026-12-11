@@ -3,6 +3,8 @@ import { buildProgram, checklistReminders, competitionChecklist, possibleFocuses
 import { EVAL_NOW, baseContext } from "@/coach/eval/scenarios";
 import { addDays, dayDiff } from "@/coach/facts";
 import { SESSION_META } from "@/lib/sessionContent";
+import { composeExercises } from "@/coach/suggestion";
+import { exerciseById } from "@/coach/exerciseLibrary";
 import type { SessionType } from "@/lib/sessionContent";
 import type { WeekPlanDay } from "@/coach/weekPlan";
 
@@ -241,6 +243,45 @@ describe("les exercices tournent d'une semaine à l'autre", () => {
       }
       for (const [, variants] of byType) for (let i = 1; i < variants.length; i++) expect(variants[i]).not.toBe(variants[i - 1]);
     }
+  });
+});
+
+describe("des séances qui se renouvellent vraiment", () => {
+  // Avant : une séance reprenait une des 4 variantes entières ; trois blocs de
+  // suite ne comptaient que 4 séances différentes par type.
+  const body = (ids: readonly string[]) => ids.filter((id) => !id.endsWith(".0") && !id.endsWith(".3")).join("+");
+  const blockBodies = (blockIndex: number) => {
+    const ctx = baseContext({ now: addDays(EVAL_NOW, blockIndex * 42) }, { discipline: "DRESSAGE" });
+    const p = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability: { weekdays: [2, 4, 6], minutes: 45, target: 3 }, blockIndex });
+    if (p.status !== "ok") throw new Error("programme attendu");
+    return p.weeks.flatMap((w) => sessions(w).map((s) => ({ type: s.suggestion.sessionType!, body: body(s.suggestion.exerciseIds) })));
+  };
+
+  it("dans un bloc de 6 semaines, un même type ne refait jamais le même corps de séance", () => {
+    const byType = new Map<string, string[]>();
+    for (const s of blockBodies(0)) byType.set(s.type, [...(byType.get(s.type) ?? []), s.body]);
+    for (const [, bodies] of byType) expect(new Set(bodies).size).toBe(bodies.length);
+  });
+
+  it("sur trois blocs de suite, bien plus de 4 séances différentes par type", () => {
+    const all = [0, 1, 2].flatMap(blockBodies);
+    const perType = new Map<string, Set<string>>();
+    for (const s of all) perType.set(s.type, (perType.get(s.type) ?? new Set()).add(s.body));
+    for (const [, bodies] of perType) expect(bodies.size).toBeGreaterThanOrEqual(12);
+  });
+
+  it("chaque partie garde sa phase : échauffement, deux exercices, retour au calme", () => {
+    for (let cycle = 0; cycle < 20; cycle++)
+      for (const used of [0, 1]) {
+        const ids = composeExercises("OBSTACLE", cycle, used);
+        expect(ids.map((id) => exerciseById(id)?.phase)).toEqual(["ECHAUFFEMENT", "CORPS_DE_SEANCE", "CORPS_DE_SEANCE", "RETOUR_AU_CALME"]);
+      }
+  });
+
+  it("une séance par semaine : aucun exercice du corps ne revient la semaine suivante, 16 combinaisons avant qu'une revienne", () => {
+    const weeks = Array.from({ length: 16 }, (_, w) => composeExercises("DRESSAGE_BASICS", w));
+    for (let w = 1; w < weeks.length; w++) expect(weeks[w].slice(1, 3).some((id) => weeks[w - 1].includes(id))).toBe(false);
+    expect(new Set(weeks.map((ids) => ids.slice(1, 3).join("+"))).size).toBe(16);
   });
 });
 
