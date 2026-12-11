@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "@/coach/program";
-import { adaptBlock, blockPlannedFuture, blockProgress, blockSessionCheck, blockState, blockSummary, blockWeeksView, programWeeksView, snapshotBlock } from "@/coach/programBlock";
+import { adaptBlock, blockPlannedFuture, blockProgress, blockSessionCheck, blockWeekStrip, blockState, blockSummary, blockWeeksView, programWeeksView, snapshotBlock } from "@/coach/programBlock";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
 import { addDays, type CoachSessionInput } from "@/coach/facts";
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
@@ -129,5 +129,13 @@ describe("une gêne ne vaut que pendant sa durée", () => {
     const obstacle = { type: "OBSTACLE" as const, intensity: "HIGH" as const, durationMin: 45 };
     expect(blockSessionCheck({ ...obstacle, date: addDays(EVAL_NOW, 10) }, sore).status).toBe("skip");
     expect(blockSessionCheck({ ...obstacle, date: addDays(EVAL_NOW, 35) }, sore).status).toBe("ok");
+  });
+});
+
+describe("frise des semaines du bloc", () => {
+  it("active, en cours, passée sans séance (neutre) ou à venir", () => {
+    // Bloc du lundi 26 octobre ; aujourd'hui mercredi 11 novembre (3e semaine).
+    const strip = blockWeekStrip(block, [done(new Date(2026, 9, 27))], new Date(2026, 10, 11, 10));
+    expect(strip).toEqual(["active", "quiet", "current", "upcoming", "upcoming", "upcoming"]);
   });
 });

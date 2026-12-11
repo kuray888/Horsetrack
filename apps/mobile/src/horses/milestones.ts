@@ -2,6 +2,8 @@ import { streakSummary, type StreakInput } from "@/lib/progress";
 import { isRestActivity, type ActivityType } from "@/agenda/activityKinds";
 import { t as tr } from "@/i18n";
 import { seasonRosette } from "@/progress/seasonRosette";
+import { blockEnd, blockSummary } from "@/coach/programBlock";
+import type { ProgramBlock } from "@/coach/programHistory";
 
 /**
  * Badges du couple cavalier-cheval — logique pure, testable.
@@ -34,6 +36,8 @@ export type MilestoneInput = {
   sessions: SessionLike[];
   appointments?: AppointmentLike[];
   journal?: JournalLike[];
+  /** Blocs de programme (coach/programHistory.ts), synchronisés avec le compte. */
+  programBlocks?: readonly ProgramBlock[];
   now?: Date;
 };
 
@@ -73,7 +77,22 @@ export function bestWeeklyStreak(
 
 const HEALTH_TYPES = new Set(["veto", "osteo", "masseur", "marechal", "dentiste", "vaccination", "vermifuge", "traitement"]);
 
-export function computeMilestones({ horseId, sessions, appointments = [], journal = [], now = new Date() }: MilestoneInput): Milestone[] {
+/** Blocs de programme menés au bout (décision du 2026-12-11) : finis, et
+ * actifs au moins une semaine sur deux — jamais un badge pour un bloc laissé
+ * de côté. */
+export function completedProgramBlocks(blocks: readonly ProgramBlock[], horseId: string, sessions: SessionLike[], now: Date): number {
+  const own = sessions
+    .filter((s) => s.horseId === horseId)
+    .map((s) => ({ date: s.date, activityType: s.activityType ?? "dressage", durationMinutes: s.durationMinutes, intensity: null, completed: s.completed }));
+  return blocks.filter((b) => {
+    if (b.horseId !== horseId || b.status === "abandoned" || (b.kind !== "fitness" && b.kind !== "focus")) return false;
+    if (blockEnd(b).getTime() > now.getTime()) return false;
+    const sum = blockSummary(b, own);
+    return sum.activeWeeks * 2 >= sum.totalWeeks;
+  }).length;
+}
+
+export function computeMilestones({ horseId, sessions, appointments = [], journal = [], programBlocks = [], now = new Date() }: MilestoneInput): Milestone[] {
   const done = sessions.filter((s) => s.horseId === horseId && s.completed && s.date.getTime() <= now.getTime());
   const hours = Math.floor(done.reduce((n, s) => n + (s.durationMinutes ?? 0), 0) / 60);
   const streak = bestWeeklyStreak(sessions, horseId, now, {
@@ -112,6 +131,7 @@ export function computeMilestones({ horseId, sessions, appointments = [], journa
     now,
   });
   const bestSeason = Math.max(rosette.ribbons.length, ...rosette.past.map((p) => p.ribbons));
+  const programs = completedProgramBlocks(programBlocks, horseId, sessions, now);
 
   const m = (id: string, title: string, emoji: string, icon: string, current: number, target: number, art: BadgeArt | null = null, secret = false): Milestone => ({
     id,
@@ -144,6 +164,8 @@ export function computeMilestones({ horseId, sessions, appointments = [], journa
     m("rosette-4", tr("Flot de bronze"), "🎗️", "medal-outline", bestSeason, 4),
     m("rosette-8", tr("Flot d'argent"), "🎗️", "medal-outline", bestSeason, 8),
     m("rosette-12", tr("Flot d'or"), "🎗️", "medal", bestSeason, 12),
+    m("program-1", tr("Premier programme mené au bout"), "📅", "calendar-check", programs, 1),
+    m("program-3", tr("3 programmes menés au bout"), "📅", "calendar-star", programs, 3),
     m("rest-3", tr("3 jours de repos"), "🌙", "weather-night", restDays, 3, "rest"),
     m("rest-10", tr("10 jours de repos"), "🌙", "weather-night", restDays, 10, "rest"),
     m("competition-1", tr("Premier concours"), "🎖️", "medal", competitions, 1, "competition"),

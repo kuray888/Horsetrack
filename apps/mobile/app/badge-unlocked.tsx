@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useProgramBlocks } from "@/coach/programHistoryStore";
 import { Animated, Share, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -33,10 +34,11 @@ export default function BadgeUnlocked() {
   const { horses } = useHorses();
   const { sessions } = useSessions();
   const { appointments, journal } = useAgenda();
+  const programBlocks = useProgramBlocks();
   const horse = horses.find((h) => h.id === horseId);
   const milestone = useMemo(
-    () => (horseId ? computeMilestones({ horseId, sessions, appointments, journal }).find((m) => m.id === id && m.unlocked) : undefined),
-    [horseId, id, sessions, appointments, journal]
+    () => (horseId ? computeMilestones({ horseId, sessions, appointments, journal, programBlocks }).find((m) => m.id === id && m.unlocked) : undefined),
+    [horseId, id, sessions, appointments, journal, programBlocks]
   );
 
   const reduced = prefersReducedMotion();

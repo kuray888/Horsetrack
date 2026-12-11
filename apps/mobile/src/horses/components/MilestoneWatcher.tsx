@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useProgramBlocks } from "@/coach/programHistoryStore";
 import { useHorses } from "@/horses/store";
 import { useSessions } from "@/sessions/store";
 import { useAgenda } from "@/agenda/store";
@@ -58,6 +59,7 @@ export function MilestoneWatcher() {
   const { horses } = useHorses();
   const { sessions } = useSessions();
   const { appointments, journal } = useAgenda();
+  const programBlocks = useProgramBlocks();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -83,7 +85,7 @@ export function MilestoneWatcher() {
           });
         }
         for (const h of horses) {
-          const all = computeMilestones({ horseId: h.id, sessions, appointments, journal });
+          const all = computeMilestones({ horseId: h.id, sessions, appointments, journal, programBlocks });
           for (const m of all) {
             if (!m.unlocked) continue;
             const key = `${h.id}:${m.id}`;
@@ -122,7 +124,7 @@ export function MilestoneWatcher() {
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [horses, sessions, appointments, journal]);
+  }, [horses, sessions, appointments, journal, programBlocks]);
 
   return null;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useProgramBlocks } from "@/coach/programHistoryStore";
 import { markMilestoneCelebrated } from "@/horses/components/MilestoneWatcher";
 import { Animated, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
@@ -94,14 +95,15 @@ function SessionDoneBanner({ session, onDismiss }: { session: TrainingSession; o
   // Mêmes données que la carte des badges (HorseMilestonesCard) : soins et
   // souvenirs font aussi vivre la série, le toast et la carte s'accordent.
   const { appointments, journal } = useAgenda();
+  const programBlocks = useProgramBlocks();
   const progress = sessionDoneMessage(weekProgress(sessions, session.horseId, session.date));
   // Badge obtenu grâce à CETTE séance (10 séances, 10 heures…) : il passe avant
   // le message de la semaine. Calculé une fois, au montage du bandeau.
   const [{ milestone, next }] = useState(() => {
     if (!session.horseId) return { milestone: null, next: null };
     const before = sessions.map((s) => (s.id === session.id ? { ...s, completed: false } : s));
-    const after = computeMilestones({ horseId: session.horseId, sessions, appointments, journal });
-    const unlocked = newlyUnlocked(computeMilestones({ horseId: session.horseId, sessions: before, appointments, journal }), after)[0];
+    const after = computeMilestones({ horseId: session.horseId, sessions, appointments, journal, programBlocks });
+    const unlocked = newlyUnlocked(computeMilestones({ horseId: session.horseId, sessions: before, appointments, journal, programBlocks }), after)[0];
     // Annoncé ici : MilestoneWatcher ne le fêtera pas une seconde fois.
     if (unlocked) markMilestoneCelebrated(session.horseId, unlocked.id);
     // Le suivant s'enchaîne aussitôt, déjà commencé (« 25 séances : 10/25 »).

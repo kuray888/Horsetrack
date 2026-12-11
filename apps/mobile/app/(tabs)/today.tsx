@@ -346,7 +346,7 @@ function TodayScreen() {
     if (!nudgeHorseId || !horseName || !notifPermission) return;
     const now = new Date();
     const r = seasonRosette({ horseId: nudgeHorseId, sessions, appointments, journal, now });
-    const badge = nextMilestone(computeMilestones({ horseId: nudgeHorseId, sessions, appointments, journal, now }));
+    const badge = nextMilestone(computeMilestones({ horseId: nudgeHorseId, sessions, appointments, journal, programBlocks, now }));
     void refreshNearGoalNudge(nudgeHorseId, {
       horseName,
       rosette:
@@ -360,7 +360,7 @@ function TodayScreen() {
             },
       badge: badge ? { title: badge.title, remaining: remainingFor(badge) } : null,
     });
-  }, [nudgeHorseId, horseName, notifPermission, sessions, appointments, journal]);
+  }, [nudgeHorseId, horseName, notifPermission, sessions, appointments, journal, programBlocks]);
 
   // Ajout rapide (cf. plan Phase 3 Étape 4 §9) — mêmes hooks/formulaires que
   // Planning et le Horse Hub, rattachement automatique au cheval actif via

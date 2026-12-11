@@ -14,7 +14,7 @@ import { isoDate } from "@/coach/facts";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
 import type { ProgramBlock } from "@/coach/programHistory";
 import { recordProgramBlock } from "@/coach/programHistoryStore";
-import { adaptBlock, blockProgress, blockSessionCheck, blockState, blockSummary, blockWeeksView, type SessionCheck, type SessionView, type WeekView } from "@/coach/programBlock";
+import { adaptBlock, blockProgress, blockSessionCheck, blockState, blockWeekStrip, blockSummary, blockWeeksView, type SessionCheck, type SessionView, type WeekCell, type WeekView } from "@/coach/programBlock";
 import { useNextBlock } from "@/coach/useNextBlock";
 import { exerciseById } from "@/coach/exerciseLibrary";
 import { SESSION_META } from "@/lib/sessionContent";
@@ -143,6 +143,7 @@ export function BlockScreen({
           {state === "finished" ? t("Bloc terminé") : t("Semaine {week} sur {total}", { week: progress.week, total: progress.totalWeeks })}
         </Text>
         <Text className="font-display text-title3 text-text">{t("Séances faites : {done} / {planned}", { done: progress.done, planned: progress.planned })}</Text>
+        <WeekStrip cells={blockWeekStrip(block, ctx.sessions, now)} />
         {state === "paused" ? (
           <View className="flex-row items-start gap-2">
             <MaterialCommunityIcons name="medical-bag" size={20} color={colors.accent} />
@@ -324,6 +325,33 @@ export function WeekBlock({
           </View>
         );
       })}
+    </View>
+  );
+}
+
+/** La frise du bloc : une case par semaine. Une semaine sans séance reste
+ * neutre (jamais rouge) : un repos n'est pas un échec. */
+function WeekStrip({ cells }: { cells: WeekCell[] }) {
+  const colors = useThemeColors();
+  const active = cells.filter((c) => c === "active").length;
+  return (
+    <View
+      className="flex-row gap-1"
+      accessible
+      accessibilityLabel={t("Semaines actives : {n} / {total}", { n: active, total: cells.length })}
+    >
+      {cells.map((c, i) => (
+        <View
+          key={i}
+          className="h-2 flex-1 rounded-full"
+          style={{
+            backgroundColor: c === "active" ? colors.primary : colors.border,
+            opacity: c === "upcoming" ? 0.5 : 1,
+            borderWidth: c === "current" ? 1 : 0,
+            borderColor: colors.primary,
+          }}
+        />
+      ))}
     </View>
   );
 }

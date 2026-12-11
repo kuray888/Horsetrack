@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useProgramBlocks } from "@/coach/programHistoryStore";
 import { ProgressFill } from "@/components/motion";
 import { ScrollView, Share, TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
@@ -59,10 +60,11 @@ export function BadgeMedal({ milestone, size = 56 }: { milestone: Milestone; siz
  */
 export function HorseMilestonesCard({ horseName, ...input }: MilestoneInput & { horseName: string }) {
   const colors = useThemeColors();
+  const programBlocks = useProgramBlocks();
   const milestones = useMemo(
-    () => computeMilestones(input),
+    () => computeMilestones({ ...input, programBlocks }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [input.horseId, input.sessions, input.appointments, input.journal]
+    [input.horseId, input.sessions, input.appointments, input.journal, programBlocks]
   );
   const unlocked = milestones.filter((m) => m.unlocked);
   const next = nextMilestone(milestones);

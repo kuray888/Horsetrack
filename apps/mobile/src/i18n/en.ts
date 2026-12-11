@@ -3809,4 +3809,6 @@ export const EN: Record<string, string> = {
   "Et ensuite : {program}": "Next up: {program}",
   "Note la date du concours : Gin prépare chaque semaine de {name} jusqu'au jour J.": "Add the show date: Gin prepares every week for {name} right up to the day.",
   "6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.": "6 weeks prepared for {name}, with new exercises every week.",
+  "Premier programme mené au bout": "First programme completed",
+  "3 programmes menés au bout": "3 programmes completed",
 };

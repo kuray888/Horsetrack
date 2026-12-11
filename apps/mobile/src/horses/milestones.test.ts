@@ -172,3 +172,22 @@ describe("métal du badge selon son palier (1.4.0)", () => {
     expect(tiers["secret-dawn"]).toBe(0);
   });
 });
+
+describe("badge « programme mené au bout » (2026-12-11)", () => {
+  const block = { id: "b", horseId: "h", kind: "focus" as const, focus: "flat" as const, startedAt: "2026-10-05", weeks: 6, exerciseIds: [] };
+  const NOW = new Date(2026, 11, 1);
+  const s = (y: number, m: number, d: number) => ({ horseId: "h", date: new Date(y, m, d), completed: true, durationMinutes: 45, activityType: "dressage" as const });
+  it("bloc fini avec au moins une semaine active sur deux : le badge", () => {
+    const sessions = [s(2026, 9, 6), s(2026, 9, 13), s(2026, 9, 20)];
+    const m = computeMilestones({ horseId: "h", sessions, programBlocks: [block], now: NOW }).find((x) => x.id === "program-1")!;
+    expect(m.unlocked).toBe(true);
+  });
+  it("bloc laissé de côté, arrêté ou pas fini : pas de badge", () => {
+    const one = [s(2026, 9, 6)];
+    const get = (blocks: (typeof block & { status?: "abandoned" })[], now = NOW) =>
+      computeMilestones({ horseId: "h", sessions: one, programBlocks: blocks, now }).find((x) => x.id === "program-1")!.unlocked;
+    expect(get([block])).toBe(false);
+    expect(get([{ ...block, status: "abandoned" }])).toBe(false);
+    expect(get([block], new Date(2026, 9, 20))).toBe(false);
+  });
+});

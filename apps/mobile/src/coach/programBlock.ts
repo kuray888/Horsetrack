@@ -226,3 +226,20 @@ export function blockSessionCheck(s: Pick<SessionView, "date" | "type" | "intens
   if (tooHard || s.durationMin > c.maxDurationMin) return { status: "lighter", reason, maxIntensity: c.maxIntensity, maxDurationMin: c.maxDurationMin };
   return { status: "ok" };
 }
+
+/** Une case par semaine du bloc, pour la frise de l'écran du bloc : active
+ * (au moins une séance faite), en cours, passée sans séance (neutre, jamais
+ * un reproche) ou à venir. */
+export type WeekCell = "active" | "current" | "quiet" | "upcoming";
+
+export function blockWeekStrip(b: ProgramBlock, sessions: readonly CoachSessionInput[], now: Date): WeekCell[] {
+  const today = startOfDay(now);
+  return Array.from({ length: b.weeks }, (_, i) => {
+    const from = weekStartOf(b, i);
+    const to = addDays(from, WEEK);
+    const active = sessions.some((s) => isWork(s) && s.date >= from && s.date < to && s.date <= now);
+    if (active) return "active";
+    if (today >= from && today < to) return "current";
+    return today >= to ? "quiet" : "upcoming";
+  });
+}
