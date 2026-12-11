@@ -565,7 +565,7 @@ export const SHORT_BENEFITS: Record<BenefitId, string> = {
   budget: tr("Budget complet"),
   safety: tr("Sécurité en balade"),
   planning: tr("Créneaux réguliers, rapport PDF"),
-  coach: tr("Sa semaine préparée, séance par séance"),
+  coach: tr("Son programme et sa semaine, séance par séance"),
   ride: tr("Le bilan de tes sorties"),
   weather: tr("Le meilleur moment pour monter"),
   history: tr("Tout l'historique, la comparaison de Mon année"),

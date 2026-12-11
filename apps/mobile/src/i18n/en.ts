@@ -3811,4 +3811,5 @@ export const EN: Record<string, string> = {
   "6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.": "6 weeks prepared for {name}, with new exercises every week.",
   "Premier programme mené au bout": "First programme completed",
   "3 programmes menés au bout": "3 programmes completed",
+  "Son programme et sa semaine, séance par séance": "Its programme and its week, session by session",
 };
