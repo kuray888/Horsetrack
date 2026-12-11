@@ -38,14 +38,13 @@ export function feelsOf(map: FeelMap | null | undefined, horseId: string): { dat
 
 /**
  * Le ressenti qui compte pour une séance le jour `target` : le dernier noté
- * avant ce jour, depuis moins de 10 jours, et seulement si aucune séance n'a
- * été faite entre les deux (sinon c'était déjà « la suivante »). Dans un plan
- * de la semaine, les séances prévues plus tôt comptent comme faites : seule la
- * première séance du plan en tient compte.
+ * avant ce jour, depuis moins de 10 jours, et seulement si aucune séance
+ * (faite ou prévue) n'est entre les deux : sinon c'était déjà « la
+ * suivante ». Seule la première séance d'un plan ou d'un bloc en tient compte.
  */
 export function feelForNext(
   feels: readonly { date: Date; feel: SessionFeel }[],
-  sessions: readonly { date: Date; completed: boolean; activityType: string }[],
+  sessions: readonly { date: Date; activityType: string }[],
   target: Date
 ): { feel: SessionFeel; daysAgo: number } | null {
   const day = startOfDay(target);
@@ -53,6 +52,8 @@ export function feelForNext(
   if (!last) return null;
   const daysAgo = dayDiff(last.date, day);
   if (daysAgo > FEEL_VALID_DAYS) return null;
-  const doneBetween = sessions.some((s) => s.completed && s.activityType !== "repos" && dayDiff(last.date, s.date) > 0 && dayDiff(s.date, day) > 0);
-  return doneBetween ? null : { feel: last.feel, daysAgo };
+  // Faite ou prévue : une séance entre les deux était déjà « la suivante ».
+  // Sans les prévues, toutes les séances à venir d'un bloc étaient allégées.
+  const between = sessions.some((s) => s.activityType !== "repos" && dayDiff(last.date, s.date) > 0 && dayDiff(s.date, day) > 0);
+  return between ? null : { feel: last.feel, daysAgo };
 }

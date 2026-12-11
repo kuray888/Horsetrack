@@ -9,20 +9,16 @@ describe("barre « séance en cours »", () => {
     expect(activeSessionBar({ segments: ["(tabs)", "today"], guided: null, ride: null })).toBeNull();
   });
 
-  it("au-dessus des onglets, ou en bas d'une page", () => {
-    expect(activeSessionBar({ segments: ["(tabs)", "today"], guided, ride: null })).toEqual({ kind: "guided", aboveTabs: true });
-    expect(activeSessionBar({ segments: ["program"], guided: null, ride })).toEqual({ kind: "ride", aboveTabs: false });
-  });
-
-  it("jamais sur l'écran de la séance elle-même, ni à l'onboarding ou à la connexion", () => {
+  it("seulement sur les pages à onglets : ailleurs elle cacherait les boutons du bas", () => {
+    expect(activeSessionBar({ segments: ["(tabs)", "today"], guided, ride: null })).toEqual({ kind: "guided" });
+    expect(activeSessionBar({ segments: ["(tabs)", "planning"], guided: null, ride })).toEqual({ kind: "ride" });
+    expect(activeSessionBar({ segments: ["program"], guided: null, ride })).toBeNull();
     expect(activeSessionBar({ segments: ["guided-session"], guided, ride: null })).toBeNull();
     expect(activeSessionBar({ segments: ["ride"], guided: null, ride })).toBeNull();
     expect(activeSessionBar({ segments: ["(onboarding)", "welcome"], guided, ride })).toBeNull();
-    expect(activeSessionBar({ segments: ["(auth)", "login"], guided, ride })).toBeNull();
   });
 
-  it("les deux à la fois : la séance guidée, sauf sur son écran où l'on voit la séance en direct", () => {
+  it("les deux à la fois : la séance guidée", () => {
     expect(activeSessionBar({ segments: ["(tabs)", "today"], guided, ride })?.kind).toBe("guided");
-    expect(activeSessionBar({ segments: ["guided-session"], guided, ride })?.kind).toBe("ride");
   });
 });

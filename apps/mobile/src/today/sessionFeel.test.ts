@@ -22,12 +22,21 @@ describe("« Comment c'était ? »", () => {
   it("ne vaut que pour la séance suivante, et 10 jours au plus", () => {
     expect(feelForNext([feel(-2, "hard")], [], EVAL_NOW)).toEqual({ feel: "hard", daysAgo: 2 });
     // Une séance faite entre-temps : c'était déjà « la suivante ».
-    expect(feelForNext([feel(-3, "hard")], [{ date: day(-1), completed: true, activityType: "dressage" }], EVAL_NOW)).toBeNull();
+    expect(feelForNext([feel(-3, "hard")], [{ date: day(-1), activityType: "dressage" }], EVAL_NOW)).toBeNull();
     // Un repos noté entre-temps ne compte pas comme une séance.
-    expect(feelForNext([feel(-3, "hard")], [{ date: day(-1), completed: true, activityType: "repos" }], EVAL_NOW)?.feel).toBe("hard");
+    expect(feelForNext([feel(-3, "hard")], [{ date: day(-1), activityType: "repos" }], EVAL_NOW)?.feel).toBe("hard");
     expect(feelForNext([feel(-11, "hard")], [], EVAL_NOW)).toBeNull();
     // Le jour même ne compte pas pour une séance le même jour.
     expect(feelForNext([feel(0, "hard")], [], EVAL_NOW)).toBeNull();
+  });
+
+  it("une séance prévue entre les deux compte aussi : dans un bloc, seule la première séance à venir est allégée", () => {
+    const planned = [
+      { date: day(1), completed: false, activityType: "dressage" },
+      { date: day(3), completed: false, activityType: "dressage" },
+    ];
+    expect(feelForNext([feel(-1, "hard")], planned, day(1))?.feel).toBe("hard");
+    expect(feelForNext([feel(-1, "hard")], planned, day(3))).toBeNull();
   });
 
   it("« Dur » : la séance suivante plus douce, jamais plus intense ni plus longue que la règle", () => {

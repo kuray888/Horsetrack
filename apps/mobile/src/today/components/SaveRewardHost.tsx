@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Animated, Easing, Share, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useActiveSessionSpace } from "@/components/ActiveSessionBar";
 import { Text } from "@/components/AppText";
 import { IconChip } from "@/components/IconChip";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
@@ -168,6 +169,8 @@ export function BadgeCardView({
   onDone: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  // Au-dessus de la barre « séance en cours » quand elle est là.
+  const barSpace = useActiveSessionSpace();
   const colors = useThemeColors();
   const reduced = prefersReducedMotion();
   const [progress] = useState(() => new Animated.Value(reduced ? 1 : 0));
@@ -187,7 +190,7 @@ export function BadgeCardView({
   const heading = horse ? t("Nouveau badge avec {name}", { name: horse.name }) : t("Nouveau badge");
   return (
     <View pointerEvents="box-none" className="absolute inset-0">
-      <View pointerEvents="box-none" className="absolute inset-x-0 px-4" style={{ bottom: insets.bottom + 64 }}>
+      <View pointerEvents="box-none" className="absolute inset-x-0 px-4" style={{ bottom: insets.bottom + 64 + barSpace }}>
         <Animated.View style={{ opacity: progress, transform: [{ translateY }] }}>
           <TouchableOpacity
             activeOpacity={0.9}
@@ -279,6 +282,8 @@ export function RewardCardView({
   mood?: RewardMood;
 }) {
   const insets = useSafeAreaInsets();
+  // Au-dessus de la barre « séance en cours » quand elle est là.
+  const barSpace = useActiveSessionSpace();
   const colors = useThemeColors();
   const cat = categoryColorsFor(useTheme().scheme);
   const reduced = prefersReducedMotion();
@@ -311,7 +316,7 @@ export function RewardCardView({
   return (
     <View pointerEvents="box-none" className="absolute inset-0">
       {content.celebrate && !reduced ? <Confetti colors={[cat.seance, cat.soin, cat.journal, colors.accent, colors.primary]} /> : null}
-      <View pointerEvents="box-none" className="absolute inset-x-0 px-4" style={{ bottom: insets.bottom + 64 }}>
+      <View pointerEvents="box-none" className="absolute inset-x-0 px-4" style={{ bottom: insets.bottom + 64 + barSpace }}>
         <Animated.View style={{ opacity: progress, transform: [{ translateY }] }}>
           <TouchableOpacity
             activeOpacity={0.9}

@@ -185,13 +185,15 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   (`coach/guidedRunner.ts`, logique `guidedRunnerLogic.ts`, comme
   l'enregistreur GPS) : on quitte l'écran sans l'arrêter, et la barre
   « séance en cours » (`ActiveSessionBar`, montée à la racine,
-  `lib/activeSessionBarLogic.ts`) la montre sur toutes les pages, au-dessus
-  des onglets (étape, compte à rebours, pause ; ou chrono et distance de la
-  séance en direct), jamais sur l'écran de la séance, à l'onboarding ou à
-  la connexion. Minuteur en anneau (`CircularProgress`). En fin de séance,
+  `lib/activeSessionBarLogic.ts`) la montre sur les pages à onglets,
+  au-dessus des onglets (étape, compte à rebours, pause à part pour
+  VoiceOver ; ou chrono et distance de la séance en direct) ; `Screen` et la
+  récompense lui laissent sa place (`useActiveSessionSpace`). Pas sur les
+  autres pages : elle cacherait leurs boutons du bas. Minuteur en anneau (`CircularProgress`). En fin de séance,
   « Comment c'était ? » (Facile / Bien / Dur, `today/sessionFeel.ts`, sur
   l'appareil `session_feel_v1`, événement `session_feel_given`) ne vaut que
-  pour la séance SUIVANTE (10 jours au plus) : « Dur » → règle `feel_hard`
+  pour la séance SUIVANTE (10 jours au plus ; une séance faite OU prévue
+  entre les deux l'annule, sinon tout un bloc serait allégé) : « Dur » → règle `feel_hard`
   (intensité moyenne, 40 min au plus), « Facile » → 5 min de plus, jamais
   au-delà de la limite du jour. Jamais une relance ni une notification.
 - **Onboarding conversationnel (1.4.0)** : l'écran suivant répond à la

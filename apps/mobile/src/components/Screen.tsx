@@ -3,6 +3,7 @@ import { RefreshControlProps, ScrollView, View } from "react-native";
 import { SafeAreaView, Edge, useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAvoider } from "@/components/KeyboardAvoider";
 import { ScrollLockContext } from "@/components/ScrollLock";
+import { useActiveSessionSpace } from "@/components/ActiveSessionBar";
 
 type Props = {
   children: ReactNode;
@@ -42,7 +43,9 @@ export function Screen({ children, scroll = true, edges = ["top"], className, re
   // Planning) restait coincée DERRIÈRE la barre, impossible à faire remonter.
   // Rien à ajouter quand le conteneur gère déjà le bas (edges "bottom") ou
   // qu'une barre fixe (footer) occupe cet espace.
-  const bottomInset = edges.includes("bottom") || footer ? 0 : insets.bottom;
+  // La barre « séance en cours » (pages à onglets) ne doit cacher aucune carte.
+  const barSpace = useActiveSessionSpace();
+  const bottomInset = (edges.includes("bottom") || footer ? 0 : insets.bottom) + (footer ? 0 : barSpace);
   return (
     <ScrollLockContext.Provider value={setLocked}>
     <SafeAreaView className="flex-1 bg-background" edges={edges}>
