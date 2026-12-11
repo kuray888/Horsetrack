@@ -1,6 +1,6 @@
 # Fiche App Store 1.4.0 en 9 langues
 
-Textes prêts à coller dans App Store Connect (générés depuis le français, à faire relire par un natif si possible). Limites respectées : sous-titre 30 caractères, texte promotionnel 170, mots-clés 100.
+Textes prêts à coller dans App Store Connect (générés depuis le français, à faire relire par un natif si possible). Mise à jour du 2026-12-11 : sous-titre et texte promotionnel centrés sur le programme dans les 9 langues ; description et nouveautés mises à jour en français et en anglais seulement (les 7 autres descriptions restent celles d'avant). Limites respectées : sous-titre 30 caractères, texte promotionnel 170, mots-clés 100.
 
 ## À faire dans App Store Connect (toi)
 
@@ -12,18 +12,20 @@ Textes prêts à coller dans App Store Connect (générés depuis le français, 
 
 ## Français (France)
 
-**Sous-titre** : Coach, séances et soins
+**Sous-titre** : Le programme de ton cheval
 
-**Texte promotionnel** : Gin prépare la semaine de ton cheval, jusqu'au jour du concours. 1 mois d'essai gratuit, Urgence gratuite pour toujours.
+**Texte promotionnel** : Ne monte plus à l'aveugle : Gin prépare le programme de ton cheval selon tes jours, ton niveau et sa forme. 1 mois d'essai gratuit, Urgence gratuite pour toujours.
 
 **Mots-clés** : cheval,équitation,carnet de santé,séance,dressage,CSO,vermifuge,maréchal,coach,planning
 
 **Description** :
 
 ```
-Gin, ton coach, prépare la semaine de ton cheval selon tes jours, sa forme et ses concours. Suis chaque séance à l'écoute, téléphone en poche, et garde son carnet de santé à jour.
+Tu arrives à l'écurie sans savoir quoi faire ? Dis à Gin, ton coach, ce que tu cherches avec ton cheval : il prépare son programme de 6 semaines, séance par séance, selon tes jours, ton niveau et sa forme. Suis chaque séance à l'écoute, téléphone en poche, et garde son carnet de santé à jour.
 
-SA SEMAINE, PRÉPARÉE POUR LUI
+SON PROGRAMME, PRÉPARÉ POUR LUI
+• Remise en forme, plat, obstacle, extérieur ou concours : un programme de plusieurs semaines qui change d'exercices chaque semaine.
+• Chaque séance revérifiée le jour même : s'il boite ou s'il est fatigué, Gin allège ou annule.
 • Des séances adaptées à tes jours, ton temps, ton niveau, ses disciplines, ton terrain et ton matériel.
 • Toute la préparation d'un concours, semaine par semaine, avec la check-list datée.
 • Il s'arrête ? Gin adapte le plan, puis prépare une reprise en douceur.
@@ -55,6 +57,7 @@ Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent. Les information
 **Nouveautés de la 1.4.0** :
 
 ```
+• Les programmes : dis ce que tu cherches avec ton cheval, Gin prépare ses semaines, séance par séance.
 • L'onglet Coach : Gin prépare la semaine de ton cheval et te parle en premier.
 • La préparation complète d'un concours et la reprise après un arrêt.
 • L'app en 9 langues.
@@ -64,18 +67,20 @@ Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent. Les information
 
 ## English (U.K.) et English (U.S.)
 
-**Sous-titre** : Coach, sessions and care
+**Sous-titre** : Your horse's training plan
 
-**Texte promotionnel** : Gin plans your horse's week right up to show day. 1 month free trial, Emergency free forever.
+**Texte promotionnel** : Never ride without a plan: Gin builds your horse's programme around your days, your level and their fitness. 1 month free trial, Emergency free forever.
 
 **Mots-clés** : horse,riding,health record,session,dressage,showjumping,wormer,farrier,coach,planner,equestrian,pony
 
 **Description** :
 
 ```
-Gin, your coach, plans your horse's week around your schedule, his condition and your competitions. Follow each session as you go, phone in pocket, and keep his health record up to date.
+Not sure what to do when you get to the yard? Tell Gin, your coach, what you want with your horse: it builds a 6-week programme, session by session, around your days, your level and your horse's fitness. Follow each session hands-free, phone in pocket, and keep the health record up to date.
 
-HIS WEEK, PLANNED FOR HIM
+A PROGRAMME, PLANNED FOR YOUR HORSE
+• Fitness, flatwork, jumping, hacking or a show: a multi-week programme with new exercises every week.
+• Every session re-checked on the day: if your horse is lame or tired, Gin lightens or cancels it.
 • Sessions tailored to your days, your time, your level, his disciplines, your ground and your kit.
 • All the preparation for a competition, week by week, with a dated checklist.
 • Off work for a bit? Gin adapts the plan, then builds a gentle return.
@@ -107,6 +112,7 @@ Horsetrack is independent: it is not published by the FFE or the IFCE. The infor
 **Nouveautés de la 1.4.0** :
 
 ```
+• Programmes: tell Gin what you want with your horse, and it plans the weeks ahead, session by session.
 • The Coach tab: Gin plans your horse's week and speaks to you first.
 • Full competition preparation and return-to-work after a break.
 • The app is now available in 9 languages.
@@ -116,9 +122,9 @@ Horsetrack is independent: it is not published by the FFE or the IFCE. The infor
 
 ## Español (España)
 
-**Sous-titre** : Coach, sesiones y cuidados
+**Sous-titre** : El programa de tu caballo
 
-**Texte promotionnel** : Gin prepara la semana de tu caballo hasta el día del concurso. 1 mes de prueba gratis, Urgencias gratis para siempre.
+**Texte promotionnel** : No montes más a ciegas: Gin prepara el programa de tu caballo según tus días, tu nivel y su forma. 1 mes de prueba gratis, Urgencias gratis para siempre.
 
 **Mots-clés** : caballo,equitación,cartilla,sesión,doma,salto,desparasitar,herrero,entrenador,planning
 
@@ -168,9 +174,9 @@ Horsetrack es independiente: ni la FFE ni el IFCE lo editan. La información no 
 
 ## Deutsch
 
-**Sous-titre** : Coach, Training und Pflege
+**Sous-titre** : Trainingsplan für dein Pferd
 
-**Texte promotionnel** : Gin plant die Woche deines Pferdes bis zum Turniertag. 1 Monat gratis testen, Notfall dauerhaft kostenlos.
+**Texte promotionnel** : Nie mehr planlos reiten: Gin plant das Programm deines Pferdes nach deinen Tagen, deinem Niveau und seiner Form. 1 Monat gratis testen, Notfall dauerhaft kostenlos.
 
 **Mots-clés** : Pferd,Reiten,Gesundheitsheft,Training,Dressur,Springen,Entwurmung,Hufschmied,Coach,Trainingsplan
 
@@ -220,9 +226,9 @@ Horsetrack ist unabhängig: Weder die FFE noch das IFCE geben es heraus. Die ber
 
 ## Italiano
 
-**Sous-titre** : Coach, allenamenti e cura
+**Sous-titre** : Il programma del tuo cavallo
 
-**Texte promotionnel** : Gin prepara la settimana del tuo cavallo, fino al giorno della gara. 1 mese di prova gratuita, Urgenza gratis per sempre.
+**Texte promotionnel** : Basta montare alla cieca: Gin prepara il programma del tuo cavallo in base ai tuoi giorni, al tuo livello e alla sua forma. 1 mese di prova, Urgenza gratis per sempre.
 
 **Mots-clés** : cavallo,equitazione,libretto sanitario,allenamento,dressage,CSO,vermifugo,maniscalco,coach,programma
 
@@ -272,9 +278,9 @@ Horsetrack è indipendente: né la FFE né l'IFCE lo pubblicano. Le informazioni
 
 ## Nederlands
 
-**Sous-titre** : Coach, training en verzorging
+**Sous-titre** : Het trainingsplan van je paard
 
-**Texte promotionnel** : Gin plant de week van je paard, tot de wedstrijddag. 1 maand gratis proberen, Noodgeval altijd gratis.
+**Texte promotionnel** : Nooit meer blind rijden: Gin maakt het programma van je paard op basis van je dagen, je niveau en de conditie. 1 maand gratis proberen, Noodgeval altijd gratis.
 
 **Mots-clés** : paard,paardrijden,gezondheidsboekje,training,dressage,springen,ontworming,hoefsmid,coach,planning
 
@@ -324,9 +330,9 @@ Horsetrack is onafhankelijk: noch de FFE noch de IFCE geeft het uit. De informat
 
 ## Polski
 
-**Sous-titre** : Coach, treningi i zdrowie
+**Sous-titre** : Plan treningowy Twojego konia
 
-**Texte promotionnel** : Gin układa tydzień Twojego konia aż do dnia zawodów. 1 miesiąc za darmo, Nagły wypadek zawsze za darmo.
+**Texte promotionnel** : Koniec z jazdą na ślepo: Gin układa program Twojego konia według Twoich dni, poziomu i formy konia. 1 miesiąc za darmo, Nagły wypadek zawsze za darmo.
 
 **Mots-clés** : koń,jeździectwo,książeczka zdrowia,trening,ujeżdżenie,CSO,odrobaczanie,kowal,coach,plan
 
@@ -376,9 +382,9 @@ Horsetrack jest niezależny: nie jest wydawany przez FFE ani IFCE. Podane inform
 
 ## Português (Portugal)
 
-**Sous-titre** : Coach, sessões e cuidados
+**Sous-titre** : O programa do teu cavalo
 
-**Texte promotionnel** : O Gin prepara a semana do teu cavalo, até ao dia do concurso. 1 mês de teste grátis, Urgência grátis para sempre.
+**Texte promotionnel** : Chega de montar às cegas: o Gin prepara o programa do teu cavalo conforme os teus dias, o teu nível e a forma dele. 1 mês de teste grátis, Urgência grátis para sempre.
 
 **Mots-clés** : cavalo,equitação,cartão de saúde,sessão,dressage,CSO,desparasitante,ferrador,treinador,planeamento
 
@@ -428,9 +434,9 @@ O Horsetrack é independente: nem a FFE nem o IFCE o editam. As informações n�
 
 ## Svenska
 
-**Sous-titre** : Coach, pass och skötsel
+**Sous-titre** : Träningsplan för din häst
 
-**Texte promotionnel** : Gin förbereder ditt ridpass veckan, ända fram till tävlingsdagen. 1 månad gratis, Akut gratis för alltid.
+**Texte promotionnel** : Rid aldrig utan plan: Gin gör hästens program efter dina dagar, din nivå och hästens form. 1 månad gratis, Akut gratis för alltid.
 
 **Mots-clés** : häst,ridning,hälsobok,pass,dressyr,hoppning,avmaskning,hovslagare,coach,schema
 
