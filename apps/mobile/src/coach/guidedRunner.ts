@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
+import { AppState } from "react-native";
 import { introSpeech, segmentSpeech, stepSpeech, type GuidedStep } from "@/coach/guided";
-import { enterStep, extendStep, pauseOrResume, remainingSeconds, tick, type GuidedRun } from "@/coach/guidedRunnerLogic";
+import { enterStep, extendStep, pauseOrResume, remainingSeconds, tick, upcomingBoundaries, type GuidedRun } from "@/coach/guidedRunnerLogic";
+import { cancelGuidedStepNotifications, scheduleGuidedStepNotifications } from "@/lib/notifications";
 import { holdAudioInBackground, speak, stopSpeaking } from "@/lib/voice";
 import { endGuidedActivity, startGuidedActivity, updateGuidedActivity } from "@/lib/guidedActivity";
 import { hapticSuccess, hapticTap } from "@/lib/haptics";
@@ -16,8 +18,35 @@ import { t } from "@/i18n";
  */
 let run: GuidedRun | null = null;
 // Démarrage de l'app : la séance d'avant (en mémoire) n'existe plus ; sa Live
-// Activity, restée d'un plantage ou d'une fermeture, s'en va.
+// Activity et ses notifications d'étape, restées d'un plantage ou d'une
+// fermeture, s'en vont.
 endGuidedActivity();
+void cancelGuidedStepNotifications();
+
+/** Au plus autant de notifications d'étape : une séance en a rarement plus. */
+const MAX_STEP_NOTIFICATIONS = 12;
+
+// Arrière-plan sans la voix : le minuteur de l'app s'arrête. Une notification
+// annonce chaque étape ; au retour, la séance rattrape le temps passé.
+AppState.addEventListener("change", (state) => {
+  if (state === "active") {
+    void cancelGuidedStepNotifications();
+    onTick();
+    if (run && !run.done) updateGuidedActivity(activityState(run));
+    return;
+  }
+  if (state !== "background" || !run || !run.running || run.done || run.voice) return;
+  const r = run;
+  const items = upcomingBoundaries(r, Date.now())
+    .slice(0, MAX_STEP_NOTIFICATIONS)
+    .map((b) => {
+      const step = r.steps[b.index];
+      return step
+        ? { at: new Date(b.at), title: t("Étape {n} sur {total}", { n: b.index + 1, total: r.steps.length }), body: step.title }
+        : { at: new Date(b.at), title: t("Séance terminée"), body: t("Bravo à vous deux. Un petit pas de plus pour sa semaine.") };
+    });
+  void scheduleGuidedStepNotifications(items);
+});
 let timer: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<() => void>();
 

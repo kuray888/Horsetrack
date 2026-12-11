@@ -172,7 +172,8 @@ export function libraryExercises(): LibraryExercise[] {
         equipment: SESSION_EQUIPMENT[type],
         disciplines: info.disciplines,
         minHorseLevel: info.minHorseLevel,
-        minRiderLevel: info.minRiderLevel,
+        // Le plus exigeant des deux : celui du type, ou celui de l'exercice.
+        minRiderLevel: step.minRiderLevel && riderLevelAtLeast(step.minRiderLevel, info.minRiderLevel) ? step.minRiderLevel : info.minRiderLevel,
         videoUrl: null,
       }))
     );

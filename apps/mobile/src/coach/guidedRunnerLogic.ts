@@ -80,13 +80,34 @@ export function tick(run: GuidedRun, now: number): { run: GuidedRun; events: Tic
   }
   let next: GuidedRun = { ...run, announced, warned };
   if (left === 0) {
-    if (run.index < run.steps.length - 1) {
-      next = enterStep(next, run.index + 1, now);
-      events.push({ kind: "next" });
-    } else {
-      next = { ...next, running: false, done: true, pausedLeft: 0 };
-      events.push({ kind: "finish" });
+    // Étapes enchaînées depuis l'heure de fin de la précédente, pas depuis
+    // maintenant : au retour de l'arrière-plan, la séance rattrape le temps
+    // passé (plusieurs étapes d'un coup si besoin) au lieu de le perdre.
+    let changed = false;
+    while (next.running && !next.done && next.endsAt <= now) {
+      if (next.index < next.steps.length - 1) {
+        const from = next.endsAt;
+        next = enterStep(next, next.index + 1, from);
+        changed = true;
+      } else {
+        next = { ...next, running: false, done: true, pausedLeft: 0 };
+        events.push({ kind: "finish" });
+      }
     }
+    if (changed && !next.done) events.push({ kind: "next" });
   }
   return { run: next, events };
+}
+
+/** Les changements d'étape à venir (heure, étape), pour prévenir quand
+ * l'app est en arrière-plan sans la voix. Rien en pause ni après la fin. */
+export function upcomingBoundaries(run: GuidedRun, now: number): { at: number; index: number }[] {
+  if (!run.running || run.done) return [];
+  const out: { at: number; index: number }[] = [];
+  let at = run.endsAt;
+  for (let i = run.index + 1; i <= run.steps.length; i++) {
+    if (at > now) out.push({ at, index: i });
+    at += (run.steps[i]?.seconds ?? 0) * 1000;
+  }
+  return out;
 }

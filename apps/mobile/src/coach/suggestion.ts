@@ -1,10 +1,10 @@
 import type { Lang } from "@/i18n";
 import { SESSION_META, type SessionIntensity, type SessionType } from "@/lib/sessionContent";
-import { SESSION_TYPE_INFO, exerciseById, intensityAtMost } from "@/coach/exerciseLibrary";
+import { SESSION_TYPE_INFO, exerciseById, intensityAtMost, riderLevelAtLeast } from "@/coach/exerciseLibrary";
 import { allowedExercises, clampDuration, type AllowedExercise, type CoachConstraints } from "@/coach/constraints";
 import type { CoachFacts } from "@/coach/facts";
 import type { ActivityType } from "@/agenda/activityKinds";
-import type { Discipline } from "@/onboarding/store";
+import type { Discipline, RiderLevel } from "@/onboarding/store";
 import { t } from "@/i18n";
 
 /**
@@ -93,10 +93,23 @@ export type VariantRotation = { /** Décalage de la rotation : le rang du bloc. 
  * correspond pas (variante de forme différente) reste celle du premier
  * exercice. Pur, testé.
  */
-export function composeExercises(type: SessionType, cycle: number, used = 0): string[] {
+export function composeExercises(type: SessionType, cycle: number, used = 0, riderLevel: RiderLevel | null = null): string[] {
   const variants = SESSION_META[type].exerciseVariants;
   const n = variants.length;
   if (n === 0) return [];
+  // Un exercice trop exigeant pour le niveau du cavalier (Galop) est remplacé
+  // par le même rang de la variante suivante qui lui convient.
+  const fits = (v: number, j: number) => {
+    const min = variants[v]?.[j]?.minRiderLevel;
+    return !min || riderLevelAtLeast(riderLevel, min);
+  };
+  const usable = (v: number, j: number) => {
+    for (let k = 0; k < n; k++) {
+      const cand = (v + k) % n;
+      if (variants[cand]?.[j]?.phase === variants[v]?.[j]?.phase && fits(cand, j)) return cand;
+    }
+    return v;
+  };
   const c = Math.max(0, cycle);
   const first = (c + 2 * used) % n;
   const second = (c + 1 + Math.floor(c / n) + 2 * used) % n;
@@ -108,7 +121,7 @@ export function composeExercises(type: SessionType, cycle: number, used = 0): st
     const source =
       step.phase === "ECHAUFFEMENT" ? warmUp : step.phase === "RETOUR_AU_CALME" ? coolDown : bodySeen++ === 0 ? first : second;
     const v = variants[source]?.[j]?.phase === step.phase ? source : first;
-    return `${type}.${v}.${j}`;
+    return `${type}.${usable(v, j)}.${j}`;
   });
 }
 
@@ -151,7 +164,7 @@ export function codeSuggestion(
       candidates.indexOf(a) - candidates.indexOf(b)
   )[0];
 
-  const exerciseIds = composeExercises(type, weekNumber(facts.targetDay.date) + (rotation.offset ?? 0) * 5, usedThisWeek(type));
+  const exerciseIds = composeExercises(type, weekNumber(facts.targetDay.date) + (rotation.offset ?? 0) * 5, usedThisWeek(type), (facts.rider.level as RiderLevel | null) ?? null);
 
   const typeIntensity = SESSION_TYPE_INFO[type].intensity;
   const intensity = intensityAtMost(typeIntensity, constraints.maxIntensity) ? typeIntensity : constraints.maxIntensity;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enterStep, extendStep, pauseOrResume, remainingSeconds, tick, type GuidedRun } from "./guidedRunnerLogic";
+import { enterStep, extendStep, pauseOrResume, remainingSeconds, tick, upcomingBoundaries, type GuidedRun } from "./guidedRunnerLogic";
 import type { GuidedStep } from "./guided";
 
 const step = (id: string, seconds: number, segments: GuidedStep["segments"] = []): GuidedStep =>
@@ -50,5 +50,26 @@ describe("séance guidée hors de l'écran", () => {
   it("en pause, rien n'avance", () => {
     const r = pauseOrResume(run([step("a", 60)]), T0);
     expect(tick(r, T0 + 999_000)).toEqual({ run: r, events: [] });
+  });
+
+  it("au retour de l'arrière-plan, la séance rattrape le temps passé (plusieurs étapes d'un coup)", () => {
+    const r = run([step("a", 60), step("b", 120), step("c", 300)]);
+    const out = tick(r, T0 + 200_000); // a finie à 60 s, b à 180 s : on est dans c depuis 20 s
+    expect(out.run.index).toBe(2);
+    expect(remainingSeconds(out.run, T0 + 200_000)).toBe(280);
+    expect(out.events).toEqual([{ kind: "next" }]);
+    const end = tick(r, T0 + 999_000);
+    expect(end.run.done).toBe(true);
+    expect(end.events.at(-1)).toEqual({ kind: "finish" });
+  });
+
+  it("les changements d'étape à venir, pour les notifications (index = étape qui commence)", () => {
+    const r = run([step("a", 60), step("b", 120), step("c", 300)]);
+    expect(upcomingBoundaries(r, T0 + 10_000)).toEqual([
+      { at: T0 + 60_000, index: 1 },
+      { at: T0 + 180_000, index: 2 },
+      { at: T0 + 480_000, index: 3 },
+    ]);
+    expect(upcomingBoundaries(pauseOrResume(r, T0), T0)).toEqual([]);
   });
 });

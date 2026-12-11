@@ -316,7 +316,13 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   6 semaines (testé), sauf une reprise voulue : dans l'avant-dernière
   semaine, une séance montée reprend le corps d'exercices de la semaine 1
   « pour voir le progrès » (`withRetest`, `retest` gardé dans la photo du
-  bloc). Plus de variété = plus d'exercices écrits (à relire). Chaque séance du bloc à venir est
+  bloc). 5 variantes par type depuis le 2026-12-11 (25 corps
+  de séance ; la 5e est à faire relire par un enseignant). Difficulté selon
+  le Galop : un exercice peut exiger un niveau (`minRiderLevel` dans
+  sessionContent.ts, « Galop 5 et plus » dans la bibliothèque) ; niveau
+  inconnu = débutant ; `composeExercises` le remplace par le même rang d'une
+  autre variante et l'IA ne reçoit que les exercices du niveau
+  (`allowedExercises`, `riderLevel` des contraintes). Chaque séance du bloc à venir est
   revérifiée avec les règles de son jour (`blockSessionCheck` : il boite,
   gêne, vaccin, gel… → « Pas cette séance » sans « Suivre pas à pas », ou
   « En plus léger ») : la photo ne fait jamais faire ce que la semaine
@@ -478,6 +484,11 @@ ajouter une sans la placer dans ce tableau :
   sera froide (≤ 5 °C) ou fraîche (≤ 10 °C) avec pluie ou vent fort, 8 h le
   lendemain si la journée monte à 15 °C ou plus ; 2 par jour au plus,
   reprogrammés à chaque ouverture. Jamais quelle couverture mettre.
+- Séance guidée en arrière-plan sans la voix (`coach/guidedRunner.ts`,
+  `scheduleGuidedStepNotifications`) : une notification par changement
+  d'étape (12 au plus), seulement si les notifications sont déjà autorisées,
+  annulées au retour dans l'app (la séance rattrape alors le temps passé) et
+  au démarrage. Pas une relance : elles suivent la séance lancée.
 - Check-list d'un concours (`checklistReminders`, coach/program.ts) :
   seulement quand le cavalier touche « Me rappeler chaque étape » sur le
   programme du concours ; 9 h le jour de chaque étape à venir (6 au plus par

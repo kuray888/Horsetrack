@@ -35,6 +35,8 @@ export type CoachConstraints = {
   minDurationMin: number;
   maxDurationMin: number;
   rules: CoachRule[];
+  /** Niveau du cavalier (Galop) : écarte les exercices plus exigeants. */
+  riderLevel?: RiderLevel | null;
 };
 
 export type AllowedExercise = Pick<LibraryExercise, "id" | "type" | "phase" | "title">;
@@ -261,6 +263,7 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
     minDurationMin: Math.min(20, maxDuration),
     maxDurationMin: maxDuration,
     rules,
+    riderLevel: (facts.rider.level as RiderLevel | null) ?? null,
   };
 }
 
@@ -268,7 +271,7 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
 export function allowedExercises(constraints: CoachConstraints): AllowedExercise[] {
   if (constraints.restRequired) return [];
   return libraryExercises()
-    .filter((e) => constraints.allowedTypes.includes(e.type))
+    .filter((e) => constraints.allowedTypes.includes(e.type) && riderLevelAtLeast(constraints.riderLevel ?? null, e.minRiderLevel))
     .map((e) => ({ id: e.id, type: e.type, phase: e.phase, title: e.title.replace(/\*\*/g, "") }));
 }
 

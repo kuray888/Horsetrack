@@ -181,6 +181,7 @@ export default function LibraryScreen() {
             >
               <Text className="text-footnote font-semibold uppercase tracking-wide text-muted">
                 {e.sessionTitle} · {PHASE_LABEL[e.phase]}
+                {e.minRiderLevel === "GALOP_5_7" ? ` · ${t("Galop 5 et plus")}` : ""}
               </Text>
               <Text className="text-subhead font-semibold text-text">{e.title.replace(/\*\*/g, "")}</Text>
             </TouchableOpacity>

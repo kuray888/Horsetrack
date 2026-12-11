@@ -17,6 +17,7 @@ const WRAPPED_KEY = "wrapped_notif_v1";
 const RUG_KEY = "rug_notif_v1";
 const CHECKLIST_KEY = "competition_checklist_notif_v1";
 const MORNING_KEY = "morning_checkin_notif_v1";
+const GUIDED_KEY = "guided_steps_notif_v1";
 
 export type ReminderOption = "none" | "1h" | "1d" | "1w";
 
@@ -492,4 +493,33 @@ export async function cancelAllChecklistReminders(): Promise<void> {
   const all = await readChecklistNotifs();
   for (const ids of Object.values(all)) for (const id of ids) await cancelReminder(id);
   await SecureStore.deleteItemAsync(CHECKLIST_KEY).catch(() => {});
+}
+
+/** Séance guidée en arrière-plan sans la voix (coach/guidedRunner.ts) : une
+ * notification à chaque changement d'étape, seulement si les notifications
+ * sont déjà autorisées (jamais de demande ici). Annulées au retour dans l'app.
+ * Pas une relance : elles suivent la séance que le cavalier a lancée. */
+export async function scheduleGuidedStepNotifications(items: readonly { at: Date; title: string; body: string }[]): Promise<void> {
+  try {
+    await cancelGuidedStepNotifications();
+    if (items.length === 0 || !(await getNotificationStatus())) return;
+    const ids: string[] = [];
+    for (const r of items) {
+      const id = await scheduleReminder(r.title, r.body, r.at);
+      if (id) ids.push(id);
+    }
+    await SecureStore.setItemAsync(GUIDED_KEY, JSON.stringify(ids));
+  } catch {
+    // Best-effort : la séance continue à l'écran.
+  }
+}
+
+export async function cancelGuidedStepNotifications(): Promise<void> {
+  try {
+    const raw = await SecureStore.getItemAsync(GUIDED_KEY);
+    for (const id of raw ? (JSON.parse(raw) as string[]) : []) await cancelReminder(id);
+    await SecureStore.deleteItemAsync(GUIDED_KEY);
+  } catch {
+    // idem
+  }
 }
