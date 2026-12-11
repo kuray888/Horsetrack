@@ -4,6 +4,9 @@ import { exerciseById, riderLevelAtLeast } from "@/coach/exerciseLibrary";
 import { allowedExercises } from "@/coach/constraints";
 import { SESSION_TYPES } from "@/coach/exerciseLibrary";
 import type { RiderLevel } from "@/onboarding/store";
+import { weekPlan } from "@/coach/weekPlan";
+import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
+import { addDays } from "@/coach/facts";
 
 const tooHard = (ids: string[], level: RiderLevel | null) => ids.filter((id) => !riderLevelAtLeast(level, exerciseById(id)!.minRiderLevel));
 
@@ -29,5 +32,22 @@ describe("difficulté des exercices selon le Galop", () => {
     const c = { restRequired: false, allowedTypes: SESSION_TYPES, maxIntensity: "HIGH" as const, minDurationMin: 20, maxDurationMin: 60, rules: [], riderLevel: "GALOP_1_4" as const };
     expect(allowedExercises(c).some((e) => e.title.includes("5 foulées au galop"))).toBe(false);
     expect(allowedExercises({ ...c, riderLevel: "AMATEUR" }).some((e) => e.title.includes("5 foulées au galop"))).toBe(true);
+  });
+
+  it("sans barres : aucun exercice qui en demande, ni du code ni pour l'IA (règle « Ton terrain et ton matériel »)", () => {
+    const ctx = baseContext({ sessions: [], grounds: { poles: false, jumps: false, trails: true } }, { discipline: "LEISURE" });
+    for (let w = 0; w < 6; w++) {
+      const plan = weekPlan({ ...ctx, now: addDays(EVAL_NOW, w * 7) }, { weekStart: addDays(EVAL_NOW, w * 7 - 2), availability: { weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 60, target: 5 } });
+      if (plan.status !== "ok") continue;
+      for (const d of plan.days) {
+        if (d.kind !== "session") continue;
+        expect(d.suggestion.exerciseIds.filter((id) => exerciseById(id)!.needsPoles)).toEqual([]);
+        expect(allowedExercises(d.constraints).some((e) => exerciseById(e.id)!.needsPoles)).toBe(false);
+      }
+    }
+    for (let c = 0; c < 25; c++) {
+      expect(composeExercises("RENFORCEMENT", c, 0, "PRO", true).filter((id) => exerciseById(id)!.needsPoles)).toEqual([]);
+      expect(composeExercises("TRAVAIL_A_PIED", c, 1, null, true).filter((id) => exerciseById(id)!.needsPoles)).toEqual([]);
+    }
   });
 });

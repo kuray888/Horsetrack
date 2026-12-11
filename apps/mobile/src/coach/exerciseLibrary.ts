@@ -28,6 +28,8 @@ export type LibraryExercise = {
   disciplines: Discipline[];
   minHorseLevel: HorseLevel;
   minRiderLevel: RiderLevel;
+  /** Demande des barres au sol ou des cavalettis. */
+  needsPoles: boolean;
   /** Lien vers une vidéo dont Horsetrack a les droits — aucune pour l'instant. */
   videoUrl: string | null;
 };
@@ -174,6 +176,7 @@ export function libraryExercises(): LibraryExercise[] {
         minHorseLevel: info.minHorseLevel,
         // Le plus exigeant des deux : celui du type, ou celui de l'exercice.
         minRiderLevel: step.minRiderLevel && riderLevelAtLeast(step.minRiderLevel, info.minRiderLevel) ? step.minRiderLevel : info.minRiderLevel,
+        needsPoles: step.needsPoles === true || type === "BARRES_AU_SOL",
         videoUrl: null,
       }))
     );

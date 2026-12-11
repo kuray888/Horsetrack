@@ -37,6 +37,8 @@ export type CoachConstraints = {
   rules: CoachRule[];
   /** Niveau du cavalier (Galop) : écarte les exercices plus exigeants. */
   riderLevel?: RiderLevel | null;
+  /** Pas de barres ni de cavalettis (« Ton terrain et ton matériel ») : écarte aussi les exercices qui en demandent. */
+  noPoles?: boolean;
 };
 
 export type AllowedExercise = Pick<LibraryExercise, "id" | "type" | "phase" | "title">;
@@ -264,6 +266,7 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
     maxDurationMin: maxDuration,
     rules,
     riderLevel: (facts.rider.level as RiderLevel | null) ?? null,
+    noPoles: facts.grounds?.poles === false,
   };
 }
 
@@ -271,7 +274,9 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
 export function allowedExercises(constraints: CoachConstraints): AllowedExercise[] {
   if (constraints.restRequired) return [];
   return libraryExercises()
-    .filter((e) => constraints.allowedTypes.includes(e.type) && riderLevelAtLeast(constraints.riderLevel ?? null, e.minRiderLevel))
+    .filter(
+      (e) => constraints.allowedTypes.includes(e.type) && riderLevelAtLeast(constraints.riderLevel ?? null, e.minRiderLevel) && !(constraints.noPoles && e.needsPoles)
+    )
     .map((e) => ({ id: e.id, type: e.type, phase: e.phase, title: e.title.replace(/\*\*/g, "") }));
 }
 

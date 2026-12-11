@@ -93,15 +93,17 @@ export type VariantRotation = { /** Décalage de la rotation : le rang du bloc. 
  * correspond pas (variante de forme différente) reste celle du premier
  * exercice. Pur, testé.
  */
-export function composeExercises(type: SessionType, cycle: number, used = 0, riderLevel: RiderLevel | null = null): string[] {
+export function composeExercises(type: SessionType, cycle: number, used = 0, riderLevel: RiderLevel | null = null, noPoles = false): string[] {
   const variants = SESSION_META[type].exerciseVariants;
   const n = variants.length;
   if (n === 0) return [];
-  // Un exercice trop exigeant pour le niveau du cavalier (Galop) est remplacé
-  // par le même rang de la variante suivante qui lui convient.
+  // Un exercice trop exigeant pour le niveau du cavalier (Galop), ou qui
+  // demande des barres qu'il n'a pas, est remplacé par le même rang de la
+  // variante suivante qui lui convient.
   const fits = (v: number, j: number) => {
-    const min = variants[v]?.[j]?.minRiderLevel;
-    return !min || riderLevelAtLeast(riderLevel, min);
+    const step = variants[v]?.[j];
+    if (noPoles && step?.needsPoles) return false;
+    return !step?.minRiderLevel || riderLevelAtLeast(riderLevel, step.minRiderLevel);
   };
   const usable = (v: number, j: number) => {
     for (let k = 0; k < n; k++) {
@@ -164,7 +166,7 @@ export function codeSuggestion(
       candidates.indexOf(a) - candidates.indexOf(b)
   )[0];
 
-  const exerciseIds = composeExercises(type, weekNumber(facts.targetDay.date) + (rotation.offset ?? 0) * 5, usedThisWeek(type), (facts.rider.level as RiderLevel | null) ?? null);
+  const exerciseIds = composeExercises(type, weekNumber(facts.targetDay.date) + (rotation.offset ?? 0) * 5, usedThisWeek(type), (facts.rider.level as RiderLevel | null) ?? null, constraints.noPoles === true);
 
   const typeIntensity = SESSION_TYPE_INFO[type].intensity;
   const intensity = intensityAtMost(typeIntensity, constraints.maxIntensity) ? typeIntensity : constraints.maxIntensity;

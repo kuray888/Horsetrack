@@ -42,7 +42,14 @@ export type ExerciseStep = {
 /** `minRiderLevel` : niveau du cavalier exigé par CET exercice, au-delà de
  * celui du type (galop en extérieur, trot assis prolongé, ligne au galop…).
  * Absent : le niveau du type suffit. Niveau inconnu = débutant, par prudence. */
-type ExerciseStepDraft = { phase: SessionStepPhase; title: string; description: string; minRiderLevel?: RiderLevel };
+type ExerciseStepDraft = {
+  phase: SessionStepPhase;
+  title: string;
+  description: string;
+  minRiderLevel?: RiderLevel;
+  /** Demande des barres au sol ou des cavalettis : écarté quand le cavalier n'en a pas (« Ton terrain et ton matériel »). */
+  needsPoles?: boolean;
+};
 
 /** 4 variantes par type (la 4e ajoutée le 2026-12-08 pour le coach de la
  * semaine) pour qu'une même séance ne soit pas identique à
@@ -420,6 +427,7 @@ export const SESSION_META: Record<
         {
           phase: "ECHAUFFEMENT",
           title: t("Barre au sol puis cavaletti × 6 passages"),
+          needsPoles: true,
           description: t("3 passages sur barre au sol puis 3 sur un petit **cavaletti**, au trot, pour affiner la précision avant d'introduire le saut."),
         },
         {
@@ -466,6 +474,7 @@ export const SESSION_META: Record<
         {
           phase: "ECHAUFFEMENT",
           title: t("Cavaletti puis petit obstacle isolé × 5 passages"),
+          needsPoles: true,
           description: t("5 passages au trot, d'abord sur un **cavaletti** puis sur un obstacle isolé très bas, pour installer le rythme avant d'enchaîner sur le travail principal."),
         },
         {
@@ -512,6 +521,7 @@ export const SESSION_META: Record<
         {
           phase: "ECHAUFFEMENT",
           title: t("10 min de plat avec transitions au galop"),
+          needsPoles: true,
           description: t("10 min de plat : pas, trot enlevé et quelques transitions trot-galop aux deux mains, puis 2 passages au trot sur une barre au sol."),
         },
         {
@@ -755,6 +765,7 @@ export const SESSION_META: Record<
         {
           phase: "CORPS_DE_SEANCE",
           title: t("Passer au pas sur une barre au sol, en main × 6"),
+          needsPoles: true,
           description: t("Mène le cheval en main au pas sur une barre au sol, 6 fois, en marchant à hauteur de son épaule et en le laissant baisser la tête pour la regarder."),
         },
         {
@@ -857,6 +868,7 @@ export const SESSION_META: Record<
         {
           phase: "CORPS_DE_SEANCE",
           title: t("Barres au sol surélevées au pas, 6 passages"),
+          needsPoles: true,
           description: t("4 barres légèrement **surélevées** (10 à 15 cm) espacées d'environ 0,9 m, passées au pas : le cheval lève les membres et travaille le dos. 6 passages en tout."),
         },
         {
@@ -880,6 +892,7 @@ export const SESSION_META: Record<
         {
           phase: "CORPS_DE_SEANCE",
           title: t("Ligne de 4 cavalettis bas au trot × 6"),
+          needsPoles: true,
           description: t("Une ligne de 4 cavalettis bas, environ 1,3 m entre eux pour un cheval (1 m pour un poney). Passe-la au trot 6 fois en tout, pour faire travailler le dos et les membres."),
         },
         {
