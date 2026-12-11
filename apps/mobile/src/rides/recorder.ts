@@ -266,6 +266,8 @@ export async function clearRide(): Promise<void> {
 export function restoreRide(): Promise<void> {
   restoring ??= (async () => {
     const { ok, value } = await readJsonChecked<RideDraft | null>(DRAFT_KEY, null);
+    // Aucune séance à reprendre : une Live Activity restée d'un plantage s'en va.
+    if (ok && !value && !draft) endRideActivity();
     if (!ok || !value || draft) return;
     // Brouillon d'une version précédente : pas encore de `endedAt`.
     draft = { ...value, endedAt: value.endedAt ?? null };

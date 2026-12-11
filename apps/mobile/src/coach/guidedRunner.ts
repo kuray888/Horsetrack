@@ -15,6 +15,9 @@ import { t } from "@/i18n";
  * suivante, Live Activity. Logique pure : guidedRunnerLogic.ts.
  */
 let run: GuidedRun | null = null;
+// Démarrage de l'app : la séance d'avant (en mémoire) n'existe plus ; sa Live
+// Activity, restée d'un plantage ou d'une fermeture, s'en va.
+endGuidedActivity();
 let timer: ReturnType<typeof setInterval> | null = null;
 const listeners = new Set<() => void>();
 

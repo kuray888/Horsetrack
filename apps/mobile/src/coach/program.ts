@@ -213,11 +213,18 @@ const sessionTypeOf = (d: ProgramWeek["days"][number]) => (d.kind === "session" 
 
 export function withRetest(weeks: ProgramWeek[]): ProgramWeek[] {
   if (weeks.length < 4) return weeks;
-  const target = weeks.length - 2;
   const firstWeek = new Map<string, string[]>();
   for (const d of weeks[0].days) {
     if (d.kind === "session" && d.suggestion.sessionType && !firstWeek.has(d.suggestion.sessionType)) firstWeek.set(d.suggestion.sessionType, d.suggestion.exerciseIds);
   }
+  return retestWeek(weeks, weeks.length - 2, firstWeek);
+}
+
+/** La reprise dans la semaine `target` de `weeks`, d'après les séances de la
+ * semaine 1 (type → exercices). Sert aussi à « Adapter la suite » d'un bloc
+ * (coach/programBlock.ts), dont la semaine 1 est dans la photo. */
+export function retestWeek(weeks: ProgramWeek[], target: number, firstWeek: ReadonlyMap<string, readonly string[]>): ProgramWeek[] {
+  if (target < 0 || target >= weeks.length) return weeks;
   // Une séance montée d'abord : revoir le travail à pied ou une récupération montre peu le progrès.
   const candidates = weeks[target].days
     .map((d, i) => ({ d, i }))

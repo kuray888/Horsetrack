@@ -94,6 +94,11 @@ struct RideSessionLiveActivity: Widget {
             .font(.caption.weight(.semibold))
             .foregroundStyle(context.state.paused ? Color.secondary : Color.accentColor)
         }
+        if context.isStale {
+          Text(LA("Plus de nouvelles de la séance : ouvre Horsetrack pour la reprendre.", "No news from the session: open Horsetrack to resume it."))
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
         HStack(alignment: .bottom) {
           RideStat(label: LA("Temps", "Time")) {
             RideTimer(state: context.state)

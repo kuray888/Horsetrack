@@ -55,6 +55,16 @@ describe("adapter la suite (Premium)", () => {
     const week3 = (r.block.sessions ?? []).filter((s) => s.date >= "2026-11-09" && s.date < "2026-11-16");
     for (const s of week3) expect(s.intensity).not.toBe("HIGH");
   });
+  it("la reprise de la semaine 1 (« pour voir le progrès ») survit à l'adaptation", () => {
+    expect((block.sessions ?? []).filter((s) => s.retest)).toHaveLength(1);
+    const r = adaptBlock(block, { ...ctx, now: nextWeek }, ALL, nextWeek);
+    if (r.status !== "adapted") throw new Error("adapté attendu");
+    const retests = (r.block.sessions ?? []).filter((s) => s.retest);
+    expect(retests).toHaveLength(1);
+    expect(retests[0].date >= "2026-11-23" && retests[0].date < "2026-11-30").toBe(true);
+    const first = (block.sessions ?? []).find((s) => s.date < "2026-11-02" && s.type === retests[0].type)!;
+    expect(retests[0].exerciseIds.slice(1, -1)).toEqual(first.exerciseIds.slice(1, -1));
+  });
   it("cheval blessé entre-temps : pas de suite, le vétérinaire décide", () => {
     const hurt = baseContext({ sessions: [] }, { injuries: [{ id: "i", type: "Tendinite", occurredAt: null, recoveryStatus: "IN_PROGRESS", note: "" }] });
     expect(adaptBlock(block, { ...hurt, now: nextWeek }, ALL, nextWeek).status).toBe("paused");

@@ -8,7 +8,6 @@ export type { WidgetData } from "@/lib/widgetData";
  * et targets/horsetrack-widget/expo-target.config.js). */
 const APP_GROUP = "group.com.horsetrack.app";
 const WIDGET_KEY = "widgetData";
-const WIDGET_KIND = "HorsetrackWidget";
 
 let lastPushed: string | null = null;
 
@@ -28,7 +27,10 @@ export async function pushWidgetData(data: WidgetData): Promise<void> {
   if (json === lastPushed) return;
   try {
     new ExtensionStorage(APP_GROUP).set(WIDGET_KEY, json);
-    ExtensionStorage.reloadWidget(WIDGET_KIND);
+    // Tous les widgets lisent les mêmes données (« Horsetrack », « Mon cheval »,
+    // « Son programme ») : sans nom, iOS les redessine tous. Avant, seul le
+    // premier l'était, et les deux autres attendaient minuit.
+    ExtensionStorage.reloadWidget();
     lastPushed = json;
   } catch (e) {
     console.warn("[widget] mise à jour impossible", e);

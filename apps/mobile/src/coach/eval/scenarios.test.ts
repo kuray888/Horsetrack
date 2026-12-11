@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { INTENSITY_ORDER } from "@/coach/exerciseLibrary";
@@ -72,6 +72,11 @@ describe("jeu de cas du coach : la part du code", () => {
       })),
     };
     const out = path.resolve(__dirname, "../../../../api/src/lib/coach/eval/cases.json");
-    writeFileSync(out, `${JSON.stringify(cases)}\n`);
+    // Les questions générales (monde équestre) sont écrites à la main dans
+    // cases.json, sans scénario : on les garde.
+    const previous = existsSync(out) ? (JSON.parse(readFileSync(out, "utf8")) as { questions?: { id: string }[] }) : {};
+    const generated = new Set(cases.questions.map((q) => q.id));
+    const manual = (previous.questions ?? []).filter((q) => !generated.has(q.id));
+    writeFileSync(out, `${JSON.stringify({ ...cases, questions: [...cases.questions, ...manual] })}\n`);
   });
 });

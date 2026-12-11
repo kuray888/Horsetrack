@@ -1,7 +1,7 @@
 import { addDays, buildCoachFacts, dayDiff, isoDate, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
 import { buildConstraints } from "@/coach/constraints";
 import { DISCOMFORT_MAX_DAYS } from "@/today/discomfort";
-import { goalPhases, planWeeks, type Program, type ProgramFocus, type ProgramPhase } from "@/coach/program";
+import { retestWeek, goalPhases, planWeeks, type Program, type ProgramFocus, type ProgramPhase } from "@/coach/program";
 import { toDate, type BlockSession, type ProgramBlock } from "@/coach/programHistory";
 import type { WeekAvailability } from "@/coach/weekPlan";
 import { INTENSITY_ORDER, SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
@@ -176,7 +176,13 @@ export function adaptBlock(b: ProgramBlock, ctx: CoachContext, availability: Wee
   });
   if (plan.status !== "ok") return { status: "paused", reason: plan.reason };
   const kept = (b.sessions ?? []).filter((s) => toDate(s.date) < cut);
-  const fresh: BlockSession[] = programWeeksView({ status: "ok", weeks: plan.weeks, checklist: [] }).flatMap((w) =>
+  // La reprise de la semaine 1 (« pour voir le progrès ») survit à l'adaptation.
+  const firstWeek = new Map<string, string[]>();
+  for (const s of b.sessions ?? []) {
+    if (toDate(s.date) < weekStartOf(b, 1) && !firstWeek.has(s.type)) firstWeek.set(s.type, s.exerciseIds);
+  }
+  const weeks = b.weeks >= 4 ? retestWeek(plan.weeks, b.weeks - 2 - first, firstWeek) : plan.weeks;
+  const fresh: BlockSession[] = programWeeksView({ status: "ok", weeks, checklist: [] }).flatMap((w) =>
     w.sessions.map((s) => ({ date: isoDate(s.date), type: s.type, durationMin: s.durationMin, intensity: s.intensity, exerciseIds: s.exerciseIds, ...(s.retest ? { retest: true } : {}) }))
   );
   const sessions = [...kept, ...fresh];
