@@ -3768,13 +3768,16 @@
  "Bloc terminé : bravo à vous deux": "Bloco terminado: parabéns aos dois",
  "1 séance faite avec {name} pendant ce bloc.": "1 sessão feita com {name} durante este bloco.",
  "{n} séances faites avec {name} pendant ce bloc.": "{n} sessões feitas com {name} durante este bloco.",
- "Et ensuite : son programme": "E depois: o programa dele",
+ "Et ensuite : son programme": "E depois: o programa",
  "Remise en forme, plat, obstacles ou extérieur : 6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.": "Forma física, ensino, obstáculos ou exterior: 6 semanas preparadas para {name}, com exercícios novos todas as semanas.",
  "Ton coach : des programmes de plusieurs semaines pour lui, chaque séance détaillée, tes questions sur ton cheval": "O teu coach: programas de várias semanas para ele, cada sessão detalhada, as tuas perguntas sobre o teu cavalo",
- "Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet.": "Prepara o programa semana a semana com base nas sessões, na saúde e nos teus concursos, e responde às tuas perguntas sobre o caderno dele.",
+ "Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet.": "Prepara o programa semana a semana com base nas sessões, na saúde e nos teus concursos, e responde às tuas perguntas sobre o caderno.",
  "Le programme de {first}, semaine après semaine.": "O programa de {first}, semana a semana.",
  "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Cada sessão detalhada e guiada passo a passo, o resto adaptado ao que fazem, e depois o bloco seguinte.",
- "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "O programa dele: {done} de {planned} sessões feitas, semana {week} de {total}",
+ "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Programa: {done} de {planned} sessões feitas, semana {week} de {total}",
  "Aucune séance notée pendant ce bloc : le suivant repart de là où vous en êtes.": "Nenhuma sessão registada neste bloco: o próximo parte de onde estão.",
- "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, o teu coach: programas de várias semanas, a semana preparada e uma pergunta quando quiseres."
+ "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, o teu coach: programas de várias semanas, a semana preparada e uma pergunta quando quiseres.",
+ "Planning, journal, séance en direct avec GPS, et un programme de plusieurs semaines préparé par Gin.": "Planeamento, diário, sessão em direto com GPS e um programa de várias semanas preparado pelo Gin.",
+ "Planning et séance en direct offerts · programmes avec Premium": "Planeamento e sessão em direto grátis · programas com Premium",
+ "Après cette semaine, Gin peut préparer un programme de 6 semaines pour {name}, avec de nouveaux exercices chaque semaine.": "Depois desta semana, o Gin pode preparar um programa de 6 semanas para {name}, com exercícios novos todas as semanas."
 }

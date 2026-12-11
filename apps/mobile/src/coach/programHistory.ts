@@ -60,14 +60,16 @@ export function blockOptionsFor(history: readonly ProgramBlock[], horseId: strin
   return { blockIndex: previous.length, avoidExerciseIds: previous[previous.length - 1]?.exerciseIds ?? [] };
 }
 
-/** Le bloc d'objectif en cours, s'il y en a un. */
+/** Le bloc d'objectif en cours (ou qui commence lundi prochain), s'il y en a un. */
 export function activeBlock(history: readonly ProgramBlock[], horseId: string, now: Date): ProgramBlock | null {
   return (
     history.find((b) => {
       if (b.horseId !== horseId || !isGoal(b) || b.status === "abandoned") return false;
       const end = toDate(b.startedAt);
       end.setDate(end.getDate() + b.weeks * 7);
-      return toDate(b.startedAt) <= now && now < end;
+      // Un bloc qui commence lundi prochain (semaine en cours déjà pleine,
+      // coach/program.ts) est déjà « en cours » : on le voit dès aujourd'hui.
+      return now < end;
     }) ?? null
   );
 }

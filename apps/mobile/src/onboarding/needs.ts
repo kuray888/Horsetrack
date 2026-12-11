@@ -57,8 +57,10 @@ export type ResultFeature = { need: OnboardingNeed; access: FeatureAccess };
 const ACCESS: Record<OnboardingNeed, FeatureAccess> = {
   // 1 rappel à la fois en gratuit (FREE_ACTIVE_REMINDERS), illimités en Premium.
   care: "partial",
-  // Planning, journal et séance en direct : gratuits pour tous.
-  training: "free",
+  // Planning, journal et séance en direct : gratuits pour tous. Commencer un
+  // programme : Premium pour un nouveau compte gratuit (gratuit resserré,
+  // décision du 2026-12-11) — et l'onboarding ne voit que de nouveaux comptes.
+  training: "partial",
   // Un concours dans l'agenda est gratuit ; le détail épreuve par épreuve
   // (concours multi-épreuves) est Premium.
   competition: "partial",

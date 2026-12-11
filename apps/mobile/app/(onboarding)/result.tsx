@@ -75,8 +75,8 @@ const FEATURE_COPY: Record<OnboardingNeed, { icon: IconName; title: string; deta
   training: {
     icon: "horse-variant",
     title: t("Ses séances"),
-    detail: t("Planning, journal et séance en direct avec GPS et allures."),
-    partialTag: "",
+    detail: t("Planning, journal, séance en direct avec GPS, et un programme de plusieurs semaines préparé par Gin."),
+    partialTag: t("Planning et séance en direct offerts · programmes avec Premium"),
   },
   competition: {
     icon: "trophy-outline",

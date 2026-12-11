@@ -3768,13 +3768,16 @@
  "Bloc terminé : bravo à vous deux": "Blok klaar: knap gedaan, jullie allebei",
  "1 séance faite avec {name} pendant ce bloc.": "1 training gedaan met {name} in dit blok.",
  "{n} séances faites avec {name} pendant ce bloc.": "{n} trainingen gedaan met {name} in dit blok.",
- "Et ensuite : son programme": "Daarna: zijn programma",
+ "Et ensuite : son programme": "Daarna: het programma",
  "Remise en forme, plat, obstacles ou extérieur : 6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.": "Conditie, dressuur, springen of buitenrit: 6 weken voorbereid voor {name}, met elke week nieuwe oefeningen.",
  "Ton coach : des programmes de plusieurs semaines pour lui, chaque séance détaillée, tes questions sur ton cheval": "Je coach: programma's van meerdere weken voor je paard, elke training in detail, je vragen over je paard",
- "Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet.": "Hij maakt het programma week na week op basis van zijn trainingen, zijn gezondheid en je wedstrijden, en beantwoordt je vragen over zijn logboek.",
+ "Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet.": "Gin maakt het programma week na week op basis van de trainingen, de gezondheid en je wedstrijden, en beantwoordt je vragen over het logboek.",
  "Le programme de {first}, semaine après semaine.": "Het programma van {first}, week na week.",
  "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Elke training in detail en stap voor stap begeleid, de rest aangepast aan wat jullie doen, daarna het volgende blok.",
- "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Zijn programma: {done} van {planned} trainingen gedaan, week {week} van {total}",
+ "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Programma: {done} van {planned} trainingen gedaan, week {week} van {total}",
  "Aucune séance notée pendant ce bloc : le suivant repart de là où vous en êtes.": "Geen training genoteerd in dit blok: het volgende begint waar jullie nu staan.",
- "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, je coach: programma's van meerdere weken, de voorbereide week en een vraag wanneer je wilt."
+ "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, je coach: programma's van meerdere weken, de voorbereide week en een vraag wanneer je wilt.",
+ "Planning, journal, séance en direct avec GPS, et un programme de plusieurs semaines préparé par Gin.": "Planning, logboek, live training met gps en een programma van meerdere weken, voorbereid door Gin.",
+ "Planning et séance en direct offerts · programmes avec Premium": "Planning en live training gratis · programma's met Premium",
+ "Après cette semaine, Gin peut préparer un programme de 6 semaines pour {name}, avec de nouveaux exercices chaque semaine.": "Na deze week kan Gin een programma van 6 weken voorbereiden voor {name}, met elke week nieuwe oefeningen."
 }

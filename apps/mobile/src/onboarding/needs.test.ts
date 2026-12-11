@@ -40,6 +40,6 @@ describe("besoins de l'onboarding", () => {
 
   it("chaque carte dit honnêtement ce qui est gratuit et ce qui est Premium", () => {
     const byNeed = Object.fromEntries(resultFeatures(["care", "training", "competition", "budget", "team"]).map((f) => [f.need, f.access]));
-    expect(byNeed).toEqual({ care: "partial", training: "free", competition: "partial", budget: "partial", team: "partial" });
+    expect(byNeed).toEqual({ care: "partial", training: "partial", competition: "partial", budget: "partial", team: "partial" });
   });
 });

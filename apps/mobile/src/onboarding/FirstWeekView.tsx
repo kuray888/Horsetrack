@@ -167,7 +167,7 @@ export function FirstWeekView({
             <View className="flex-1 gap-1">
               <Text className="text-subhead font-semibold text-text">{t("Et ensuite : son programme")}</Text>
               <Text className="text-subhead leading-5 text-muted">
-                {t("Remise en forme, plat, obstacles ou extérieur : 6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.", { name })}
+                {t("Après cette semaine, Gin peut préparer un programme de 6 semaines pour {name}, avec de nouveaux exercices chaque semaine.", { name })}
               </Text>
             </View>
           </View>

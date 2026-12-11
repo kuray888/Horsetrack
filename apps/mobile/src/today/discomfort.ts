@@ -13,7 +13,9 @@ export const DISCOMFORT_ZONES: readonly DiscomfortZone[] = ["front_left", "front
 
 export type DiscomfortMap = Record<string, { zone: DiscomfortZone; since: string }>;
 
-const MAX_DAYS = 21;
+/** Une gêne dure au plus 21 jours (« C'est passé » avant). */
+export const DISCOMFORT_MAX_DAYS = 21;
+const MAX_DAYS = DISCOMFORT_MAX_DAYS;
 const DAY_MS = 86_400_000;
 
 export function withDiscomfort(map: DiscomfortMap, horseId: string, zone: DiscomfortZone | null, now: Date): DiscomfortMap {

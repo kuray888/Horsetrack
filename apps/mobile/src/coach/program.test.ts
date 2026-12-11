@@ -273,3 +273,22 @@ describe("le contenu tient la promesse du titre", () => {
     for (const s of list) expect(s.suggestion.sessionType).not.toBe("RENFORCEMENT");
   });
 });
+
+describe("un programme ne commence pas par une semaine vide", () => {
+  // Bug vu sur simulateur : commencé un vendredi avec 1 séance par semaine déjà
+  // faite, la 1re des 6 semaines n'avait aucune séance.
+  it("plus aucun jour possible cette semaine : il commence lundi prochain", () => {
+    const ctx = baseContext({}, { discipline: "DRESSAGE" }); // mercredi 28 octobre
+    const p = buildProgram(ctx, { kind: "fitness", weeks: 6, availability: { weekdays: [1], minutes: 45, target: 1 } });
+    if (p.status !== "ok") throw new Error("programme attendu");
+    expect(p.weeks[0].weekStart.getDate()).toBe(2);
+    expect(p.weeks).toHaveLength(6);
+    expect(sessions(p.weeks[0]).length).toBe(1);
+  });
+  it("un jour encore possible cette semaine : il commence cette semaine", () => {
+    const ctx = baseContext({ sessions: [] }, { discipline: "DRESSAGE" });
+    const p = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability: { weekdays: [5], minutes: 45, target: 1 } });
+    if (p.status !== "ok") throw new Error("programme attendu");
+    expect(p.weeks[0].weekStart.getDate()).toBe(26);
+  });
+});

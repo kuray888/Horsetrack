@@ -122,3 +122,12 @@ describe("une séance du bloc revérifiée le jour même", () => {
     expect(c).toMatchObject({ status: "lighter", maxDurationMin: 30, maxIntensity: "LOW" });
   });
 });
+
+describe("une gêne ne vaut que pendant sa durée", () => {
+  it("signalée aujourd'hui : elle allège dans 10 jours, plus dans 5 semaines", () => {
+    const sore = { ...ctx, discomfort: { zone: "front_left" as const, days: 1 } };
+    const obstacle = { type: "OBSTACLE" as const, intensity: "HIGH" as const, durationMin: 45 };
+    expect(blockSessionCheck({ ...obstacle, date: addDays(EVAL_NOW, 10) }, sore).status).toBe("skip");
+    expect(blockSessionCheck({ ...obstacle, date: addDays(EVAL_NOW, 35) }, sore).status).toBe("ok");
+  });
+});

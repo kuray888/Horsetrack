@@ -1,5 +1,6 @@
 import { addDays, buildCoachFacts, dayDiff, isoDate, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
 import { buildConstraints } from "@/coach/constraints";
+import { DISCOMFORT_MAX_DAYS } from "@/today/discomfort";
 import { goalPhases, planWeeks, type Program, type ProgramFocus, type ProgramPhase } from "@/coach/program";
 import { toDate, type BlockSession, type ProgramBlock } from "@/coach/programHistory";
 import type { WeekAvailability } from "@/coach/weekPlan";
@@ -213,7 +214,10 @@ const GENERAL_RULES = new Set(["rider_beginner", "grounds", "pony"]);
  */
 export function blockSessionCheck(s: Pick<SessionView, "date" | "type" | "intensity" | "durationMin">, ctx: CoachContext): SessionCheck {
   const day = startOfDay(s.date);
-  const dayCtx: CoachContext = { ...ctx, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9) };
+  // Une gêne vaut jusqu'à 21 jours après son début, pas pour toute la suite du bloc.
+  const ahead = dayDiff(startOfDay(ctx.now), day);
+  const discomfort = ctx.discomfort && ctx.discomfort.days + ahead <= DISCOMFORT_MAX_DAYS ? ctx.discomfort : null;
+  const dayCtx: CoachContext = { ...ctx, discomfort, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9) };
   const c = buildConstraints(buildCoachFacts(dayCtx, day));
   const specific = c.rules.filter((r) => !GENERAL_RULES.has(r.code));
   const reason = (specific[specific.length - 1] ?? c.rules[c.rules.length - 1])?.text ?? "";

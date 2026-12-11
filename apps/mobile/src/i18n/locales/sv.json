@@ -3776,5 +3776,8 @@
  "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Varje pass i detalj och guidat steg för steg, resten anpassat efter vad ni gör, sedan nästa block.",
  "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Hästens program: {done} av {planned} pass klara, vecka {week} av {total}",
  "Aucune séance notée pendant ce bloc : le suivant repart de là où vous en êtes.": "Inga pass noterade under det här blocket: nästa börjar där ni är nu.",
- "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, din coach: program på flera veckor, en förberedd vecka och en fråga när du vill."
+ "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, din coach: program på flera veckor, en förberedd vecka och en fråga när du vill.",
+ "Planning, journal, séance en direct avec GPS, et un programme de plusieurs semaines préparé par Gin.": "Planering, dagbok, livepass med GPS och ett program på flera veckor som Gin förbereder.",
+ "Planning et séance en direct offerts · programmes avec Premium": "Planering och livepass gratis · program med Premium",
+ "Après cette semaine, Gin peut préparer un programme de 6 semaines pour {name}, avec de nouveaux exercices chaque semaine.": "Efter den här veckan kan Gin förbereda ett program på 6 veckor för {name}, med nya övningar varje vecka."
 }

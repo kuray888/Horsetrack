@@ -88,3 +88,11 @@ describe("ligne programme de l'Accueil", () => {
     expect(homeProgramRow([{ ...done, summarySeenAt: "2026-11-20" }], "h1", MONDAY)).toEqual({ kind: "next" });
   });
 });
+
+describe("bloc qui commence lundi prochain", () => {
+  it("il est déjà en cours aujourd'hui : visible, et un seul bloc à la fois", () => {
+    const upcoming = block({ startedAt: "2026-12-21" });
+    expect(activeBlock([upcoming], "h1", MONDAY)?.id).toBe("b");
+    expect(homeProgramRow([upcoming], "h1", MONDAY)).toMatchObject({ kind: "running" });
+  });
+});

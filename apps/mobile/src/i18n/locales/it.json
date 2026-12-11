@@ -3776,5 +3776,8 @@
  "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Ogni allenamento nel dettaglio e guidato passo passo, il seguito adattato a quello che fate, poi il blocco successivo.",
  "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Il suo programma: {done} allenamenti fatti su {planned}, settimana {week} di {total}",
  "Aucune séance notée pendant ce bloc : le suivant repart de là où vous en êtes.": "Nessun allenamento segnato in questo blocco: il prossimo riparte da dove siete.",
- "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, il tuo coach: programmi di più settimane, la settimana preparata e una domanda quando vuoi."
+ "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, il tuo coach: programmi di più settimane, la settimana preparata e una domanda quando vuoi.",
+ "Planning, journal, séance en direct avec GPS, et un programme de plusieurs semaines préparé par Gin.": "Planning, diario, allenamento in diretta con GPS e un programma di più settimane preparato da Gin.",
+ "Planning et séance en direct offerts · programmes avec Premium": "Planning e allenamento in diretta gratis · programmi con Premium",
+ "Après cette semaine, Gin peut préparer un programme de 6 semaines pour {name}, avec de nouveaux exercices chaque semaine.": "Dopo questa settimana, Gin può preparare un programma di 6 settimane per {name}, con esercizi nuovi ogni settimana."
 }
