@@ -13,7 +13,7 @@ import type { SessionIntensity, SessionType } from "@/lib/sessionContent";
  * (Premium) et son bilan. Sur l'appareil, sans IA. Pur, testé.
  */
 
-export type SessionView = { date: Date; type: SessionType; durationMin: number; intensity: SessionIntensity; exerciseIds: string[] };
+export type SessionView = { date: Date; type: SessionType; durationMin: number; intensity: SessionIntensity; exerciseIds: string[]; retest?: boolean };
 export type WeekView = { weekStart: Date; phase: ProgramPhase; sessions: SessionView[]; competitionDays: Date[]; alreadyPlanned: number };
 
 const DAY = 86_400_000;
@@ -26,7 +26,16 @@ export function programWeeksView(program: Extract<Program, { status: "ok" }>): W
     phase: w.phase,
     sessions: w.days.flatMap((d) =>
       d.kind === "session" && d.suggestion.sessionType
-        ? [{ date: d.date, type: d.suggestion.sessionType as SessionType, durationMin: d.suggestion.durationMin, intensity: d.suggestion.intensity, exerciseIds: d.suggestion.exerciseIds }]
+        ? [
+            {
+              date: d.date,
+              type: d.suggestion.sessionType as SessionType,
+              durationMin: d.suggestion.durationMin,
+              intensity: d.suggestion.intensity,
+              exerciseIds: d.suggestion.exerciseIds,
+              ...(d.suggestion.retest ? { retest: true } : {}),
+            },
+          ]
         : []
     ),
     competitionDays: w.days.filter((d) => d.kind === "competition").map((d) => d.date),
@@ -41,7 +50,7 @@ export function snapshotBlock(
 ): ProgramBlock {
   const startedAt = isoDate(program.weeks[0].weekStart);
   const sessions: BlockSession[] = programWeeksView(program).flatMap((w) =>
-    w.sessions.map((s) => ({ date: isoDate(s.date), type: s.type, durationMin: s.durationMin, intensity: s.intensity, exerciseIds: s.exerciseIds }))
+    w.sessions.map((s) => ({ date: isoDate(s.date), type: s.type, durationMin: s.durationMin, intensity: s.intensity, exerciseIds: s.exerciseIds, ...(s.retest ? { retest: true } : {}) }))
   );
   return {
     id: `${meta.horseId}:${meta.kind}:${meta.kind === "focus" ? meta.focus : "all"}:${startedAt}`,
@@ -168,7 +177,7 @@ export function adaptBlock(b: ProgramBlock, ctx: CoachContext, availability: Wee
   if (plan.status !== "ok") return { status: "paused", reason: plan.reason };
   const kept = (b.sessions ?? []).filter((s) => toDate(s.date) < cut);
   const fresh: BlockSession[] = programWeeksView({ status: "ok", weeks: plan.weeks, checklist: [] }).flatMap((w) =>
-    w.sessions.map((s) => ({ date: isoDate(s.date), type: s.type, durationMin: s.durationMin, intensity: s.intensity, exerciseIds: s.exerciseIds }))
+    w.sessions.map((s) => ({ date: isoDate(s.date), type: s.type, durationMin: s.durationMin, intensity: s.intensity, exerciseIds: s.exerciseIds, ...(s.retest ? { retest: true } : {}) }))
   );
   const sessions = [...kept, ...fresh];
   return {

@@ -33,6 +33,15 @@ struct WidgetData: Codable {
     let coat: String?
     let streakWeeks: Int?
     let lastActivityDay: String?
+    /// Bloc de programme en cours (widget « Son programme ») : absents sans
+    /// bloc, ou depuis une version de l'app d'avant le widget.
+    var programTitle: String? = nil
+    var programWeek: Int? = nil
+    var programTotalWeeks: Int? = nil
+    var programDone: Int? = nil
+    var programPlanned: Int? = nil
+    var programNextDay: String? = nil
+    var programNextTitle: String? = nil
 
     /// Aperçu de la galerie de widgets uniquement — jamais affiché à la place
     /// de vraies données (cf. `HorsetrackEntry.data == nil`).
@@ -52,7 +61,14 @@ struct WidgetData: Codable {
         mood: "rayonnant",
         coat: "bai",
         streakWeeks: 5,
-        lastActivityDay: dayString(Date())
+        lastActivityDay: dayString(Date()),
+        programTitle: L("Progresser : le plat", "Progress: flatwork"),
+        programWeek: 2,
+        programTotalWeeks: 6,
+        programDone: 4,
+        programPlanned: 18,
+        programNextDay: dayString(Date()),
+        programNextTitle: L("Assouplissements", "Suppling")
     )
 }
 
@@ -491,6 +507,8 @@ struct HorsetrackWidgets: WidgetBundle {
         HorsetrackWidget()
         HorsetrackHorseWidget()
         GuidedSessionLiveActivity()
+        RideSessionLiveActivity()
+        HorsetrackProgramWidget()
     }
 }
 
@@ -526,6 +544,113 @@ struct HorsetrackWidget: Widget {
 
 #Preview("Mon cheval", as: .systemMedium) {
     HorsetrackHorseWidget()
+} timeline: {
+    HorsetrackEntry(date: .now, data: .preview)
+}
+
+// MARK: - Son programme
+
+/// Prochaine séance du bloc encore à venir à la date affichée.
+private func programNext(_ data: WidgetData, now: Date) -> String? {
+    guard let title = data.programNextTitle, let day = parseDay(data.programNextDay) else { return nil }
+    guard day >= Calendar.current.startOfDay(for: now) else { return nil }
+    guard let when = whenLabel(day: data.programNextDay, time: nil, now: now) else { return nil }
+    return "\(title) · \(when)"
+}
+
+/// Une case par semaine du bloc : faite, en cours, à venir.
+private struct ProgramWeeks: View {
+    let week: Int
+    let total: Int
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(0..<max(1, total), id: \.self) { i in
+                Capsule()
+                    .fill(i < week ? Color.accentColor : Color.secondary.opacity(0.25))
+                    .frame(height: 5)
+            }
+        }
+    }
+}
+
+struct ProgramView: View {
+    let entry: HorsetrackEntry
+    @Environment(\.widgetFamily) var family
+
+    var body: some View {
+        if let data = entry.data, let title = data.programTitle, let week = data.programWeek, let total = data.programTotalWeeks {
+            let next = programNext(data, now: entry.date)
+            let weekLabel = L("Semaine \(week) sur \(total)", "Week \(week) of \(total)")
+            switch family {
+            case .accessoryRectangular:
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline).lineLimit(1)
+                    Text(weekLabel).font(.caption)
+                    if let next { Text(next).font(.caption2).lineLimit(1) }
+                }
+            case .systemMedium:
+                HStack(alignment: .top, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L("SON PROGRAMME", "THE PROGRAMME")).font(.system(size: 11, weight: .bold)).foregroundStyle(Color.accentColor)
+                        Text(title).font(.system(size: 16, weight: .bold)).lineLimit(2)
+                        Spacer(minLength: 2)
+                        Text(weekLabel).font(.system(size: 12, weight: .semibold))
+                        ProgramWeeks(week: week, total: total)
+                        if let done = data.programDone, let planned = data.programPlanned, planned > 0 {
+                            Text(L("\(done) séances faites sur \(planned)", "\(done) of \(planned) sessions done"))
+                                .font(.system(size: 11)).foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L("Prochaine séance", "Next session")).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+                        Text(next ?? L("Rien de prévu", "Nothing planned")).font(.system(size: 14, weight: .semibold)).lineLimit(3)
+                        Spacer(minLength: 2)
+                        Image(systemName: "figure.equestrian.sports").font(.title2).foregroundStyle(Color.accentColor)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            default:
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(L("SON PROGRAMME", "THE PROGRAMME")).font(.system(size: 10, weight: .bold)).foregroundStyle(Color.accentColor)
+                    Text(title).font(.system(size: 14, weight: .bold)).lineLimit(2).minimumScaleFactor(0.85)
+                    Spacer(minLength: 2)
+                    Text(weekLabel).font(.system(size: 11, weight: .semibold))
+                    ProgramWeeks(week: week, total: total)
+                    if let next { Text(next).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(2) }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+        } else if entry.data != nil {
+            VStack(alignment: .leading, spacing: 6) {
+                Image(systemName: "figure.equestrian.sports").font(.title3).foregroundStyle(Color.accentColor)
+                Text(L("Pas de programme en cours", "No programme running")).font(.system(size: 13, weight: .bold))
+                Text(L("Choisis-en un dans l'onglet Coach.", "Pick one in the Coach tab.")).font(.system(size: 11)).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        } else {
+            EmptyStateView()
+        }
+    }
+}
+
+struct HorsetrackProgramWidget: Widget {
+    let kind = "HorsetrackProgramWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: HorsetrackProvider()) { entry in
+            ProgramView(entry: entry)
+                .containerBackground(.fill.tertiary, for: .widget)
+                .widgetURL(URL(string: "horsetrack://coaching"))
+        }
+        .configurationDisplayName(L("Son programme", "The programme"))
+        .description(L("Le programme de ton cheval : la semaine et la prochaine séance.", "Your horse's programme: the week and the next session."))
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+    }
+}
+
+#Preview("Son programme", as: .systemMedium) {
+    HorsetrackProgramWidget()
 } timeline: {
     HorsetrackEntry(date: .now, data: .preview)
 }

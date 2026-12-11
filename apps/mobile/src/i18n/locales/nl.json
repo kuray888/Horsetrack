@@ -3827,5 +3827,14 @@
  "restant": "over",
  "Tu as trouvé la dernière séance dure : celle-ci plus douce, 40 min au plus.": "Je vond de vorige training zwaar: deze is rustiger, hooguit 40 min.",
  "La dernière séance t'a paru facile : 5 min de plus.": "De vorige training voelde makkelijk: 5 min langer.",
- "Ouvrir la séance": "Training openen"
+ "Ouvrir la séance": "Training openen",
+ "Les exercices de la semaine 1 : pour voir le progrès": "De oefeningen van week 1: om de vooruitgang te zien",
+ "Tes dernières séances t'ont paru faciles : on vise plus exigeant, {focus}.": "Je laatste trainingen voelden makkelijk: we mikken hoger, {focus}.",
+ "Tes dernières séances t'ont paru dures : les séances gardent leur durée.": "Je laatste trainingen voelden zwaar: de trainingen houden hun duur.",
+ "On reprend les exercices de la semaine 1 : regarde le progrès.": "Terug naar de oefeningen van week 1: kijk naar de vooruitgang.",
+ "Préparer le concours": "Wedstrijdvoorbereiding",
+ "Reprise du travail": "Weer aan het werk",
+ "FEI, Fédération équestre internationale": "FEI, Internationale Ruitersportfederatie",
+ "British Horse Society": "British Horse Society",
+ "AAEP, association américaine des vétérinaires équins": "AAEP, Amerikaanse vereniging van paardendierenartsen"
 }

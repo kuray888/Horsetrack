@@ -37,7 +37,15 @@ export function useGuidedRun(): GuidedRun | null {
 
 function activityState(r: GuidedRun) {
   const step = r.steps[r.index];
-  return { title: step?.title ?? "", step: r.index + 1, total: r.steps.length, endsAt: r.endsAt, paused: !r.running, remaining: remainingSeconds(r, Date.now()) };
+  return {
+    title: step?.title ?? "",
+    step: r.index + 1,
+    total: r.steps.length,
+    endsAt: r.endsAt,
+    paused: !r.running,
+    remaining: remainingSeconds(r, Date.now()),
+    next: r.steps[r.index + 1]?.title ?? null,
+  };
 }
 
 /** Écrit le nouvel état et ce qui en découle : minuteur, audio, Live Activity. */
@@ -100,6 +108,8 @@ export function goToGuidedStep(i: number) {
 
 export function toggleGuidedPause() {
   if (!run || run.done) return;
+  // En pause, Gin se tait.
+  if (run.running) stopSpeaking();
   set(pauseOrResume(run, Date.now()));
 }
 

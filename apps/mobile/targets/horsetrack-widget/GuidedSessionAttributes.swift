@@ -15,6 +15,9 @@ public struct GuidedSessionAttributes: ActivityAttributes {
     public var paused: Bool
     /// Secondes restantes, affichées quand la séance est en pause.
     public var remaining: Double
+    /// L'exercice suivant (« Ensuite : … »), absent à la dernière étape ou
+    /// depuis un ancien build.
+    public var next: String?
   }
 
   public var horseName: String

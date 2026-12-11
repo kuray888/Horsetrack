@@ -47,3 +47,27 @@ describe("le prochain bloc reste possible pour ce cheval", () => {
     expect(r).toMatchObject({ kind: "focus", focus: "flat" });
   });
 });
+
+describe("le prochain bloc tient compte de « Comment c'était ? »", () => {
+  const feel = (ago: number, f: "easy" | "right" | "hard") => ({ date: day(ago), feel: f });
+  const sessions = [...many("dressage", 10), ...many("cso", 3, 2)];
+
+  it("tout paraît facile : l'axe le plus exigeant possible, les obstacles", () => {
+    const r = nextBlock({ sessions, blocks: [lastBlock({ focus: "flat" })], target: 3, now: NOW, feels: [feel(2, "easy"), feel(5, "easy"), feel(9, "right")] });
+    expect(r.kind === "focus" && r.focus).toBe("obstacles");
+    expect(r.reason).toContain("faciles");
+  });
+
+  it("…mais jamais sans barres ni obstacles, ni deux fois de suite", () => {
+    const easy = [feel(2, "easy"), feel(5, "easy")];
+    const noJumps = nextBlock({ sessions, blocks: [], grounds: { poles: false, jumps: false, trails: true }, target: 3, now: NOW, feels: easy });
+    expect(noJumps.kind === "focus" && noJumps.focus).not.toBe("obstacles");
+    const again = nextBlock({ sessions, blocks: [lastBlock({ focus: "obstacles" })], target: 3, now: NOW, feels: easy });
+    expect(again.kind === "focus" && again.focus).not.toBe("obstacles");
+  });
+
+  it("surtout « Dur » : la raison le dit (les séances gardent leur durée)", () => {
+    const r = nextBlock({ sessions, blocks: [lastBlock()], target: 3, now: NOW, feels: [feel(2, "hard"), feel(6, "right")] });
+    expect(r.reason).toContain("gardent leur durée");
+  });
+});

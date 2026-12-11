@@ -254,13 +254,31 @@ describe("des séances qui se renouvellent vraiment", () => {
     const ctx = baseContext({ now: addDays(EVAL_NOW, blockIndex * 42) }, { discipline: "DRESSAGE" });
     const p = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability: { weekdays: [2, 4, 6], minutes: 45, target: 3 }, blockIndex });
     if (p.status !== "ok") throw new Error("programme attendu");
-    return p.weeks.flatMap((w) => sessions(w).map((s) => ({ type: s.suggestion.sessionType!, body: body(s.suggestion.exerciseIds) })));
+    return p.weeks.flatMap((w) => sessions(w).map((s) => ({ type: s.suggestion.sessionType!, body: body(s.suggestion.exerciseIds), retest: !!s.suggestion.retest })));
   };
 
-  it("dans un bloc de 6 semaines, un même type ne refait jamais le même corps de séance", () => {
+  it("dans un bloc de 6 semaines, un même type ne refait jamais le même corps de séance, sauf la reprise annoncée", () => {
     const byType = new Map<string, string[]>();
-    for (const s of blockBodies(0)) byType.set(s.type, [...(byType.get(s.type) ?? []), s.body]);
+    for (const s of blockBodies(0).filter((x) => !x.retest)) byType.set(s.type, [...(byType.get(s.type) ?? []), s.body]);
     for (const [, bodies] of byType) expect(new Set(bodies).size).toBe(bodies.length);
+  });
+
+  it("progression visible : l'avant-dernière semaine reprend une fois le corps d'une séance de la semaine 1", () => {
+    const ctx = baseContext({}, { discipline: "DRESSAGE" });
+    const p = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability: { weekdays: [2, 4, 6], minutes: 45, target: 3 } });
+    if (p.status !== "ok") throw new Error("programme attendu");
+    const retests = p.weeks.flatMap((w, i) => sessions(w).filter((s) => s.suggestion.retest).map((s) => ({ week: i, s })));
+    expect(retests).toHaveLength(1);
+    expect(retests[0].week).toBe(4);
+    const r = retests[0].s.suggestion;
+    const first = sessions(p.weeks[0]).find((s) => s.suggestion.sessionType === r.sessionType)!;
+    expect(body(r.exerciseIds)).toBe(body(first.suggestion.exerciseIds));
+    expect(r.reason).toContain("semaine 1");
+    // Une séance montée plutôt que le travail à pied.
+    expect(r.sessionType).not.toBe("TRAVAIL_A_PIED");
+    // Pas de reprise dans un programme de concours (sa fin est le concours).
+    const comp = buildProgram(baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING" }), { kind: "competition", competitionDate: COMPETITION, availability: ALL });
+    if (comp.status === "ok") expect(comp.weeks.flatMap(sessions).some((s) => s.suggestion.retest)).toBe(false);
   });
 
   it("sur trois blocs de suite, bien plus de 4 séances différentes par type", () => {

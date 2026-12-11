@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { feelForNext, feelsOf, withFeel, type SessionFeel } from "./sessionFeel";
+import { askFeelAfterSave, feelTrend, feelForNext, feelsOf, withFeel, type SessionFeel } from "./sessionFeel";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
 import { addDays, buildCoachFacts } from "@/coach/facts";
 import { buildConstraints } from "@/coach/constraints";
 import { codeSuggestion } from "@/coach/suggestion";
 import { weekPlan } from "@/coach/weekPlan";
+import { buildProgram } from "@/coach/program";
 
 const day = (n: number) => addDays(EVAL_NOW, n);
 const feel = (n: number, f: SessionFeel) => ({ date: day(n), feel: f });
@@ -69,5 +70,36 @@ describe("« Comment c'était ? »", () => {
     const hasRule = sessions.map((d) => (d.kind === "session" ? d.constraints.rules.some((r) => r.code === "feel_hard") : false));
     expect(hasRule[0]).toBe(true);
     expect(hasRule.slice(1).every((x) => !x)).toBe(true);
+  });
+
+  it("après « C'est fait » : une vraie séance du jour, pas un repos, et une seule fois par jour", () => {
+    const done = (activityType: string) => [{ date: EVAL_NOW, completed: true, activityType, horseId: "h" }];
+    const base = { kind: "session", feels: [], horseId: "h", now: EVAL_NOW };
+    expect(askFeelAfterSave({ ...base, sessions: done("dressage") })).toBe(true);
+    expect(askFeelAfterSave({ ...base, sessions: done("repos") })).toBe(false);
+    expect(askFeelAfterSave({ ...base, kind: "care", sessions: done("dressage") })).toBe(false);
+    expect(askFeelAfterSave({ ...base, feels: [feel(0, "easy")], sessions: done("dressage") })).toBe(false);
+    expect(askFeelAfterSave({ ...base, sessions: [{ date: day(-1), completed: true, activityType: "dressage", horseId: "h" }] })).toBe(false);
+  });
+
+  it("tendance sur 6 semaines, au moins 2 ressentis", () => {
+    expect(feelTrend([feel(-1, "hard")], EVAL_NOW)).toBeNull();
+    expect(feelTrend([feel(-1, "hard"), feel(-3, "right")], EVAL_NOW)).toBe("hard");
+    expect(feelTrend([feel(-1, "easy"), feel(-3, "right")], EVAL_NOW)).toBe("easy");
+    expect(feelTrend([feel(-1, "easy"), feel(-3, "easy"), feel(-5, "hard"), feel(-6, "right"), feel(-7, "right")], EVAL_NOW)).toBeNull();
+    expect(feelTrend([feel(-50, "hard"), feel(-60, "hard")], EVAL_NOW)).toBeNull();
+  });
+
+  it("surtout « Dur » : le bloc suivant garde la durée du précédent", () => {
+    const req = { kind: "focus" as const, focus: "flat" as const, weeks: 6, availability: { weekdays: [2, 4, 6], minutes: 90, target: 3 }, blockIndex: 1 };
+    const avg = (p: ReturnType<typeof buildProgram>) => {
+      if (p.status !== "ok") throw new Error("programme attendu");
+      // Sans la 1re semaine : sa première séance suit déjà la règle « Dur » du jour.
+      const all = p.weeks.slice(1, 5).flatMap((w) => w.days.flatMap((d) => (d.kind === "session" ? [d.suggestion.durationMin] : [])));
+      return all.reduce((a, b) => a + b, 0) / all.length;
+    };
+    const plain = avg(buildProgram(baseContext({ sessions: [] }), req));
+    const hard = avg(buildProgram(baseContext({ sessions: [], feels: [feel(-2, "hard"), feel(-5, "hard")] }), req));
+    expect(hard).toBeLessThan(plain);
   });
 });

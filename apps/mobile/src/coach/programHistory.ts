@@ -7,7 +7,7 @@ import type { SessionIntensity, SessionType } from "@/lib/sessionContent";
  * renouvelés, rang du bloc, axe qui change). Pur, testé.
  */
 /** Une séance du bloc telle qu'elle a été proposée au départ (ou refaite par l'adaptation). */
-export type BlockSession = { date: string; type: SessionType; durationMin: number; intensity: SessionIntensity; exerciseIds: string[] };
+export type BlockSession = { date: string; type: SessionType; durationMin: number; intensity: SessionIntensity; exerciseIds: string[]; retest?: boolean };
 export type BlockStatus = "active" | "finished" | "paused" | "abandoned";
 
 export type ProgramBlock = {

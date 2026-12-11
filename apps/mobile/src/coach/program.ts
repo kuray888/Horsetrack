@@ -1,3 +1,4 @@
+import { feelTrend } from "@/today/sessionFeel";
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { addDays, buildCoachFacts, dayDiff, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
 import { buildConstraints } from "@/coach/constraints";
@@ -195,8 +196,45 @@ export function buildProgram(ctx: CoachContext, req: ProgramRequest): Program {
 
   const planned = planWeeks({ ...ctx, appointments }, starts, phases, req.availability, req);
   if (planned.status !== "ok") return planned;
-  const weeks = planned.weeks;
+  const weeks = req.kind === "fitness" || req.kind === "focus" ? withRetest(planned.weeks) : planned.weeks;
   return { status: "ok", weeks, checklist: req.kind === "competition" ? competitionChecklist(req.competitionDate, ctx.now) : [] };
+}
+
+/**
+ * Progression visible (décision du 2026-12-11) : dans l'avant-dernière
+ * semaine d'un programme sans échéance (la dernière est « de souffle »), la
+ * première séance d'un type déjà fait en semaine 1 reprend le MÊME corps
+ * d'exercices, pour voir le chemin parcouru (`retest`). Même type, donc mêmes
+ * règles de sécurité ; durée et intensité restent celles de la semaine.
+ * Seulement à partir de 4 semaines.
+ */
+const GROUND_OR_REST = new Set<string>(["TRAVAIL_A_PIED", "RECUPERATION"]);
+const sessionTypeOf = (d: ProgramWeek["days"][number]) => (d.kind === "session" ? (d.suggestion.sessionType ?? "") : "");
+
+export function withRetest(weeks: ProgramWeek[]): ProgramWeek[] {
+  if (weeks.length < 4) return weeks;
+  const target = weeks.length - 2;
+  const firstWeek = new Map<string, string[]>();
+  for (const d of weeks[0].days) {
+    if (d.kind === "session" && d.suggestion.sessionType && !firstWeek.has(d.suggestion.sessionType)) firstWeek.set(d.suggestion.sessionType, d.suggestion.exerciseIds);
+  }
+  // Une séance montée d'abord : revoir le travail à pied ou une récupération montre peu le progrès.
+  const candidates = weeks[target].days
+    .map((d, i) => ({ d, i }))
+    .filter(({ d }) => d.kind === "session" && !!d.suggestion.sessionType && firstWeek.get(d.suggestion.sessionType)?.length === d.suggestion.exerciseIds.length)
+    .sort((a, b) => Number(GROUND_OR_REST.has(sessionTypeOf(a.d))) - Number(GROUND_OR_REST.has(sessionTypeOf(b.d))) || a.i - b.i);
+  const pick = candidates[0]?.i ?? -1;
+  const days = weeks[target].days.map((d, index) => {
+    if (index !== pick || d.kind !== "session" || !d.suggestion.sessionType) return d;
+    const before = firstWeek.get(d.suggestion.sessionType)!;
+    // L'échauffement et le retour au calme restent ceux de la semaine ; le corps revient.
+    const ids = d.suggestion.exerciseIds.map((id, i) => (i === 0 || i === d.suggestion.exerciseIds.length - 1 ? id : before[i]));
+    return {
+      ...d,
+      suggestion: { ...d.suggestion, exerciseIds: ids, retest: true, reason: `${d.suggestion.reason} ${t("On reprend les exercices de la semaine 1 : regarde le progrès.")}` },
+    };
+  });
+  return weeks.map((w, i) => (i === target ? { ...w, days } : w));
 }
 
 /** Les étapes datées autour du concours. Des repères : le règlement FFE et
@@ -241,8 +279,11 @@ export function planWeeks(
 ): { status: "ok"; weeks: ProgramWeek[] } | { status: "vet" | "pause"; reason: string } {
   const req = options;
   const appointments = ctx.appointments;
+  // Séances jugées surtout « Dur » ces 6 semaines : le bloc garde la durée du
+  // précédent, sans les 5 min de plus (today/sessionFeel.ts).
+  const hold = feelTrend(ctx.feels, ctx.now) === "hard" ? 1 : 0;
   const block = {
-    durationBonusMin: Math.min(BLOCK_DURATION_MAX_BONUS_MIN, Math.max(0, req.blockIndex ?? 0) * BLOCK_DURATION_STEP_MIN),
+    durationBonusMin: Math.min(BLOCK_DURATION_MAX_BONUS_MIN, Math.max(0, (req.blockIndex ?? 0) - hold) * BLOCK_DURATION_STEP_MIN),
     rotationOffset: Math.max(0, req.blockIndex ?? 0),
   };
   const planned: CoachSessionInput[] = [];

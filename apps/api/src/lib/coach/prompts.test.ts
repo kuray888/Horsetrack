@@ -23,4 +23,10 @@ describe("prompt du coach", () => {
   it("reste figé (mis en cache) : ni date ni donnée variable", () => {
     expect(COACH_SYSTEM_PROMPT).not.toMatch(/\d{4}-\d{2}-\d{2}/);
   });
+
+  it("répond à toute question du monde équestre, sans inventer, sources d'une liste fermée (décision du 2026-12-11)", () => {
+    expect(COACH_SYSTEM_PROMPT).toMatch(/equestrian world/);
+    expect(COACH_SYSTEM_PROMPT).toMatch(/Never invent a name, a date, a result or a figure/);
+    for (const id of ["fei", "bhs", "aaep"]) expect(COACH_SYSTEM_PROMPT).toContain(`"${id}"`);
+  });
 });

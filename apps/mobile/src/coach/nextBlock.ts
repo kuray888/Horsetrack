@@ -5,6 +5,7 @@ import type { ProgramFocus } from "@/coach/program";
 import { FOCUS_LABEL } from "@/coach/programFocus";
 import type { ProgramBlock } from "@/coach/programHistory";
 import type { SessionType } from "@/lib/sessionContent";
+import { feelTrend, type SessionFeel } from "@/today/sessionFeel";
 import { t } from "@/i18n";
 
 /**
@@ -38,8 +39,11 @@ export function nextBlock(input: {
   /** Séances voulues par semaine. */
   target: number;
   now: Date;
+  /** « Comment c'était ? » (today/sessionFeel.ts). */
+  feels?: readonly { date: Date; feel: SessionFeel }[];
 }): NextBlock {
   const { sessions, blocks, grounds, possible, target, now } = input;
+  const trend = feelTrend(input.feels, now);
   const number = blocks.length + 1;
   const last = blocks[blocks.length - 1] ?? null;
   const ago = (s: CoachSessionInput) => (now.getTime() - s.date.getTime()) / DAY;
@@ -62,10 +66,16 @@ export function nextBlock(input: {
   const count = (f: RotationFocus) => worked.filter((s) => ago(s) <= 56 && axisOf(s.activityType) === f).length;
   // Égalité : on prend l'axe qui suit celui du dernier bloc.
   const order = (f: RotationFocus) => (ROTATION.indexOf(f) - (lastRotation ? ROTATION.indexOf(lastRotation) : -1) + ROTATION.length) % ROTATION.length;
-  const focus: ProgramFocus = [...choices].sort((a, b) => count(a) - count(b) || order(a) - order(b))[0] ?? "flat";
+  // Tout paraît facile : l'axe le plus exigeant encore possible (les obstacles).
+  const demanding = trend === "easy" && choices.includes("obstacles") ? "obstacles" : null;
+  const focus: ProgramFocus = demanding ?? [...choices].sort((a, b) => count(a) - count(b) || order(a) - order(b))[0] ?? "flat";
 
-  const reason = lastFocus
+  if (demanding) {
+    return { kind: "focus", focus, number, reason: t("Tes dernières séances t'ont paru faciles : on vise plus exigeant, {focus}.", { focus: FOCUS_LABEL(focus) }) };
+  }
+  const base = lastFocus
     ? t("Le dernier bloc portait sur {last}, on change d'axe. Le moins travaillé ces 8 dernières semaines : {focus}.", { last: FOCUS_LABEL(lastFocus), focus: FOCUS_LABEL(focus) })
     : t("Ce que tu as le moins travaillé ces 8 dernières semaines : {focus}.", { focus: FOCUS_LABEL(focus) });
+  const reason = trend === "hard" ? `${base} ${t("Tes dernières séances t'ont paru dures : les séances gardent leur durée.")}` : base;
   return { kind: "focus", focus, number, reason };
 }

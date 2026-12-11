@@ -32,23 +32,10 @@ import { VOICE_GUIDE_ENABLED } from "@/lib/features";
 import { hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
-import { saveSessionFeel } from "@/today/checkInStore";
-import { SESSION_FEELS, type SessionFeel } from "@/today/sessionFeel";
+import { FeelChips } from "@/today/components/FeelChips";
 import { t } from "@/i18n";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(2, "0")}`;
-
-const FEEL_LABEL: Record<SessionFeel, () => string> = {
-  easy: () => t("Facile"),
-  right: () => t("Bien"),
-  hard: () => t("Dur"),
-};
-/** Ce que Gin en fait, dit tout de suite (today/sessionFeel.ts). */
-const FEEL_ANSWER: Record<SessionFeel, () => string> = {
-  easy: () => t("Noté : Gin allongera un peu la prochaine séance, si c'est possible."),
-  right: () => t("Noté : on garde ce rythme."),
-  hard: () => t("Noté : la prochaine séance sera plus douce."),
-};
 
 /** Minutes ajoutées par « + 2 min » : un exercice qui dure plus que prévu. */
 const EXTEND_SECONDS = 120;
@@ -99,16 +86,6 @@ export default function GuidedSessionScreen() {
   const { horses } = useHorses();
   const horseId = active?.horseId ?? session?.horseId ?? params.horseId ?? null;
   const horseName = horses.find((h) => h.id === horseId)?.name ?? "";
-  const [feel, setFeel] = useState<SessionFeel | null>(null);
-  function chooseFeel(value: SessionFeel) {
-    if (!horseId) return;
-    hapticSelection();
-    animateNextLayout();
-    setFeel(value);
-    saveSessionFeel(horseId, value);
-    track("session_feel_given", { feel: value, source: "guided" });
-  }
-
   function start() {
     hapticSuccess();
     animateNextLayout();
@@ -174,27 +151,8 @@ export default function GuidedSessionScreen() {
         </Text>
         <Text className="text-center text-body text-muted">{t("Bravo à vous deux. Un petit pas de plus pour sa semaine.")}</Text>
         {horseId ? (
-          <View className="w-full gap-3 rounded-card bg-surface p-4">
-            <Text className="text-center text-subhead font-semibold text-text">
-              {horseName ? t("Comment c'était pour {name} ?", { name: horseName }) : t("Comment c'était ?")}
-            </Text>
-            <View className="flex-row gap-2" accessibilityRole="radiogroup">
-              {SESSION_FEELS.map((f) => {
-                const on = feel === f;
-                return (
-                  <TouchableOpacity
-                    key={f}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
-                    onPress={() => chooseFeel(f)}
-                    className={`min-h-11 flex-1 items-center justify-center rounded-full border ${on ? "border-primary bg-primary" : "border-border bg-background"}`}
-                  >
-                    <Text className={`text-subhead font-semibold ${on ? "text-on-primary" : "text-text"}`}>{FEEL_LABEL[f]()}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-            {feel ? <Text className="text-center text-footnote text-muted">{FEEL_ANSWER[feel]()}</Text> : null}
+          <View className="w-full rounded-card bg-surface p-4">
+            <FeelChips horseId={horseId} horseName={horseName} source="guided" />
           </View>
         ) : null}
         <View className="w-full gap-2">

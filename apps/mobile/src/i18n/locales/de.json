@@ -3827,5 +3827,14 @@
  "restant": "übrig",
  "Tu as trouvé la dernière séance dure : celle-ci plus douce, 40 min au plus.": "Die letzte Einheit war dir zu schwer: Diese ist sanfter, höchstens 40 Min.",
  "La dernière séance t'a paru facile : 5 min de plus.": "Die letzte Einheit kam dir leicht vor: 5 Min mehr.",
- "Ouvrir la séance": "Einheit öffnen"
+ "Ouvrir la séance": "Einheit öffnen",
+ "Les exercices de la semaine 1 : pour voir le progrès": "Die Übungen aus Woche 1: um den Fortschritt zu sehen",
+ "Tes dernières séances t'ont paru faciles : on vise plus exigeant, {focus}.": "Deine letzten Einheiten waren dir leicht: Wir zielen höher, {focus}.",
+ "Tes dernières séances t'ont paru dures : les séances gardent leur durée.": "Deine letzten Einheiten waren dir schwer: Die Einheiten behalten ihre Dauer.",
+ "On reprend les exercices de la semaine 1 : regarde le progrès.": "Zurück zu den Übungen aus Woche 1: Sieh dir den Fortschritt an.",
+ "Préparer le concours": "Turniervorbereitung",
+ "Reprise du travail": "Zurück zur Arbeit",
+ "FEI, Fédération équestre internationale": "FEI, Internationale Reiterliche Vereinigung",
+ "British Horse Society": "British Horse Society",
+ "AAEP, association américaine des vétérinaires équins": "AAEP, Amerikanischer Verband der Pferdetierärzte"
 }

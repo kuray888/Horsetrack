@@ -3827,5 +3827,14 @@
  "restant": "kvar",
  "Tu as trouvé la dernière séance dure : celle-ci plus douce, 40 min au plus.": "Du tyckte att förra passet var tungt: det här är lugnare, högst 40 min.",
  "La dernière séance t'a paru facile : 5 min de plus.": "Förra passet kändes lätt: 5 min till.",
- "Ouvrir la séance": "Öppna passet"
+ "Ouvrir la séance": "Öppna passet",
+ "Les exercices de la semaine 1 : pour voir le progrès": "Övningarna från vecka 1: för att se framstegen",
+ "Tes dernières séances t'ont paru faciles : on vise plus exigeant, {focus}.": "Dina senaste pass kändes lätta: vi siktar högre, {focus}.",
+ "Tes dernières séances t'ont paru dures : les séances gardent leur durée.": "Dina senaste pass kändes tunga: passen behåller sin längd.",
+ "On reprend les exercices de la semaine 1 : regarde le progrès.": "Tillbaka till övningarna från vecka 1: se framstegen.",
+ "Préparer le concours": "Tävlingsförberedelse",
+ "Reprise du travail": "Tillbaka i arbete",
+ "FEI, Fédération équestre internationale": "FEI, Internationella ridsportförbundet",
+ "British Horse Society": "British Horse Society",
+ "AAEP, association américaine des vétérinaires équins": "AAEP, Amerikanska hästveterinärförbundet"
 }

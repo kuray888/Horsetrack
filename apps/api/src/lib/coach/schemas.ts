@@ -144,7 +144,7 @@ export type WeekOutput = z4.infer<typeof WeekOutput>;
 
 /** Sources que le coach peut citer (liste fermée : jamais d'URL ni d'organisme
  * inventé). « records » : le carnet du cheval dans l'app. */
-export const SOURCE_IDS = ["records", "ifce", "ffe_galops", "ffe_rules", "respe"] as const;
+export const SOURCE_IDS = ["records", "ifce", "ffe_galops", "ffe_rules", "respe", "fei", "bhs", "aaep"] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
 
 export const QuestionOutput = z4.object({

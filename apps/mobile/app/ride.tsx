@@ -144,6 +144,7 @@ function RideSetupView({ sessionId, horseIdParam }: { sessionId: string | null; 
       const result = await startRide({
         sessionId: planned?.id ?? null,
         horseId: horse.id,
+        horseName: horse.name,
         activityType: activity,
         customActivityLabel: planned?.activityType === activity ? planned.customActivityLabel : null,
         gps,

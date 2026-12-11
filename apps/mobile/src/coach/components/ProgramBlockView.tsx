@@ -288,6 +288,12 @@ export function WeekBlock({
                 {INTENSITY[verdict?.status === "lighter" ? verdict.maxIntensity : s.intensity]}
               </Text>
             </TouchableOpacity>
+            {s.retest ? (
+              <View className="flex-row items-center gap-2 pl-8">
+                <MaterialCommunityIcons name="chart-line" size={16} color={colors.primary} />
+                <Text className="flex-1 text-footnote text-link">{t("Les exercices de la semaine 1 : pour voir le progrès")}</Text>
+              </View>
+            ) : null}
             {verdict && verdict.status !== "ok" ? (
               <View className="flex-row items-start gap-2 pl-8">
                 <MaterialCommunityIcons name={skipped ? "medical-bag" : "feather"} size={16} color={colors.accent} />

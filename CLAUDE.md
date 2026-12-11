@@ -195,7 +195,23 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   pour la séance SUIVANTE (10 jours au plus ; une séance faite OU prévue
   entre les deux l'annule, sinon tout un bloc serait allégé) : « Dur » → règle `feel_hard`
   (intensité moyenne, 40 min au plus), « Facile » → 5 min de plus, jamais
-  au-delà de la limite du jour. Jamais une relance ni une notification.
+  au-delà de la limite du jour. Posée aussi sous la carte de récompense après
+  « C'est fait » (`askFeelAfterSave` : vraie séance du jour, pas un repos,
+  une fois par jour ; `FeelChips`). Tendance sur 6 semaines (`feelTrend`) :
+  surtout « Dur » → le bloc suivant garde la durée du précédent ; surtout
+  « Facile » sans « Dur » → `nextBlock` propose les obstacles s'ils sont
+  possibles. Jamais une relance ni une notification. La voix coupe la
+  phrase en cours avant chaque annonce (expo-speech met en file) et se tait
+  en pause.
+- **Live Activities et widgets** (targets/horsetrack-widget,
+  modules/guided-activity, `lib/guidedActivity.ts`) : séance guidée (étape,
+  compte à rebours, barre des étapes, « Ensuite : … ») et séance en direct
+  (`RideSessionLiveActivity` : chrono qui avance seul, distance, vitesse ;
+  mise à jour par l'enregistreur au rythme du brouillon,
+  `rides/rideActivityLogic.ts`). Widget d'écran d'accueil « Son programme »
+  (`coach/programWidget.ts` → `program*` de `widgetData.ts`) : semaine X sur
+  Y, séances faites, prochaine séance. Natif : demande un nouveau build EAS ;
+  `*Attributes.swift` existent en deux copies identiques (module et cible).
 - **Onboarding conversationnel (1.4.0)** : l'écran suivant répond à la
   réponse d'avant, à côté du médaillon (`onboarding/reactions.ts`, prop
   `reaction` d'`OnboardingShell`), jamais de diagnostic. Après la première
@@ -220,8 +236,12 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   léger, 30 min au plus. Gratuit, pas une relance (aucune notification, sauf le rappel du matin si on l'active).
 - **Coach IA, sources** : chaque réponse cite au plus deux sources d'une
   liste FERMÉE (`SOURCE_IDS` : carnet, IFCE, Galops FFE, règlement FFE,
-  RESPE), revérifiée par le serveur, affichée sous la réponse ; jamais d'URL
-  ni d'organisme inventé. Les totaux de dépenses sont calculés par le
+  RESPE, FEI, British Horse Society, AAEP), revérifiée par le serveur,
+  affichée sous la réponse ; jamais d'URL ni d'organisme inventé. Depuis le
+  2026-12-11, il répond à toute question du monde équestre (races,
+  anatomie, disciplines, compétitions, matériel, histoire, métiers…) ; un
+  fait incertain (date, record, chiffre, règle qui change) est dit incertain
+  avec où le vérifier, jamais inventé. Les totaux de dépenses sont calculés par le
   serveur (`lib/coach/totals.ts`), jamais par le modèle. Jeu de cas à
   rejouer après tout changement du prompt (41 cas, ~0,025 $).
 - **Gêne localisée** (`today/discomfort.ts`, « Où ? » dans `CheckInCard`) :
@@ -293,7 +313,10 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   différentes (`composeExercises`, coach/suggestion.ts ; 16 corps de séance
   par type au lieu de 4, tous déjà écrits) ; à une séance par semaine,
   aucun exercice du corps ne revient la semaine suivante ni dans un bloc de
-  6 semaines (testé). Plus de variété = plus d'exercices écrits (à relire). Chaque séance du bloc à venir est
+  6 semaines (testé), sauf une reprise voulue : dans l'avant-dernière
+  semaine, une séance montée reprend le corps d'exercices de la semaine 1
+  « pour voir le progrès » (`withRetest`, `retest` gardé dans la photo du
+  bloc). Plus de variété = plus d'exercices écrits (à relire). Chaque séance du bloc à venir est
   revérifiée avec les règles de son jour (`blockSessionCheck` : il boite,
   gêne, vaccin, gel… → « Pas cette séance » sans « Suivre pas à pas », ou
   « En plus léger ») : la photo ne fait jamais faire ce que la semaine

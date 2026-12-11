@@ -14,6 +14,8 @@ import {
 } from "@/rides/rideMath";
 import type { SessionRide } from "@/rides/types";
 import { appendPoints, MIN_POINT_INTERVAL_MS, type TaskLocation } from "@/rides/recorderLogic";
+import { rideActivityState } from "@/rides/rideActivityLogic";
+import { endRideActivity, startRideActivity, updateRideActivity } from "@/lib/guidedActivity";
 import { t } from "@/i18n";
 
 /**
@@ -48,6 +50,8 @@ export type RideDraft = {
   startedAt: number;
   pauses: RidePause[];
   points: RidePoint[];
+  /** Nom du cheval, pour la Live Activity (absent d'un ancien brouillon). */
+  horseName?: string;
   /** Partage de sécurité en cours (cf. rides/safety.ts), null sinon. */
   safety: { token: string; viewUrl: string } | null;
   /** Posé par « Terminer » : la séance attend « Enregistrer » ou « Supprimer »
@@ -92,6 +96,24 @@ function persist(force = false) {
   lastPersist = now;
   if (draft) void writeJson(DRAFT_KEY, draft);
   else void removeJson(DRAFT_KEY);
+  syncRideActivity(now);
+}
+
+/** Live Activity (écran verrouillé, Dynamic Island) : au même rythme que le
+ * brouillon (10 s, et à chaque pause, reprise ou fin) ; le chrono avance seul. */
+let rideActivityOn = false;
+function syncRideActivity(now: number) {
+  if (!draft || draft.endedAt !== null) {
+    if (rideActivityOn) endRideActivity();
+    rideActivityOn = false;
+    return;
+  }
+  const state = rideActivityState(draft, isRidePaused(), now);
+  if (rideActivityOn) updateRideActivity(state);
+  else {
+    startRideActivity(draft.horseName ?? "", state);
+    rideActivityOn = true;
+  }
 }
 
 export function appendLocations(locations: TaskLocation[]): void {

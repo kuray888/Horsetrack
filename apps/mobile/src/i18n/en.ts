@@ -3842,4 +3842,13 @@ export const EN: Record<string, string> = {
   "Tu as trouvé la dernière séance dure : celle-ci plus douce, 40 min au plus.": "You found the last session hard: this one is gentler, 40 min at most.",
   "La dernière séance t'a paru facile : 5 min de plus.": "The last session felt easy: 5 more minutes.",
   "Ouvrir la séance": "Open the session",
+  "Les exercices de la semaine 1 : pour voir le progrès": "Week 1 exercises: to see the progress",
+  "Tes dernières séances t'ont paru faciles : on vise plus exigeant, {focus}.": "Your last sessions felt easy: let's aim higher, {focus}.",
+  "Tes dernières séances t'ont paru dures : les séances gardent leur durée.": "Your last sessions felt hard: sessions keep their length.",
+  "On reprend les exercices de la semaine 1 : regarde le progrès.": "Back to the week 1 exercises: look at the progress.",
+  "Préparer le concours": "Show preparation",
+  "Reprise du travail": "Back to work",
+  "FEI, Fédération équestre internationale": "FEI, International Equestrian Federation",
+  "British Horse Society": "British Horse Society",
+  "AAEP, association américaine des vétérinaires équins": "AAEP, American Association of Equine Practitioners",
 };

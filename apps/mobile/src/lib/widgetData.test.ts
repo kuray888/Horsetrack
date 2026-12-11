@@ -31,6 +31,13 @@ describe("buildWidgetData", () => {
       coat: null,
       streakWeeks: 0,
       lastActivityDay: null,
+      programTitle: null,
+      programWeek: null,
+      programTotalWeeks: null,
+      programDone: null,
+      programPlanned: null,
+      programNextDay: null,
+      programNextTitle: null,
     });
   });
 

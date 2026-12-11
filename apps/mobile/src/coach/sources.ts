@@ -11,6 +11,9 @@ const SOURCE_LABEL: Record<string, () => string> = {
   ffe_galops: () => t("FFE, manuels officiels de préparation aux Galops"),
   ffe_rules: () => t("FFE, règlement des compétitions"),
   respe: () => t("RESPE, réseau d'épidémiosurveillance en pathologie équine"),
+  fei: () => t("FEI, Fédération équestre internationale"),
+  bhs: () => t("British Horse Society"),
+  aaep: () => t("AAEP, association américaine des vétérinaires équins"),
 };
 
 export function sourceLabels(ids: unknown): string[] {

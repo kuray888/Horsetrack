@@ -3827,5 +3827,14 @@
  "restant": "restante",
  "Tu as trouvé la dernière séance dure : celle-ci plus douce, 40 min au plus.": "Achaste a última sessão difícil: esta é mais suave, 40 min no máximo.",
  "La dernière séance t'a paru facile : 5 min de plus.": "A última sessão pareceu-te fácil: mais 5 min.",
- "Ouvrir la séance": "Abrir a sessão"
+ "Ouvrir la séance": "Abrir a sessão",
+ "Les exercices de la semaine 1 : pour voir le progrès": "Os exercícios da semana 1: para ver o progresso",
+ "Tes dernières séances t'ont paru faciles : on vise plus exigeant, {focus}.": "As últimas sessões pareceram-te fáceis: apontamos mais alto, {focus}.",
+ "Tes dernières séances t'ont paru dures : les séances gardent leur durée.": "As últimas sessões pareceram-te difíceis: as sessões mantêm a duração.",
+ "On reprend les exercices de la semaine 1 : regarde le progrès.": "Voltamos aos exercícios da semana 1: vê o progresso.",
+ "Préparer le concours": "Preparar o concurso",
+ "Reprise du travail": "Regresso ao trabalho",
+ "FEI, Fédération équestre internationale": "FEI, Federação Equestre Internacional",
+ "British Horse Society": "British Horse Society",
+ "AAEP, association américaine des vétérinaires équins": "AAEP, Associação Americana de Veterinários de Equinos"
 }

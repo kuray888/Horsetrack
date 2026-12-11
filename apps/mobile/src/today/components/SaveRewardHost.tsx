@@ -32,10 +32,15 @@ import { seasonTitle } from "@/progress/rosetteText";
 import { referralCodeForShare } from "@/lib/referral";
 import { appendReferral } from "@/rides/shareCardLogic";
 import { DOWNLOAD_URL } from "@/lib/links";
+import { FeelChips } from "@/today/components/FeelChips";
+import { useSessionFeels } from "@/today/checkInStore";
+import { askFeelAfterSave, feelsOf } from "@/today/sessionFeel";
 
 /** Le temps de laisser le formulaire se fermer et les listes se mettre à jour. */
 const SETTLE_MS = 450;
 const SHOW_MS = 3800;
+/** Temps en plus quand la carte pose « Comment c'était ? ». */
+const FEEL_EXTRA_MS = 4000;
 
 const KIND_ICON: Record<SaveKind, keyof typeof MaterialCommunityIcons.glyphMap> = {
   session: "horse-variant",
@@ -235,7 +240,12 @@ function RewardCard({ reward, onDone }: { reward: PendingSave; onDone: () => voi
   const { appointments, journal } = useAgenda();
   const weekState = useWeekNeedsState();
   const programBlocks = useProgramBlocks();
+  const sessionFeels = useSessionFeels();
   const horse = horses.find((h) => h.id === reward.horseId);
+  // « Comment c'était ? » après « C'est fait » : décidé une fois, à l'affichage.
+  const [askFeel] = useState(() =>
+    askFeelAfterSave({ kind: reward.kind, feels: feelsOf(sessionFeels, reward.horseId), sessions, horseId: reward.horseId, now: new Date() })
+  );
 
   // Calculé une fois, à l'affichage : la carte dit ce que CETTE saisie a changé.
   const [computed] = useState<{ content: SaveRewardContent; mood: RewardMood } | null>(() => {
@@ -260,7 +270,16 @@ function RewardCard({ reward, onDone }: { reward: PendingSave; onDone: () => voi
     };
   });
 
-  return <RewardCardView content={computed?.content ?? null} kind={reward.kind} onDone={onDone} horse={horse} mood={computed?.mood} />;
+  return (
+    <RewardCardView
+      content={computed?.content ?? null}
+      kind={reward.kind}
+      onDone={onDone}
+      horse={horse}
+      mood={computed?.mood}
+      feel={askFeel && horse ? { horseId: horse.id, horseName: horse.name } : undefined}
+    />
+  );
 }
 
 type RewardMood = "calme" | "content" | "rayonnant";
@@ -274,12 +293,15 @@ export function RewardCardView({
   onDone,
   horse,
   mood = "content",
+  feel,
 }: {
   content: SaveRewardContent | null;
   kind: SaveKind;
   onDone: () => void;
   horse?: Pick<Horse, "photoUrl" | "coat" | "name">;
   mood?: RewardMood;
+  /** « Comment c'était ? » sous la carte (séance faite, cf. askFeelAfterSave). */
+  feel?: { horseId: string; horseName: string };
 }) {
   const insets = useSafeAreaInsets();
   // Au-dessus de la barre « séance en cours » quand elle est là.
@@ -301,7 +323,8 @@ export function RewardCardView({
       Animated.timing(progress, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
       Animated.spring(pop, { toValue: 1, friction: 4, tension: 120, delay: 180, useNativeDriver: true }).start();
     }
-    const timer = setTimeout(onDone, content.celebrate ? SHOW_MS + 1200 : SHOW_MS);
+    // Avec la question, le temps de lire et de répondre.
+    const timer = setTimeout(onDone, (content.celebrate ? SHOW_MS + 1200 : SHOW_MS) + (feel ? FEEL_EXTRA_MS : 0));
     return () => clearTimeout(timer);
     // Une fois par récompense.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -376,6 +399,11 @@ export function RewardCardView({
               </View>
             ) : null}
           </TouchableOpacity>
+          {feel ? (
+            <View className="mt-2 rounded-card border border-border bg-surface p-4">
+              <FeelChips horseId={feel.horseId} horseName={feel.horseName} source="done" onChosen={() => setTimeout(onDone, 1500)} />
+            </View>
+          ) : null}
         </Animated.View>
       </View>
     </View>

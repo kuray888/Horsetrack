@@ -89,11 +89,17 @@ export function voiceAvailable(): boolean {
   return speech() !== null;
 }
 
+/** Lit `text`. Coupe d'abord ce qui était en train d'être lu : expo-speech
+ * met les phrases en file, et passer à l'exercice suivant laissait la consigne
+ * d'avant se lire jusqu'au bout. */
 export function speak(text: string): void {
   if (screenReader) return;
   prepareAudio();
   try {
-    speech()?.speak(text, { language: LANG === "en" ? "en-US" : LOCALE, rate: 0.95 });
+    const s = speech();
+    if (!s) return;
+    void s.stop();
+    s.speak(text, { language: LANG === "en" ? "en-US" : LOCALE, rate: 0.95 });
   } catch {
     // Module présent mais indisponible : la séance continue à l'écran.
   }

@@ -1,4 +1,5 @@
 import { isoDay } from "@/lib/dateFormat";
+import type { ProgramWidget } from "@/coach/programWidget";
 import { t as tr } from "@/i18n";
 
 /**
@@ -33,6 +34,14 @@ export type WidgetData = {
   coat: string | null;
   streakWeeks: number;
   lastActivityDay: string | null;
+  /** Bloc de programme en cours (widget « Son programme », coach/programWidget.ts), sinon null. */
+  programTitle: string | null;
+  programWeek: number | null;
+  programTotalWeeks: number | null;
+  programDone: number | null;
+  programPlanned: number | null;
+  programNextDay: string | null;
+  programNextTitle: string | null;
 };
 
 export type WidgetSource = {
@@ -44,6 +53,7 @@ export type WidgetSource = {
   nextEvent: { title: string; date: Date; time: string } | null;
   alertsCount: number;
   living?: { mood: string; coat: string; streakWeeks: number; lastActivity: Date | null } | null;
+  program?: ProgramWidget | null;
 };
 
 export function buildWidgetData(src: WidgetSource): WidgetData {
@@ -65,5 +75,12 @@ export function buildWidgetData(src: WidgetSource): WidgetData {
     coat: src.living?.coat ?? null,
     streakWeeks: src.living?.streakWeeks ?? 0,
     lastActivityDay: src.living?.lastActivity ? isoDay(src.living.lastActivity) : null,
+    programTitle: src.program?.title ?? null,
+    programWeek: src.program?.week ?? null,
+    programTotalWeeks: src.program?.totalWeeks ?? null,
+    programDone: src.program?.done ?? null,
+    programPlanned: src.program?.planned ?? null,
+    programNextDay: src.program?.nextDay ?? null,
+    programNextTitle: src.program?.nextTitle ?? null,
   };
 }

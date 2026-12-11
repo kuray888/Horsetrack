@@ -24,6 +24,8 @@ export type CoachSuggestion = {
   reason: string;
   /** "ai" : choisie et expliquée par le coach ; "code" : calculée ici. */
   source: "ai" | "code";
+  /** Programme : reprend les exercices de la semaine 1, pour voir le progrès (coach/program.ts). */
+  retest?: boolean;
 };
 
 /** Séances du planning → type de la bibliothèque le plus proche. */

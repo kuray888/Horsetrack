@@ -1,6 +1,9 @@
 import { useEffect, useMemo } from "react";
 import { pushWidgetData } from "@/lib/widgetKit";
 import { buildWidgetData } from "@/lib/widgetData";
+import { programWidget } from "@/coach/programWidget";
+import { activeBlock } from "@/coach/programHistory";
+import { useProgramBlocks } from "@/coach/programHistoryStore";
 import { coatArt, horseMood } from "@/horses/livingHorse";
 import { gestureDates } from "@/horses/gestures";
 import { useGestureLog } from "@/horses/gestureStore";
@@ -120,6 +123,14 @@ export function useTodayOverview({
     return { mood: r.daysSinceActivity === null && !r.gestureToday ? "calme" : r.mood, coat: coatArt(horse.coat), streakWeeks: r.streakWeeks, lastActivity };
   }, [horse, sessions, appointments, journal, gestureLog, todayStart]);
 
+  // Widget « Son programme » : le bloc en cours du cheval actif.
+  const programBlocks = useProgramBlocks();
+  const programForWidget = useMemo(() => {
+    if (!horse) return null;
+    const mine = horseSessions.filter((s) => !s.cancelledAt);
+    return programWidget(activeBlock(programBlocks, horse.id, todayStart), mine, horse.name, new Date());
+  }, [horse, horseSessions, programBlocks, todayStart]);
+
   // Widget iOS : la séance du jour, la semaine, le prochain événement et le
   // nombre de points à surveiller — réécrit dès que l'un d'eux change
   // (pushWidgetData ignore les écritures identiques, cf. lib/widgetKit.ts).
@@ -147,9 +158,10 @@ export function useTodayOverview({
           : null,
         alertsCount: alerts.length,
         living: livingWidget,
+        program: programForWidget,
       })
     );
-  }, [horse?.name, todayStart, todaySession, weekDoneCount, weekSessions.length, nextEvent, alerts.length, livingWidget]);
+  }, [horse?.name, todayStart, todaySession, weekDoneCount, weekSessions.length, nextEvent, alerts.length, livingWidget, programForWidget]);
 
   return {
     todayStart,

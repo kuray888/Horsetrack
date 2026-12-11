@@ -57,3 +57,44 @@ export function feelForNext(
   const between = sessions.some((s) => s.activityType !== "repos" && dayDiff(last.date, s.date) > 0 && dayDiff(s.date, day) > 0);
   return between ? null : { feel: last.feel, daysAgo };
 }
+
+/**
+ * Après « C'est fait » (planning, rappel, Accueil) : la carte de récompense
+ * pose aussi « Comment c'était ? », seulement pour une vraie séance faite
+ * aujourd'hui (pas un repos) et si le ressenti du jour n'est pas déjà donné
+ * (fin de séance guidée). Un toucher, facultatif.
+ */
+export function askFeelAfterSave(input: {
+  kind: string;
+  feels: readonly { date: Date; feel: SessionFeel }[];
+  sessions: readonly { date: Date; completed: boolean; activityType: string; horseId: string | null }[];
+  horseId: string;
+  now: Date;
+}): boolean {
+  if (input.kind !== "session") return false;
+  if (input.feels.some((f) => dayDiff(f.date, input.now) === 0)) return false;
+  return input.sessions.some((s) => s.horseId === input.horseId && s.completed && s.activityType !== "repos" && dayDiff(s.date, input.now) === 0);
+}
+
+/** Fenêtre de la tendance : la durée d'un bloc. */
+export const FEEL_TREND_DAYS = 42;
+
+/**
+ * La tendance des ressentis sur les 6 dernières semaines (au moins 2) :
+ * « hard » si la moitié au moins étaient « Dur » → le bloc suivant garde la
+ * durée du précédent (pas de minutes en plus) ; « easy » si la moitié au
+ * moins étaient « Facile » et aucun « Dur » → le bloc suivant vise l'axe le
+ * plus exigeant possible. Sinon null.
+ */
+export function feelTrend(feels: readonly { date: Date; feel: SessionFeel }[] | undefined, now: Date): "hard" | "easy" | null {
+  const recent = (feels ?? []).filter((f) => {
+    const d = dayDiff(f.date, now);
+    return d >= 0 && d <= FEEL_TREND_DAYS;
+  });
+  if (recent.length < 2) return null;
+  const hard = recent.filter((f) => f.feel === "hard").length;
+  const easy = recent.filter((f) => f.feel === "easy").length;
+  if (hard * 2 >= recent.length) return "hard";
+  if (easy * 2 >= recent.length && hard === 0) return "easy";
+  return null;
+}

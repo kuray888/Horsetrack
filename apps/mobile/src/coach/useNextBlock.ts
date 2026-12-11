@@ -25,6 +25,7 @@ export function useNextBlock(horse: Horse | null, now: Date): NextBlock | null {
   const horseId = horse?.id ?? null;
   const workload = horse?.workload;
   const sessions = ctx?.sessions;
+  const feels = ctx?.feels;
   // Les règles durables du cheval seulement : l'état du jour n'y change rien.
   const possible = useMemo(() => (ctx ? possibleFocuses(ctx).join() : null), [ctx]);
   return useMemo(() => {
@@ -38,6 +39,7 @@ export function useNextBlock(horse: Horse | null, now: Date): NextBlock | null {
       possible: possible.split(",").filter(Boolean) as ProgramFocus[],
       target: targetFor(weekNeeds, horseId, defaultWeeklyTarget(workload)),
       now,
+      feels,
     });
-  }, [horseId, workload, sessions, blocks, ready, availability, weekNeeds, now, possible]);
+  }, [horseId, workload, sessions, feels, blocks, ready, availability, weekNeeds, now, possible]);
 }
