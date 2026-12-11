@@ -116,8 +116,12 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   dans `rider_free_tier_restricted`, rls.sql section objectifs-gratuits) :
   historique, journal et photos affichés sur 90 jours (limite d'affichage
   seulement : masquer côté serveur ferait supprimer les lignes des appareils
-  par la synchro) ; un objectif à la fois (aussi refusé côté serveur). Jamais
-  les comptes plus anciens ni les chevaux partagés.
+  par la synchro) ; un objectif à la fois (aussi refusé côté serveur) ;
+  commencer un bloc de programme demande Premium (décision du 2026-12-11,
+  `canStartProgramBlock`, paywall `coach_program_start` : le plan complet se
+  voit, un bloc déjà commencé se suit jusqu'au bout). Jamais les comptes plus
+  anciens ni les chevaux partagés. Le paywall d'onboarding garde sa sortie
+  gratuite visible : pas de hard paywall (option écartée le 2026-12-11).
 
 ## Fonctionnalités à règles particulières
 
@@ -255,9 +259,18 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   soins ou au repos : le bloc est en pause, le vétérinaire décide. Le bloc
   suivant renouvelle les exercices, ajoute 5 min par séance (10 au plus,
   jamais au-delà des limites du jour) et change d'axe ; le travail à pied
-  (`groundwork`) n'est jamais proposé d'office. Gratuit : voir tous les
+  (`groundwork`) n'est jamais proposé d'office. Seuls les axes possibles
+  pour ce cheval sont proposés (`possibleFocuses` : terrain, discipline,
+  niveaux, santé ; jamais l'état du jour). Les exercices tournent avec la
+  SEMAINE du jour visé, décalée du rang du bloc (`codeSuggestion`) : jamais
+  la même variante deux semaines de suite. Chaque séance du bloc à venir est
+  revérifiée avec les règles de son jour (`blockSessionCheck` : il boite,
+  gêne, vaccin, gel… → « Pas cette séance » sans « Suivre pas à pas », ou
+  « En plus léger ») : la photo ne fait jamais faire ce que la semaine
+  refuserait. « Remise en forme » n'est jamais soutenue ; « le plat » sans
+  travail en côte. Gratuit : voir tous les
   programmes (jours, types), la check-list du concours, commencer un bloc
-  (6 semaines), le suivre (« Bloc en cours », semaine X/Y, séances faites),
+  (6 semaines ; pas pour le gratuit resserré, cf. Formules), le suivre (« Bloc en cours », semaine X/Y, séances faites),
   une ligne de bilan et les semaines actives. Premium : exercices et « Suivre
   pas à pas », tout ajouter au planning, 4 ou 8 semaines, « Adapter la
   suite » (seulement les semaines pas commencées ; semaine faite à moins de
@@ -267,10 +280,20 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   jamais une séance créée ou faite par le cavalier), bilan détaillé et prochain bloc personnalisé (« Pour
   toi », raison tirée des séances). Verrous d'AFFICHAGE seulement, voulus
   (tout est calculé sur l'appareil), même exception que le coach de la
-  semaine. Paywall seulement au toucher (`coach_program`,
+  semaine. Paywall seulement au toucher (`coach_program` pour un concours,
+  `coach_program_block` pour les autres, `coach_program_start`,
   `coach_program_length`, `coach_program_adapt`, `coach_program_summary`,
-  `coach_program_next`). Fin de bloc : carte « Bloc terminé » de l'Accueil
-  (`homeHelpCards`, après les notifications) jusqu'à l'ouverture du bilan.
+  `coach_program_next` ; jamais « jour J » hors concours). Fin de bloc : carte
+  « Bloc terminé » de l'Accueil (`homeHelpCards`, après les notifications)
+  jusqu'à l'ouverture du bilan ; le bilan fête (Gin, vibration, pas de
+  confettis) seulement s'il y a eu des séances. Une séance notée pendant un
+  bloc : la récompense dit « Son programme : X séances faites sur Y ».
+  **Mis en avant** (décision du 2026-12-11, LA fonction de l'app) : ligne
+  programme de la carte « Ton coach » de l'Accueil (bloc en cours, sinon
+  invitation, `homeProgramRow`, événement `coach_program_entry`), « Ses
+  programmes » avant « Sa semaine » dans l'onglet Coach, « Et ensuite : son
+  programme » sur « Sa première semaine », et l'entraînement coché passe
+  devant les soins pour le titre du paywall d'onboarding (`leadBenefitFor`).
   Événements `program_block_started/adapted/finished/stopped`,
   `program_block_summary_opened`, `guided_session_from_program`.
   **Premium pour ce cheval** (`subscription/horsePremium.ts`,
@@ -286,8 +309,8 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   `program_block_finished` part à la première ouverture du bilan, pas à
   la date de fin : un bilan jamais ouvert n'est pas compté.
 - **Onglet Coach** (1.4.0, `app/(tabs)/coaching.tsx`, au centre de la barre,
-  icône sifflet) : Gin, « Pose ta question à Gin… » (ouvre `coach.tsx`), sa
-  semaine (`CoachWeek` de plan-week, sans en-tête), les exercices animés
+  icône sifflet) : Gin, « Pose ta question à Gin… » (ouvre `coach.tsx`), ses
+  programmes, puis sa semaine (`CoachWeek` de plan-week, sans en-tête), les exercices animés
   (`coach/showcase.ts`, une figure chacun) et la bibliothèque. Le Journal
   n'est plus un onglet : page `app/journal.tsx` (fiche du cheval, recherche,
   souvenirs, menu « … » du Planning) ; un onglet `hidden` de NativeTabs ne
