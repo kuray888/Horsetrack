@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exercisesFromNotes, guidedSteps, stepSeconds } from "./guided";
+import { exercisesFromNotes, guidedSteps, instructionPoints, sessionOverview, stepSeconds, titleSegments } from "./guided";
 import { exerciseById } from "./exerciseLibrary";
 
 describe("séance guidée : étapes tirées des exercices de la séance", () => {
@@ -26,5 +26,36 @@ describe("séance guidée : étapes tirées des exercices de la séance", () => 
     const steps = guidedSteps(["DRESSAGE_BASICS.0.0", "INCONNU.9.9", "DRESSAGE_BASICS.0.1"]);
     expect(steps).toHaveLength(2);
     expect(steps[0].seconds).toBeGreaterThan(0);
+  });
+});
+
+describe("séance plus facile à suivre (2026-12-11)", () => {
+  it("« 8 min pas + 7 min trot » : deux temps, avec leur nom, pour dire quand changer", () => {
+    expect(titleSegments("8 min pas (dont 3 rênes longues) + 7 min trot, 2 mains")).toEqual([
+      { seconds: 8 * 60, label: "pas" },
+      { seconds: 7 * 60, label: "trot" },
+    ]);
+  });
+  it("un seul temps ou aucune minute : pas de changement à annoncer", () => {
+    expect(titleSegments("5 min pas, rênes longues")).toEqual([]);
+    expect(titleSegments("10 transitions trot-galop-trot, lignes de 20 m")).toEqual([]);
+  });
+  it("une étape sans minutes écrites est une durée estimée, dite comme telle", () => {
+    const [a, b] = guidedSteps(["DRESSAGE_BASICS.0.0", "DRESSAGE_BASICS.0.1"]);
+    expect(a.estimated).toBe(false);
+    expect(b.estimated).toBe(true);
+  });
+  it("la description en points courts, quatre au plus, sans perdre de texte utile", () => {
+    const pts = instructionPoints("Réalise 10 transitions nettes. Choisis l'endroit avant de partir, plutôt qu'au hasard. Pense à ta position. Garde le contact. Respire.");
+    expect(pts).toEqual(["Réalise 10 transitions nettes.", "Choisis l'endroit avant de partir, plutôt qu'au hasard.", "Pense à ta position.", "Garde le contact. Respire."]);
+    expect(instructionPoints("Une seule phrase.")).toEqual(["Une seule phrase."]);
+  });
+  it("l'aperçu : durée totale, nombre d'exercices, matériel sans doublon", () => {
+    const o = sessionOverview(guidedSteps(["DRESSAGE_BASICS.0.0", "DRESSAGE_BASICS.0.1", "DRESSAGE_BASICS.0.3"]));
+    expect(o.count).toBe(3);
+    expect(o.minutes).toBeGreaterThan(0);
+    expect(new Set(o.equipment).size).toBe(o.equipment.length);
+    // Dressage : « Aucun matériel particulier » n'est pas à prévoir.
+    expect(o.equipment).toEqual([]);
   });
 });

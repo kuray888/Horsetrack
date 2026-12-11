@@ -168,8 +168,14 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   obstacles → pas de saut, sans chemins → pas de sortie extérieure
   (`buildConstraints`, règle « grounds », revérifiée par le serveur).
   Absent = tout est possible.
-- **Séance guidée** (`app/guided-session.tsx`, `coach/guided.ts`) : les
-  exercices pas à pas avec minuteur, écran allumé ; à l'écoute
+- **Séance guidée** (`app/guided-session.tsx`, `coach/guided.ts`,
+  `GuidedStepList`, décision du 2026-12-11) : d'abord l'APERÇU (exercices
+  groupés par phase, durée, matériel s'il y en a, consignes en points courts,
+  tracé au toucher, voix à allumer), puis une étape à la fois : barre par
+  exercice, « Ensuite : … », liste des exercices pour sauter, « Répéter »,
+  « + 2 min », durée dite « environ » quand elle est devinée ; la voix
+  présente la séance et annonce le changement de temps d'un exercice
+  (« 8 min pas + 7 min trot ») ; les exercices pas à pas avec minuteur, écran allumé ; à l'écoute
   (`VOICE_GUIDE_ENABLED`, expo-speech + expo-audio pour parler en mode
   silencieux, sans micro) ; « Téléphone dans la poche » (écran de nuit qui
   ignore les touchers, appui long pour revenir). Écran verrouillé : la

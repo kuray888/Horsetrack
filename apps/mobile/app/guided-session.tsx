@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, Pressable, TouchableOpacity, View } from "react-native";
-import { ArenaFigure } from "@/components/ArenaFigure";
 import { CoachMascot } from "@/components/CoachMascot";
 import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,7 +10,8 @@ import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { PrimaryButton } from "@/components/onboarding";
 import { ProgressFill } from "@/components/motion";
 import { useThemeColors } from "@/theme/ThemeProvider";
-import { guidedSteps, stepSpeech } from "@/coach/guided";
+import { guidedSteps, introSpeech, segmentSpeech, sessionOverview, stepSpeech } from "@/coach/guided";
+import { GuidedStepList, PHASE_LABEL, StepDetail, stepDuration } from "@/coach/components/GuidedStepList";
 import { useSessions } from "@/sessions/store";
 import { celebrateSave } from "@/today/saveRewardStore";
 import { holdAudioInBackground, speak, stopSpeaking, voiceAvailable } from "@/lib/voice";
@@ -19,20 +19,25 @@ import { endGuidedActivity, startGuidedActivity, updateGuidedActivity } from "@/
 import { useHorses } from "@/horses/store";
 import { VOICE_GUIDE_ENABLED } from "@/lib/features";
 import { hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
+import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
 
-const PHASE_LABEL = () => ({ ECHAUFFEMENT: t("Échauffement"), CORPS_DE_SEANCE: t("Corps de séance"), RETOUR_AU_CALME: t("Retour au calme") });
-
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(2, "0")}`;
 
+/** Minutes ajoutées par « + 2 min » : un exercice qui dure plus que prévu. */
+const EXTEND_SECONDS = 120;
+
 /**
- * Séance guidée (coach de la semaine, 1.4.0) : les exercices de la séance,
- * une étape à la fois, avec son minuteur ; l'écran reste allumé. À l'écoute
- * (VOICE_GUIDE_ENABLED) : chaque étape est lue à voix haute, puis « encore
- * une minute » et le passage à la suivante — le téléphone peut rester dans
- * la poche tant que l'écran est allumé. Le minuteur se recalcule depuis
- * l'heure de fin : une pause de l'app ne le fausse pas.
+ * Séance guidée (coach de la semaine, 1.4.0) : d'abord l'APERÇU de la séance
+ * (les exercices, leur durée, le matériel, de quoi les lire avant de monter),
+ * puis les exercices une étape à la fois avec leur minuteur ; l'écran reste
+ * allumé. À l'écoute (VOICE_GUIDE_ENABLED) : la séance est présentée, chaque
+ * étape est lue à voix haute, le changement de temps d'un exercice (« 8 min
+ * pas + 7 min trot ») est annoncé, puis « encore une minute » et la suite —
+ * le téléphone peut rester dans la poche. Une durée devinée (aucune minute
+ * dans le titre) est dite « environ » et se prolonge de 2 min. Le minuteur se
+ * recalcule depuis l'heure de fin : une pause de l'app ne le fausse pas.
  * Paramètres : `ids` (exercices, séparés par des virgules), `sessionId`
  * (séance prévue à marquer faite à la fin).
  */
@@ -43,18 +48,25 @@ export default function GuidedSessionScreen() {
   const { sessions, toggleCompleted } = useSessions();
   const session = sessions.find((s) => s.id === params.sessionId) ?? null;
   const steps = useMemo(() => guidedSteps((params.ids ?? "").split(",").filter(Boolean)), [params.ids]);
+  const overview = useMemo(() => sessionOverview(steps), [steps]);
   const canSpeak = VOICE_GUIDE_ENABLED && voiceAvailable();
 
+  const [started, setStarted] = useState(false);
+  const [showList, setShowList] = useState(false);
   const [index, setIndex] = useState(0);
   const [voice, setVoice] = useState(canSpeak);
   const [running, setRunning] = useState(true);
   const [remaining, setRemaining] = useState(steps[0]?.seconds ?? 0);
+  const [total, setTotal] = useState(steps[0]?.seconds ?? 0);
   const [done, setDone] = useState(false);
   // Mode poche : écran noir qui ignore les touchers (téléphone dans la
   // poche), déverrouillé par un appui long. Minuteur et voix continuent.
   const [pocket, setPocket] = useState(false);
   const endsAt = useRef<number | null>(null);
   const warned = useRef(false);
+  /** Temps du titre déjà annoncés (indices de `segments`). */
+  const announced = useRef<Set<number>>(new Set());
+  const totalRef = useRef(steps[0]?.seconds ?? 0);
   const step = steps[index];
 
   function finish() {
@@ -65,28 +77,29 @@ export default function GuidedSessionScreen() {
   }
 
   /** Passe à l'étape `i` : minuteur remis, étape annoncée. */
-  function goTo(i: number, withVoice = voice) {
+  function goTo(i: number, withVoice = voice, intro = false) {
     const next = steps[i];
     if (!next) return;
     warned.current = false;
+    announced.current = new Set();
     endsAt.current = Date.now() + next.seconds * 1000;
+    totalRef.current = next.seconds;
     setIndex(i);
     setRemaining(next.seconds);
+    setTotal(next.seconds);
     setRunning(true);
-    if (withVoice) speak(stepSpeech(next, i, steps.length));
+    if (withVoice) speak(`${intro ? `${introSpeech(steps)} ` : ""}${stepSpeech(next, i, steps.length)}`);
   }
 
-  useEffect(() => {
-    track("guided_session_started", { steps: steps.length, voice: canSpeak, from_session: !!session });
-    // Première étape : son minuteur part maintenant, et elle est annoncée.
-    if (steps[0]) {
-      endsAt.current = Date.now() + steps[0].seconds * 1000;
-      if (canSpeak) speak(stepSpeech(steps[0], 0, steps.length));
-    }
-    return () => stopSpeaking();
-    // Une fois à l'ouverture.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  function start() {
+    hapticSuccess();
+    animateNextLayout();
+    setStarted(true);
+    track("guided_session_started", { steps: steps.length, voice, from_session: !!session, minutes: overview.minutes });
+    goTo(0, voice, true);
+  }
+
+  useEffect(() => () => stopSpeaking(), []);
 
   // Live Activity (iOS 16.2+) : l'exercice et son compte à rebours sur
   // l'écran verrouillé et dans la Dynamic Island, mis à jour à chaque étape,
@@ -95,7 +108,7 @@ export default function GuidedSessionScreen() {
   const horseName = horses.find((h) => h.id === session?.horseId)?.name ?? "";
   const activityStarted = useRef(false);
   useEffect(() => {
-    if (!step) return;
+    if (!step || !started) return;
     if (done) {
       endGuidedActivity();
       activityStarted.current = false;
@@ -116,21 +129,33 @@ export default function GuidedSessionScreen() {
     }
     // Seulement aux changements d'étape, de pause et à la fin.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, running, done]);
+  }, [index, running, done, started]);
   useEffect(() => () => endGuidedActivity(), []);
 
   // Écran verrouillé : avec la voix, la séance continue (audio gardé actif).
   useEffect(() => {
-    holdAudioInBackground(voice && running && !done);
+    holdAudioInBackground(voice && started && running && !done);
     return () => holdAudioInBackground(false);
-  }, [voice, running, done]);
+  }, [voice, started, running, done]);
 
   useEffect(() => {
-    if (!running || done || !step) return;
+    if (!started || !running || done || !step) return;
     const tick = setInterval(() => {
       const left = Math.max(0, Math.round(((endsAt.current ?? Date.now()) - Date.now()) / 1000));
       setRemaining(left);
-      if (left === 60 && !warned.current && step.seconds > 120) {
+      const elapsed = totalRef.current - left;
+      // Un exercice en deux temps : « Maintenant : trot, 7 minutes. »
+      let boundary = 0;
+      step.segments.forEach((seg, i) => {
+        boundary += seg.seconds;
+        const nextSeg = step.segments[i + 1];
+        if (nextSeg && elapsed >= boundary && !announced.current.has(i)) {
+          announced.current.add(i);
+          hapticTap();
+          if (voice) speak(segmentSpeech(nextSeg));
+        }
+      });
+      if (left === 60 && !warned.current && totalRef.current > 120) {
         warned.current = true;
         if (voice) speak(t("Encore une minute."));
       }
@@ -142,7 +167,7 @@ export default function GuidedSessionScreen() {
     }, 500);
     return () => clearInterval(tick);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, done, index, voice]);
+  }, [started, running, done, index, voice]);
 
   function togglePause() {
     hapticTap();
@@ -160,6 +185,18 @@ export default function GuidedSessionScreen() {
     hapticSelection();
     if (next >= steps.length) finish();
     else goTo(next);
+  }
+
+  /** « + 2 min » : l'exercice dure plus que prévu. */
+  function extend() {
+    hapticSelection();
+    track("guided_session_extended", { estimated: step.estimated });
+    // En pause, le minuteur repart de `remaining` à la reprise ; sinon on repousse l'heure de fin.
+    if (running) endsAt.current = (endsAt.current ?? Date.now()) + EXTEND_SECONDS * 1000;
+    totalRef.current += EXTEND_SECONDS;
+    warned.current = false;
+    setTotal(totalRef.current);
+    setRemaining((r) => r + EXTEND_SECONDS);
   }
 
   function markDone() {
@@ -195,6 +232,62 @@ export default function GuidedSessionScreen() {
     );
   }
 
+  // L'aperçu : toute la séance à lire avant de monter.
+  if (!started) {
+    return (
+      <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+        <View className="flex-row items-center gap-3 px-5 pt-2">
+          <BackButton />
+        </View>
+        <ScrollView className="flex-1" contentContainerClassName="gap-6 px-5 py-4">
+          <View className="flex-row items-center gap-3">
+            <CoachMascot size={64} talkKey="overview" />
+            <View className="flex-1 gap-1">
+              <Text className="font-display text-title2 text-text" accessibilityRole="header">
+                {horseName ? t("La séance de {name}", { name: horseName }) : t("Ta séance")}
+              </Text>
+              <Text className="text-subhead text-muted">
+                {t("{n} exercices · environ {minutes} min", { n: overview.count, minutes: overview.minutes })}
+              </Text>
+            </View>
+          </View>
+          {overview.equipment.length > 0 ? (
+            <View className="flex-row items-start gap-3 rounded-card bg-highlight p-4">
+              <MaterialCommunityIcons name="bag-personal-outline" size={20} color={colors.primary} />
+              <Text className="flex-1 text-subhead text-text">{t("À prévoir : {items}", { items: overview.equipment.join(", ") })}</Text>
+            </View>
+          ) : null}
+          <GuidedStepList steps={steps} />
+          <Text className="text-footnote text-muted">{t("Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.")}</Text>
+        </ScrollView>
+        <View className="gap-3 px-5 pb-2 pt-3">
+          {canSpeak ? (
+            <TouchableOpacity
+              onPress={() => {
+                hapticSelection();
+                setVoice((v) => !v);
+              }}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: voice }}
+              accessibilityLabel={t("Lire la séance à voix haute")}
+              className="min-h-11 flex-row items-center gap-3 rounded-field border border-border bg-surface px-4"
+            >
+              <MaterialCommunityIcons name={voice ? "headphones" : "headphones-off"} size={24} color={voice ? colors.primary : colors.textMuted} />
+              <View className="flex-1">
+                <Text className="text-subhead font-semibold text-text">{t("Gin te guide à voix haute")}</Text>
+                <Text className="text-footnote text-muted">{t("Téléphone dans la poche : il annonce chaque exercice et les changements.")}</Text>
+              </View>
+              <MaterialCommunityIcons name={voice ? "toggle-switch" : "toggle-switch-off-outline"} size={28} color={voice ? colors.primary : colors.textMuted} />
+            </TouchableOpacity>
+          ) : null}
+          <PrimaryButton label={t("Commencer la séance")} onPress={start} testID="guided-start" />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const next = steps[index + 1];
+
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <View className="flex-row items-center gap-3 px-5 pt-2">
@@ -202,6 +295,19 @@ export default function GuidedSessionScreen() {
         <Text className="flex-1 text-footnote font-semibold text-muted">
           {t("Étape {n} sur {total}", { n: index + 1, total: steps.length })} · {PHASE_LABEL()[step.phase]}
         </Text>
+        <TouchableOpacity
+          onPress={() => {
+            hapticSelection();
+            animateNextLayout();
+            setShowList((v) => !v);
+          }}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showList }}
+          accessibilityLabel={t("Voir tous les exercices")}
+          className={`h-11 w-11 items-center justify-center rounded-full ${showList ? "bg-primary" : "bg-surface"}`}
+        >
+          <MaterialCommunityIcons name="format-list-numbered" size={20} color={showList ? colors.textOnPrimary : colors.textMuted} />
+        </TouchableOpacity>
         {canSpeak ? (
           <TouchableOpacity
             onPress={() => {
@@ -220,37 +326,81 @@ export default function GuidedSessionScreen() {
         ) : null}
       </View>
 
-      <ScrollView className="flex-1" contentContainerClassName="flex-grow justify-center gap-6 px-6 py-4">
-        {step.figure ? <ArenaFigure key={step.id} figure={step.figure} /> : null}
-        <View className="gap-3">
+      {/* Une barre par exercice : où j'en suis dans la séance, d'un coup d'œil. */}
+      <View className="flex-row gap-1 px-5 pt-3" accessible accessibilityLabel={t("Étape {n} sur {total}", { n: index + 1, total: steps.length })}>
+        {steps.map((s, i) => (
+          <View key={s.id + i} className="h-1.5 flex-1 rounded-full" style={{ backgroundColor: i <= index ? colors.primary : colors.border, opacity: i < index ? 0.55 : 1 }} />
+        ))}
+      </View>
+
+      {showList ? (
+        <ScrollView className="flex-1" contentContainerClassName="gap-4 px-5 py-4">
+          <GuidedStepList
+            steps={steps}
+            current={index}
+            onSelect={(i) => {
+              setShowList(false);
+              goTo(i);
+            }}
+          />
+        </ScrollView>
+      ) : (
+        <ScrollView className="flex-1" contentContainerClassName="gap-5 px-6 py-4">
           <Text className="font-display text-title2 text-text" accessibilityRole="header">
             {step.title}
           </Text>
-          <Text className="text-body leading-6 text-muted">{step.description}</Text>
-        </View>
-        <View className="items-center gap-3" accessible accessibilityLabel={t("Temps restant : {time}", { time: clock(remaining) })} accessibilityLiveRegion="polite">
-          <Text className="font-display text-3xl text-text">{clock(remaining)}</Text>
-          <View className="h-2 w-full overflow-hidden rounded-full bg-highlight">
-            <ProgressFill current={step.seconds - remaining} target={step.seconds} color={colors.primary} />
-          </View>
-        </View>
-      </ScrollView>
+          <StepDetail step={step} />
+          {next ? (
+            <View className="flex-row items-center gap-3 rounded-card bg-highlight p-4">
+              <MaterialCommunityIcons name="arrow-right-circle-outline" size={20} color={colors.primary} />
+              <Text className="flex-1 text-subhead text-text">{t("Ensuite : {title}", { title: next.title })}</Text>
+            </View>
+          ) : null}
+        </ScrollView>
+      )}
 
-      <TouchableOpacity
-        onPress={() => {
-          hapticTap();
-          track("guided_session_pocket", { voice });
-          setPocket(true);
-        }}
-        accessibilityRole="button"
-        accessibilityHint={t("Écran noir qui ignore les touchers ; appui long pour revenir.")}
-        className="mx-5 mb-3 min-h-11 flex-row items-center justify-center gap-2"
-      >
-        <MaterialCommunityIcons name="cellphone-lock" size={20} color={colors.primary} />
-        <Text className="text-subhead font-semibold text-link">{t("Téléphone dans la poche")}</Text>
-      </TouchableOpacity>
+      <View className="items-center gap-2 px-6 pb-2" accessible accessibilityLabel={t("Temps restant : {time}", { time: clock(remaining) })} accessibilityLiveRegion="polite">
+        <Text className="font-display text-3xl text-text">{clock(remaining)}</Text>
+        {step.estimated ? <Text className="text-footnote text-muted">{t("Durée estimée : {duration}", { duration: stepDuration(step) })}</Text> : null}
+        <View className="h-2 w-full overflow-hidden rounded-full bg-highlight">
+          <ProgressFill current={Math.max(0, total - remaining)} target={Math.max(1, total)} color={colors.primary} />
+        </View>
+      </View>
 
-      <View className="flex-row items-center gap-3 px-5 pb-2">
+      <View className="flex-row items-center justify-center gap-3 px-5 pb-1 pt-2">
+        {voice ? (
+          <TouchableOpacity
+            onPress={() => {
+              hapticTap();
+              speak(stepSpeech(step, index, steps.length));
+            }}
+            accessibilityRole="button"
+            className="min-h-11 flex-row items-center gap-2 rounded-full bg-highlight px-4"
+          >
+            <MaterialCommunityIcons name="replay" size={20} color={colors.primary} />
+            <Text className="text-subhead font-semibold text-link">{t("Répéter")}</Text>
+          </TouchableOpacity>
+        ) : null}
+        <TouchableOpacity onPress={extend} accessibilityRole="button" accessibilityLabel={t("Ajouter 2 minutes")} className="min-h-11 flex-row items-center gap-2 rounded-full bg-highlight px-4">
+          <MaterialCommunityIcons name="timer-plus-outline" size={20} color={colors.primary} />
+          <Text className="text-subhead font-semibold text-link">{t("+ 2 min")}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => {
+            hapticTap();
+            track("guided_session_pocket", { voice });
+            setPocket(true);
+          }}
+          accessibilityRole="button"
+          accessibilityHint={t("Écran noir qui ignore les touchers ; appui long pour revenir.")}
+          className="min-h-11 flex-row items-center gap-2 rounded-full bg-highlight px-4"
+        >
+          <MaterialCommunityIcons name="cellphone-lock" size={20} color={colors.primary} />
+          <Text className="text-subhead font-semibold text-link">{t("Poche")}</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View className="flex-row items-center gap-3 px-5 pb-2 pt-2">
         <TouchableOpacity
           onPress={() => go(-1)}
           disabled={index === 0}
