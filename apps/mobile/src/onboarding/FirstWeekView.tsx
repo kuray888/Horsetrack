@@ -160,6 +160,18 @@ export function FirstWeekView({
             })}
           </View>
         </FadeInView>
+        {/* Et après cette semaine : le programme (décision du 2026-12-11, la fonction mise en avant). */}
+        <FadeInView delay={160}>
+          <View className="flex-row items-start gap-3 rounded-card bg-surface p-5 shadow-card">
+            <IconChip name="calendar-star" color={colors.primary} />
+            <View className="flex-1 gap-1">
+              <Text className="text-subhead font-semibold text-text">{t("Et ensuite : son programme")}</Text>
+              <Text className="text-subhead leading-5 text-muted">
+                {t("Remise en forme, plat, obstacles ou extérieur : 6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.", { name })}
+              </Text>
+            </View>
+          </View>
+        </FadeInView>
         {/* D'où viennent les règles de Gin, et son indépendance (comme les sources du coach). */}
         <Text className="px-1 text-center text-footnote text-muted">
           {t("Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.")}

@@ -3759,5 +3759,20 @@
  "Travail avancé et compétition régulière.": "Avancerat arbete och regelbunden tävling.",
  "Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.": "Riktmärken hämtade från IFCE, FFE:s Galopper och RESPE. Horsetrack är oberoende: varken FFE eller IFCE publicerar den.",
  "Pas cette séance : {reason}": "Inte det här passet: {reason}",
- "En plus léger : {reason}": "Lättare i dag: {reason}"
+ "En plus léger : {reason}": "Lättare i dag: {reason}",
+ "Le plan complet se voit librement. Le commencer et le suivre semaine après semaine fait partie de Premium.": "Hela planen kan du se fritt. Att starta den och följa den vecka för vecka ingår i Premium.",
+ "Commencer ce programme avec Premium": "Starta det här programmet med Premium",
+ "Choisir son prochain programme": "Välj nästa program",
+ "Un programme de plusieurs semaines pour {name}": "Ett program på flera veckor för {name}",
+ "Ne monte plus à l'aveugle : chaque séance est préparée pour lui.": "Slut på att rida i blindo: varje pass är förberett för din häst.",
+ "Bloc terminé : bravo à vous deux": "Blocket klart: bra jobbat, ni båda",
+ "1 séance faite avec {name} pendant ce bloc.": "1 pass med {name} under det här blocket.",
+ "{n} séances faites avec {name} pendant ce bloc.": "{n} pass med {name} under det här blocket.",
+ "Et ensuite : son programme": "Sedan: hästens program",
+ "Remise en forme, plat, obstacles ou extérieur : 6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.": "Kondition, dressyr, hoppning eller uteritt: 6 veckor förberedda för {name}, med nya övningar varje vecka.",
+ "Ton coach : des programmes de plusieurs semaines pour lui, chaque séance détaillée, tes questions sur ton cheval": "Din coach: program på flera veckor för hästen, varje pass i detalj, dina frågor om din häst",
+ "Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet.": "Den planerar programmet vecka för vecka utifrån passen, hälsan och dina tävlingar, och svarar på dina frågor om hästens loggbok.",
+ "Le programme de {first}, semaine après semaine.": "{first}s program, vecka för vecka.",
+ "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Varje pass i detalj och guidat steg för steg, resten anpassat efter vad ni gör, sedan nästa block.",
+ "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Hästens program: {done} av {planned} pass klara, vecka {week} av {total}"
 }

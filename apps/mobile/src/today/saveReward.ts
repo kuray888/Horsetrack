@@ -65,6 +65,9 @@ export function saveRewardContent(input: {
   horseName: string;
   week: WeekNeedsResult;
   facts: RewardFacts;
+  /** Bloc de programme en cours sur ce cheval (coach/programBlock.ts) : une
+   * séance notée dit où en est le bloc, toujours (c'est un vrai chiffre). */
+  block?: { done: number; planned: number; week: number; total: number } | null;
   random?: () => number;
 }): SaveRewardContent {
   const { kind, horseName, week, facts } = input;
@@ -82,7 +85,12 @@ export function saveRewardContent(input: {
   return {
     title: TITLES[kind](),
     line,
-    fact: random() < FACT_RATE ? factLine(horseName, facts) : null,
+    fact:
+      kind === "session" && input.block
+        ? t("Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}", input.block)
+        : random() < FACT_RATE
+          ? factLine(horseName, facts)
+          : null,
     filled: { bouger: week.bouger.filled, soigner: week.soigner.filled, moment: week.moment.filled },
     justFilled,
     celebrate,

@@ -36,6 +36,9 @@ export function firstActionKindFor(needs: OnboardingNeed[]): "care" | "session" 
 /** Bénéfice Premium à mettre en tête du paywall : celui du premier besoin
  * qui a une part payante (les séances, gratuites, renvoient au coach). */
 export function leadBenefitFor(needs: OnboardingNeed[]): BenefitId | null {
+  // L'entraînement passe devant (décision du 2026-12-11) : les programmes
+  // sont la fonction mise en avant ; seul un concours coché la précède.
+  if (needs.includes("training") && !needs.includes("competition")) return "coach";
   if (needs.includes("care")) return "reminders";
   if (needs.includes("competition")) return "competitions";
   if (needs.includes("budget")) return "budget";

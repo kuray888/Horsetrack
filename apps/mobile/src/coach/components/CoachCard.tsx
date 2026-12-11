@@ -22,6 +22,10 @@ import { fetchCoachStatus, requestSuggestion, type SuggestionResponse } from "@/
 import { useCoachContext } from "@/coach/useCoachContext";
 import { useCoachConsent } from "@/coach/useCoachConsent";
 import { CoachMascot } from "@/components/CoachMascot";
+import { useProgramBlocks } from "@/coach/programHistoryStore";
+import { homeProgramRow } from "@/coach/programHistory";
+import { blockProgress } from "@/coach/programBlock";
+import { goalTitle } from "@/coach/programFocus";
 import { LANG, LOCALE, t } from "@/i18n";
 
 const INTENSITY_LABEL = { LOW: t("légère"), MEDIUM: t("modérée"), HIGH: t("soutenue") } as const;
@@ -67,6 +71,11 @@ export function CoachCard({ horse }: { horse: Horse }) {
     };
   }, [isActiveOrTrialing]);
   const [showExercises, setShowExercises] = useState(false);
+  // Le programme, mis en avant (décision du 2026-12-11) : le bloc en cours ou l'invitation.
+  const programBlocks = useProgramBlocks();
+  const [today] = useState(() => new Date());
+  const programRow = WEEK_COACH_ENABLED ? homeProgramRow(programBlocks, horse.id, today) : null;
+  const programProgress = programRow?.kind === "running" && ctx ? blockProgress(programRow.block, ctx.sessions, today) : null;
   // Incrémenté à l'arrivée d'une réponse : la réponse elle-même est lue dans
   // `memory`, pendant le rendu.
   const [, setVersion] = useState(0);
@@ -240,6 +249,40 @@ export function CoachCard({ horse }: { horse: Horse }) {
           >
             <MaterialCommunityIcons name="calendar-week" size={20} color={colors.primary} />
             <Text className="flex-1 text-subhead font-semibold text-link">{t("Voir toute sa semaine")}</Text>
+            <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
+          </TouchableOpacity>
+        ) : null}
+        {programRow ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => {
+              track("coach_program_entry", { from: "home", state: programRow.kind });
+              if (programRow.kind === "running") router.push({ pathname: "/program", params: { block: programRow.block.id } });
+              else router.push({ pathname: "/programs", params: { horse: horse.id } });
+            }}
+            className="flex-row items-center gap-2 border-t border-border pt-3"
+            testID="coach-program-open"
+          >
+            <MaterialCommunityIcons name={programRow.kind === "running" ? "progress-check" : "calendar-star"} size={20} color={colors.primary} />
+            <View className="flex-1">
+              <Text className="text-subhead font-semibold text-link">
+                {programRow.kind === "running"
+                  ? goalTitle(programRow.block.kind === "fitness" ? "fitness" : "focus", programRow.block.focus, horse.name)
+                  : programRow.kind === "next"
+                    ? t("Choisir son prochain programme")
+                    : t("Un programme de plusieurs semaines pour {name}", { name: horse.name })}
+              </Text>
+              <Text className="text-footnote text-muted">
+                {programProgress
+                  ? t("Semaine {week} sur {total} · séances faites : {done} / {planned}", {
+                      week: programProgress.week,
+                      total: programProgress.totalWeeks,
+                      done: programProgress.done,
+                      planned: programProgress.planned,
+                    })
+                  : t("Ne monte plus à l'aveugle : chaque séance est préparée pour lui.")}
+              </Text>
+            </View>
             <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
           </TouchableOpacity>
         ) : null}

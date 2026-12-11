@@ -18,6 +18,8 @@ import { useHorseRights } from "@/horses/useHorseRights";
 import { useSessions, type TrainingSession } from "@/sessions/store";
 import { openPaywall } from "@/subscription/paywall";
 import { useHorsePremium } from "@/subscription/useHorsePremium";
+import { useFreeTier } from "@/subscription/useFreeTier";
+import { canStartProgramBlock } from "@/subscription/freeTier";
 import { useCoachContext } from "@/coach/useCoachContext";
 import { useCoachAvailabilityState } from "@/coach/availabilityStore";
 import { availabilityFor } from "@/coach/availability";
@@ -83,6 +85,9 @@ export default function ProgramScreen() {
   const rights = useHorseRights();
   const { sessions, addSession, deleteSession } = useSessions();
   const premium = useHorsePremium(horse);
+  const freeTier = useFreeTier();
+  // Gratuit resserré (décision du 2026-12-11) : le plan se voit, commencer demande Premium.
+  const canStart = canStartProgramBlock({ restricted: freeTier.restricted, horsePremium: premium, shared: !!horse?.sharedRole });
   const { availability: allAvailability } = useCoachAvailabilityState();
   const weekNeeds = useWeekNeedsState();
   const kind = params.kind === "reprise" || params.kind === "fitness" || params.kind === "focus" ? params.kind : "competition";
@@ -180,7 +185,8 @@ export default function ProgramScreen() {
   /** Commencer un bloc (gratuit) ; avec les séances au planning (Premium). */
   function start(withSessions: boolean) {
     if (!horse || program?.status !== "ok" || !isGoal) return;
-    if (withSessions && !premium) return lock("coach_program");
+    if (withSessions && !premium) return lock("coach_program_block");
+    if (!canStart) return lock("coach_program_start");
     const go = () => {
       if (running) recordProgramBlock({ ...running, status: "abandoned" });
       const options = blockOptionsFor(blocks, horse.id, programMonday(now));
@@ -204,7 +210,7 @@ export default function ProgramScreen() {
   /** Concours et reprise : tout ajouter au planning (Premium), comme avant. */
   function addAll() {
     if (!horse || program?.status !== "ok") return;
-    if (!premium) return lock("coach_program");
+    if (!premium) return lock(kind === "competition" ? "coach_program" : "coach_program_block");
     const title = kind === "competition" ? t("Préparation du concours") : t("Reprise de {name}", { name: horse.name });
     const count = addToPlanning(allSessions, title);
     hapticSuccess();
@@ -382,7 +388,7 @@ export default function ProgramScreen() {
 
           {weeksView.map((w, i) => (
             <FadeInView key={w.weekStart.getTime()} delay={Math.min(60 + i * 20, 200)}>
-              <WeekBlock week={w} detailed={premium} onLocked={() => lock("coach_program")} />
+              <WeekBlock week={w} detailed={premium} onLocked={() => lock(kind === "competition" ? "coach_program" : "coach_program_block")} />
             </FadeInView>
           ))}
 
@@ -390,13 +396,24 @@ export default function ProgramScreen() {
             <ReadOnlyNote text={t("Seuls le propriétaire et l'équipe autorisée peuvent planifier les séances de ce cheval.")} />
           ) : isGoal ? (
             <View className="gap-3">
+              {!canStart && !added ? (
+                <Text className="text-footnote text-muted">{t("Le plan complet se voit librement. Le commencer et le suivre semaine après semaine fait partie de Premium.")}</Text>
+              ) : null}
               <PrimaryButton
-                label={added ? t("Bloc commencé") : premium ? t("Commencer et tout ajouter au planning ({n} séances)", { n: allSessions.length }) : t("Commencer ce programme")}
+                label={
+                  added
+                    ? t("Bloc commencé")
+                    : premium
+                      ? t("Commencer et tout ajouter au planning ({n} séances)", { n: allSessions.length })
+                      : canStart
+                        ? t("Commencer ce programme")
+                        : t("Commencer ce programme avec Premium")
+                }
                 onPress={() => start(premium)}
                 disabled={added}
                 testID="program-start"
               />
-              {!premium && !added ? (
+              {!premium && canStart && !added ? (
                 <TouchableOpacity accessibilityRole="button" onPress={() => start(true)} className="min-h-11 flex-row items-center justify-center gap-2">
                   <MaterialCommunityIcons name="lock-outline" size={16} color={colors.primary} />
                   <Text className="text-subhead font-semibold text-link">{t("Tout ajouter au planning, avec les exercices : Premium")}</Text>

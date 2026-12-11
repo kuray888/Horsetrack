@@ -67,3 +67,15 @@ describe("récompense juste après une saisie", () => {
     expect(saveRewardContent({ kind: "expense", horseName: "Floy", week: week(), facts, random: never }).title).toBe("Dépense notée");
   });
 });
+
+describe("séance notée pendant un programme", () => {
+  const block = { done: 5, planned: 18, week: 2, total: 6 };
+  it("dit toujours où en est le programme (un vrai chiffre, pas une surprise)", () => {
+    const r = saveRewardContent({ kind: "session", horseName: "Floy", week: week(), facts, block, random: never });
+    expect(r.fact).toBe("Son programme : 5 séances faites sur 18, semaine 2 sur 6");
+  });
+  it("un soin ou un souvenir ne parle pas du programme", () => {
+    const r = saveRewardContent({ kind: "care", horseName: "Floy", week: week(), facts, block, random: never });
+    expect(r.fact).toBeNull();
+  });
+});

@@ -9,6 +9,9 @@ import { categoryColorsFor } from "@/theme/palettes";
 import { useHorses, type Horse } from "@/horses/store";
 import { Image } from "@/components/AppImage";
 import { HorseMonogram } from "@/horses/components/HorseMonogram";
+import { useProgramBlocks } from "@/coach/programHistoryStore";
+import { activeBlock } from "@/coach/programHistory";
+import { blockProgress } from "@/coach/programBlock";
 import { useSessions } from "@/sessions/store";
 import { useAgenda } from "@/agenda/store";
 import { defaultWeeklyTarget, WEEK_NEEDS, weekNeeds, type WeekNeed } from "@/today/weekNeeds";
@@ -228,6 +231,7 @@ function RewardCard({ reward, onDone }: { reward: PendingSave; onDone: () => voi
   const { sessions } = useSessions();
   const { appointments, journal } = useAgenda();
   const weekState = useWeekNeedsState();
+  const programBlocks = useProgramBlocks();
   const horse = horses.find((h) => h.id === reward.horseId);
 
   // Calculé une fois, à l'affichage : la carte dit ce que CETTE saisie a changé.
@@ -243,8 +247,12 @@ function RewardCard({ reward, onDone }: { reward: PendingSave; onDone: () => voi
       target: targetFor(weekState, horse.id, defaultWeeklyTarget(horse.workload)),
       latched: reward.latched,
     });
+    // Une séance faite pendant un bloc : la récompense dit où en est le programme.
+    const running = activeBlock(programBlocks, horse.id, now);
+    const progress = running ? blockProgress(running, sessions.filter((s) => s.horseId === horse.id && !s.cancelledAt), now) : null;
+    const block = progress ? { done: progress.done, planned: progress.planned, week: progress.week, total: progress.totalWeeks } : null;
     return {
-      content: saveRewardContent({ kind: reward.kind, horseName: horse.name, week, facts: monthFacts(horse.id, sessions, journal, now) }),
+      content: saveRewardContent({ kind: reward.kind, horseName: horse.name, week, facts: monthFacts(horse.id, sessions, journal, now), block }),
       mood: week.mood,
     };
   });

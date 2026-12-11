@@ -85,7 +85,7 @@ export const BENEFITS: Record<BenefitId, { icon: string; text: string }> = {
   budget: { icon: "cash-multiple", text: tr("Budget complet : payé, à régler, répartition") },
   safety: { icon: "shield-account-outline", text: tr("Sécurité en balade : tes proches suivent ta position et sont prévenus si tu ne bouges plus") },
   planning: { icon: "calendar-sync-outline", text: tr("Créneaux réguliers chaque semaine et rapport du mois en PDF") },
-  coach: { icon: "lightbulb-on-outline", text: tr("Ton coach : toute sa semaine préparée, séance par séance, tes questions sur ton cheval, le résumé du mois") },
+  coach: { icon: "lightbulb-on-outline", text: tr("Ton coach : des programmes de plusieurs semaines pour lui, chaque séance détaillée, tes questions sur ton cheval") },
   // La séance en direct est gratuite (décision du 2026-11-13) : Premium
   // n'apporte que son bilan du mois.
   ride: { icon: "map-marker-path", text: tr("Le bilan de tes sorties : kilomètres du mois, allures comparées, records") },
@@ -233,7 +233,7 @@ export function paywallCopy(placement: PaywallPlacement, horseNames: string[] = 
       return {
         icon: "lightbulb-on-outline",
         title: tr("Un coach qui connaît ton cheval."),
-        subtitle: tr("Il choisit la prochaine séance d'après ses dernières semaines, sa santé et tes concours, répond à tes questions sur son carnet et résume chaque mois."),
+        subtitle: tr("Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet."),
       };
     case "ride_safety":
       return {
@@ -311,6 +311,19 @@ function coachFeatureCopy(feature: string, first: string): PaywallCopy | null {
         icon: "trophy-outline",
         title: tr("Toute la préparation de {first}, jusqu'au jour J.", { first }),
         subtitle: tr("Chaque séance de chaque semaine, ajoutée à ton planning en un toucher."),
+      };
+    // Programmes sans échéance et reprise (décision du 2026-12-11 : la
+    // fonction mise en avant) : ce que Premium ajoute vraiment à un bloc.
+    case "coach_program_block":
+    case "coach_program_start":
+    case "coach_program_length":
+    case "coach_program_adapt":
+    case "coach_program_next":
+    case "coach_program_summary":
+      return {
+        icon: "calendar-star",
+        title: tr("Le programme de {first}, semaine après semaine.", { first }),
+        subtitle: tr("Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant."),
       };
     case "coach_summary":
       return {

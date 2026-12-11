@@ -296,6 +296,11 @@ describe("paywall du coach : le titre suit la fonction touchée (au nom du cheva
     expect(paywallCopy("coach", ["Recette"], null, "coach_program").title).toBe("Toute la préparation de Recette, jusqu'au jour J.");
     expect(paywallCopy("coach", ["Recette"], null, "coach_summary").title).toBe("Le bilan du mois de Recette, écrit par Gin.");
   });
+  it("un programme sans échéance ne parle jamais de « jour J »", () => {
+    for (const f of ["coach_program_block", "coach_program_start", "coach_program_length", "coach_program_adapt", "coach_program_next", "coach_program_summary"]) {
+      expect(paywallCopy("coach", ["Recette"], null, f).title).toBe("Le programme de Recette, semaine après semaine.");
+    }
+  });
   it("fonction inconnue ou absente : le titre général du coach", () => {
     expect(paywallCopy("coach", ["Recette"]).title).toBe("Un coach qui connaît ton cheval.");
     expect(paywallCopy("coach", ["Recette"], null, "autre").title).toBe("Un coach qui connaît ton cheval.");

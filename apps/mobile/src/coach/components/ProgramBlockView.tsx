@@ -7,6 +7,7 @@ import { FadeInView } from "@/components/FadeInView";
 import { ModalHeader } from "@/components/ModalHeader";
 import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useToast } from "@/components/Toast";
+import { CoachMascot } from "@/components/CoachMascot";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import type { useCoachContext } from "@/coach/useCoachContext";
 import { isoDate } from "@/coach/facts";
@@ -74,6 +75,8 @@ export function BlockScreen({
   // Bilan ouvert : noté une fois (fin du bloc, carte de l'Accueil).
   useEffect(() => {
     if (state !== "finished" || block.summarySeenAt) return;
+    // Fin de bloc fêtée : une fois, à la première ouverture du bilan.
+    hapticSuccess();
     record({ ...block, summarySeenAt: isoDate(now) });
     track("program_block_finished", { kind, done: summary.done, planned: summary.planned, active_weeks: summary.activeWeeks, weeks: summary.totalWeeks, premium });
     // Une fois, à la première ouverture du bilan.
@@ -94,7 +97,7 @@ export function BlockScreen({
   }
 
   function addRest() {
-    if (!premium) return lock("coach_program");
+    if (!premium) return lock("coach_program_block");
     const n = addToPlanning(weeks.flatMap((w) => w.sessions), title);
     hapticSuccess();
     track("coach_program_planned", { kind, count: n, from: "block" });
@@ -119,6 +122,19 @@ export function BlockScreen({
 
   return (
     <Screen edges={["top", "bottom"]} header={<ModalHeader title={title} titleAccent={kind === "fitness" ? horse.name : null} onClose={() => router.back()} />}>
+      {state === "finished" ? (
+        <FadeInView>
+          <View className={`${CARD} items-center`}>
+            <CoachMascot size={72} talkKey={block.id} />
+            <Text className="text-center font-display text-title2 text-text">{t("Bloc terminé : bravo à vous deux")}</Text>
+            <Text className="text-center text-subhead text-muted">
+              {summary.done === 1
+                ? t("1 séance faite avec {name} pendant ce bloc.", { name: horse.name })
+                : t("{n} séances faites avec {name} pendant ce bloc.", { n: summary.done, name: horse.name })}
+            </Text>
+          </View>
+        </FadeInView>
+      ) : null}
       <View className={CARD}>
         <Text className="text-footnote font-bold uppercase tracking-wide text-muted">
           {state === "finished" ? t("Bloc terminé") : t("Semaine {week} sur {total}", { week: progress.week, total: progress.totalWeeks })}
@@ -175,7 +191,7 @@ export function BlockScreen({
           <WeekBlock
             week={w}
             detailed={premium}
-            onLocked={() => lock("coach_program")}
+            onLocked={() => lock("coach_program_block")}
             current={state === "active" && i === progress.week - 1}
             check={state === "active" ? (s) => (s.date >= today ? blockSessionCheck(s, ctx) : null) : undefined}
           />

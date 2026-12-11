@@ -129,3 +129,17 @@ export function mergeBlocksFromServer(
   if (capped.length !== local.length) changed = true;
   return { items: capped, toPush, changed };
 }
+
+/** La ligne « programme » de la carte « Ton coach » de l'Accueil (décision du
+ * 2026-12-11 : le programme est mis en avant) : le bloc en cours, sinon une
+ * invitation à en choisir un (le suivant s'il y en a déjà eu). Rien quand un
+ * bilan attend : la carte d'aide « Bloc terminé » s'en charge. */
+export type HomeProgramRow = { kind: "running"; block: ProgramBlock } | { kind: "discover" } | { kind: "next" } | null;
+
+export function homeProgramRow(history: readonly ProgramBlock[], horseId: string, now: Date): HomeProgramRow {
+  const running = activeBlock(history, horseId, now);
+  if (running) return { kind: "running", block: running };
+  if (finishedUnseenBlock(history, horseId, now)) return null;
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return goalBlocksBefore(history, horseId, tomorrow).length > 0 ? { kind: "next" } : { kind: "discover" };
+}

@@ -174,47 +174,8 @@ function CoachTab() {
         </TouchableOpacity>
       </FadeInView>
 
-      {!horse ? (
-        <FadeInView delay={70}>
-          <View className={`${CARD} items-center`}>
-            <Text className="text-center text-subhead text-text">{t("Gin a besoin de connaître ton cheval pour préparer sa semaine.")}</Text>
-            <EmptyStateButton label={t("Ajouter mon cheval")} onPress={() => router.push("/add-horse-modal")} />
-          </View>
-        </FadeInView>
-      ) : WEEK_COACH_ENABLED ? (
-        <View className="gap-3">
-          <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
-            {t("Sa semaine")}
-          </Text>
-          <Text className="-mt-2 text-footnote text-muted">{t("Les séances préparées pour cette semaine.")}</Text>
-          {canEdit ? (
-            <PauseCard
-              name={horse.name}
-              status={status}
-              since={record?.since ?? null}
-              repriseUntil={record?.repriseUntil ?? null}
-              onStop={() => open("pause", () => router.push({ pathname: "/work-pause", params: { horse: horse.id } }))}
-              onFit={() => {
-                hapticSuccess();
-                track("work_pause_resumed", { step: "fit" });
-                updateHorse(horse.id, { ...horse, fitnessLevel: "GOOD" });
-                saveWorkPause(horse.id, null);
-              }}
-            />
-          ) : null}
-          <CoachWeek
-            key={horse.id}
-            onResumed={() => track("work_pause_resumed", { step: "reprise" })}
-            horse={horse}
-            now={now}
-            canPlan={canPlan}
-            onPlan={planCoach}
-            onAddOne={() => router.navigate({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } })}
-            header={false}
-          />
-        </View>
-      ) : null}
-
+      {/* Ses programmes d'abord (décision du 2026-12-11) : c'est la fonction
+          mise en avant, elle ne doit pas attendre sous toute la semaine. */}
       {horse && WEEK_COACH_ENABLED && status !== "stopped" ? (
         <FadeInView delay={80}>
           <View className="gap-3">
@@ -302,6 +263,47 @@ function CoachTab() {
             ) : null}
           </View>
         </FadeInView>
+      ) : null}
+
+      {!horse ? (
+        <FadeInView delay={70}>
+          <View className={`${CARD} items-center`}>
+            <Text className="text-center text-subhead text-text">{t("Gin a besoin de connaître ton cheval pour préparer sa semaine.")}</Text>
+            <EmptyStateButton label={t("Ajouter mon cheval")} onPress={() => router.push("/add-horse-modal")} />
+          </View>
+        </FadeInView>
+      ) : WEEK_COACH_ENABLED ? (
+        <View className="gap-3">
+          <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
+            {t("Sa semaine")}
+          </Text>
+          <Text className="-mt-2 text-footnote text-muted">{t("Les séances préparées pour cette semaine.")}</Text>
+          {canEdit ? (
+            <PauseCard
+              name={horse.name}
+              status={status}
+              since={record?.since ?? null}
+              repriseUntil={record?.repriseUntil ?? null}
+              onStop={() => open("pause", () => router.push({ pathname: "/work-pause", params: { horse: horse.id } }))}
+              onFit={() => {
+                hapticSuccess();
+                track("work_pause_resumed", { step: "fit" });
+                updateHorse(horse.id, { ...horse, fitnessLevel: "GOOD" });
+                saveWorkPause(horse.id, null);
+              }}
+            />
+          ) : null}
+          <CoachWeek
+            key={horse.id}
+            onResumed={() => track("work_pause_resumed", { step: "reprise" })}
+            horse={horse}
+            now={now}
+            canPlan={canPlan}
+            onPlan={planCoach}
+            onAddOne={() => router.navigate({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } })}
+            header={false}
+          />
+        </View>
       ) : null}
 
       {/* Les exercices s'animent : on le voit avant même d'ouvrir la bibliothèque. */}

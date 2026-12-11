@@ -3759,5 +3759,20 @@
  "Travail avancé et compétition régulière.": "Trabalho avançado e competição regular.",
  "Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.": "Referências retiradas do IFCE, dos Galops da FFE e do RESPE. O Horsetrack é independente: nem a FFE nem o IFCE o editam.",
  "Pas cette séance : {reason}": "Esta sessão não: {reason}",
- "En plus léger : {reason}": "Mais leve hoje: {reason}"
+ "En plus léger : {reason}": "Mais leve hoje: {reason}",
+ "Le plan complet se voit librement. Le commencer et le suivre semaine après semaine fait partie de Premium.": "O plano completo pode ser visto livremente. Começá-lo e segui-lo semana a semana faz parte do Premium.",
+ "Commencer ce programme avec Premium": "Começar este programa com Premium",
+ "Choisir son prochain programme": "Escolher o próximo programa",
+ "Un programme de plusieurs semaines pour {name}": "Um programa de várias semanas para {name}",
+ "Ne monte plus à l'aveugle : chaque séance est préparée pour lui.": "Chega de montar às cegas: cada sessão é preparada para ele.",
+ "Bloc terminé : bravo à vous deux": "Bloco terminado: parabéns aos dois",
+ "1 séance faite avec {name} pendant ce bloc.": "1 sessão feita com {name} durante este bloco.",
+ "{n} séances faites avec {name} pendant ce bloc.": "{n} sessões feitas com {name} durante este bloco.",
+ "Et ensuite : son programme": "E depois: o programa dele",
+ "Remise en forme, plat, obstacles ou extérieur : 6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.": "Forma física, ensino, obstáculos ou exterior: 6 semanas preparadas para {name}, com exercícios novos todas as semanas.",
+ "Ton coach : des programmes de plusieurs semaines pour lui, chaque séance détaillée, tes questions sur ton cheval": "O teu coach: programas de várias semanas para ele, cada sessão detalhada, as tuas perguntas sobre o teu cavalo",
+ "Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet.": "Prepara o programa semana a semana com base nas sessões, na saúde e nos teus concursos, e responde às tuas perguntas sobre o caderno dele.",
+ "Le programme de {first}, semaine après semaine.": "O programa de {first}, semana a semana.",
+ "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Cada sessão detalhada e guiada passo a passo, o resto adaptado ao que fazem, e depois o bloco seguinte.",
+ "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "O programa dele: {done} de {planned} sessões feitas, semana {week} de {total}"
 }

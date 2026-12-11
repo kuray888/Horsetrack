@@ -3759,5 +3759,20 @@
  "Travail avancé et compétition régulière.": "Gevorderd werk en regelmatig wedstrijdrijden.",
  "Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.": "Referentiepunten afkomstig van de IFCE, de FFE Galops en de RESPE. Horsetrack is onafhankelijk: noch de FFE noch de IFCE geeft het uit.",
  "Pas cette séance : {reason}": "Deze training niet: {reason}",
- "En plus léger : {reason}": "Vandaag lichter: {reason}"
+ "En plus léger : {reason}": "Vandaag lichter: {reason}",
+ "Le plan complet se voit librement. Le commencer et le suivre semaine après semaine fait partie de Premium.": "Het volledige plan kun je vrij bekijken. Het starten en week na week volgen hoort bij Premium.",
+ "Commencer ce programme avec Premium": "Dit programma starten met Premium",
+ "Choisir son prochain programme": "Het volgende programma kiezen",
+ "Un programme de plusieurs semaines pour {name}": "Een programma van meerdere weken voor {name}",
+ "Ne monte plus à l'aveugle : chaque séance est préparée pour lui.": "Nooit meer blind rijden: elke training is voor je paard voorbereid.",
+ "Bloc terminé : bravo à vous deux": "Blok klaar: knap gedaan, jullie allebei",
+ "1 séance faite avec {name} pendant ce bloc.": "1 training gedaan met {name} in dit blok.",
+ "{n} séances faites avec {name} pendant ce bloc.": "{n} trainingen gedaan met {name} in dit blok.",
+ "Et ensuite : son programme": "Daarna: zijn programma",
+ "Remise en forme, plat, obstacles ou extérieur : 6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.": "Conditie, dressuur, springen of buitenrit: 6 weken voorbereid voor {name}, met elke week nieuwe oefeningen.",
+ "Ton coach : des programmes de plusieurs semaines pour lui, chaque séance détaillée, tes questions sur ton cheval": "Je coach: programma's van meerdere weken voor je paard, elke training in detail, je vragen over je paard",
+ "Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet.": "Hij maakt het programma week na week op basis van zijn trainingen, zijn gezondheid en je wedstrijden, en beantwoordt je vragen over zijn logboek.",
+ "Le programme de {first}, semaine après semaine.": "Het programma van {first}, week na week.",
+ "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Elke training in detail en stap voor stap begeleid, de rest aangepast aan wat jullie doen, daarna het volgende blok.",
+ "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Zijn programma: {done} van {planned} trainingen gedaan, week {week} van {total}"
 }

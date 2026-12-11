@@ -28,7 +28,8 @@ describe("besoins de l'onboarding", () => {
     expect(leadBenefitFor(["training", "competition"])).toBe("competitions");
     expect(leadBenefitFor(["budget"])).toBe("budget");
     expect(leadBenefitFor(["training"])).toBe("coach");
-    expect(leadBenefitFor(["training", "team"])).toBe("sharing");
+    expect(leadBenefitFor(["training", "team"])).toBe("coach");
+    expect(leadBenefitFor(["care", "training"])).toBe("coach");
     expect(leadBenefitFor([])).toBeNull();
   });
 

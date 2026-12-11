@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeBlock, addBlock, blockOptionsFor, finishedUnseenBlock, mergeBlocksFromServer, type ProgramBlock } from "./programHistory";
+import { activeBlock, addBlock, blockOptionsFor, finishedUnseenBlock, homeProgramRow, mergeBlocksFromServer, type ProgramBlock } from "./programHistory";
 
 const block = (over: Partial<ProgramBlock>): ProgramBlock => ({ id: "b", horseId: "h1", kind: "focus", focus: "flat", startedAt: "2026-10-05", weeks: 6, exerciseIds: ["DRESSAGE_BASICS.0.0"], ...over });
 const MONDAY = new Date(2026, 11, 14);
@@ -71,5 +71,20 @@ describe("fusion avec le serveur", () => {
   it("une ancienne ligne sans date est remplacée par celle du serveur", () => {
     const r = mergeBlocksFromServer([block({})], [at("2026-12-01T10:00:00Z", { status: "abandoned" })]);
     expect(r.items[0].status).toBe("abandoned");
+  });
+});
+
+describe("ligne programme de l'Accueil", () => {
+  it("aucun bloc : l'invitation à en choisir un", () => {
+    expect(homeProgramRow([], "h1", MONDAY)).toEqual({ kind: "discover" });
+  });
+  it("un bloc en cours : sa progression", () => {
+    const b = block({ startedAt: "2026-12-07" });
+    expect(homeProgramRow([b], "h1", MONDAY)).toMatchObject({ kind: "running", block: { id: "b" } });
+  });
+  it("un bilan attend : rien (la carte « Bloc terminé » s'en charge) ; bilan vu : le bloc suivant", () => {
+    const done = block({ startedAt: "2026-10-05" });
+    expect(homeProgramRow([done], "h1", MONDAY)).toBeNull();
+    expect(homeProgramRow([{ ...done, summarySeenAt: "2026-11-20" }], "h1", MONDAY)).toEqual({ kind: "next" });
   });
 });

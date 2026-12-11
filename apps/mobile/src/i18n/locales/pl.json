@@ -3759,5 +3759,20 @@
  "Travail avancé et compétition régulière.": "Zaawansowana praca i regularne starty.",
  "Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.": "Punkty odniesienia zaczerpnięte z IFCE, Galopów FFE i RESPE. Horsetrack jest niezależny: ani FFE, ani IFCE go nie wydają.",
  "Pas cette séance : {reason}": "Nie ten trening: {reason}",
- "En plus léger : {reason}": "Dziś lżej: {reason}"
+ "En plus léger : {reason}": "Dziś lżej: {reason}",
+ "Le plan complet se voit librement. Le commencer et le suivre semaine après semaine fait partie de Premium.": "Cały plan możesz oglądać bez ograniczeń. Rozpoczęcie go i prowadzenie tydzień po tygodniu jest w Premium.",
+ "Commencer ce programme avec Premium": "Zacznij ten program z Premium",
+ "Choisir son prochain programme": "Wybierz kolejny program",
+ "Un programme de plusieurs semaines pour {name}": "Program na kilka tygodni dla {name}",
+ "Ne monte plus à l'aveugle : chaque séance est préparée pour lui.": "Koniec z jazdą na ślepo: każdy trening jest przygotowany dla twojego konia.",
+ "Bloc terminé : bravo à vous deux": "Blok ukończony: brawo dla was obojga",
+ "1 séance faite avec {name} pendant ce bloc.": "1 trening z {name} w tym bloku.",
+ "{n} séances faites avec {name} pendant ce bloc.": "Treningi z {name} w tym bloku: {n}.",
+ "Et ensuite : son programme": "Potem: jego program",
+ "Remise en forme, plat, obstacles ou extérieur : 6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.": "Kondycja, ujeżdżenie, skoki lub teren: 6 tygodni przygotowanych dla {name}, co tydzień nowe ćwiczenia.",
+ "Ton coach : des programmes de plusieurs semaines pour lui, chaque séance détaillée, tes questions sur ton cheval": "Twój coach: programy na kilka tygodni dla konia, każdy trening szczegółowo, twoje pytania o konia",
+ "Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet.": "Przygotowuje program tydzień po tygodniu na podstawie treningów, zdrowia i twoich zawodów oraz odpowiada na pytania o jego dziennik.",
+ "Le programme de {first}, semaine après semaine.": "Program {first}, tydzień po tygodniu.",
+ "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Każdy trening szczegółowo i krok po kroku, dalszy ciąg dopasowany do tego, co robicie, potem kolejny blok.",
+ "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Jego program: {done} z {planned} treningów, tydzień {week} z {total}"
 }

@@ -56,3 +56,15 @@ export function splitHistory<T>(
 export function canAddGoal(restricted: boolean, goalCount: number): boolean {
   return !restricted || goalCount < FREE_GOALS;
 }
+
+/**
+ * Commencer un bloc de programme (décision du 2026-12-11, « gratuit resserré »
+ * des programmes) : un compte gratuit resserré voit tous les programmes (jours,
+ * types, check-list) mais les commencer et les suivre demande Premium. Les
+ * comptes plus anciens et les chevaux partagés gardent le socle gratuit ; un
+ * bloc déjà commencé (pendant un essai, par exemple) se suit jusqu'au bout.
+ * Verrou d'affichage, comme le reste des programmes (calculés sur l'appareil).
+ */
+export function canStartProgramBlock(o: { restricted: boolean; horsePremium: boolean; shared: boolean }): boolean {
+  return o.horsePremium || !o.restricted || o.shared;
+}

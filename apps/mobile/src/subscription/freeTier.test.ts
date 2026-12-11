@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FREE_TIER_V2_SINCE, canAddGoal, historyCutoff, isFreeTierRestricted, splitHistory } from "./freeTier";
+import { FREE_TIER_V2_SINCE, canAddGoal, canStartProgramBlock, historyCutoff, isFreeTierRestricted, splitHistory } from "./freeTier";
 
 const before = new Date(FREE_TIER_V2_SINCE.getTime() - 1000);
 const after = new Date(FREE_TIER_V2_SINCE.getTime() + 1000);
@@ -43,5 +43,16 @@ describe("canAddGoal", () => {
   });
   it("illimité sinon", () => {
     expect(canAddGoal(false, 5)).toBe(true);
+  });
+});
+
+describe("canStartProgramBlock (décision du 2026-12-11)", () => {
+  it("un compte gratuit resserré voit le programme mais ne le commence pas", () => {
+    expect(canStartProgramBlock({ restricted: true, horsePremium: false, shared: false })).toBe(false);
+  });
+  it("Premium (le sien ou celui du propriétaire), compte plus ancien ou cheval partagé : il commence", () => {
+    expect(canStartProgramBlock({ restricted: true, horsePremium: true, shared: false })).toBe(true);
+    expect(canStartProgramBlock({ restricted: false, horsePremium: false, shared: false })).toBe(true);
+    expect(canStartProgramBlock({ restricted: true, horsePremium: false, shared: true })).toBe(true);
   });
 });

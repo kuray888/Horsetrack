@@ -115,6 +115,7 @@ export type AnalyticsEvent =
   | "coach_question_asked"
   | "coach_intent_opened"
   | "coach_program_chosen"
+  | "coach_program_entry"
   | "program_block_started"
   | "program_block_adapted"
   | "program_block_finished"
