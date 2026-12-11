@@ -294,6 +294,10 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   jusqu'à l'ouverture du bilan ; le bilan fête (Gin, vibration, pas de
   confettis) seulement s'il y a eu des séances. Une séance notée pendant un
   bloc : la récompense dit « Son programme : X séances faites sur Y ».
+  Écran d'un bloc : une frise, une case par semaine (`blockWeekStrip` :
+  active, en cours, passée sans séance en neutre, jamais rouge). Badge
+  « Premier programme mené au bout » puis « 3 » (`completedProgramBlocks` :
+  bloc fini, actif au moins une semaine sur deux, jamais un bloc arrêté).
   **Mis en avant** (décision du 2026-12-11, LA fonction de l'app) : ligne
   programme de la carte « Ton coach » de l'Accueil (bloc en cours, sinon
   invitation, `homeProgramRow`, événement `coach_program_entry`), « Ses
