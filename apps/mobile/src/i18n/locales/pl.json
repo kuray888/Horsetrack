@@ -3774,5 +3774,7 @@
  "Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet.": "Przygotowuje program tydzień po tygodniu na podstawie treningów, zdrowia i twoich zawodów oraz odpowiada na pytania o jego dziennik.",
  "Le programme de {first}, semaine après semaine.": "Program {first}, tydzień po tygodniu.",
  "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Każdy trening szczegółowo i krok po kroku, dalszy ciąg dopasowany do tego, co robicie, potem kolejny blok.",
- "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Jego program: {done} z {planned} treningów, tydzień {week} z {total}"
+ "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Jego program: {done} z {planned} treningów, tydzień {week} z {total}",
+ "Aucune séance notée pendant ce bloc : le suivant repart de là où vous en êtes.": "W tym bloku nie zapisano treningu: następny zacznie się od miejsca, w którym jesteście.",
+ "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, twój coach: programy na kilka tygodni, przygotowany tydzień i pytanie, kiedy chcesz."
 }

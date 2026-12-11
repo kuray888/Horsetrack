@@ -76,7 +76,7 @@ export function BlockScreen({
   useEffect(() => {
     if (state !== "finished" || block.summarySeenAt) return;
     // Fin de bloc fêtée : une fois, à la première ouverture du bilan.
-    hapticSuccess();
+    if (summary.done > 0) hapticSuccess();
     record({ ...block, summarySeenAt: isoDate(now) });
     track("program_block_finished", { kind, done: summary.done, planned: summary.planned, active_weeks: summary.activeWeeks, weeks: summary.totalWeeks, premium });
     // Une fois, à la première ouverture du bilan.
@@ -126,11 +126,14 @@ export function BlockScreen({
         <FadeInView>
           <View className={`${CARD} items-center`}>
             <CoachMascot size={72} talkKey={block.id} />
-            <Text className="text-center font-display text-title2 text-text">{t("Bloc terminé : bravo à vous deux")}</Text>
+            {/* Jamais de faux bravo ni de reproche : sans séance notée, on repart simplement. */}
+            <Text className="text-center font-display text-title2 text-text">{summary.done > 0 ? t("Bloc terminé : bravo à vous deux") : t("Bloc terminé")}</Text>
             <Text className="text-center text-subhead text-muted">
-              {summary.done === 1
-                ? t("1 séance faite avec {name} pendant ce bloc.", { name: horse.name })
-                : t("{n} séances faites avec {name} pendant ce bloc.", { n: summary.done, name: horse.name })}
+              {summary.done === 0
+                ? t("Aucune séance notée pendant ce bloc : le suivant repart de là où vous en êtes.")
+                : summary.done === 1
+                  ? t("1 séance faite avec {name} pendant ce bloc.", { name: horse.name })
+                  : t("{n} séances faites avec {name} pendant ce bloc.", { n: summary.done, name: horse.name })}
             </Text>
           </View>
         </FadeInView>

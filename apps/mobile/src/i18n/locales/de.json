@@ -3774,5 +3774,7 @@
  "Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet.": "Er plant das Programm Woche für Woche nach seinen Einheiten, seiner Gesundheit und deinen Turnieren und beantwortet deine Fragen zu seinem Heft.",
  "Le programme de {first}, semaine après semaine.": "Das Programm von {first}, Woche für Woche.",
  "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Jede Einheit im Detail und Schritt für Schritt angeleitet, der Rest an das angepasst, was ihr macht, dann der nächste Block.",
- "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Sein Programm: {done} von {planned} Einheiten, Woche {week} von {total}"
+ "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Sein Programm: {done} von {planned} Einheiten, Woche {week} von {total}",
+ "Aucune séance notée pendant ce bloc : le suivant repart de là où vous en êtes.": "In diesem Block wurde keine Einheit eingetragen: Der nächste beginnt dort, wo ihr steht.",
+ "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, dein Coach: Programme über mehrere Wochen, die vorbereitete Woche und eine Frage, wann immer du willst."
 }

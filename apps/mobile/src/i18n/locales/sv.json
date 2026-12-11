@@ -3774,5 +3774,7 @@
  "Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet.": "Den planerar programmet vecka för vecka utifrån passen, hälsan och dina tävlingar, och svarar på dina frågor om hästens loggbok.",
  "Le programme de {first}, semaine après semaine.": "{first}s program, vecka för vecka.",
  "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Varje pass i detalj och guidat steg för steg, resten anpassat efter vad ni gör, sedan nästa block.",
- "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Hästens program: {done} av {planned} pass klara, vecka {week} av {total}"
+ "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Hästens program: {done} av {planned} pass klara, vecka {week} av {total}",
+ "Aucune séance notée pendant ce bloc : le suivant repart de là où vous en êtes.": "Inga pass noterade under det här blocket: nästa börjar där ni är nu.",
+ "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, din coach: program på flera veckor, en förberedd vecka och en fråga när du vill."
 }

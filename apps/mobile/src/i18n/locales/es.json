@@ -3774,5 +3774,7 @@
  "Il prépare son programme semaine après semaine d'après ses séances, sa santé et tes concours, et répond à tes questions sur son carnet.": "Prepara su programa semana a semana según sus sesiones, su salud y tus concursos, y responde a tus preguntas sobre su cuaderno.",
  "Le programme de {first}, semaine après semaine.": "El programa de {first}, semana a semana.",
  "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Cada sesión detallada y guiada paso a paso, lo siguiente adaptado a lo que hacéis, y luego el bloque siguiente.",
- "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Su programa: {done} sesiones hechas de {planned}, semana {week} de {total}"
+ "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Su programa: {done} sesiones hechas de {planned}, semana {week} de {total}",
+ "Aucune séance notée pendant ce bloc : le suivant repart de là où vous en êtes.": "Ninguna sesión anotada en este bloque: el siguiente empieza desde donde estáis.",
+ "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, tu coach: sus programas de varias semanas, su semana preparada y una pregunta cuando quieras."
 }

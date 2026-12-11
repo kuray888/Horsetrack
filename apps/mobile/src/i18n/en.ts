@@ -3789,4 +3789,6 @@ export const EN: Record<string, string> = {
   "Le programme de {first}, semaine après semaine.": "{first}'s programme, week after week.",
   "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant.": "Every session in detail and guided step by step, the rest adapted to what you actually do, then the next block.",
   "Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}": "Programme: {done} of {planned} sessions done, week {week} of {total}",
+  "Aucune séance notée pendant ce bloc : le suivant repart de là où vous en êtes.": "No sessions logged during this block: the next one starts from where you are.",
+  "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, your coach: multi-week programmes, a planned week, and a question whenever you like.",
 };
