@@ -12,12 +12,12 @@ export function Hero() {
         <div className={styles.copy}>
           <p className={`sticker sticker--copper ${styles.kicker}`}>Application iPhone · Suivi équestre</p>
           <h1 id="hero-title" className={`display ${styles.title}`}>
-            <span>Toute votre vie</span> <span>équestre.</span> <span className="accent">Au même endroit.</span>
+            <span>Vous et votre cheval,</span> <span className="accent">avec un vrai plan.</span>
           </h1>
           <p className={`lead ${styles.lead}`}>
-            Séances en direct avec GPS, soins, concours, journal, budget et un coach IA qui connaît votre cheval :
-            Horsetrack réunit tout son suivi dans une seule app. Fini les ordonnances perdues, le vermifuge oublié ou
-            le carnet resté à l&apos;écurie.
+            Ne montez plus à l&apos;aveugle : dites ce que vous cherchez avec votre cheval, et Horsetrack prépare son
+            programme sur plusieurs semaines, séance par séance, selon vos jours, votre niveau et sa forme. Ses soins,
+            ses rappels, ses concours et son budget restent au même endroit.
           </p>
           <div className={styles.actions}>
             <AppStoreBadge id="hero-cta" size="lg" />

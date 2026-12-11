@@ -10,6 +10,11 @@ import { PRICING } from "@/content/site";
 
 export const FEATURES: { icon: IconName; title: string; text: string }[] = [
   {
+    icon: "horseshoe",
+    title: "Programmes",
+    text: "Remise en forme, plat, obstacle, extérieur ou concours : un programme de 6 semaines préparé pour votre cheval, séance par séance, qui respecte sa forme du jour et change d'exercices chaque semaine. Le plan se consulte librement ; le suivre semaine après semaine fait partie de Premium.",
+  },
+  {
     icon: "calendar",
     title: "Planning",
     text: "Séances, soins et concours réunis dans un seul planning, en liste ou par mois. Avec Premium, vos créneaux réguliers reviennent seuls chaque semaine.",
@@ -229,6 +234,7 @@ export const PLANS = {
       "Séances en direct : chrono, GPS, allures",
       "Relecture de la séance sur carte, et carte à partager en Story ou Carré",
       "Partage d'un cheval en lecture seule",
+      "Voir tous les programmes : jours et types de séance",
       "3 questions offertes au coach IA, puis 1 par semaine",
       "Journal avec météo",
       "Suivi des dépenses",
@@ -246,6 +252,7 @@ export const PLANS = {
     audience: "Pour tout suivre, à plusieurs et sans limite.",
     items: [
       "Chevaux illimités",
+      "Programmes de 4 à 8 semaines : chaque séance détaillée, guidée pas à pas, la suite adaptée à ce que vous faites",
       "Tout l'historique, le bilan de l'année et le bilan du mois de vos sorties",
       "Plusieurs objectifs en même temps",
       "Coach IA : 30 questions par mois, idée de séance, résumé du mois",
@@ -313,6 +320,7 @@ export const FAQ: { q: string; a: string }[] = [
 ];
 
 export const MARQUEE = [
+  "Programmes",
   "Planning",
   "Séance en direct",
   "Coach IA",

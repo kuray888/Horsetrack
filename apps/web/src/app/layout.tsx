@@ -18,7 +18,7 @@ const bricolage = localFont({
   variable: "--font-bricolage",
 });
 
-const TITLE = "Horsetrack — L'app de suivi de votre cheval : soins, planning, concours";
+const TITLE = "Horsetrack — Le programme de votre cheval : séances, soins, concours";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -26,6 +26,8 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
+    "programme entraînement cheval",
+    "plan de travail cheval",
     "application équitation",
     "suivi cheval",
     "carnet de santé cheval",
