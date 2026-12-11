@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildProgram, checklistReminders, competitionChecklist, type ProgramWeek } from "@/coach/program";
+import { buildProgram, checklistReminders, competitionChecklist, possibleFocuses, type ProgramWeek } from "@/coach/program";
 import { EVAL_NOW, baseContext } from "@/coach/eval/scenarios";
 import { addDays, dayDiff } from "@/coach/facts";
 import { SESSION_META } from "@/lib/sessionContent";
@@ -217,5 +217,59 @@ describe("un bloc ne ressemble pas au précédent", () => {
     for (const s of sessionsOf(build({ blockIndex: 5 }))) expect(s.suggestion.durationMin).toBeLessThanOrEqual(ALL.minutes);
     // La semaine de souffle reste courte, même au 3e bloc.
     for (const s of sessions(build({ blockIndex: 3 }).weeks[5])) expect(s.suggestion.durationMin).toBeLessThanOrEqual(40);
+  });
+});
+
+describe("les exercices tournent d'une semaine à l'autre", () => {
+  // Bug : la variante dépendait du nombre de séances des 28 derniers jours ;
+  // à rythme régulier ce nombre ne bouge plus, et la même variante revenait
+  // chaque semaine jusqu'à la fin du bloc.
+  it("à rythme régulier, un même type ne reprend pas la même variante la semaine suivante", () => {
+    const ctx = baseContext({}, { discipline: "DRESSAGE" });
+    for (const availability of [{ weekdays: [3, 7], minutes: 30, target: 2 }, { weekdays: [2, 4, 6], minutes: 60, target: 3 }]) {
+      const p = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability });
+      if (p.status !== "ok") throw new Error("programme attendu");
+      const byType = new Map<string, string[]>();
+      for (const w of p.weeks) {
+        const seen = new Set<string>();
+        for (const s of sessions(w)) {
+          const type = s.suggestion.sessionType!;
+          if (seen.has(type)) continue;
+          seen.add(type);
+          byType.set(type, [...(byType.get(type) ?? []), s.suggestion.exerciseIds[0].split(".")[1]]);
+        }
+      }
+      for (const [, variants] of byType) for (let i = 1; i < variants.length; i++) expect(variants[i]).not.toBe(variants[i - 1]);
+    }
+  });
+});
+
+describe("seulement les programmes possibles pour ce cheval", () => {
+  it("tout est possible pour un cheval de CSO bien équipé", () => {
+    expect(possibleFocuses(baseContext({}, { discipline: "SHOW_JUMPING" }))).toEqual(["flat", "obstacles", "outdoor", "groundwork"]);
+  });
+  it("ni barres ni obstacles : pas de programme « obstacles » ; sans chemins, pas d'« extérieur »", () => {
+    const ctx = baseContext({ grounds: { poles: false, jumps: false, trails: false } }, { discipline: "SHOW_JUMPING" });
+    expect(possibleFocuses(ctx)).toEqual(["flat", "groundwork"]);
+  });
+  it("l'état du jour ne retire rien : il boite aujourd'hui, les programmes restent proposés", () => {
+    const ctx = baseContext({ checkIn: { date: EVAL_NOW, state: "lame" } }, { discipline: "SHOW_JUMPING" });
+    expect(possibleFocuses(ctx)).toContain("obstacles");
+  });
+});
+
+describe("le contenu tient la promesse du titre", () => {
+  const pro = baseContext({ rider: { level: "PRO", goal: "COMPETE", discipline: "SHOW_JUMPING" } }, { discipline: "SHOW_JUMPING", level: "PRO" });
+  const avail = { weekdays: [2, 4, 6], minutes: 60, target: 3 };
+  const all = (p: ReturnType<typeof buildProgram>) => (p.status === "ok" ? p.weeks.flatMap((w) => sessions(w)) : []);
+  it("« Remise en forme » n'est jamais soutenue, même pour un cheval de CSO en forme", () => {
+    const list = all(buildProgram(pro, { kind: "fitness", weeks: 6, availability: avail }));
+    expect(list.length).toBeGreaterThan(0);
+    for (const s of list) expect(s.suggestion.intensity).not.toBe("HIGH");
+  });
+  it("« Progresser : le plat » ne contient pas de travail en côte", () => {
+    const list = all(buildProgram(pro, { kind: "focus", focus: "flat", weeks: 6, availability: { weekdays: [3, 7], minutes: 30, target: 2 } }));
+    expect(list.length).toBeGreaterThan(0);
+    for (const s of list) expect(s.suggestion.sessionType).not.toBe("RENFORCEMENT");
   });
 });

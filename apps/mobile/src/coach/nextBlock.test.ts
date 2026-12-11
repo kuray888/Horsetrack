@@ -39,3 +39,11 @@ describe("le prochain bloc, d'après ce qui a été fait", () => {
     expect(r.reason.length).toBeGreaterThan(20);
   });
 });
+
+describe("le prochain bloc reste possible pour ce cheval", () => {
+  it("jamais un axe impossible, même le moins travaillé", () => {
+    const sessions = [...many("dressage", 10), ...many("balade", 6, 2)];
+    const r = nextBlock({ sessions, blocks: [lastBlock({ focus: "outdoor" })], possible: ["flat", "outdoor", "groundwork"], target: 3, now: NOW });
+    expect(r).toMatchObject({ kind: "focus", focus: "flat" });
+  });
+});

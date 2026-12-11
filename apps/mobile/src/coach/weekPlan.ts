@@ -93,6 +93,8 @@ export type BlockVariation = {
   avoidVariants?: ReadonlySet<string>;
   /** Minutes en plus par séance (borné par les règles de sécurité du jour). */
   durationBonusMin?: number;
+  /** Rang du bloc : décale la rotation des exercices d'un bloc à l'autre. */
+  rotationOffset?: number;
 };
 
 export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availability: WeekAvailability; phase?: PhaseLimits; block?: BlockVariation }): WeekPlan {
@@ -144,7 +146,7 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
     const dayCtx: CoachContext = { ...ctx, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9), sessions };
     const facts = buildCoachFacts(dayCtx, day);
     const constraints = tightenConstraints(buildConstraints(facts), opts.phase, weekTypes.length === 0);
-    const s = codeSuggestion(facts, constraints, weekTypes, { avoidVariants: opts.block?.avoidVariants });
+    const s = codeSuggestion(facts, constraints, weekTypes, { avoidVariants: opts.block?.avoidVariants, offset: opts.block?.rotationOffset });
     if (s.rest || !s.sessionType) {
       result.set(day.getTime(), { date: day, kind: "rest", reason: s.reason });
       continue;

@@ -3757,5 +3757,7 @@
  "Les trois allures en club, premiers petits sauts.": "Alle drei Gangarten im Reitverein, erste kleine Sprünge.",
  "Seul aux trois allures, premières reprises ou parcours.": "Alle drei Gangarten allein, erste Lektionen oder Parcours.",
  "Travail avancé et compétition régulière.": "Fortgeschrittene Arbeit und regelmäßige Turniere.",
- "Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.": "Richtwerte aus IFCE, FFE-Galopp und RESPE. Horsetrack ist unabhängig: Weder FFE noch IFCE geben es heraus."
+ "Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.": "Richtwerte aus IFCE, FFE-Galopp und RESPE. Horsetrack ist unabhängig: Weder FFE noch IFCE geben es heraus.",
+ "Pas cette séance : {reason}": "Diese Einheit nicht: {reason}",
+ "En plus léger : {reason}": "Heute leichter: {reason}"
 }

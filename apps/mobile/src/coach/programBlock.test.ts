@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "@/coach/program";
-import { adaptBlock, blockPlannedFuture, blockProgress, blockState, blockSummary, blockWeeksView, programWeeksView, snapshotBlock } from "@/coach/programBlock";
+import { adaptBlock, blockPlannedFuture, blockProgress, blockSessionCheck, blockState, blockSummary, blockWeeksView, programWeeksView, snapshotBlock } from "@/coach/programBlock";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
 import { addDays, type CoachSessionInput } from "@/coach/facts";
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
@@ -95,5 +95,30 @@ describe("adapter un bloc déjà ajouté au planning (Premium)", () => {
     expect(owned).not.toContain(doneOne);
     expect(owned.every((s) => s.date >= cut && !s.completed)).toBe(true);
     expect(owned.length).toBe(onPlanning.filter((s) => s.date >= cut).length);
+  });
+});
+
+describe("une séance du bloc revérifiée le jour même", () => {
+  // Le bloc est une photo prise au départ : sans cette vérification, « il
+  // boite » ou une gêne du jour laissaient la séance prévue et « Suivre pas à
+  // pas » la lançait quand même.
+  const today = blockWeeksView(block).flatMap((w) => w.sessions).find((s) => s.date >= new Date(2026, 9, 28))!;
+  it("rien de nouveau : la séance reste telle quelle", () => {
+    expect(blockSessionCheck(today, ctx).status).toBe("ok");
+  });
+  it("il boite aujourd'hui : pas de séance, avec la raison", () => {
+    const lame = { ...ctx, checkIn: { date: today.date, state: "lame" as const } };
+    const c = blockSessionCheck(today, lame);
+    expect(c.status).toBe("skip");
+    expect(c.status !== "ok" && c.reason).toMatch(/boite/);
+  });
+  it("une gêne signalée : une séance d'obstacle ne se fait pas", () => {
+    const sore = { ...ctx, discomfort: { zone: "front_left" as never, days: 1 } };
+    expect(blockSessionCheck({ ...today, type: "OBSTACLE", intensity: "HIGH" }, sore).status).toBe("skip");
+  });
+  it("raide ou fatigué : la séance reste, plus légère et plus courte", () => {
+    const stiff = { ...ctx, checkIn: { date: today.date, state: "stiff" as const } };
+    const c = blockSessionCheck({ ...today, type: "DRESSAGE_BASICS", intensity: "MEDIUM", durationMin: 45 }, stiff);
+    expect(c).toMatchObject({ status: "lighter", maxDurationMin: 30, maxIntensity: "LOW" });
   });
 });

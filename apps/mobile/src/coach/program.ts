@@ -1,5 +1,6 @@
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
-import { addDays, dayDiff, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
+import { addDays, buildCoachFacts, dayDiff, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
+import { buildConstraints } from "@/coach/constraints";
 import { weekPlan, type PhaseLimits, type WeekAvailability, type WeekPlanDay } from "@/coach/weekPlan";
 import type { SessionType } from "@/lib/sessionContent";
 import { t } from "@/i18n";
@@ -41,6 +42,29 @@ export type ProgramRequest = BlockOptions &
 export type ProgramFocus = "flat" | "obstacles" | "outdoor" | "groundwork";
 export const PROGRAM_FOCUSES: readonly ProgramFocus[] = ["flat", "obstacles", "outdoor", "groundwork"];
 
+/** Ce qu'un axe doit pouvoir proposer pour mériter son nom. */
+const FOCUS_CORE: Record<ProgramFocus, readonly SessionType[]> = {
+  flat: ["DRESSAGE_BASICS", "ASSOUPLISSEMENT"],
+  obstacles: ["OBSTACLE", "BARRES_AU_SOL"],
+  outdoor: ["SORTIE_EXTERIEURE"],
+  groundwork: ["TRAVAIL_A_PIED"],
+};
+
+/**
+ * Les axes « Progresser » possibles pour ce cheval : ceux dont le cœur est
+ * permis par ses règles durables (niveaux, discipline, terrain, santé). Sans
+ * cela, « Progresser : les obstacles » sans barres ni obstacles donnait 6
+ * semaines sans un seul obstacle. L'état du jour (il boite, charge, météo,
+ * concours) n'entre pas en compte : il change d'un jour à l'autre.
+ */
+export function possibleFocuses(ctx: CoachContext): ProgramFocus[] {
+  const later = addDays(startOfDay(ctx.now), 14);
+  const lasting: CoachContext = { ...ctx, now: later, sessions: [], appointments: [], forecast: null, checkIn: null, discomfort: null };
+  const facts = buildCoachFacts(lasting, later);
+  const allowed = buildConstraints({ ...facts, health: { ...facts.health, recent: [], upcoming: [] } }).allowedTypes;
+  return PROGRAM_FOCUSES.filter((f) => FOCUS_CORE[f].some((ty) => allowed.includes(ty)));
+}
+
 /** Programmes sans date : longueur choisie, bornée. */
 export const GOAL_PROGRAM_WEEKS = 6;
 export const goalWeeks = (n: number) => Math.max(4, Math.min(8, Math.round(n)));
@@ -48,7 +72,8 @@ export const goalWeeks = (n: number) => Math.max(4, Math.min(8, Math.round(n)));
 export const GOAL_WEEK_CHOICES = [4, 6, 8] as const;
 
 const FOCUS_TYPES: Record<ProgramFocus, readonly SessionType[]> = {
-  flat: ["DRESSAGE_BASICS", "ASSOUPLISSEMENT", "RENFORCEMENT", "TRAVAIL_A_PIED", "RECUPERATION"],
+  // Le plat : pas de travail en côte (renforcement), qui n'en est pas.
+  flat: ["DRESSAGE_BASICS", "ASSOUPLISSEMENT", "TRAVAIL_A_PIED", "RECUPERATION"],
   obstacles: ["OBSTACLE", "BARRES_AU_SOL", "DRESSAGE_BASICS", "ASSOUPLISSEMENT", "RECUPERATION"],
   outdoor: ["SORTIE_EXTERIEURE", "RENFORCEMENT", "ASSOUPLISSEMENT", "DRESSAGE_BASICS", "RECUPERATION"],
   // À pied : la relation, le respect, la confiance ; aucune séance montée.
@@ -67,8 +92,10 @@ function fitnessPhase(index: number, total: number): ProgramPhase {
   if (index === total - 1) return BREATH;
   if (index < Math.ceil(total / 3))
     return { id: "fit_start", title: t("Reprendre le rythme"), goal: t("Des séances courtes et douces pour installer la régularité."), limits: { maxIntensity: "MEDIUM", maxDurationMin: 40 } };
-  if (index < total - 2) return { id: "fit_build", title: t("Monter en régime"), goal: t("La durée et la variété augmentent peu à peu.") };
-  return { id: "fit_hold", title: t("Consolider"), goal: t("Garder ce rythme : c'est lui qui fait la condition.") };
+  // Une remise en forme n'est jamais soutenue : la durée et la régularité
+  // font la condition, pas l'intensité.
+  if (index < total - 2) return { id: "fit_build", title: t("Monter en régime"), goal: t("La durée et la variété augmentent peu à peu."), limits: { maxIntensity: "MEDIUM" } };
+  return { id: "fit_hold", title: t("Consolider"), goal: t("Garder ce rythme : c'est lui qui fait la condition."), limits: { maxIntensity: "MEDIUM" } };
 }
 
 function focusPhase(focus: ProgramFocus, index: number, total: number): ProgramPhase {
@@ -211,6 +238,7 @@ export function planWeeks(
   const block = {
     avoidVariants: new Set((req.avoidExerciseIds ?? []).map((id) => id.split(".").slice(0, 2).join("."))),
     durationBonusMin: Math.min(BLOCK_DURATION_MAX_BONUS_MIN, Math.max(0, req.blockIndex ?? 0) * BLOCK_DURATION_STEP_MIN),
+    rotationOffset: Math.max(0, req.blockIndex ?? 0),
   };
   const planned: CoachSessionInput[] = [];
   const weeks: ProgramWeek[] = [];

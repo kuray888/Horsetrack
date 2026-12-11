@@ -13,7 +13,7 @@ import { isoDate } from "@/coach/facts";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
 import type { ProgramBlock } from "@/coach/programHistory";
 import { recordProgramBlock } from "@/coach/programHistoryStore";
-import { adaptBlock, blockProgress, blockState, blockSummary, blockWeeksView, type SessionView, type WeekView } from "@/coach/programBlock";
+import { adaptBlock, blockProgress, blockSessionCheck, blockState, blockSummary, blockWeeksView, type SessionCheck, type SessionView, type WeekView } from "@/coach/programBlock";
 import { useNextBlock } from "@/coach/useNextBlock";
 import { exerciseById } from "@/coach/exerciseLibrary";
 import { SESSION_META } from "@/lib/sessionContent";
@@ -69,6 +69,7 @@ export function BlockScreen({
   const weeks = blockWeeksView(block);
   const summary = blockSummary(block, ctx.sessions);
   const next = useNextBlock(state === "finished" ? (horse as never) : null, now);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
   // Bilan ouvert : noté une fois (fin du bloc, carte de l'Accueil).
   useEffect(() => {
@@ -171,7 +172,13 @@ export function BlockScreen({
 
       {weeks.map((w, i) => (
         <FadeInView key={w.weekStart.getTime()} delay={Math.min(60 + i * 20, 200)}>
-          <WeekBlock week={w} detailed={premium} onLocked={() => lock("coach_program")} current={state === "active" && i === progress.week - 1} />
+          <WeekBlock
+            week={w}
+            detailed={premium}
+            onLocked={() => lock("coach_program")}
+            current={state === "active" && i === progress.week - 1}
+            check={state === "active" ? (s) => (s.date >= today ? blockSessionCheck(s, ctx) : null) : undefined}
+          />
         </FadeInView>
       ))}
 
@@ -200,7 +207,20 @@ function LockableAction({ icon, label, locked, onPress }: { icon: "refresh" | "c
   );
 }
 
-export function WeekBlock({ week, detailed, onLocked, current = false }: { week: WeekView; detailed: boolean; onLocked: () => void; current?: boolean }) {
+export function WeekBlock({
+  week,
+  detailed,
+  onLocked,
+  current = false,
+  check,
+}: {
+  week: WeekView;
+  detailed: boolean;
+  onLocked: () => void;
+  current?: boolean;
+  /** Séance d'un bloc revérifiée avec les règles de son jour (null : passée). */
+  check?: (s: SessionView) => SessionCheck | null;
+}) {
   const colors = useThemeColors();
   const [open, setOpen] = useState<number | null>(null);
   return (
@@ -229,6 +249,8 @@ export function WeekBlock({ week, detailed, onLocked, current = false }: { week:
       ))}
       {week.sessions.map((s) => {
         const isOpen = open === s.date.getTime();
+        const verdict = check?.(s) ?? null;
+        const skipped = verdict?.status === "skip";
         const exercises = s.exerciseIds.map((id) => exerciseById(id)).filter((e): e is NonNullable<typeof e> => !!e);
         return (
           <View key={s.date.getTime()} className="gap-2">
@@ -237,10 +259,19 @@ export function WeekBlock({ week, detailed, onLocked, current = false }: { week:
               <Text className="flex-1 text-subhead text-text">
                 {dayName(s.date)} · {SESSION_META[s.type].title}
               </Text>
-              <Text className="text-footnote text-muted">
-                {s.durationMin} min · {INTENSITY[s.intensity]}
+              <Text className="text-footnote text-muted" style={skipped ? { textDecorationLine: "line-through" } : undefined}>
+                {verdict?.status === "lighter" ? Math.min(s.durationMin, verdict.maxDurationMin) : s.durationMin} min ·{" "}
+                {INTENSITY[verdict?.status === "lighter" ? verdict.maxIntensity : s.intensity]}
               </Text>
             </TouchableOpacity>
+            {verdict && verdict.status !== "ok" ? (
+              <View className="flex-row items-start gap-2 pl-8">
+                <MaterialCommunityIcons name={skipped ? "medical-bag" : "feather"} size={16} color={colors.accent} />
+                <Text className="flex-1 text-footnote text-text">
+                  {skipped ? t("Pas cette séance : {reason}", { reason: verdict.reason }) : t("En plus léger : {reason}", { reason: verdict.reason })}
+                </Text>
+              </View>
+            ) : null}
             {isOpen ? (
               detailed ? (
                 <View className="gap-1 pl-8">
@@ -249,7 +280,7 @@ export function WeekBlock({ week, detailed, onLocked, current = false }: { week:
                       • {e.title.replace(/\*\*/g, "")}
                     </Text>
                   ))}
-                  {exercises.length ? (
+                  {exercises.length && !skipped ? (
                     <TouchableOpacity
                       accessibilityRole="button"
                       onPress={() => {

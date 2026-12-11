@@ -3757,5 +3757,7 @@
  "Les trois allures en club, premiers petits sauts.": "Las tres allures en club, primeros pequeños saltos.",
  "Seul aux trois allures, premières reprises ou parcours.": "Solo en las tres allures, primeras pruebas o recorridos.",
  "Travail avancé et compétition régulière.": "Trabajo avanzado y competición regular.",
- "Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.": "Referencias extraídas del IFCE, de los Galops FFE y del RESPE. Horsetrack es independiente: ni la FFE ni el IFCE lo editan."
+ "Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.": "Referencias extraídas del IFCE, de los Galops FFE y del RESPE. Horsetrack es independiente: ni la FFE ni el IFCE lo editan.",
+ "Pas cette séance : {reason}": "Esta sesión no: {reason}",
+ "En plus léger : {reason}": "Más suave hoy: {reason}"
 }

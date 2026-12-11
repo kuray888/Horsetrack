@@ -75,7 +75,15 @@ function restReason(constraints: CoachConstraints): string {
 /** Rotation d'un programme de plusieurs semaines (coach/program.ts) : les
  * variantes d'exercices du bloc précédent (`avoidVariants`, « TYPE.v ») sont
  * écartées quand une autre existe, pour que deux blocs ne se ressemblent pas. */
-export type VariantRotation = { avoidVariants?: ReadonlySet<string> };
+export type VariantRotation = { avoidVariants?: ReadonlySet<string>; /** Décalage de la rotation : le rang du bloc. */ offset?: number };
+
+/** Numéro de la semaine (du lundi) d'un jour « AAAA-MM-JJ », compté depuis 1970. */
+function weekNumber(isoDay: string): number {
+  const [y, m, d] = isoDay.split("-").map(Number);
+  const days = Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
+  // Le 1er janvier 1970 était un jeudi : +3 cale les semaines sur le lundi.
+  return Math.max(0, Math.floor((days + 3) / 7));
+}
 
 export function codeSuggestion(
   facts: CoachFacts,
@@ -105,10 +113,12 @@ export function codeSuggestion(
       candidates.indexOf(a) - candidates.indexOf(b)
   )[0];
 
-  // Variante qui tourne avec le nombre de séances de ce type déjà faites.
-  const doneOfType = facts.last28Days.filter((s) => s.done && (TYPES_OF_ACTIVITY[s.activity] ?? []).includes(type)).length;
+  // Variante qui tourne avec la semaine du jour visé (et le rang dans la
+  // semaine). Avant, elle suivait le nombre de séances des 28 derniers
+  // jours : à rythme régulier ce nombre ne bouge plus, et la même variante
+  // revenait chaque semaine.
   const variants = SESSION_META[type].exerciseVariants;
-  const start = (doneOfType + usedThisWeek(type)) % variants.length;
+  const start = (weekNumber(facts.targetDay.date) + usedThisWeek(type) + (rotation.offset ?? 0)) % variants.length;
   // La première variante qui n'était pas dans le bloc précédent ; sinon la rotation habituelle.
   const v =
     [...variants.keys()].map((k) => (start + k) % variants.length).find((cand) => !rotation.avoidVariants?.has(`${type}.${cand}`)) ?? start;

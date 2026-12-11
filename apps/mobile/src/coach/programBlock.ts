@@ -1,8 +1,9 @@
-import { addDays, dayDiff, isoDate, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
+import { addDays, buildCoachFacts, dayDiff, isoDate, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
+import { buildConstraints } from "@/coach/constraints";
 import { goalPhases, planWeeks, type Program, type ProgramFocus, type ProgramPhase } from "@/coach/program";
 import { toDate, type BlockSession, type ProgramBlock } from "@/coach/programHistory";
 import type { WeekAvailability } from "@/coach/weekPlan";
-import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
+import { INTENSITY_ORDER, SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import type { SessionIntensity, SessionType } from "@/lib/sessionContent";
 
 /**
@@ -192,4 +193,32 @@ export function blockSummary(b: ProgramBlock, sessions: readonly CoachSessionInp
     activeWeeks: weeks.size,
     totalWeeks: b.weeks,
   };
+}
+
+export type SessionCheck =
+  | { status: "ok" }
+  /** Les règles du jour interdisent cette séance : on ne la fait pas. */
+  | { status: "skip"; reason: string }
+  /** Permise, mais plus légère ou plus courte que prévu. */
+  | { status: "lighter"; reason: string; maxIntensity: SessionIntensity; maxDurationMin: number };
+
+/** Règles qui tiennent au cheval ou au cavalier en général, pas au jour. */
+const GENERAL_RULES = new Set(["rider_beginner", "grounds", "pony"]);
+
+/**
+ * Une séance du bloc revérifiée avec les règles de SON jour (« il boite »,
+ * gêne, vaccin, concours, charge, météo, blessure notée depuis) : le bloc est
+ * une photo prise au départ, mais il ne doit jamais faire faire une séance que
+ * le moteur de la semaine refuserait aujourd'hui. Ne fait que resserrer.
+ */
+export function blockSessionCheck(s: Pick<SessionView, "date" | "type" | "intensity" | "durationMin">, ctx: CoachContext): SessionCheck {
+  const day = startOfDay(s.date);
+  const dayCtx: CoachContext = { ...ctx, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9) };
+  const c = buildConstraints(buildCoachFacts(dayCtx, day));
+  const specific = c.rules.filter((r) => !GENERAL_RULES.has(r.code));
+  const reason = (specific[specific.length - 1] ?? c.rules[c.rules.length - 1])?.text ?? "";
+  if (c.restRequired || !c.allowedTypes.includes(s.type)) return { status: "skip", reason };
+  const tooHard = INTENSITY_ORDER.indexOf(s.intensity) > INTENSITY_ORDER.indexOf(c.maxIntensity);
+  if (tooHard || s.durationMin > c.maxDurationMin) return { status: "lighter", reason, maxIntensity: c.maxIntensity, maxDurationMin: c.maxDurationMin };
+  return { status: "ok" };
 }

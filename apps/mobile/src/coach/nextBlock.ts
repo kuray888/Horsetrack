@@ -33,11 +33,13 @@ export function nextBlock(input: {
   /** Blocs d'objectif déjà faits sur ce cheval, du plus ancien au plus récent. */
   blocks: readonly ProgramBlock[];
   grounds?: Grounds;
+  /** Axes possibles pour ce cheval (coach/program.ts, possibleFocuses) ; absent = tous. */
+  possible?: readonly ProgramFocus[];
   /** Séances voulues par semaine. */
   target: number;
   now: Date;
 }): NextBlock {
-  const { sessions, blocks, grounds, target, now } = input;
+  const { sessions, blocks, grounds, possible, target, now } = input;
   const number = blocks.length + 1;
   const last = blocks[blocks.length - 1] ?? null;
   const ago = (s: CoachSessionInput) => (now.getTime() - s.date.getTime()) / DAY;
@@ -49,7 +51,11 @@ export function nextBlock(input: {
     return { kind: "fitness", number, reason: t("Ces 4 dernières semaines, tu as monté moins que prévu : on remet d'abord le rythme.") };
   }
 
-  const allowed = ROTATION.filter((f) => (f === "obstacles" ? grounds?.poles !== false || grounds?.jumps !== false : f === "outdoor" ? grounds?.trails !== false : true));
+  const allowed = ROTATION.filter(
+    (f) =>
+      (!possible || possible.includes(f)) &&
+      (f === "obstacles" ? grounds?.poles !== false || grounds?.jumps !== false : f === "outdoor" ? grounds?.trails !== false : true)
+  );
   const lastFocus = last?.kind === "focus" ? (last.focus ?? null) : null;
   const lastRotation = ROTATION.find((f) => f === lastFocus) ?? null;
   const choices = allowed.length > 1 ? allowed.filter((f) => f !== lastFocus) : allowed;

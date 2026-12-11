@@ -3757,5 +3757,7 @@
  "Les trois allures en club, premiers petits sauts.": "Alla tre gångarter på ridskola, första små hopp.",
  "Seul aux trois allures, premières reprises ou parcours.": "Alla tre gångarter själv, första prov eller banor.",
  "Travail avancé et compétition régulière.": "Avancerat arbete och regelbunden tävling.",
- "Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.": "Riktmärken hämtade från IFCE, FFE:s Galopper och RESPE. Horsetrack är oberoende: varken FFE eller IFCE publicerar den."
+ "Repères tirés de l'IFCE, des Galops FFE et du RESPE. Horsetrack est indépendant : ni la FFE ni l'IFCE ne l'éditent.": "Riktmärken hämtade från IFCE, FFE:s Galopper och RESPE. Horsetrack är oberoende: varken FFE eller IFCE publicerar den.",
+ "Pas cette séance : {reason}": "Inte det här passet: {reason}",
+ "En plus léger : {reason}": "Lättare i dag: {reason}"
 }

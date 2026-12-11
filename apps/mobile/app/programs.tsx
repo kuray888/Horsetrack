@@ -10,7 +10,8 @@ import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { useAgenda } from "@/agenda/store";
-import { GOAL_PROGRAM_WEEKS, PROGRAM_FOCUSES } from "@/coach/program";
+import { GOAL_PROGRAM_WEEKS, possibleFocuses } from "@/coach/program";
+import { useCoachContext } from "@/coach/useCoachContext";
 import { FOCUS_LABEL } from "@/coach/programFocus";
 import { isoDate } from "@/coach/facts";
 import { hapticTap } from "@/lib/haptics";
@@ -37,6 +38,9 @@ export default function ProgramsScreen() {
   const [now] = useState(() => new Date());
   const next = useNextBlock(horse, now);
   const premium = useHorsePremium(horse);
+  const ctx = useCoachContext(horse);
+  // Seulement les axes que son terrain, sa discipline et les niveaux permettent.
+  const focuses = useMemo(() => (ctx ? possibleFocuses(ctx) : []), [ctx]);
   const nextCompetition = useMemo(() => {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     return horse
@@ -89,7 +93,7 @@ export default function ProgramsScreen() {
             detail={t("{n} semaines qui montent doucement en durée et en variété, sans échéance.", { n: GOAL_PROGRAM_WEEKS })}
             onPress={() => go("fitness", "/program", { kind: "fitness" })}
           />
-          {PROGRAM_FOCUSES.map((f) => (
+          {focuses.map((f) => (
             <Choice
               key={f}
               icon={f === "flat" ? "horse-variant" : f === "obstacles" ? "fence" : f === "groundwork" ? "shoe-print" : "tree-outline"}
