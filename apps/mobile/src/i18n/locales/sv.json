@@ -3779,5 +3779,20 @@
  "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, din coach: program på flera veckor, en förberedd vecka och en fråga när du vill.",
  "Planning, journal, séance en direct avec GPS, et un programme de plusieurs semaines préparé par Gin.": "Planering, dagbok, livepass med GPS och ett program på flera veckor som Gin förbereder.",
  "Planning et séance en direct offerts · programmes avec Premium": "Planering och livepass gratis · program med Premium",
- "Après cette semaine, Gin peut préparer un programme de 6 semaines pour {name}, avec de nouveaux exercices chaque semaine.": "Efter den här veckan kan Gin förbereda ett program på 6 veckor för {name}, med nya övningar varje vecka."
+ "Après cette semaine, Gin peut préparer un programme de 6 semaines pour {name}, avec de nouveaux exercices chaque semaine.": "Efter den här veckan kan Gin förbereda ett program på 6 veckor för {name}, med nya övningar varje vecka.",
+ "Son programme": "Programmet",
+ "Qu'est-ce que tu cherches avec {name} ?": "Vad vill du uppnå med {name}?",
+ "Gin en fait un programme de plusieurs semaines : chaque séance préparée, pour ne plus monter à l'aveugle.": "Gin gör det till ett program på flera veckor: varje pass förberett, så att du aldrig rider i blindo.",
+ "Bonjour, je suis Gin ! Je prépare les séances de ton cheval, semaine après semaine, et je veille sur ses soins.": "Hej, jag är Gin! Jag förbereder din hästs pass vecka för vecka och håller koll på skötseln.",
+ ", avec un vrai plan.": ", med en riktig plan.",
+ "Gin prépare ses séances et son programme selon tes jours, ton niveau et sa forme. Ses soins, ses rappels et son carnet au même endroit.": "Gin planerar pass och program efter dina dagar, din nivå och hästens form. Skötsel, påminnelser och loggbok på ett ställe.",
+ "Son programme : {program}": "Program: {program}",
+ "Savoir quoi faire à chaque séance": "Veta vad jag ska göra varje pass",
+ "Le remettre en forme": "Få hästen i form igen",
+ "Progresser sur le plat": "Utvecklas i dressyr",
+ "Progresser à l'obstacle": "Utvecklas i hoppning",
+ "Prendre confiance en extérieur": "Bli tryggare på uteritt",
+ "Et ensuite : {program}": "Sedan: {program}",
+ "Note la date du concours : Gin prépare chaque semaine de {name} jusqu'au jour J.": "Lägg in tävlingsdatumet: Gin förbereder varje vecka för {name} fram till den stora dagen.",
+ "6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.": "6 veckor förberedda för {name}, med nya övningar varje vecka."
 }

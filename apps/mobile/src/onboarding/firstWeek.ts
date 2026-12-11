@@ -27,8 +27,29 @@ export function onboardingFirstWeek({
   availability: Availability;
   now: Date;
 }): { plan: WeekPlan; first: Extract<WeekPlanDay, { kind: "session" }> | null; weekStart: Date } {
+  const ctx = onboardingCoachContext({ horse, rider, firstAction, now });
+  const weekStart = targetWeekStart(now);
+  const plan = weekPlan(ctx, { weekStart, availability: { ...availability, target: defaultWeeklyTarget(horse.workload) } });
+  const first = plan.status === "ok" ? (plan.days.find((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session") ?? null) : null;
+  return { plan, first, weekStart };
+}
+
+/** Le contexte du coach tiré des seules réponses de l'onboarding (cheval,
+ * cavalier, première action) : sert à « Sa première semaine » et aux
+ * objectifs possibles (« Qu'est-ce que tu cherches avec … ? »). */
+export function onboardingCoachContext({
+  horse,
+  rider,
+  firstAction,
+  now,
+}: {
+  horse: HorseDraft;
+  rider: RiderDraft;
+  firstAction: FirstActionDraft | null;
+  now: Date;
+}): CoachContext {
   const actionDate = firstAction ? firstActionDate(firstAction, now) : null;
-  const ctx: CoachContext = {
+  return {
     now,
     lang: LANG,
     horse: {
@@ -58,10 +79,6 @@ export function onboardingFirstWeek({
     forecast: null,
     partnerDays: [],
   };
-  const weekStart = targetWeekStart(now);
-  const plan = weekPlan(ctx, { weekStart, availability: { ...availability, target: defaultWeeklyTarget(horse.workload) } });
-  const first = plan.status === "ok" ? (plan.days.find((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session") ?? null) : null;
-  return { plan, first, weekStart };
 }
 
 /**

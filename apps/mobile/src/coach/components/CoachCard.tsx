@@ -26,6 +26,9 @@ import { useProgramBlocks } from "@/coach/programHistoryStore";
 import { homeProgramRow } from "@/coach/programHistory";
 import { blockProgress } from "@/coach/programBlock";
 import { goalTitle } from "@/coach/programFocus";
+import { useProgramGoal } from "@/coach/programGoalStore";
+import { goalProgram, goalProgramTitle } from "@/coach/programGoal";
+import { possibleFocuses } from "@/coach/program";
 import { LANG, LOCALE, t } from "@/i18n";
 
 const INTENSITY_LABEL = { LOW: t("légère"), MEDIUM: t("modérée"), HIGH: t("soutenue") } as const;
@@ -76,6 +79,12 @@ export function CoachCard({ horse }: { horse: Horse }) {
   const [today] = useState(() => new Date());
   const programRow = WEEK_COACH_ENABLED ? homeProgramRow(programBlocks, horse.id, today) : null;
   const programProgress = programRow?.kind === "running" && ctx ? blockProgress(programRow.block, ctx.sessions, today) : null;
+  // Son objectif choisi à l'onboarding : l'invitation propose directement son programme.
+  const goal = useProgramGoal(horse.id);
+  const goalPlan =
+    goal && ctx && programRow?.kind === "discover"
+      ? goalProgram(goal, { discipline: horse.discipline ?? null, reopening: horse.fitnessLevel === "REOPENING", possible: possibleFocuses(ctx) })
+      : null;
   // Incrémenté à l'arrivée d'une réponse : la réponse elle-même est lue dans
   // `memory`, pendant le rendu.
   const [, setVersion] = useState(0);
@@ -256,8 +265,10 @@ export function CoachCard({ horse }: { horse: Horse }) {
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => {
-              track("coach_program_entry", { from: "home", state: programRow.kind });
+              track("coach_program_entry", { from: "home", state: programRow.kind, goal: goal ?? "" });
               if (programRow.kind === "running") router.push({ pathname: "/program", params: { block: programRow.block.id } });
+              else if (goalPlan && goalPlan.kind !== "competition")
+                router.push({ pathname: "/program", params: { horse: horse.id, kind: goalPlan.kind, ...(goalPlan.kind === "focus" ? { focus: goalPlan.focus } : {}) } });
               else router.push({ pathname: "/programs", params: { horse: horse.id } });
             }}
             className="flex-row items-center gap-2 border-t border-border pt-3"
@@ -270,7 +281,9 @@ export function CoachCard({ horse }: { horse: Horse }) {
                   ? goalTitle(programRow.block.kind === "fitness" ? "fitness" : "focus", programRow.block.focus, horse.name)
                   : programRow.kind === "next"
                     ? t("Choisir son prochain programme")
-                    : t("Un programme de plusieurs semaines pour {name}", { name: horse.name })}
+                    : goalPlan
+                      ? t("Son programme : {program}", { program: goalProgramTitle(goalPlan) })
+                      : t("Un programme de plusieurs semaines pour {name}", { name: horse.name })}
               </Text>
               <Text className="text-footnote text-muted">
                 {programProgress

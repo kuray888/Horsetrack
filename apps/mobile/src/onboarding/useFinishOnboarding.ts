@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { enableTabTips } from "@/onboarding/tabTipsStore";
 import { getCoachAvailability, markFreeOfferUsed, setCoachAvailability } from "@/coach/availabilityStore";
 import { DEFAULT_AVAILABILITY, ONBOARDING_AVAILABILITY_KEY } from "@/coach/availability";
+import { getProgramGoal, setProgramGoal } from "@/coach/programGoalStore";
 import { ONBOARDING_PAUSE_KEY } from "@/coach/workPause";
 import { getWorkPauses, saveWorkPause } from "@/today/checkInStore";
 import { onboardingFirstWeek } from "@/onboarding/firstWeek";
@@ -252,6 +253,9 @@ export function useFinishOnboarding() {
       // identifiant (rider-schedule.tsx) : recopiés sur lui pour le coach.
       const onboardingSchedule = getCoachAvailability(ONBOARDING_AVAILABILITY_KEY);
       if (primaryId && onboardingSchedule) setCoachAvailability(primaryId, onboardingSchedule);
+      // Son objectif (horse-goal.tsx), même principe : il choisit son programme.
+      const onboardingGoal = getProgramGoal(ONBOARDING_AVAILABILITY_KEY);
+      if (primaryId && onboardingGoal) setProgramGoal(primaryId, onboardingGoal);
       // Son arrêt (horse-pause.tsx), même principe.
       const onboardingPause = getWorkPauses()[ONBOARDING_PAUSE_KEY];
       if (onboardingPause) {

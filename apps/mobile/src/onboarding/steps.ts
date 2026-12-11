@@ -10,6 +10,8 @@ export type OnboardingSteps = {
   coat: number | null;
   status: number | null;
   schedule: number | null;
+  /** « Qu'est-ce que tu cherches avec … ? » (décision du 2026-12-11) : choisit son programme. */
+  goal: number | null;
   /** Cheval blessé ou au repos : depuis quand, pour combien de temps (coach/workPause.ts). */
   pause: number | null;
   rhythm: number | null;
@@ -35,9 +37,10 @@ export function onboardingSteps({
   const coat = livingHorse ? ++n : null;
   const status = coach ? ++n : null;
   const schedule = coach && canPlan ? ++n : null;
+  const goal = coach && canPlan ? ++n : null;
   const pause = coach && !canPlan ? ++n : null;
   const rhythmStep = rhythm && !coach ? ++n : null;
   const needs = ++n;
   const firstAction = ++n;
-  return { total: firstAction, coat, status, schedule, pause, rhythm: rhythmStep, needs, firstAction };
+  return { total: firstAction, coat, status, schedule, goal, pause, rhythm: rhythmStep, needs, firstAction };
 }

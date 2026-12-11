@@ -44,7 +44,8 @@ export default function RiderScheduleStep() {
     // plus d'écran rythme qui pourrait les contredire.
     else updateEditingHorse({ workload: workloadFromDays(days.length) });
     track("onboarding_rider_schedule", { days: skipped ? 0 : days.length, minutes, level: rider.level ?? "", skipped });
-    router.push(steps.withRhythm ? "/(onboarding)/horse-rhythm" : "/(onboarding)/needs");
+    // Puis son objectif, qui choisit son programme (horse-goal.tsx).
+    router.push(steps.withRhythm ? "/(onboarding)/horse-rhythm" : "/(onboarding)/horse-goal");
   }
 
   return (

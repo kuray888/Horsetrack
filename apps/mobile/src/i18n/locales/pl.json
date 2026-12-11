@@ -3779,5 +3779,20 @@
  "Gin, ton coach : ses programmes de plusieurs semaines, sa semaine préparée, et une question quand tu veux.": "Gin, twój coach: programy na kilka tygodni, przygotowany tydzień i pytanie, kiedy chcesz.",
  "Planning, journal, séance en direct avec GPS, et un programme de plusieurs semaines préparé par Gin.": "Plan, dziennik, trening na żywo z GPS i program na kilka tygodni przygotowany przez Gin.",
  "Planning et séance en direct offerts · programmes avec Premium": "Plan i trening na żywo za darmo · programy z Premium",
- "Après cette semaine, Gin peut préparer un programme de 6 semaines pour {name}, avec de nouveaux exercices chaque semaine.": "Po tym tygodniu Gin może przygotować 6-tygodniowy program dla {name}, co tydzień z nowymi ćwiczeniami."
+ "Après cette semaine, Gin peut préparer un programme de 6 semaines pour {name}, avec de nouveaux exercices chaque semaine.": "Po tym tygodniu Gin może przygotować 6-tygodniowy program dla {name}, co tydzień z nowymi ćwiczeniami.",
+ "Son programme": "Program",
+ "Qu'est-ce que tu cherches avec {name} ?": "Czego szukasz z {name}?",
+ "Gin en fait un programme de plusieurs semaines : chaque séance préparée, pour ne plus monter à l'aveugle.": "Gin zrobi z tego program na kilka tygodni: każdy trening przygotowany, koniec z jazdą na ślepo.",
+ "Bonjour, je suis Gin ! Je prépare les séances de ton cheval, semaine après semaine, et je veille sur ses soins.": "Cześć, jestem Gin! Przygotowuję treningi twojego konia tydzień po tygodniu i pilnuję jego pielęgnacji.",
+ ", avec un vrai plan.": ", z prawdziwym planem.",
+ "Gin prépare ses séances et son programme selon tes jours, ton niveau et sa forme. Ses soins, ses rappels et son carnet au même endroit.": "Gin przygotowuje treningi i program według twoich dni, poziomu i formy konia. Pielęgnacja, przypomnienia i dziennik w jednym miejscu.",
+ "Son programme : {program}": "Program: {program}",
+ "Savoir quoi faire à chaque séance": "Wiedzieć, co robić na każdym treningu",
+ "Le remettre en forme": "Przywrócić formę",
+ "Progresser sur le plat": "Postępy w ujeżdżeniu",
+ "Progresser à l'obstacle": "Postępy w skokach",
+ "Prendre confiance en extérieur": "Pewność siebie w terenie",
+ "Et ensuite : {program}": "Potem: {program}",
+ "Note la date du concours : Gin prépare chaque semaine de {name} jusqu'au jour J.": "Zapisz datę zawodów: Gin przygotuje każdy tydzień {name} aż do wielkiego dnia.",
+ "6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.": "6 tygodni przygotowanych dla {name}, co tydzień nowe ćwiczenia."
 }

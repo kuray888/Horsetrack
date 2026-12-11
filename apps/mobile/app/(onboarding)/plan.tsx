@@ -11,12 +11,15 @@ import { ACTIVITY_META } from "@/agenda/store";
 import { preloadPaywallOffer } from "@/subscription/paywall";
 import { track } from "@/lib/analytics";
 import { WEEK_COACH_ENABLED } from "@/lib/features";
-import { firstWeekChecks, onboardingFirstWeek } from "@/onboarding/firstWeek";
+import { firstWeekChecks, onboardingCoachContext, onboardingFirstWeek } from "@/onboarding/firstWeek";
 import { statusOf } from "@/onboarding/horseStatus";
 import { FirstWeekView } from "@/onboarding/FirstWeekView";
 import { ONBOARDING_AVAILABILITY_KEY, availabilityFor } from "@/coach/availability";
 import { useCoachAvailabilityState } from "@/coach/availabilityStore";
 import { setPlanKind } from "@/onboarding/planKind";
+import { useProgramGoal } from "@/coach/programGoalStore";
+import { goalProgram, goalProgramTitle } from "@/coach/programGoal";
+import { possibleFocuses } from "@/coach/program";
 
 /**
  * « Le mois de … » (1.4.0) : page 1 du paywall d'onboarding, après le compte
@@ -58,6 +61,14 @@ export default function OnboardingPlanScreen() {
         : null,
     [primary, rider, firstAction, availability, now]
   );
+  // Le programme que son objectif a choisi (horse-goal.tsx), annoncé par son nom.
+  const goal = useProgramGoal(ONBOARDING_AVAILABILITY_KEY);
+  const nextProgram = useMemo(() => {
+    if (!goal || !primary) return null;
+    const possible = possibleFocuses(onboardingCoachContext({ horse: primary, rider, firstAction, now }));
+    const p = goalProgram(goal, { discipline: primary.discipline ?? rider.mainDiscipline, reopening: statusOf(primary) === "reopening", possible });
+    return { title: goalProgramTitle(p), competition: p.kind === "competition" };
+  }, [goal, primary, rider, firstAction, now]);
   const showWeek = !!firstWeek && firstWeek.plan.status === "ok" && !!firstWeek.first;
 
   useEffect(() => {
@@ -94,6 +105,7 @@ export default function OnboardingPlanScreen() {
         coat={primary?.coat ?? null}
         plan={firstWeek.plan}
         first={firstWeek.first}
+        nextProgram={nextProgram}
         checks={(() => {
           const a = availabilityFor(availability, ONBOARDING_AVAILABILITY_KEY);
           return firstWeekChecks({ plan: firstWeek.plan, weekdays: a.weekdays, minutes: a.minutes, reopening: !!primary && statusOf(primary) === "reopening" });

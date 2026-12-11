@@ -70,21 +70,22 @@ export default function Welcome() {
           <View className="flex-row items-end gap-3">
             <CoachMascot size={96} mood="happy" talkKey="hello" />
             <View className="mb-6 flex-1 rounded-field bg-surface px-4 py-3">
-              <Text className="text-subhead text-text">{t("Bonjour, je suis Gin ! Je prépare la semaine de ton cheval et je veille sur ses soins.")}</Text>
+              <Text className="text-subhead text-text">{t("Bonjour, je suis Gin ! Je prépare les séances de ton cheval, semaine après semaine, et je veille sur ses soins.")}</Text>
             </View>
           </View>
         </FadeInView>
         <FadeInView delay={100}>
-          {/* Charte Indigo Lin : « ton cheval » en italique terracotta. */}
+          {/* Charte Indigo Lin : « ton cheval » en italique terracotta. La promesse
+              est le programme (décision du 2026-12-11) : ne plus monter à l'aveugle. */}
           <Text className="mt-6 text-4xl font-display leading-tight tracking-tight text-text" accessibilityRole="header">
             {t("Toi et ")}
             <Text className="font-display-italic text-accent">{t("ton cheval")}</Text>
-            {t(", organisés.")}
+            {t(", avec un vrai plan.")}
           </Text>
         </FadeInView>
         <FadeInView delay={200}>
           <Text className="mt-4 text-body text-muted">
-            {t("Planning, rendez-vous santé, concours et suivi financier au même endroit, pour progresser ensemble — quelle que soit ta discipline.")}
+            {t("Gin prépare ses séances et son programme selon tes jours, ton niveau et sa forme. Ses soins, ses rappels et son carnet au même endroit.")}
           </Text>
         </FadeInView>
       </View>

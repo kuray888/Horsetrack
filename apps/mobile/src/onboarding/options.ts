@@ -48,7 +48,9 @@ export type OnboardingStepId =
   /** Son arrêt (depuis quand, combien de temps), cheval blessé ou au repos, 1.4.0. */
   | "horse_pause"
   /** « Je te préviens ? » : aperçu des rappels et demande de notification, 1.4.0. */
-  | "reminders";
+  | "reminders"
+  /** « Qu'est-ce que tu cherches avec … ? » : son objectif choisit son programme (2026-12-11). */
+  | "horse_goal";
 
 /** Valeur sentinelle UI pour "option non listée" (race, type de blessure...) — jamais persistée telle quelle. */
 export const OTHER_OPTION = "__OTHER__";

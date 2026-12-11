@@ -58,6 +58,7 @@ export function FirstWeekView({
   plan,
   first,
   checks = [],
+  nextProgram = null,
   onNext,
   onSkip,
   skipLabel,
@@ -69,6 +70,8 @@ export function FirstWeekView({
   first: Extract<WeekPlanDay, { kind: "session" }>;
   /** « Ce qu'on a pris en compte » (onboarding/firstWeek.ts, firstWeekChecks). */
   checks?: string[];
+  /** Le programme choisi par son objectif (horse-goal.tsx), s'il y en a un. */
+  nextProgram?: { title: string; competition: boolean } | null;
   onNext: () => void;
   onSkip: () => void;
   skipLabel: string;
@@ -165,9 +168,15 @@ export function FirstWeekView({
           <View className="flex-row items-start gap-3 rounded-card bg-surface p-5 shadow-card">
             <IconChip name="calendar-star" color={colors.primary} />
             <View className="flex-1 gap-1">
-              <Text className="text-subhead font-semibold text-text">{t("Et ensuite : son programme")}</Text>
+              <Text className="text-subhead font-semibold text-text">
+                {nextProgram ? t("Et ensuite : {program}", { program: nextProgram.title }) : t("Et ensuite : son programme")}
+              </Text>
               <Text className="text-subhead leading-5 text-muted">
-                {t("Après cette semaine, Gin peut préparer un programme de 6 semaines pour {name}, avec de nouveaux exercices chaque semaine.", { name })}
+                {nextProgram?.competition
+                  ? t("Note la date du concours : Gin prépare chaque semaine de {name} jusqu'au jour J.", { name })
+                  : nextProgram
+                    ? t("6 semaines préparées pour {name}, avec de nouveaux exercices chaque semaine.", { name })
+                    : t("Après cette semaine, Gin peut préparer un programme de 6 semaines pour {name}, avec de nouveaux exercices chaque semaine.", { name })}
               </Text>
             </View>
           </View>
