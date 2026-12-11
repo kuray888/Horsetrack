@@ -145,7 +145,13 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   coachSuggestion sous « week:… », chaque jour revérifié contre SES
   contraintes ; un « repos » du coach ne retire jamais une séance).
   Onboarding avec le coach : « Comment va … ? » (`horse_status`), puis
-  jours/temps/niveau (`rider_schedule`, sauté si blessé ou au repos) ; le
+  jours/temps/niveau (`rider_schedule`, sauté si blessé ou au repos), puis
+  « Qu'est-ce que tu cherches avec … ? » (`horse_goal`, décision du
+  2026-12-11, un toucher, facultatif, seulement les objectifs possibles :
+  `coach/programGoal.ts`, gardé sur l'appareil `program_goal_v1`, recopié sur
+  le cheval à la fin ; il nomme le programme sur « Sa première semaine » et
+  l'ouvre depuis la carte « Ton coach ») ; l'accueil promet « Toi et ton
+  cheval, avec un vrai plan » (séances et programme avant les soins) ; le
   rythme se déduit des jours (le test A/B `onboarding_rhythm` est neutre
   tant que le coach est allumé) ; page 1 du paywall « Sa première
   semaine » (`paywall_version` v4), séance offerte créée à la fin.
