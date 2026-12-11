@@ -166,7 +166,10 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   jours du cheval, sur l'appareil ; « Ton terrain et ton matériel » dans
   l'éditeur de la semaine) : sans barres → pas de barres au sol, sans
   obstacles → pas de saut, sans chemins → pas de sortie extérieure
-  (`buildConstraints`, règle « grounds », revérifiée par le serveur).
+  (`buildConstraints`, règle « grounds », revérifiée par le serveur). Un
+  exercice qui demande des barres dans un autre type (`needsPoles` : barre en
+  main, cavalettis, barres surélevées) est aussi écarté, du code comme de
+  l'IA (`noPoles` des contraintes).
   Absent = tout est possible.
 - **Séance guidée** (`app/guided-session.tsx`, `coach/guided.ts`,
   `GuidedStepList`, décision du 2026-12-11) : d'abord l'APERÇU (exercices
