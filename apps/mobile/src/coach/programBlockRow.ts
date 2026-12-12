@@ -1,4 +1,5 @@
 import type { ProgramBlock } from "@/coach/programHistory";
+import { parseServerDate } from "@/lib/serverDate";
 import { isSkill } from "@/coach/exerciseSkills";
 
 /**
@@ -72,6 +73,6 @@ export function rowToBlock(row: Partial<ProgramBlockRow> & { updatedAt?: string 
     ...(typeof d.levelShift === "number" && [-1, 1].includes(d.levelShift) ? { levelShift: d.levelShift } : {}),
     ...(typeof d.retestResult === "string" && RETESTS.has(d.retestResult) ? { retestResult: d.retestResult as ProgramBlock["retestResult"] } : {}),
     ...(isSkill(d.skill) ? { skill: d.skill } : {}),
-    ...(typeof row.updatedAt === "string" ? { updatedAt: new Date(row.updatedAt).toISOString() } : {}),
+    ...(typeof row.updatedAt === "string" ? { updatedAt: parseServerDate(row.updatedAt).toISOString() } : {}),
   };
 }

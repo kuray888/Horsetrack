@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import * as SecureStore from "expo-secure-store";
-import { readJson, removeJson, writeJson } from "@/lib/localStore";
+import { readJsonChecked, removeJson, writeJson as writeJsonRaw } from "@/lib/localStore";
 import { deleteHorseRemote, pushHorses } from "@/lib/cloudSync";
 import { mergeRemote, pickFileUrl, unsyncedLocalIds } from "@/lib/mergeRemote";
 import { noteRemoteSnapshot, syncGuard } from "@/lib/remoteIndex";
@@ -37,6 +37,13 @@ import type {
  * pendant l'onboarding (dont le store est démonté une fois sorti du groupe
  * de routes (onboarding)).
  */
+
+/** La lecture du fichier de l'écurie a échoué : pas d'écriture par-dessus (cf. useEffect de lecture). */
+let readFailed = false;
+function writeStable(key: string, value: unknown) {
+  if (readFailed) return;
+  return writeJsonRaw(key, value);
+}
 
 const STORAGE_KEY = "horses_v1";
 const SELECTED_KEY = "selected_horse_id_v1";
@@ -348,9 +355,13 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
     // l'ancienne valeur SecureStore à la première lecture) ; l'identifiant du
     // cheval actif reste dans SecureStore — court, et lu au tout premier
     // rendu de chaque écran.
-    Promise.all([readJson<Horse[]>(STORAGE_KEY, DEFAULT_HORSES), SecureStore.getItemAsync(SELECTED_KEY)])
-      .then(([rawHorses, rawSelected]) => {
-        const loaded: Horse[] = reviveHorses(rawHorses);
+    Promise.all([readJsonChecked<Horse[]>(STORAGE_KEY, DEFAULT_HORSES), SecureStore.getItemAsync(SELECTED_KEY)])
+      .then(([read, rawSelected]) => {
+        // Lecture ratée (délai dépassé, fichier illisible) : on n'écrit plus
+        // par-dessus le fichier de l'écurie tant que l'app tourne (audit du
+        // 2026-12-12), sinon le premier changement effaçait les chevaux.
+        if (!read.ok) readFailed = true;
+        const loaded: Horse[] = reviveHorses(read.value);
         setHorses(loaded);
         setSelectedHorseId(rawSelected ?? loaded.find((h) => h.isPrimary)?.id ?? loaded[0]?.id ?? null);
       })
@@ -373,7 +384,7 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
     // le nettoyage des chevaux obsolètes côté serveur ne tourne alors plus
     // (cf. pushHorses), il faut le push global pour rester correct.
     (next: Horse[], changedIds?: string[]) => {
-      writeJson(STORAGE_KEY, next);
+      writeStable(STORAGE_KEY, next);
       // Rattrapage : tant qu'un push précédent n'a pas abouti (erreur réseau,
       // ou profil serveur pas encore créé), on ignore `changedIds` et on
       // republie TOUT. Sans ça, le cheval resté non synchronisé ne serait
@@ -454,7 +465,7 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
                 if (fallbackId) SecureStore.setItemAsync(SELECTED_KEY, fallbackId).catch(() => {});
               }
             }
-            writeJson(STORAGE_KEY, merged);
+            writeStable(STORAGE_KEY, merged);
             return merged;
           });
         })
@@ -563,7 +574,7 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
       if (!result) return;
       setHorses(result.horses);
       // Écriture locale seulement : persist() ne pousse que les chevaux possédés.
-      writeJson(STORAGE_KEY, result.horses);
+      writeStable(STORAGE_KEY, result.horses);
       if (result.selectedId !== selectedHorseId) {
         setSelectedHorseId(result.selectedId);
         if (result.selectedId) SecureStore.setItemAsync(SELECTED_KEY, result.selectedId).catch(() => {});
@@ -590,7 +601,7 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
   // un aller-retour inutile.
   const hydrateFromCloud = useCallback((next: Horse[]) => {
     setHorses(next);
-    writeJson(STORAGE_KEY, next);
+    writeStable(STORAGE_KEY, next);
     const primaryId = next.find((h) => h.isPrimary)?.id ?? next[0]?.id ?? null;
     setSelectedHorseId(primaryId);
     if (primaryId) SecureStore.setItemAsync(SELECTED_KEY, primaryId).catch(() => {});
@@ -651,7 +662,7 @@ export function HorsesProvider({ children }: { children: ReactNode }) {
     };
     setHorses((list) => {
       const result = mergeRemote(list, remote, guard, preserve);
-      if (result.changed) writeJson(STORAGE_KEY, result.items);
+      if (result.changed) writeStable(STORAGE_KEY, result.items);
       return result.items;
     });
     noteRemoteSnapshot("horses", remote.map((h) => h.id), pullStartedAt);

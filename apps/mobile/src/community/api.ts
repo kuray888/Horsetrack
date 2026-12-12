@@ -26,7 +26,7 @@ const toComment = (r: CommentRow): Comment => ({
   ...r,
   authorRole: r.authorRole as AuthorRole,
   targetType: r.targetType as TargetType,
-  createdAt: new Date(r.createdAt),
+  createdAt: parseServerDate(r.createdAt),
 });
 
 export async function myUserId(): Promise<string | null> {

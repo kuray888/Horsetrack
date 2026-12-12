@@ -38,3 +38,16 @@ describe("bloc ↔ ligne du serveur", () => {
     expect(rowToBlock({ id: "x", horseId: "h", startedAt: "2026-12-07", kind: "fitness", weeks: 6, data: "n'importe quoi" as never, status: "perdu" })).toMatchObject({ id: "x", exerciseIds: [] });
   });
 });
+
+describe("l'heure du serveur est lue en UTC, quel que soit le fuseau de l'appareil", () => {
+  it("une chaîne sans « Z » (PostgREST) ne décale pas updatedAt", () => {
+    const oldTz = process.env.TZ;
+    process.env.TZ = "Europe/Paris";
+    try {
+      const row = { ...blockToRow(block, "u1"), updatedAt: "2026-12-10T10:00:00.123" };
+      expect(rowToBlock(row)?.updatedAt).toBe("2026-12-10T10:00:00.123Z");
+    } finally {
+      process.env.TZ = oldTz;
+    }
+  });
+});

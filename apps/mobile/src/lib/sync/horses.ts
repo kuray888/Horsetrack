@@ -116,7 +116,12 @@ export async function deleteHorsePhotoRemote(horseId: string, photoPath?: string
   if (photoPath && photoPath !== paths[0]) paths.push(photoPath);
   await supabase.storage.from("horse-photos").remove(paths);
 }
-async function pushHorseTraitsAndInjuries(horse: Horse): Promise<void> {
+/** false si une étape a échoué : l'appelant le compte comme une erreur
+ * inattendue (renvoi complet). Sans cela, un réseau coupé entre la
+ * suppression et l'insertion des traits laissait le serveur sans tags, et la
+ * relecture suivante effaçait les tags locaux (audit du 2026-12-12). */
+async function pushHorseTraitsAndInjuries(horse: Horse): Promise<boolean> {
+  let ok = true;
   const traitRows = [
     ...horse.strengths.map((tag) => ({ id: generateId(), horseId: horse.id, tag, kind: "STRENGTH" })),
     ...horse.weaknesses.map((tag) => ({ id: generateId(), horseId: horse.id, tag, kind: "WEAKNESS" })),
@@ -126,10 +131,16 @@ async function pushHorseTraitsAndInjuries(horse: Horse): Promise<void> {
   // Pas d'id de tag stable côté local : on remplace tout plutôt que de tenter
   // un diff précis, le volume par cheval est trop faible pour que ça coûte.
   const { error: deleteTraitsError } = await supabase.from("horse_traits").delete().eq("horseId", horse.id);
-  if (deleteTraitsError) console.warn("[cloudSync] suppression horse_traits échouée", deleteTraitsError);
+  if (deleteTraitsError) {
+    console.warn("[cloudSync] suppression horse_traits échouée", deleteTraitsError);
+    return false;
+  }
   if (traitRows.length > 0) {
     const { error } = await supabase.from("horse_traits").insert(traitRows);
-    if (error) console.warn("[cloudSync] insertion horse_traits échouée", error);
+    if (error) {
+      console.warn("[cloudSync] insertion horse_traits échouée", error);
+      ok = false;
+    }
   }
 
   const now = new Date().toISOString();
@@ -149,7 +160,10 @@ async function pushHorseTraitsAndInjuries(horse: Horse): Promise<void> {
         updatedAt: now,
       }))
     );
-    if (error) console.warn("[cloudSync] upsert horse_injuries échoué", error);
+    if (error) {
+      console.warn("[cloudSync] upsert horse_injuries échoué", error);
+      ok = false;
+    }
   }
   const { data: remoteInjuries, error: selectInjuriesError } = await supabase
     .from("horse_injuries")
@@ -160,8 +174,12 @@ async function pushHorseTraitsAndInjuries(horse: Horse): Promise<void> {
   const staleInjuryIds = (remoteInjuries ?? []).map((r) => r.id).filter((id) => !injuryIds.includes(id));
   if (staleInjuryIds.length > 0) {
     const { error } = await supabase.from("horse_injuries").delete().in("id", staleInjuryIds);
-    if (error) console.warn("[cloudSync] suppression horse_injuries obsolètes échouée", error);
+    if (error) {
+      console.warn("[cloudSync] suppression horse_injuries obsolètes échouée", error);
+      ok = false;
+    }
   }
+  return ok;
 }
 /** Photo de cheval dont le `photoPath` distant vient de changer (premier
  * upload ou suppression) — à reporter dans l'état local par l'appelant (cf.
@@ -325,7 +343,7 @@ export async function pushHorsesImpl(
     // traits/blessures échouerait de toute façon en RLS (aucune ligne
     // "horses" à référencer), inutile de tenter.
     if (rejectedIds.includes(horse.id)) continue;
-    await pushHorseTraitsAndInjuries(horse);
+    if (!(await pushHorseTraitsAndInjuries(horse))) hadUnexpectedError = true;
   }
 
   // Confirmation explicite avant de faire supprimer un cheval en local par

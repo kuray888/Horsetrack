@@ -133,6 +133,10 @@ export function mergeBlocksFromServer(
     const r = remoteById.get(l.id);
     if (isProtected(l.id)) {
       items.push(l);
+      // Commencé avant que la table existe : l'écriture est restée « en attente »
+      // sans jamais partir ; absent du serveur, il repart à chaque relecture
+      // (un upsert est sans danger).
+      if (!r) toPush.push(l);
       continue;
     }
     if (!r) {

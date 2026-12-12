@@ -103,8 +103,8 @@ async function pullSessionRides(): Promise<Map<string, SessionRide> | null> {
     (data as RideRow[]).map((row) => [
       row.sessionId,
       {
-        startedAt: new Date(row.startedAt),
-        endedAt: new Date(row.endedAt),
+        startedAt: parseServerDate(row.startedAt),
+        endedAt: parseServerDate(row.endedAt),
         durationSeconds: row.durationSeconds,
         distanceMeters: row.distanceMeters,
         walkSeconds: row.walkSeconds,

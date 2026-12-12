@@ -122,16 +122,24 @@ export function setTodoDone(id: string, done: boolean): void {
 
 /** Suppression annulable (cf. components/Toast.tsx `showUndo`) : la tâche
  * disparaît tout de suite ; le serveur n'est prévenu qu'au `commit`. */
+/** Tâches supprimées dont l'annulation est encore possible : une relecture du
+ * serveur pendant ces secondes ne doit pas les ramener (puis les renvoyer). */
+const pendingRemoval = new Set<string>();
+
 export function deleteTodoUndoable(id: string): { commit: () => void; undo: () => void } | null {
   const index = todos.findIndex((t) => t.id === id);
   if (index < 0) return null;
   const removed = todos[index];
   setTodos(todos.filter((t) => t.id !== id));
+  pendingRemoval.add(id);
   return {
     commit: () => {
-      deleteTodoRemote(id).catch(() => {});
+      deleteTodoRemote(id)
+        .catch(() => {})
+        .finally(() => pendingRemoval.delete(id));
     },
     undo: () => {
+      pendingRemoval.delete(id);
       if (todos.some((t) => t.id === id)) return;
       const next = [...todos];
       next.splice(Math.min(index, next.length), 0, removed);
@@ -146,9 +154,11 @@ export async function refreshTodos(pullStartedAt: number): Promise<void> {
   const remote = await pullTodos().catch(() => null);
   if (!remote) return;
   const guard = syncGuard("todos", pullStartedAt, pendingIdsFor("todos"));
-  const { items, toPush, changed } = mergeTodosFromServer(todos, remote, guard);
+  const merged = mergeTodosFromServer(todos, remote, guard);
+  const { toPush, changed } = merged;
+  const items = merged.items.filter((t) => !pendingRemoval.has(t.id));
   // Tâches que le serveur n'a jamais reçues : renvoyées (cf. mergeTodosFromServer).
-  for (const todo of toPush) pushTodo(todo).catch(() => {});
+  for (const todo of toPush) if (!pendingRemoval.has(todo.id)) pushTodo(todo).catch(() => {});
   if (changed) setTodos(items);
   noteRemoteSnapshot("todos", remote.map((t) => t.id), pullStartedAt);
 }

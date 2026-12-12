@@ -96,3 +96,12 @@ describe("bloc qui commence lundi prochain", () => {
     expect(homeProgramRow([upcoming], "h1", MONDAY)).toMatchObject({ kind: "running" });
   });
 });
+
+describe("un bloc commencé avant la table du serveur repart dès qu'elle existe", () => {
+  it("protégé (écriture restée en attente) et absent du serveur : il est renvoyé", async () => {
+    const { mergeBlocksFromServer } = await import("@/coach/programHistory");
+    const local = [{ id: "b1", horseId: "h", kind: "focus", focus: "flat", startedAt: "2026-12-07", weeks: 6, exerciseIds: [], sessions: [], blockIndex: 0, avoidExerciseIds: [], status: "active", updatedAt: "2026-12-07T10:00:00.000Z" }] as never;
+    const r = mergeBlocksFromServer(local, [], (id: string) => id === "b1");
+    expect(r.toPush.map((b: { id: string }) => b.id)).toEqual(["b1"]);
+  });
+});
