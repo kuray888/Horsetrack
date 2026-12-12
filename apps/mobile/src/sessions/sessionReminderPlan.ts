@@ -94,7 +94,7 @@ export function planSessionReminders<T extends SessionLike>(
     const label = labelOf(session);
     const horseName = horseNameOf(session.horseId);
     const parsed = parseSessionTime(session.time);
-    const when = parsed ? t("à {v}", { v: session.time.trim() }) : "aujourd'hui";
+    const when = parsed ? t("à {v}", { v: session.time.trim() }) : t("aujourd'hui");
     const duration = session.durationMinutes ? t(" · {durationMinutes} min", { durationMinutes: session.durationMinutes }) : "";
     const title = horseName ? t("{label} avec {horseName}", { label: label, horseName: horseName }) : label;
     const body = t("Séance prévue {when}{duration}.", { when: when, duration: duration });

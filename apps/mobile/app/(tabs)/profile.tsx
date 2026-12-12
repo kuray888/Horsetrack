@@ -35,7 +35,7 @@ import {
 import { setRugRemindersEnabled, useRugRemindersEnabled } from "@/weather/rugReminderStore";
 import { setFirstName, useFirstName } from "@/rider/firstNameStore";
 import { setMorningCheckInEnabled, useMorningCheckInEnabled } from "@/today/morningCheckInStore";
-import { cancelComebackReminders, cancelWeeklySummary, ensureNotificationPermission, getNotificationStatus } from "@/lib/notifications";
+import { cancelComebackReminders, cancelReportReminders, cancelWeeklySummary, ensureNotificationPermission, getNotificationStatus } from "@/lib/notifications";
 import { getSessionRemindersEnabled, setSessionRemindersEnabled } from "@/sessions/SessionReminders";
 import { AccountError, deleteAccount } from "@/lib/account";
 import { getAppleAuthorizationCode } from "@/lib/appleAuth";
@@ -303,6 +303,7 @@ function ProfileScreen() {
       await cancelWeeklySummary();
       await cancelComebackReminders();
       await cancelNearGoalNudge();
+      await cancelReportReminders();
       await cancelAccountReminders();
       await unregisterPushToken().catch(() => {});
       await supabase.auth.signOut();

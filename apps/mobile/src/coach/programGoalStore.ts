@@ -35,6 +35,14 @@ export function getProgramGoal(horseId: string): ProgramGoal | null {
   return state[horseId] ?? null;
 }
 
+/** Déconnexion, suppression du compte, changement de compte : l'objectif
+ * choisi à l'onboarding ne doit pas passer au compte suivant. */
+export function clearProgramGoals() {
+  state = {};
+  emit();
+  void writeJson(KEY, {});
+}
+
 export function setProgramGoal(horseId: string, goal: ProgramGoal | null) {
   const next = { ...state };
   if (goal) next[horseId] = goal;

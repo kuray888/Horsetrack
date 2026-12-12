@@ -600,7 +600,7 @@ export function useSubscribeFlow() {
         await applyCustomerInfo(restored);
         return restored;
       });
-      const hasEntitlement = !!info.entitlements.active[ENTITLEMENT_ID];
+      const hasEntitlement = !!(info.entitlements.active[ENTITLEMENT_ID] ?? info.entitlements.active[PRO_ENTITLEMENT_ID]);
       track("restore_completed", { restored: hasEntitlement });
       invalidatePaywallOffer();
       if (hasEntitlement && typeof onRestored === "function") {

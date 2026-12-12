@@ -123,9 +123,11 @@ export function clearCheckIns() {
   discomfort = {};
   pauses = {};
   feels = {};
+  workOn = {};
   snapshot = { checkIns: state, discomfort, pauses, feels, workOn };
   emit();
   void writeJson(PAUSE_KEY, {});
+  void writeJson(WORK_ON_KEY, {});
   setFirstName("");
   void writeJson(KEY, {});
   void writeJson(DISCOMFORT_KEY, {});

@@ -3837,6 +3837,8 @@ export const EN: Record<string, string> = {
   "Noté : la prochaine séance sera plus douce.": "Noted: the next session will be gentler.",
   "Comment c'était pour {name} ?": "How was it for {name}?",
   "Ce qui a coincé ?": "What was tricky?",
+  "Noter la séance": "Log the session",
+  "Impossible d'appeler depuis cet appareil.": "This device can't make calls.",
   "Choisir un programme pour {name}": "Choose a programme for {name}",
   "Planifier cette séance": "Plan this session",
   "{n} min avec {name}": "{n} min with {name}",

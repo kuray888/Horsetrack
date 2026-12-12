@@ -94,6 +94,9 @@ function JournalScreen() {
   // logique que partout ailleurs dans l'app, jamais une sélection propre à
   // cet écran.
   const targetHorse = filterHorse ?? selectedHorse;
+  // En lecture seule (invité gratuit, VIEWER) sur ce cheval : pas de bouton d'ajout
+  // (le serveur refuserait et le souvenir disparaîtrait à la synchro).
+  const canAddJournal = !targetHorse || rights.can(targetHorse.id, "manage_journal") || rights.can(targetHorse.id, "add_journal");
 
   const {
     showJournalForm,
@@ -176,7 +179,7 @@ function JournalScreen() {
         <SubScreenHeader
           title={t("Journal")}
           subtitle={t("Le carnet de souvenirs de tes chevaux")}
-          right={showJournalForm ? undefined : <IconButton accessibilityLabel={t("Ajouter un souvenir")} onPress={() => setShowJournalForm(true)}>
+          right={showJournalForm || !canAddJournal ? undefined : <IconButton accessibilityLabel={t("Ajouter un souvenir")} onPress={() => setShowJournalForm(true)}>
                 <MaterialCommunityIcons name="plus-circle" size={28} color={colors.primary} />
               </IconButton>}
         />
@@ -232,7 +235,7 @@ function JournalScreen() {
                 ? t("Aucun souvenir pour {name} pour l'instant.", { name: filterHorse.name })
                 : t("Aucune entrée de journal pour l'instant.")}
             </Text>
-            {!showJournalForm ? (
+            {!showJournalForm && canAddJournal ? (
               <EmptyStateButton label={t("Ajouter un souvenir")} onPress={() => setShowJournalForm(true)} />
             ) : null}
           </View>
@@ -256,7 +259,7 @@ function JournalScreen() {
           </FadeInView>
         ))
       )}
-      {sortedJournal.length > 0 && !showJournalForm ? (
+      {sortedJournal.length > 0 && !showJournalForm && canAddJournal ? (
         <TouchableOpacity
           accessibilityRole="button"
           onPress={() => setShowJournalForm(true)}

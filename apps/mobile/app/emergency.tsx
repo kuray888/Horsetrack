@@ -53,7 +53,8 @@ export default function EmergencyScreen() {
   function call(tel: string, who: "vet" | "112") {
     hapticTap();
     track("emergency_call", { who });
-    void Linking.openURL(tel);
+    // Appareil sans téléphonie (iPad, simulateur) : on le dit au lieu d'un rejet muet.
+    Linking.openURL(tel).catch(() => Alert.alert(t("Impossible d'appeler depuis cet appareil."), tel.replace("tel:", "")));
   }
 
   return (

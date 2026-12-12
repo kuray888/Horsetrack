@@ -175,6 +175,9 @@ async function applyEvent(
       billing_period: billingPeriodFromProductId(event.product_id),
       cancel_reason: event.cancel_reason,
       store: event.store,
+      // SANDBOX (TestFlight, tests) ou PRODUCTION : sans lui, les achats de test
+      // comptaient dans la conversion (le serveur n'a pas de build_channel).
+      environment: (event as { environment?: string }).environment ?? "unknown",
     });
   }
 

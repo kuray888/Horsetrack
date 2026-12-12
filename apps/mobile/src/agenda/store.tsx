@@ -1033,6 +1033,13 @@ export function AgendaProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const removeHorseData = useCallback((horseId: string) => {
+    // Les rappels de ses soins (notification, e-mail, prochaine échéance) partent
+    // avec lui : sinon « Vaccin de … » arrivait pour un cheval supprimé.
+    for (const appt of appointmentsRef.current.filter((a) => a.horseId === horseId)) {
+      cancelReminder(appt.reminderNotificationId);
+      cancelEmailReminder(appt.emailReminderId);
+      cancelReminder(appt.nextDueNotificationId);
+    }
     setAppointments((list) => list.filter((a) => a.horseId !== horseId));
     setJournal((list) => list.filter((j) => j.horseId !== horseId));
     setExpenses((list) => list.filter((e) => e.horseId !== horseId));

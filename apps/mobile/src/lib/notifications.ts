@@ -339,6 +339,24 @@ export async function scheduleSessionReminderNotification(reminder: {
   }
 }
 
+/** Déconnexion : le bilan du mois et la notification du Wrapped citent le nom
+ * du cheval, ils ne doivent pas partir une fois déconnecté (ils se
+ * reprogramment à la reconnexion, à l'ouverture de l'Accueil). */
+export async function cancelReportReminders(): Promise<void> {
+  try {
+    for (const key of [MONTHLY_REPORT_KEY, WRAPPED_KEY]) {
+      const raw = await SecureStore.getItemAsync(key);
+      if (raw) {
+        const saved = JSON.parse(raw) as { id?: string | null };
+        if (saved.id) await cancelReminder(saved.id);
+      }
+      await SecureStore.deleteItemAsync(key);
+    }
+  } catch {
+    // Best-effort : voir cancelReminder ci-dessus.
+  }
+}
+
 /** Bilan du mois, le 1er à 10 h (cf. lib/monthlyReportReminderLogic.ts).
  * Reprogrammé seulement si le mois ou le cheval change ; jamais de demande
  * de permission ici. Best-effort. */
