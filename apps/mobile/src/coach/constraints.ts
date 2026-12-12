@@ -189,10 +189,10 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
       exclude(["OBSTACLE", "RENFORCEMENT"]);
       rules.push({ code: "young_3", text: t("Jeune cheval (3 ans ou moins) : 20 min au plus, tout en douceur, ni obstacle ni côte.") });
     } else if (age === 4) {
+      // Les cycles jeunes chevaux commencent l'obstacle à 4 ans : permis, court et sans rien de soutenu.
       capDuration(30);
       cap("MEDIUM");
-      exclude(["OBSTACLE"]);
-      rules.push({ code: "young_4", text: t("Jeune cheval (4 ans) : 30 min au plus, pas d'obstacle.") });
+      rules.push({ code: "young_4", text: t("Jeune cheval (4 ans) : 30 min au plus, sans séance soutenue.") });
     } else if (age === 5) {
       capDuration(45);
       cap("MEDIUM");

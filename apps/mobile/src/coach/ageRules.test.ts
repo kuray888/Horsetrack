@@ -16,10 +16,11 @@ describe("âge du cheval : un jeune se construit, un âgé se ménage", () => {
     expect(c.allowedTypes).not.toContain("RENFORCEMENT");
     expect(c.rules.some((r) => r.code === "young_3")).toBe(true);
   });
-  it("4 ans : 30 min, pas d'obstacle ; 5 ans : 45 min, sans séance soutenue", () => {
+  it("4 ans : 30 min, l'obstacle reste permis (cycles jeunes chevaux) ; 5 ans : 45 min, sans séance soutenue", () => {
     const four = born(4);
     expect(four.maxDurationMin).toBeLessThanOrEqual(30);
-    expect(four.allowedTypes).not.toContain("OBSTACLE");
+    expect(four.maxIntensity).not.toBe("HIGH");
+    expect(four.allowedTypes).toContain("OBSTACLE");
     const five = born(5);
     expect(five.maxDurationMin).toBeLessThanOrEqual(45);
     expect(five.maxIntensity).not.toBe("HIGH");
@@ -38,7 +39,7 @@ describe("âge du cheval : un jeune se construit, un âgé se ménage", () => {
   it("de bout en bout : chaque séance d'un programme respecte la limite d'âge, et le jeune cheval travaille quand même", () => {
     const cases = [
       { age: 3, max: 20, banned: ["OBSTACLE", "RENFORCEMENT"] },
-      { age: 4, max: 30, banned: ["OBSTACLE"] },
+      { age: 4, max: 30, banned: [] as string[] },
       { age: 25, max: 40, banned: ["OBSTACLE"] },
     ];
     for (const { age, max, banned } of cases) {

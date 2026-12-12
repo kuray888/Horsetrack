@@ -249,7 +249,8 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   rejouer après tout changement du prompt (41 cas, ~0,025 $).
 - **Âge du cheval** (`constraints.ts`, décision du 2026-12-12, seuils
   prudents à faire valider, âge à l'année près) : 3 ans ou moins 20 min,
-  faible, ni obstacle ni côte ; 4 ans 30 min, pas d'obstacle ; 5 ans 45 min,
+  faible, ni obstacle ni côte ; 4 ans 30 min, sans séance soutenue (obstacle permis :
+  cycles jeunes chevaux, décision du 2026-12-12) ; 5 ans 45 min,
   sans séance soutenue ; 20 ans et plus 45 min, sans séance soutenue ; 25 ans
   et plus 40 min, pas d'obstacle. Règles pour tous, jamais un verrou.
 - **Gêne localisée** (`today/discomfort.ts`, « Où ? » dans `CheckInCard`) :

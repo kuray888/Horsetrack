@@ -3926,7 +3926,7 @@ export const EN: Record<string, string> = {
   "Noté : le prochain bloc reprendra plus simple, pour consolider.": "Noted: the next block will start simpler, to consolidate.",
   "Les exercices de la semaine 1, refaits : c'était comment pour {name} ?": "Week 1 exercises, done again: how was it for {name}?",
   "Jeune cheval (3 ans ou moins) : 20 min au plus, tout en douceur, ni obstacle ni côte.": "Young horse (3 or under): 20 min at most, very gently, no jumping or hills.",
-  "Jeune cheval (4 ans) : 30 min au plus, pas d'obstacle.": "Young horse (4 years old): 30 min at most, no jumping.",
+  "Jeune cheval (4 ans) : 30 min au plus, sans séance soutenue.": "Young horse (4 years old): 30 min at most, no hard sessions.",
   "Jeune cheval (5 ans) : 45 min au plus, sans séance soutenue.": "Young horse (5 years old): 45 min at most, no hard sessions.",
   "Cheval âgé (25 ans et plus) : 40 min au plus, pas d'obstacle, échauffement long.": "Older horse (25 and over): 40 min at most, no jumping, long warm-up.",
   "Cheval âgé (20 ans et plus) : 45 min au plus, sans séance soutenue, échauffement long.": "Older horse (20 and over): 45 min at most, no hard sessions, long warm-up.",
