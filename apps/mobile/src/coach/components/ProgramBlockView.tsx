@@ -12,13 +12,14 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import type { useCoachContext } from "@/coach/useCoachContext";
 import { isoDate } from "@/coach/facts";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
-import type { ProgramBlock } from "@/coach/programHistory";
+import { RETEST_RESULTS, type ProgramBlock, type RetestResult } from "@/coach/programHistory";
 import { recordProgramBlock } from "@/coach/programHistoryStore";
-import { adaptBlock, blockProgress, blockSessionCheck, blockState, blockWeekStrip, blockSummary, blockWeeksView, type SessionCheck, type SessionView, type WeekCell, type WeekView } from "@/coach/programBlock";
+import { adaptBlock, blockProgress, blockSessionCheck, retestAsked, blockState, blockWeekStrip, blockSummary, blockWeeksView, type SessionCheck, type SessionView, type WeekCell, type WeekView } from "@/coach/programBlock";
 import { useNextBlock } from "@/coach/useNextBlock";
 import { exerciseById } from "@/coach/exerciseLibrary";
 import { SESSION_META } from "@/lib/sessionContent";
-import { hapticSuccess, hapticTap } from "@/lib/haptics";
+import { hapticSelection, hapticSuccess, hapticTap } from "@/lib/haptics";
+import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
 import { LOCALE, t } from "@/i18n";
 
@@ -158,6 +159,17 @@ export function BlockScreen({
         ) : null}
       </View>
 
+      {retestAsked(block, now) ? (
+        <RetestCard
+          value={block.retestResult ?? null}
+          name={horse.name}
+          onChoose={(r) => {
+            record({ ...block, retestResult: r, updatedAt: new Date().toISOString() });
+            track("program_retest_given", { result: r, kind });
+          }}
+        />
+      ) : null}
+
       {state === "finished" ? (
         <View className={CARD}>
           <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
@@ -210,6 +222,52 @@ export function BlockScreen({
       ) : null}
       <Text className="text-footnote text-muted">{t("Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.")}</Text>
     </Screen>
+  );
+}
+
+const RETEST_LABEL: Record<RetestResult, () => string> = {
+  better: () => t("Mieux"),
+  same: () => t("Pareil"),
+  worse: () => t("Moins bien"),
+};
+const RETEST_ANSWER: Record<RetestResult, () => string> = {
+  better: () => t("Noté : le prochain bloc commencera un cran plus haut."),
+  same: () => t("Noté : le prochain bloc garde ce niveau."),
+  worse: () => t("Noté : le prochain bloc reprendra plus simple, pour consolider."),
+};
+
+/** « Par rapport à la semaine 1 ? » après la séance de reprise : un toucher,
+ * qui règle la difficulté de départ du bloc suivant (nextLevelShift). */
+function RetestCard({ value, name, onChoose }: { value: RetestResult | null; name: string; onChoose: (r: RetestResult) => void }) {
+  const colors = useThemeColors();
+  return (
+    <View className={CARD}>
+      <View className="flex-row items-center gap-2">
+        <MaterialCommunityIcons name="chart-line" size={20} color={colors.primary} />
+        <Text className="flex-1 text-subhead font-semibold text-text">{t("Les exercices de la semaine 1, refaits : c'était comment pour {name} ?", { name })}</Text>
+      </View>
+      <View className="flex-row gap-2" accessibilityRole="radiogroup">
+        {RETEST_RESULTS.map((r) => {
+          const on = value === r;
+          return (
+            <TouchableOpacity
+              key={r}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              onPress={() => {
+                hapticSelection();
+                animateNextLayout();
+                onChoose(r);
+              }}
+              className={`min-h-11 flex-1 items-center justify-center rounded-full border ${on ? "border-primary bg-primary" : "border-border bg-background"}`}
+            >
+              <Text className={`text-subhead font-semibold ${on ? "text-on-primary" : "text-text"}`}>{RETEST_LABEL[r]()}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+      {value ? <Text className="text-footnote text-muted">{RETEST_ANSWER[value]()}</Text> : null}
+    </View>
   );
 }
 

@@ -3903,5 +3903,19 @@
  "Termine par un pansage au calme, en passant la main le long de chaque membre : chaleur ou gonflement, parles-en à ton vétérinaire.": "Avsluta med lugn ryktning och känn längs varje ben: känner du värme eller svullnad, prata med din veterinär.",
  "Sa semaine est complète. Gin prépare la suivante dès lundi.": "Hans vecka är fullbokad. Gin förbereder nästa från måndag.",
  "{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.": "{n} veckor med fokus på {focus}, den sista lättare för att hämta andan.",
- "Arrête la séance s'il boite, souffle fort ou semble mal à l'aise. Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.": "Avbryt passet om han haltar, andas tungt eller verkar obekväm. En riktlinje från appen: din ridlärare och din veterinär har sista ordet."
+ "Arrête la séance s'il boite, souffle fort ou semble mal à l'aise. Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.": "Avbryt passet om han haltar, andas tungt eller verkar obekväm. En riktlinje från appen: din ridlärare och din veterinär har sista ordet.",
+ "Mieux": "Bättre",
+ "Pareil": "Samma",
+ "Moins bien": "Sämre",
+ "Noté : le prochain bloc commencera un cran plus haut.": "Noterat: nästa block börjar ett steg högre.",
+ "Noté : le prochain bloc garde ce niveau.": "Noterat: nästa block behåller den här nivån.",
+ "Noté : le prochain bloc reprendra plus simple, pour consolider.": "Noterat: nästa block börjar enklare, för att befästa.",
+ "Les exercices de la semaine 1, refaits : c'était comment pour {name} ?": "Övningarna från vecka 1, gjorda igen: hur gick det för {name}?",
+ "Jeune cheval (3 ans ou moins) : 20 min au plus, tout en douceur, ni obstacle ni côte.": "Ung häst (3 år eller yngre): högst 20 min, mycket lugnt, inga hopp eller backar.",
+ "Jeune cheval (4 ans) : 30 min au plus, pas d'obstacle.": "Ung häst (4 år): högst 30 min, inga hopp.",
+ "Jeune cheval (5 ans) : 45 min au plus, sans séance soutenue.": "Ung häst (5 år): högst 45 min, inga tunga pass.",
+ "Cheval âgé (25 ans et plus) : 40 min au plus, pas d'obstacle, échauffement long.": "Äldre häst (25 år och äldre): högst 40 min, inga hopp, lång uppvärmning.",
+ "Cheval âgé (20 ans et plus) : 45 min au plus, sans séance soutenue, échauffement long.": "Äldre häst (20 år och äldre): högst 45 min, inga tunga pass, lång uppvärmning.",
+ "Mieux qu'en semaine 1 au dernier bloc : celui-ci commence un cran plus haut.": "Bättre än i vecka 1 i förra blocket: det här börjar ett steg högre.",
+ "Moins à l'aise qu'en semaine 1 au dernier bloc : celui-ci reprend plus simple, pour consolider.": "Mindre bekväm än i vecka 1 i förra blocket: det här börjar enklare, för att befästa."
 }

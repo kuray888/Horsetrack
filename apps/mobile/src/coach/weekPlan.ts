@@ -1,3 +1,4 @@
+import type { LevelRange } from "@/coach/exerciseLevels";
 import type { Lang } from "@/i18n";
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { allowedExercises, buildConstraints, type AllowedExercise, type CoachConstraints } from "@/coach/constraints";
@@ -62,6 +63,8 @@ export type PhaseLimits = {
    * programme « progresser » (à une séance par semaine, elle seule sert
    * l'axe). Ignoré si aucun n'est permis ce jour-là. */
   firstTypes?: readonly SessionType[];
+  /** Difficulté du corps de séance pour cette phase (coach/exerciseLevels.ts). */
+  levels?: LevelRange;
   /** Jour à garder en priorité s'il est possible (la veille d'un concours :
    * la détente), même quand l'objectif ne laisse qu'une séance. */
   anchorDay?: Date;
@@ -80,7 +83,7 @@ export function tightenConstraints(c: CoachConstraints, phase: PhaseLimits | und
   const maxIntensity =
     phase.maxIntensity && INTENSITY_RANK[phase.maxIntensity] < INTENSITY_RANK[c.maxIntensity] ? phase.maxIntensity : c.maxIntensity;
   const maxDurationMin = Math.min(c.maxDurationMin, phase.maxDurationMin ?? c.maxDurationMin);
-  return { ...c, allowedTypes, maxIntensity, maxDurationMin, minDurationMin: Math.min(c.minDurationMin, maxDurationMin) };
+  return { ...c, allowedTypes, maxIntensity, maxDurationMin, minDurationMin: Math.min(c.minDurationMin, maxDurationMin), ...(phase.levels ? { exerciseLevels: phase.levels } : {}) };
 }
 
 const isoWeekday = (d: Date) => ((d.getDay() + 6) % 7) + 1;
@@ -101,6 +104,8 @@ export type BlockVariation = {
   durationBonusMin?: number;
   /** Rang du bloc : décale la rotation des exercices d'un bloc à l'autre. */
   rotationOffset?: number;
+  /** Corps de séance déjà donnés dans le bloc (bodyKey) : ils ne reviennent pas. */
+  usedBodies?: ReadonlySet<string>;
 };
 
 export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availability: WeekAvailability; phase?: PhaseLimits; block?: BlockVariation }): WeekPlan {
@@ -152,7 +157,7 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
     const dayCtx: CoachContext = { ...ctx, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9), sessions };
     const facts = buildCoachFacts(dayCtx, day);
     const constraints = tightenConstraints(buildConstraints(facts), opts.phase, weekTypes.length === 0);
-    const s = codeSuggestion(facts, constraints, weekTypes, { offset: opts.block?.rotationOffset });
+    const s = codeSuggestion(facts, constraints, weekTypes, { offset: opts.block?.rotationOffset, avoid: opts.block?.usedBodies });
     if (s.rest || !s.sessionType) {
       result.set(day.getTime(), { date: day, kind: "rest", reason: s.reason });
       continue;

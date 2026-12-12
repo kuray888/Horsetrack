@@ -1,3 +1,5 @@
+import { bodyKey, bodyKeys } from "@/coach/suggestion";
+import { shiftLevels, type LevelRange } from "@/coach/exerciseLevels";
 import { feelTrend } from "@/today/sessionFeel";
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { addDays, buildCoachFacts, dayDiff, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
@@ -27,7 +29,12 @@ export type Program =
 
 /** Ce qui distingue un bloc des précédents : son rang (0 = le premier) et les
  * exercices déjà vus. Chaque bloc ajoute 5 min aux séances (10 au plus). */
-export type BlockOptions = { blockIndex?: number; avoidExerciseIds?: readonly string[] };
+export type BlockOptions = {
+  blockIndex?: number;
+  avoidExerciseIds?: readonly string[];
+  /** Difficulté de départ décalée (programHistory.ts, nextLevelShift). */
+  levelShift?: number;
+};
 export const BLOCK_DURATION_STEP_MIN = 5;
 export const BLOCK_DURATION_MAX_BONUS_MIN = 10;
 
@@ -83,6 +90,9 @@ const FOCUS_TYPES: Record<ProgramFocus, readonly SessionType[]> = {
   groundwork: ["TRAVAIL_A_PIED", "RECUPERATION"],
 };
 
+/** Bases et reprises : les exercices les plus simples (coach/exerciseLevels.ts). */
+const EASY: LevelRange = { min: 1, max: 1 };
+
 /** La dernière semaine souffle : plus courte, jamais soutenue. */
 const BREATH: ProgramPhase = {
   id: "breath",
@@ -92,22 +102,28 @@ const BREATH: ProgramPhase = {
 };
 
 function fitnessPhase(index: number, total: number): ProgramPhase {
-  if (index === total - 1) return BREATH;
+  if (index === total - 1) return { ...BREATH, limits: { ...BREATH.limits, levels: { min: 1, max: 2 } } };
   if (index < Math.ceil(total / 3))
-    return { id: "fit_start", title: t("Reprendre le rythme"), goal: t("Des séances courtes et douces pour installer la régularité."), limits: { maxIntensity: "MEDIUM", maxDurationMin: 40 } };
+    return { id: "fit_start", title: t("Reprendre le rythme"), goal: t("Des séances courtes et douces pour installer la régularité."), limits: { maxIntensity: "MEDIUM", maxDurationMin: 40, levels: EASY } };
   // Une remise en forme n'est jamais soutenue : la durée et la régularité
-  // font la condition, pas l'intensité.
-  if (index < total - 2) return { id: "fit_build", title: t("Monter en régime"), goal: t("La durée et la variété augmentent peu à peu."), limits: { maxIntensity: "MEDIUM" } };
-  return { id: "fit_hold", title: t("Consolider"), goal: t("Garder ce rythme : c'est lui qui fait la condition."), limits: { maxIntensity: "MEDIUM" } };
+  // font la condition, pas l'intensité ni les exercices les plus exigeants.
+  if (index < total - 2) return { id: "fit_build", title: t("Monter en régime"), goal: t("La durée et la variété augmentent peu à peu."), limits: { maxIntensity: "MEDIUM", levels: { min: 1, max: 2 } } };
+  return { id: "fit_hold", title: t("Consolider"), goal: t("Garder ce rythme : c'est lui qui fait la condition."), limits: { maxIntensity: "MEDIUM", levels: { min: 2, max: 2 } } };
 }
 
 function focusPhase(focus: ProgramFocus, index: number, total: number): ProgramPhase {
   const allowedTypes = FOCUS_TYPES[focus];
   const firstTypes = FOCUS_CORE[focus];
-  if (index === total - 1) return { ...BREATH, limits: { ...BREATH.limits, allowedTypes, firstTypes } };
-  if (index < Math.ceil(total / 3))
-    return { id: "focus_base", title: t("Poser les bases"), goal: t("On installe le travail sans forcer : régularité avant intensité."), limits: { allowedTypes, firstTypes, maxIntensity: "MEDIUM" } };
-  return { id: "focus_work", title: t("Travail ciblé"), goal: t("Le cœur du programme : chaque séance sert l'axe choisi."), limits: { allowedTypes, firstTypes } };
+  if (index === total - 1) return { ...BREATH, limits: { ...BREATH.limits, allowedTypes, firstTypes, levels: { min: 1, max: 2 } } };
+  const base = Math.ceil(total / 3);
+  if (index < base)
+    return { id: "focus_base", title: t("Poser les bases"), goal: t("On installe le travail sans forcer : régularité avant intensité."), limits: { allowedTypes, firstTypes, maxIntensity: "MEDIUM", levels: EASY } };
+  // La difficulté monte : niveau 2, puis jusqu'au 3 dans la seconde moitié
+  // du travail ciblé (si le Galop du cavalier le permet).
+  const workIndex = index - base;
+  const workWeeks = total - 1 - base;
+  const levels: LevelRange = workIndex < Math.ceil(workWeeks / 2) ? { min: 2, max: 2 } : { min: 2, max: 3 };
+  return { id: "focus_work", title: t("Travail ciblé"), goal: t("Le cœur du programme : chaque séance sert l'axe choisi."), limits: { allowedTypes, firstTypes, levels } };
 }
 
 /** Préparation la plus longue : au-delà, le concours est trop loin pour que le détail ait un sens. */
@@ -142,26 +158,33 @@ function reprisePhase(index: number, total: number): ProgramPhase {
       id: "walk",
       title: t("Pas et travail à pied"),
       goal: t("Retrouver vos repères : à pied d'abord, puis au pas, 30 min au plus."),
-      limits: { allowedTypes: ["TRAVAIL_A_PIED", "ASSOUPLISSEMENT", "RECUPERATION"], maxIntensity: "LOW", maxDurationMin: 30, firstType: "TRAVAIL_A_PIED" },
+      limits: { allowedTypes: ["TRAVAIL_A_PIED", "ASSOUPLISSEMENT", "RECUPERATION"], maxIntensity: "LOW", maxDurationMin: 30, firstType: "TRAVAIL_A_PIED", levels: EASY },
     };
   if (index === total - 1)
     return {
       id: "back",
       title: t("Retour au travail habituel"),
       goal: t("Le plat et les barres au sol reviennent ; pas encore d'obstacle."),
-      limits: { allowedTypes: ["TRAVAIL_A_PIED", "ASSOUPLISSEMENT", "DRESSAGE_BASICS", "BARRES_AU_SOL", "SORTIE_EXTERIEURE", "RECUPERATION"], maxIntensity: "MEDIUM", maxDurationMin: 45, firstType: "TRAVAIL_A_PIED" },
+      limits: { allowedTypes: ["TRAVAIL_A_PIED", "ASSOUPLISSEMENT", "DRESSAGE_BASICS", "BARRES_AU_SOL", "SORTIE_EXTERIEURE", "RECUPERATION"], maxIntensity: "MEDIUM", maxDurationMin: 45, firstType: "TRAVAIL_A_PIED", levels: { min: 1, max: 2 } },
     };
   return {
     id: "trot",
     title: t("Pas et trot"),
     goal: t("Le trot revient peu à peu ; une séance à pied pour la confiance."),
-    limits: { allowedTypes: ["TRAVAIL_A_PIED", "ASSOUPLISSEMENT", "DRESSAGE_BASICS", "SORTIE_EXTERIEURE", "RECUPERATION"], maxIntensity: "MEDIUM", maxDurationMin: 40, firstType: "TRAVAIL_A_PIED" },
+    limits: { allowedTypes: ["TRAVAIL_A_PIED", "ASSOUPLISSEMENT", "DRESSAGE_BASICS", "SORTIE_EXTERIEURE", "RECUPERATION"], maxIntensity: "MEDIUM", maxDurationMin: 40, firstType: "TRAVAIL_A_PIED", levels: EASY },
   };
 }
 
 /** Les phases d'un programme sans échéance de `n` semaines. */
-export function goalPhases(kind: "fitness" | "focus", focus: ProgramFocus | undefined, n: number): ProgramPhase[] {
-  return Array.from({ length: n }, (_, i) => (kind === "fitness" ? fitnessPhase(i, n) : focusPhase(focus ?? "flat", i, n)));
+export function goalPhases(kind: "fitness" | "focus", focus: ProgramFocus | undefined, n: number, levelShift = 0): ProgramPhase[] {
+  return Array.from({ length: n }, (_, i) => {
+    const phase = kind === "fitness" ? fitnessPhase(i, n) : focusPhase(focus ?? "flat", i, n);
+    if (!levelShift || !phase.limits?.levels) return phase;
+    let levels = shiftLevels(phase.limits.levels, levelShift);
+    // La remise en forme ne monte jamais au niveau 3.
+    if (kind === "fitness") levels = { min: Math.min(levels.min, 2) as 1 | 2, max: Math.min(levels.max, 2) as 1 | 2 };
+    return { ...phase, limits: { ...phase.limits, levels } };
+  });
 }
 
 export function buildProgram(ctx: CoachContext, req: ProgramRequest): Program {
@@ -182,7 +205,7 @@ export function buildProgram(ctx: CoachContext, req: ProgramRequest): Program {
     }
   } else if (req.kind === "fitness" || req.kind === "focus") {
     const n = goalWeeks(req.weeks);
-    phases = goalPhases(req.kind, req.kind === "focus" ? req.focus : undefined, n);
+    phases = goalPhases(req.kind, req.kind === "focus" ? req.focus : undefined, n, req.levelShift ?? 0);
     // Plus aucune séance possible cette semaine (fin de semaine, objectif déjà
     // atteint) : le programme commence lundi prochain, pour ne pas perdre une
     // de ses semaines à vide.
@@ -295,6 +318,8 @@ export function planWeeks(
   const block = {
     durationBonusMin: Math.min(BLOCK_DURATION_MAX_BONUS_MIN, Math.max(0, (req.blockIndex ?? 0) - hold) * BLOCK_DURATION_STEP_MIN),
     rotationOffset: Math.max(0, req.blockIndex ?? 0),
+    // Les corps de séance du bloc précédent ne reviennent pas non plus.
+    usedBodies: new Set<string>(bodyKeys(req.avoidExerciseIds ?? [])),
   };
   const planned: CoachSessionInput[] = [];
   const weeks: ProgramWeek[] = [];
@@ -304,6 +329,7 @@ export function planWeeks(
     weeks.push({ weekStart, phase: phases[i], days: plan.days });
     for (const d of plan.days) {
       if (d.kind !== "session" || !d.suggestion.sessionType) continue;
+      block.usedBodies.add(bodyKey(d.suggestion.exerciseIds));
       planned.push({
         date: d.date,
         activityType: SESSION_TYPE_INFO[d.suggestion.sessionType as SessionType].activity,

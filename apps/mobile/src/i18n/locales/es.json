@@ -3903,5 +3903,19 @@
  "Termine par un pansage au calme, en passant la main le long de chaque membre : chaleur ou gonflement, parles-en à ton vétérinaire.": "Termina con una limpieza tranquila, pasando la mano por cada extremidad: si notas calor o hinchazón, coméntalo con tu veterinario.",
  "Sa semaine est complète. Gin prépare la suivante dès lundi.": "Su semana está completa. Gin prepara la siguiente el lunes.",
  "{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.": "{n} semanas centradas en {focus}, la última más ligera para tomar aire.",
- "Arrête la séance s'il boite, souffle fort ou semble mal à l'aise. Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.": "Detén la sesión si cojea, respira con fuerza o parece incómodo. Una referencia preparada por la app: tu profesor y tu veterinario tienen la última palabra."
+ "Arrête la séance s'il boite, souffle fort ou semble mal à l'aise. Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.": "Detén la sesión si cojea, respira con fuerza o parece incómodo. Una referencia preparada por la app: tu profesor y tu veterinario tienen la última palabra.",
+ "Mieux": "Mejor",
+ "Pareil": "Igual",
+ "Moins bien": "Peor",
+ "Noté : le prochain bloc commencera un cran plus haut.": "Anotado: el próximo bloque empezará un nivel más arriba.",
+ "Noté : le prochain bloc garde ce niveau.": "Anotado: el próximo bloque mantiene este nivel.",
+ "Noté : le prochain bloc reprendra plus simple, pour consolider.": "Anotado: el próximo bloque empezará más sencillo, para consolidar.",
+ "Les exercices de la semaine 1, refaits : c'était comment pour {name} ?": "Los ejercicios de la semana 1, repetidos: ¿qué tal le fue a {name}?",
+ "Jeune cheval (3 ans ou moins) : 20 min au plus, tout en douceur, ni obstacle ni côte.": "Caballo joven (3 años o menos): 20 min como máximo, con mucha suavidad, sin saltos ni cuestas.",
+ "Jeune cheval (4 ans) : 30 min au plus, pas d'obstacle.": "Caballo joven (4 años): 30 min como máximo, sin saltos.",
+ "Jeune cheval (5 ans) : 45 min au plus, sans séance soutenue.": "Caballo joven (5 años): 45 min como máximo, sin sesiones intensas.",
+ "Cheval âgé (25 ans et plus) : 40 min au plus, pas d'obstacle, échauffement long.": "Caballo mayor (25 años o más): 40 min como máximo, sin saltos, calentamiento largo.",
+ "Cheval âgé (20 ans et plus) : 45 min au plus, sans séance soutenue, échauffement long.": "Caballo mayor (20 años o más): 45 min como máximo, sin sesiones intensas, calentamiento largo.",
+ "Mieux qu'en semaine 1 au dernier bloc : celui-ci commence un cran plus haut.": "Mejor que en la semana 1 en el último bloque: este empieza un nivel más arriba.",
+ "Moins à l'aise qu'en semaine 1 au dernier bloc : celui-ci reprend plus simple, pour consolider.": "Menos cómodo que en la semana 1 en el último bloque: este empieza más sencillo, para consolidar."
 }

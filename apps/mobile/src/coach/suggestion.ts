@@ -1,3 +1,4 @@
+import { exerciseLevel, type LevelRange } from "@/coach/exerciseLevels";
 import type { Lang } from "@/i18n";
 import { SESSION_META, type SessionIntensity, type SessionType } from "@/lib/sessionContent";
 import { SESSION_TYPE_INFO, exerciseById, intensityAtMost, riderLevelAtLeast } from "@/coach/exerciseLibrary";
@@ -76,7 +77,12 @@ function restReason(constraints: CoachConstraints): string {
  * exercices. */
 /** Rotation d'un programme de plusieurs semaines (coach/program.ts) : le rang
  * du bloc décale le cycle, pour que deux blocs ne se ressemblent pas. */
-export type VariantRotation = { /** Décalage de la rotation : le rang du bloc. */ offset?: number };
+export type VariantRotation = {
+  /** Décalage de la rotation : le rang du bloc. */
+  offset?: number;
+  /** Corps de séance déjà donnés dans ce bloc (bodyKey). */
+  avoid?: ReadonlySet<string>;
+};
 
 /**
  * Les exercices d'une séance (« TYPE.variante.rang »). Chaque variante de la
@@ -93,7 +99,15 @@ export type VariantRotation = { /** Décalage de la rotation : le rang du bloc. 
  * correspond pas (variante de forme différente) reste celle du premier
  * exercice. Pur, testé.
  */
-export function composeExercises(type: SessionType, cycle: number, used = 0, riderLevel: RiderLevel | null = null, noPoles = false): string[] {
+export function composeExercises(
+  type: SessionType,
+  cycle: number,
+  used = 0,
+  riderLevel: RiderLevel | null = null,
+  noPoles = false,
+  levels: LevelRange | null = null,
+  avoid: ReadonlySet<string> | null = null
+): string[] {
   const variants = SESSION_META[type].exerciseVariants;
   const n = variants.length;
   if (n === 0) return [];
@@ -105,10 +119,27 @@ export function composeExercises(type: SessionType, cycle: number, used = 0, rid
     if (noPoles && step?.needsPoles) return false;
     return !step?.minRiderLevel || riderLevelAtLeast(riderLevel, step.minRiderLevel);
   };
+  // Difficulté de la phase (coach/exerciseLevels.ts) : seulement pour le
+  // corps de séance, et seulement s'il reste un exercice dans la plage ;
+  // sinon la règle du niveau du cavalier et du matériel suffit.
+  // Le premier exercice du corps porte la progression (dans la plage) ; le
+  // second garde la variété, jusqu'au niveau 2 (ou au plafond s'il est plus haut).
+  const firstBody = variants[0]?.findIndex((st) => st.phase === "CORPS_DE_SEANCE") ?? -1;
+  const inRange = (v: number, j: number) => {
+    if (!levels || variants[v]?.[j]?.phase !== "CORPS_DE_SEANCE") return true;
+    const level = exerciseLevel(`${type}.${v}.${j}`);
+    return j === firstBody ? level >= levels.min && level <= levels.max : level <= Math.max(2, levels.max);
+  };
   const usable = (v: number, j: number) => {
+    const samePhase = (cand: number) => variants[cand]?.[j]?.phase === variants[v]?.[j]?.phase;
+    if (fits(v, j) && inRange(v, j)) return v;
+    // Hors de la plage : on tourne parmi ceux qui y sont (rang v), pour que
+    // deux semaines voisines ne retombent pas sur le même exercice.
+    const ranged = Array.from({ length: n }, (_, k) => k).filter((cand) => samePhase(cand) && fits(cand, j) && inRange(cand, j));
+    if (ranged.length) return ranged[v % ranged.length];
     for (let k = 0; k < n; k++) {
       const cand = (v + k) % n;
-      if (variants[cand]?.[j]?.phase === variants[v]?.[j]?.phase && fits(cand, j)) return cand;
+      if (samePhase(cand) && fits(cand, j)) return cand;
     }
     return v;
   };
@@ -119,13 +150,65 @@ export function composeExercises(type: SessionType, cycle: number, used = 0, rid
   const coolDown = (c + 3 + used) % n;
   const template = variants[first];
   let bodySeen = 0;
-  return template.map((step, j) => {
+  const chosen = template.map((step, j) => {
     const source =
       step.phase === "ECHAUFFEMENT" ? warmUp : step.phase === "RETOUR_AU_CALME" ? coolDown : bodySeen++ === 0 ? first : second;
     const v = variants[source]?.[j]?.phase === step.phase ? source : first;
-    return `${type}.${usable(v, j)}.${j}`;
+    return usable(v, j);
   });
+  const ids = (vs: readonly number[]) => vs.map((v, j) => `${type}.${v}.${j}`);
+  const seen = (key: string) => !!avoid?.has(key);
+  if (!seen(bodyKey(ids(chosen)))) return ids(chosen);
+  // Corps déjà donné dans ce bloc (les niveaux resserrent le choix) : on change
+  // d'abord le second exercice, puis le premier, sans sortir des règles.
+  const body = template.map((st, j) => (st.phase === "CORPS_DE_SEANCE" ? j : -1)).filter((j) => j >= 0);
+  const options = (j: number) => {
+    const list = [chosen[j]];
+    for (let k = 1; k < n; k++) {
+      const cand = (chosen[j] + k) % n;
+      if (variants[cand]?.[j]?.phase === template[j].phase && fits(cand, j) && inRange(cand, j)) list.push(cand);
+    }
+    return list;
+  };
+  if (body.length === 2) {
+    for (const a of options(body[0]))
+      for (const b of options(body[1])) {
+        const next = [...chosen];
+        next[body[0]] = a;
+        next[body[1]] = b;
+        if (!seen(bodyKey(ids(next)))) return ids(next);
+      }
+  }
+  return ids(chosen);
 }
+
+/** Les corps de séance d'une liste d'exercices de plusieurs séances à la
+ * suite (exerciseIds d'un bloc) : chaque séance commence à son échauffement. */
+export function bodyKeys(exerciseIds: readonly string[]): string[] {
+  const sessions: string[][] = [];
+  for (const id of exerciseIds) {
+    const [type, v, j] = id.split(".");
+    const phase = SESSION_META[type as SessionType]?.exerciseVariants[Number(v)]?.[Number(j)]?.phase;
+    if (phase === "ECHAUFFEMENT" || sessions.length === 0) sessions.push([]);
+    sessions[sessions.length - 1].push(id);
+  }
+  return sessions.map(bodyKey).filter(Boolean);
+}
+
+/** Le corps de séance d'une liste d'exercices (sans échauffement ni retour au
+ * calme) : ce qui ne doit pas revenir dans un même bloc. */
+export function bodyKey(exerciseIds: readonly string[]): string {
+  return exerciseIds
+    .filter((id) => {
+      const [type, v, j] = id.split(".");
+      return SESSION_META[type as SessionType]?.exerciseVariants[Number(v)]?.[Number(j)]?.phase === "CORPS_DE_SEANCE";
+    })
+    .join(",");
+}
+
+/** Décalage de la rotation d'un bloc au suivant : premier avec le nombre de
+ * variantes (5), sinon le premier exercice retombe au même endroit à chaque bloc. */
+const BLOCK_ROTATION_STEP = 6;
 
 /** « Facile » à la séance d'avant (today/sessionFeel.ts) : minutes en plus. */
 export const FEEL_EASY_BONUS_MIN = 5;
@@ -166,7 +249,7 @@ export function codeSuggestion(
       candidates.indexOf(a) - candidates.indexOf(b)
   )[0];
 
-  const exerciseIds = composeExercises(type, weekNumber(facts.targetDay.date) + (rotation.offset ?? 0) * 5, usedThisWeek(type), (facts.rider.level as RiderLevel | null) ?? null, constraints.noPoles === true);
+  const exerciseIds = composeExercises(type, weekNumber(facts.targetDay.date) + (rotation.offset ?? 0) * BLOCK_ROTATION_STEP, usedThisWeek(type), (facts.rider.level as RiderLevel | null) ?? null, constraints.noPoles === true, constraints.exerciseLevels ?? null, rotation.avoid ?? null);
 
   const typeIntensity = SESSION_TYPE_INFO[type].intensity;
   const intensity = intensityAtMost(typeIntensity, constraints.maxIntensity) ? typeIntensity : constraints.maxIntensity;

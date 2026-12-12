@@ -260,9 +260,14 @@ describe("des séances qui se renouvellent vraiment", () => {
   // Avant : une séance reprenait une des 4 variantes entières ; trois blocs de
   // suite ne comptaient que 4 séances différentes par type.
   const body = (ids: readonly string[]) => ids.filter((id) => !id.endsWith(".0") && !id.endsWith(".3")).join("+");
+  // Comme dans l'app (programHistory.ts, blockOptionsFor) : chaque bloc
+  // connaît les exercices du précédent.
+  const previousIds: string[][] = [];
   const blockBodies = (blockIndex: number) => {
     const ctx = baseContext({ now: addDays(EVAL_NOW, blockIndex * 42) }, { discipline: "DRESSAGE" });
-    const p = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability: { weekdays: [2, 4, 6], minutes: 45, target: 3 }, blockIndex });
+    const avoidExerciseIds = previousIds[blockIndex - 1] ?? [];
+    const p = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability: { weekdays: [2, 4, 6], minutes: 45, target: 3 }, blockIndex, avoidExerciseIds });
+    if (p.status === "ok") previousIds[blockIndex] = p.weeks.flatMap((w) => sessions(w).flatMap((s) => s.suggestion.exerciseIds));
     if (p.status !== "ok") throw new Error("programme attendu");
     return p.weeks.flatMap((w) => sessions(w).map((s) => ({ type: s.suggestion.sessionType!, body: body(s.suggestion.exerciseIds), retest: !!s.suggestion.retest })));
   };

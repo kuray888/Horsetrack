@@ -25,6 +25,10 @@ export type ProgramBlock = {
   /** Rang du bloc et exercices écartés, pour refaire la suite à l'identique. */
   blockIndex?: number;
   avoidExerciseIds?: string[];
+  /** Difficulté de départ décalée d'un cran (coach/exerciseLevels.ts) : -1, 0 ou +1. */
+  levelShift?: number;
+  /** « Par rapport à la semaine 1 ? » après la séance de reprise. */
+  retestResult?: RetestResult;
   /** Arrêté par le cavalier (« abandoned ») ; le reste se déduit des dates. */
   status?: BlockStatus;
   adaptedAt?: string;
@@ -55,9 +59,26 @@ export function goalBlocksBefore(history: readonly ProgramBlock[], horseId: stri
  * les exercices du bloc précédent. Les blocs commencés à cette date ou après
  * (dont celui qu'on vient de planifier) ne comptent pas : rouvrir un programme
  * planifié le montre tel quel. */
-export function blockOptionsFor(history: readonly ProgramBlock[], horseId: string, before: Date): { blockIndex: number; avoidExerciseIds: string[] } {
+export function blockOptionsFor(
+  history: readonly ProgramBlock[],
+  horseId: string,
+  before: Date
+): { blockIndex: number; avoidExerciseIds: string[]; levelShift: number } {
   const previous = goalBlocksBefore(history, horseId, before);
-  return { blockIndex: previous.length, avoidExerciseIds: previous[previous.length - 1]?.exerciseIds ?? [] };
+  const last = previous[previous.length - 1];
+  return { blockIndex: previous.length, avoidExerciseIds: last?.exerciseIds ?? [], levelShift: nextLevelShift(last) };
+}
+
+export type RetestResult = "better" | "same" | "worse";
+export const RETEST_RESULTS: readonly RetestResult[] = ["better", "same", "worse"];
+
+/** La difficulté de départ du bloc suivant (décision du 2026-12-12) : « mieux
+ * qu'en semaine 1 » la monte d'un cran, « moins bien » la baisse ; sans
+ * réponse ou « pareil », elle reste. Jamais plus d'un cran d'écart. */
+export function nextLevelShift(last: Pick<ProgramBlock, "levelShift" | "retestResult"> | undefined): number {
+  const from = last?.levelShift ?? 0;
+  const delta = last?.retestResult === "better" ? 1 : last?.retestResult === "worse" ? -1 : 0;
+  return Math.max(-1, Math.min(1, from + delta));
 }
 
 /** Le bloc d'objectif en cours (ou qui commence lundi prochain), s'il y en a un. */

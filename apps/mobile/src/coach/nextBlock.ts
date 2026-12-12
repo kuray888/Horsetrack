@@ -42,6 +42,31 @@ export function nextBlock(input: {
   /** « Comment c'était ? » (today/sessionFeel.ts). */
   feels?: readonly { date: Date; feel: SessionFeel }[];
 }): NextBlock {
+  const picked = pickNextBlock(input);
+  // La reprise de la semaine 1 du dernier bloc (programHistory.ts, nextLevelShift).
+  const last = input.blocks[input.blocks.length - 1];
+  const note =
+    last?.retestResult === "better"
+      ? t("Mieux qu'en semaine 1 au dernier bloc : celui-ci commence un cran plus haut.")
+      : last?.retestResult === "worse"
+        ? t("Moins à l'aise qu'en semaine 1 au dernier bloc : celui-ci reprend plus simple, pour consolider.")
+        : null;
+  return note ? { ...picked, reason: `${picked.reason} ${note}` } : picked;
+}
+
+function pickNextBlock(input: {
+  sessions: readonly CoachSessionInput[];
+  /** Blocs d'objectif déjà faits sur ce cheval, du plus ancien au plus récent. */
+  blocks: readonly ProgramBlock[];
+  grounds?: Grounds;
+  /** Axes possibles pour ce cheval (coach/program.ts, possibleFocuses) ; absent = tous. */
+  possible?: readonly ProgramFocus[];
+  /** Séances voulues par semaine. */
+  target: number;
+  now: Date;
+  /** « Comment c'était ? » (today/sessionFeel.ts). */
+  feels?: readonly { date: Date; feel: SessionFeel }[];
+}): NextBlock {
   const { sessions, blocks, grounds, possible, target, now } = input;
   const trend = feelTrend(input.feels, now);
   const number = blocks.length + 1;

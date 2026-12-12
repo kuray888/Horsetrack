@@ -46,7 +46,7 @@ export function programWeeksView(program: Extract<Program, { status: "ok" }>): W
 /** La photo d'un programme qui commence. */
 export function snapshotBlock(
   program: Extract<Program, { status: "ok" }>,
-  meta: { horseId: string; kind: "fitness" | "focus"; focus?: ProgramFocus; blockIndex: number; avoidExerciseIds: readonly string[] }
+  meta: { horseId: string; kind: "fitness" | "focus"; focus?: ProgramFocus; blockIndex: number; avoidExerciseIds: readonly string[]; levelShift?: number }
 ): ProgramBlock {
   const startedAt = isoDate(program.weeks[0].weekStart);
   const sessions: BlockSession[] = programWeeksView(program).flatMap((w) =>
@@ -63,6 +63,7 @@ export function snapshotBlock(
     sessions,
     blockIndex: meta.blockIndex,
     avoidExerciseIds: [...meta.avoidExerciseIds],
+    ...(meta.levelShift ? { levelShift: meta.levelShift } : {}),
     status: "active",
   };
 }
@@ -73,7 +74,7 @@ export const blockEnd = (b: ProgramBlock) => weekStartOf(b, b.weeks);
 
 /** Le bloc tel qu'il a été commencé : jamais recalculé à l'ouverture. */
 export function blockWeeksView(b: ProgramBlock): WeekView[] {
-  const phases = goalPhases(goalKind(b), b.focus, b.weeks);
+  const phases = goalPhases(goalKind(b), b.focus, b.weeks, b.levelShift ?? 0);
   return phases.map((phase, i) => {
     const start = weekStartOf(b, i);
     const end = addDays(start, WEEK);
@@ -158,7 +159,7 @@ export function adaptBlock(b: ProgramBlock, ctx: CoachContext, availability: Wee
   if (first === undefined) return { status: "unchanged" };
   const progress = blockProgress(b, ctx.sessions, now);
   const held = progress.lastWeekRatio !== null && progress.lastWeekRatio < 0.5;
-  const phases = goalPhases(goalKind(b), b.focus, b.weeks);
+  const phases = goalPhases(goalKind(b), b.focus, b.weeks, b.levelShift ?? 0);
   const future = phases.slice(first).map((phase, k) => {
     if (!held || k !== 0 || first === b.weeks - 1) return phase;
     // On reprend la phase d'avant, plafonnée : jamais plus dur après une semaine manquée.
@@ -172,7 +173,8 @@ export function adaptBlock(b: ProgramBlock, ctx: CoachContext, availability: Wee
   const owned = new Set(blockPlannedFuture(b, ctx.sessions, cut));
   const plan = planWeeks({ ...ctx, sessions: ctx.sessions.filter((s) => !owned.has(s)) }, starts, future, availability, {
     blockIndex: b.blockIndex,
-    avoidExerciseIds: b.avoidExerciseIds,
+    // Ni les corps de séance du bloc d'avant, ni ceux déjà passés de celui-ci.
+    avoidExerciseIds: [...(b.avoidExerciseIds ?? []), ...(b.sessions ?? []).filter((s) => toDate(s.date) < cut).flatMap((s) => s.exerciseIds)],
   });
   if (plan.status !== "ok") return { status: "paused", reason: plan.reason };
   const kept = (b.sessions ?? []).filter((s) => toDate(s.date) < cut);
@@ -257,4 +259,13 @@ export function blockWeekStrip(b: ProgramBlock, sessions: readonly CoachSessionI
     if (today >= from && today < to) return "current";
     return today >= to ? "quiet" : "upcoming";
   });
+}
+
+/** La séance de reprise (« les exercices de la semaine 1 ») est passée ou
+ * c'est aujourd'hui : on peut demander « Par rapport à la semaine 1 ? ».
+ * Jamais pour un bloc arrêté. Pur, testé. */
+export function retestAsked(b: ProgramBlock, now: Date): boolean {
+  if (b.status === "abandoned") return false;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return (b.sessions ?? []).some((s) => s.retest && toDate(s.date) <= today);
 }

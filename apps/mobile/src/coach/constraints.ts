@@ -1,3 +1,4 @@
+import type { LevelRange } from "@/coach/exerciseLevels";
 import { HEALTH_CONDITION_RULES, SESSION_META, type SessionIntensity, type SessionType } from "@/lib/sessionContent";
 import {
   INTENSITY_ORDER,
@@ -39,6 +40,9 @@ export type CoachConstraints = {
   riderLevel?: RiderLevel | null;
   /** Pas de barres ni de cavalettis (« Ton terrain et ton matériel ») : écarte aussi les exercices qui en demandent. */
   noPoles?: boolean;
+  /** Difficulté des exercices du corps de séance, fixée par la phase d'un
+   * programme (coach/exerciseLevels.ts). Absent = tous les niveaux. */
+  exerciseLevels?: LevelRange;
 };
 
 export type AllowedExercise = Pick<LibraryExercise, "id" | "type" | "phase" | "title">;
@@ -173,6 +177,36 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
       code: "discomfort",
       text: t("Gêne signalée ({zone}) : travail léger, 30 min au plus, sans saut, barres ni côte. Si elle dure, l'avis du vétérinaire.", { zone: zoneLabel(horse.discomfort.zone) }),
     });
+  }
+
+  // Âge du cheval (décision du 2026-12-12, seuils prudents à faire valider) :
+  // un jeune cheval se construit, un âgé se ménage. Âge à l'année près.
+  const age = horse.ageYears;
+  if (age !== null && age >= 0) {
+    if (age <= 3) {
+      capDuration(20);
+      cap("LOW");
+      exclude(["OBSTACLE", "RENFORCEMENT"]);
+      rules.push({ code: "young_3", text: t("Jeune cheval (3 ans ou moins) : 20 min au plus, tout en douceur, ni obstacle ni côte.") });
+    } else if (age === 4) {
+      capDuration(30);
+      cap("MEDIUM");
+      exclude(["OBSTACLE"]);
+      rules.push({ code: "young_4", text: t("Jeune cheval (4 ans) : 30 min au plus, pas d'obstacle.") });
+    } else if (age === 5) {
+      capDuration(45);
+      cap("MEDIUM");
+      rules.push({ code: "young_5", text: t("Jeune cheval (5 ans) : 45 min au plus, sans séance soutenue.") });
+    } else if (age >= 25) {
+      capDuration(40);
+      cap("MEDIUM");
+      exclude(["OBSTACLE"]);
+      rules.push({ code: "senior_25", text: t("Cheval âgé (25 ans et plus) : 40 min au plus, pas d'obstacle, échauffement long.") });
+    } else if (age >= 20) {
+      capDuration(45);
+      cap("MEDIUM");
+      rules.push({ code: "senior_20", text: t("Cheval âgé (20 ans et plus) : 45 min au plus, sans séance soutenue, échauffement long.") });
+    }
   }
 
   // Poney : séances un peu plus courtes.

@@ -3903,5 +3903,19 @@
  "Termine par un pansage au calme, en passant la main le long de chaque membre : chaleur ou gonflement, parles-en à ton vétérinaire.": "Zakończ spokojnym czyszczeniem, przesuwając dłoń wzdłuż każdej nogi: jeśli wyczujesz ciepło lub obrzęk, porozmawiaj z weterynarzem.",
  "Sa semaine est complète. Gin prépare la suivante dès lundi.": "Jego tydzień jest pełny. Gin przygotuje następny od poniedziałku.",
  "{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.": "{n} tygodni skupionych na: {focus}, ostatni lżejszy, by złapać oddech.",
- "Arrête la séance s'il boite, souffle fort ou semble mal à l'aise. Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.": "Przerwij trening, jeśli kuleje, ciężko oddycha lub wydaje się niespokojny. Wskazówka przygotowana przez aplikację: ostatnie słowo należy do twojego instruktora i weterynarza."
+ "Arrête la séance s'il boite, souffle fort ou semble mal à l'aise. Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.": "Przerwij trening, jeśli kuleje, ciężko oddycha lub wydaje się niespokojny. Wskazówka przygotowana przez aplikację: ostatnie słowo należy do twojego instruktora i weterynarza.",
+ "Mieux": "Lepiej",
+ "Pareil": "Tak samo",
+ "Moins bien": "Gorzej",
+ "Noté : le prochain bloc commencera un cran plus haut.": "Zapisano: następny blok zacznie się o stopień wyżej.",
+ "Noté : le prochain bloc garde ce niveau.": "Zapisano: następny blok zachowa ten poziom.",
+ "Noté : le prochain bloc reprendra plus simple, pour consolider.": "Zapisano: następny blok zacznie się prościej, by utrwalić.",
+ "Les exercices de la semaine 1, refaits : c'était comment pour {name} ?": "Ćwiczenia z tygodnia 1, powtórzone: jak poszło {name}?",
+ "Jeune cheval (3 ans ou moins) : 20 min au plus, tout en douceur, ni obstacle ni côte.": "Młody koń (3 lata lub mniej): najwyżej 20 min, bardzo łagodnie, bez skoków i podjazdów.",
+ "Jeune cheval (4 ans) : 30 min au plus, pas d'obstacle.": "Młody koń (4 lata): najwyżej 30 min, bez skoków.",
+ "Jeune cheval (5 ans) : 45 min au plus, sans séance soutenue.": "Młody koń (5 lat): najwyżej 45 min, bez intensywnych treningów.",
+ "Cheval âgé (25 ans et plus) : 40 min au plus, pas d'obstacle, échauffement long.": "Starszy koń (25 lat i więcej): najwyżej 40 min, bez skoków, długa rozgrzewka.",
+ "Cheval âgé (20 ans et plus) : 45 min au plus, sans séance soutenue, échauffement long.": "Starszy koń (20 lat i więcej): najwyżej 45 min, bez intensywnych treningów, długa rozgrzewka.",
+ "Mieux qu'en semaine 1 au dernier bloc : celui-ci commence un cran plus haut.": "Lepiej niż w tygodniu 1 w poprzednim bloku: ten zaczyna się o stopień wyżej.",
+ "Moins à l'aise qu'en semaine 1 au dernier bloc : celui-ci reprend plus simple, pour consolider.": "Mniej swobodnie niż w tygodniu 1 w poprzednim bloku: ten zaczyna się prościej, by utrwalić."
 }

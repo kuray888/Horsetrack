@@ -36,12 +36,15 @@ export function blockToRow(block: ProgramBlock, userId: string): ProgramBlockRow
       ...(block.avoidExerciseIds ? { avoidExerciseIds: block.avoidExerciseIds } : {}),
       ...(block.adaptedAt ? { adaptedAt: block.adaptedAt } : {}),
       ...(block.summarySeenAt ? { summarySeenAt: block.summarySeenAt } : {}),
+      ...(block.levelShift ? { levelShift: block.levelShift } : {}),
+      ...(block.retestResult ? { retestResult: block.retestResult } : {}),
     },
   };
 }
 
 const KINDS = new Set(["fitness", "focus"]);
 const STATUSES = new Set(["active", "finished", "paused", "abandoned"]);
+const RETESTS = new Set(["better", "same", "worse"]);
 
 /** La ligne du serveur en bloc ; null si elle est inexploitable (jamais de plantage sur une ligne étrangère). */
 export function rowToBlock(row: Partial<ProgramBlockRow> & { updatedAt?: string }): ProgramBlock | null {
@@ -64,6 +67,8 @@ export function rowToBlock(row: Partial<ProgramBlockRow> & { updatedAt?: string 
     ...(status ? { status } : {}),
     ...(typeof d.adaptedAt === "string" ? { adaptedAt: d.adaptedAt } : {}),
     ...(typeof d.summarySeenAt === "string" ? { summarySeenAt: d.summarySeenAt } : {}),
+    ...(typeof d.levelShift === "number" && [-1, 1].includes(d.levelShift) ? { levelShift: d.levelShift } : {}),
+    ...(typeof d.retestResult === "string" && RETESTS.has(d.retestResult) ? { retestResult: d.retestResult as ProgramBlock["retestResult"] } : {}),
     ...(typeof row.updatedAt === "string" ? { updatedAt: new Date(row.updatedAt).toISOString() } : {}),
   };
 }

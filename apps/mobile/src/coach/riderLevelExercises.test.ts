@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { composeExercises } from "@/coach/suggestion";
-import { exerciseById, riderLevelAtLeast } from "@/coach/exerciseLibrary";
+import { SESSION_TYPES, exerciseById, riderLevelAtLeast } from "@/coach/exerciseLibrary";
 import { allowedExercises } from "@/coach/constraints";
-import { SESSION_TYPES } from "@/coach/exerciseLibrary";
 import type { RiderLevel } from "@/onboarding/store";
 import { weekPlan } from "@/coach/weekPlan";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
