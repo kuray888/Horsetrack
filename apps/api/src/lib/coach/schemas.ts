@@ -70,7 +70,7 @@ export const suggestionRequestSchema = z.object({
         title: z.string().max(200),
       })
     )
-    .max(150),
+    .max(200),
   fallback: suggestionSchema,
 });
 export type SuggestionRequest = z.infer<typeof suggestionRequestSchema>;

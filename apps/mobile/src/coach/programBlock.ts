@@ -1,5 +1,5 @@
 import type { Skill } from "@/coach/exerciseSkills";
-import { addDays, buildCoachFacts, dayDiff, isoDate, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
+import { addDays, buildCoachFacts, dayDiff, isoDate, isWork as factsIsWork, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
 import { buildConstraints } from "@/coach/constraints";
 import { DISCOMFORT_MAX_DAYS } from "@/today/discomfort";
 import { retestWeek, goalPhases, planWeeks, type Program, type ProgramFocus, type ProgramPhase } from "@/coach/program";
@@ -93,7 +93,8 @@ export function blockWeeksView(b: ProgramBlock): WeekView[] {
   });
 }
 
-const isWork = (s: CoachSessionInput) => s.completed && s.activityType !== "repos";
+// Comme la semaine du coach : ni repos ni pansage ne comptent comme une séance faite.
+const isWork = (s: CoachSessionInput) => s.completed && factsIsWork(s);
 
 export type BlockProgress = {
   /** Semaine en cours, de 1 au nombre de semaines. */
@@ -141,7 +142,11 @@ export function blockPlannedFuture<T extends { date: Date; activityType: string;
   const keys = new Set(
     (b.sessions ?? []).filter((s) => toDate(s.date) >= cut).map((s) => `${toDate(s.date).toDateString()}|${SESSION_TYPE_INFO[s.type].activity}`)
   );
-  return sessions.filter((s) => !s.completed && s.date >= cut && keys.has(`${startOfDay(s.date).toDateString()}|${s.activityType}`));
+  // Les séances « Tout ajouter au planning » portent la liste de leurs exercices
+  // (lignes « • … ») : une séance du cavalier, même jour et même activité mais
+  // sans cette liste, n'est jamais remplacée.
+  const fromBlock = (s: T) => !("notes" in s) || typeof (s as { notes?: unknown }).notes !== "string" || (s as unknown as { notes: string }).notes.includes("•");
+  return sessions.filter((s) => !s.completed && s.date >= cut && fromBlock(s) && keys.has(`${startOfDay(s.date).toDateString()}|${s.activityType}`));
 }
 
 export type Adaptation = { status: "adapted"; block: ProgramBlock; held: boolean; cut: Date } | { status: "unchanged" } | { status: "paused"; reason: string };
@@ -206,7 +211,7 @@ export function blockSummary(b: ProgramBlock, sessions: readonly CoachSessionInp
   const start = toDate(b.startedAt);
   const end = blockEnd(b);
   const inBlock = sessions.filter((s) => isWork(s) && s.date >= start && s.date < end);
-  const weeks = new Set(inBlock.map((s) => Math.floor((startOfDay(s.date).getTime() - start.getTime()) / (WEEK * DAY))));
+  const weeks = new Set(inBlock.map((s) => Math.floor(dayDiff(start, startOfDay(s.date)) / WEEK)));
   return {
     done: inBlock.length,
     planned: (b.sessions ?? []).length,

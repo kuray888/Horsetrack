@@ -149,3 +149,40 @@ describe("frise des semaines du bloc", () => {
     expect(strip).toEqual(["active", "quiet", "current", "upcoming", "upcoming", "upcoming"]);
   });
 });
+
+describe("audit du 2026-12-12 : bilan et séances du cavalier", () => {
+  it("le bilan compte les semaines par jours : le passage à l'heure d'été ne décale rien", () => {
+    const oldTz = process.env.TZ;
+    process.env.TZ = "Europe/Paris";
+    try {
+      // Bloc commencé le lundi 22 mars 2027 ; le lundi 29 mars (après le changement d'heure) et le dimanche 4 avril sont dans la MÊME semaine.
+      const b = { ...block, startedAt: "2027-03-22", weeks: 6 };
+      const s = blockSummary(b, [done(new Date(2027, 2, 29, 9)), done(new Date(2027, 3, 4, 9))]);
+      expect(s.activeWeeks).toBe(1);
+    } finally {
+      process.env.TZ = oldTz;
+    }
+  });
+  it("le pansage n'est pas une séance faite pour le bloc", () => {
+    const groom: CoachSessionInput = { ...done(new Date(2026, 9, 27)), activityType: "pansage" };
+    expect(blockSummary(block, [groom]).done).toBe(0);
+  });
+  it("« Adapter la suite » ne remplace pas une séance du cavalier (sans la liste d'exercices du bloc)", () => {
+    const first = (block.sessions ?? [])[2];
+    const [y, m, d] = first.date.split("-").map(Number);
+    const act = SESSION_TYPE_INFO[first.type].activity;
+    const mine = { date: new Date(y, m - 1, d), activityType: act, completed: false, notes: "Ma séance à moi" };
+    const fromBlock = { date: new Date(y, m - 1, d), activityType: act, completed: false, notes: "Programme : plat\n• Échauffement" };
+    expect(blockPlannedFuture(block, [mine, fromBlock], new Date(2026, 9, 26))).toEqual([fromBlock]);
+  });
+});
+
+describe("une gêne ne se fige pas dans toutes les semaines d'un programme", () => {
+  it("bloc « obstacles » commencé avec une gêne de 2 jours : les obstacles reviennent après ses 21 jours", () => {
+    const hurt = baseContext({ sessions: [], discomfort: { zone: "back", days: 2 } }, { discipline: "SHOW_JUMPING" });
+    const p = buildProgram(hurt, { kind: "focus", focus: "obstacles", weeks: 6, availability: { weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 60, target: 3 } });
+    if (p.status !== "ok") throw new Error("programme attendu");
+    const types = programWeeksView(p).slice(3).flatMap((w) => w.sessions.map((s) => s.type));
+    expect(types).toContain("OBSTACLE");
+  });
+});

@@ -1,4 +1,5 @@
 import type { LevelRange } from "@/coach/exerciseLevels";
+import { DISCOMFORT_MAX_DAYS } from "@/today/discomfort";
 import type { Skill } from "@/coach/exerciseSkills";
 import type { Lang } from "@/i18n";
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
@@ -157,7 +158,9 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
     ];
     // Calculé « comme si on était ce jour-là » : charge, concours, soins et
     // météo sont alors relatifs à ce jour.
-    const dayCtx: CoachContext = { ...ctx, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9), sessions };
+    // Une gêne vaut jusqu'à 21 jours après son début, pas pour toute la suite d'un programme.
+    const discomfort = ctx.discomfort && ctx.discomfort.days + Math.max(0, dayDiff(ctx.now, day)) <= DISCOMFORT_MAX_DAYS ? ctx.discomfort : null;
+    const dayCtx: CoachContext = { ...ctx, discomfort, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9), sessions };
     const facts = buildCoachFacts(dayCtx, day);
     const constraints = tightenConstraints(buildConstraints(facts), opts.phase, weekTypes.length === 0);
     // Hors bloc, « Ce qui a coincé ? » (today/workOn.ts) guide le choix des
