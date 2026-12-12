@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildConstraints } from "./constraints";
 import { buildCoachFacts } from "./facts";
 import { baseContext, EVAL_NOW } from "./eval/scenarios";
+import { buildProgram } from "./program";
 
 const born = (age: number | null) =>
   buildConstraints(buildCoachFacts(baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING", birthYear: age === null ? null : EVAL_NOW.getFullYear() - age })));
@@ -32,5 +33,32 @@ describe("âge du cheval : un jeune se construit, un âgé se ménage", () => {
   });
   it("entre 6 et 19 ans, ou sans année de naissance : aucune règle d'âge", () => {
     for (const age of [6, 12, 19, null]) expect(born(age).rules.some((r) => /^(young|senior)_/.test(r.code))).toBe(false);
+  });
+
+  it("de bout en bout : chaque séance d'un programme respecte la limite d'âge, et le jeune cheval travaille quand même", () => {
+    const cases = [
+      { age: 3, max: 20, banned: ["OBSTACLE", "RENFORCEMENT"] },
+      { age: 4, max: 30, banned: ["OBSTACLE"] },
+      { age: 25, max: 40, banned: ["OBSTACLE"] },
+    ];
+    for (const { age, max, banned } of cases) {
+      const ctx = baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING", birthYear: EVAL_NOW.getFullYear() - age });
+      for (const req of [
+        { kind: "fitness" as const, weeks: 6, availability: { weekdays: [2, 4, 6], minutes: 60, target: 3 } },
+        { kind: "focus" as const, focus: "obstacles" as const, weeks: 6, availability: { weekdays: [2, 4, 6], minutes: 60, target: 3 } },
+      ]) {
+        const p = buildProgram(ctx, req);
+        if (p.status !== "ok") throw new Error("programme attendu");
+        for (const w of p.weeks) {
+          const s = w.days.filter((d) => d.kind === "session");
+          expect(s.length, `${age} ans, ${req.kind}`).toBeGreaterThan(0);
+          for (const d of s) {
+            if (d.kind !== "session") continue;
+            expect(d.suggestion.durationMin).toBeLessThanOrEqual(max);
+            expect(banned).not.toContain(d.suggestion.sessionType);
+          }
+        }
+      }
+    }
   });
 });
