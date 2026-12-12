@@ -75,7 +75,9 @@ export default function ProgramsScreen() {
               detail={next.reason}
               onPress={() => go(`next_${next.kind}`, "/program", next.kind === "fitness" ? { kind: "fitness" } : { kind: "focus", focus: next.focus })}
             />
-          ) : next ? (
+          ) : next && next.number > 1 ? (
+            // Verrou seulement après un premier bloc : « prochain » n'a pas de
+            // sens avant, et le premier choix d'un nouveau venu est gratuit.
             <Choice
               icon="lock-outline"
               title={t("Ton prochain bloc personnalisé")}
@@ -98,7 +100,7 @@ export default function ProgramsScreen() {
               key={f}
               icon={f === "flat" ? "horse-variant" : f === "obstacles" ? "fence" : f === "groundwork" ? "shoe-print" : "tree-outline"}
               title={t("Progresser : {focus}", { focus: FOCUS_LABEL(f) })}
-              detail={t("{n} semaines centrées sur {focus}, puis une semaine de souffle.", { n: GOAL_PROGRAM_WEEKS, focus: FOCUS_LABEL(f) })}
+              detail={t("{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.", { n: GOAL_PROGRAM_WEEKS, focus: FOCUS_LABEL(f) })}
               onPress={() => go(`focus_${f}`, "/program", { kind: "focus", focus: f })}
             />
           ))}

@@ -202,7 +202,7 @@ function CoachTab() {
                 detail={goalTitle(finishedBlock.kind === "fitness" ? "fitness" : "focus", finishedBlock.focus, horse.name)}
                 onPress={() => open("program_summary", () => router.push({ pathname: "/program", params: { block: finishedBlock.id } }))}
               />
-            ) : next && status === "working" ? (
+            ) : next && status === "working" && (horsePremium || next.number > 1) ? (
               horsePremium ? (
                 <ProgramRow
                   icon="calendar-star"
@@ -253,14 +253,6 @@ function CoachTab() {
                 onPress={() => open("program_competition", () => router.push({ pathname: "/program", params: { kind: "competition", date: isoDate(c.date), horse: horse.id } }))}
               />
             ))}
-            {competitions.length === 0 ? (
-              <ProgramRow
-                icon="trophy-outline"
-                title={t("Préparer un concours")}
-                detail={t("Note la date du concours : Gin prépare tout le planning jusqu'au jour J.")}
-                onPress={() => open("add_competition", () => router.navigate({ pathname: "/(tabs)/planning", params: { openForm: "concours", ts: String(Date.now()) } }))}
-              />
-            ) : null}
           </View>
         </FadeInView>
       ) : null}

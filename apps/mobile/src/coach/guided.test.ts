@@ -58,4 +58,9 @@ describe("séance plus facile à suivre (2026-12-11)", () => {
     // Dressage : « Aucun matériel particulier » n'est pas à prévoir.
     expect(o.equipment).toEqual([]);
   });
+  it("le matériel à prévoir s'affiche sans les ** de mise en valeur", () => {
+    const o = sessionOverview(guidedSteps(["OBSTACLE.0.0"]));
+    expect(o.equipment.length).toBeGreaterThan(0);
+    for (const e of o.equipment) expect(e).not.toContain("*");
+  });
 });

@@ -3915,4 +3915,7 @@ export const EN: Record<string, string> = {
   "Si un coin d'herbe est accessible, laisse-le brouter 5 min en main : il se détend et marche à son rythme.": "If there is some grass nearby, let it graze for 5 min in hand: it relaxes and walks at its own pace.",
   "Pansage au calme et coup d'œil aux membres": "Calm grooming and a look at the legs",
   "Termine par un pansage au calme, en passant la main le long de chaque membre : chaleur ou gonflement, parles-en à ton vétérinaire.": "Finish with calm grooming, running your hand down each leg: if you feel heat or swelling, talk to your vet.",
+  "Sa semaine est complète. Gin prépare la suivante dès lundi.": "This week is complete. Gin prepares the next one on Monday.",
+  "{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.": "{n} weeks focused on {focus}, the last one lighter to catch your breath.",
+  "Arrête la séance s'il boite, souffle fort ou semble mal à l'aise. Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.": "Stop the session if he's lame, breathing hard or seems uncomfortable. A guide prepared by the app: your instructor and your vet have the final say.",
 };

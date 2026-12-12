@@ -2,6 +2,17 @@ import { SESSION_EQUIPMENT, SESSION_META, type SessionIntensity, type SessionSte
 import type { ActivityType } from "@/agenda/activityKinds";
 import type { Discipline, HorseLevel, RiderLevel } from "@/onboarding/store";
 
+
+/** « Aucun matériel » : rien à prévoir (même chaîne que SESSION_EQUIPMENT). */
+const NO_EQUIPMENT = new Set([SESSION_EQUIPMENT.DRESSAGE_BASICS[0], SESSION_EQUIPMENT.RENFORCEMENT[0], SESSION_EQUIPMENT.RECUPERATION[0]]);
+
+/** Le matériel d'un exercice : celui de son type, plus les barres quand il en
+ * demande dans un type qui n'en prévoit pas (barre en main, cavalettis…). */
+function equipmentFor(type: SessionType, needsPoles: boolean): string[] {
+  const base = SESSION_EQUIPMENT[type];
+  if (!needsPoles || type === "BARRES_AU_SOL" || type === "OBSTACLE") return base;
+  return [SESSION_EQUIPMENT.OBSTACLE[0], ...base.filter((e) => !NO_EQUIPMENT.has(e))];
+}
 /**
  * Bibliothèque d'exercices — la même pour l'écran Bibliothèque et pour le
  * coach (cf. coach/constraints.ts) : un exercice a un identifiant stable
@@ -171,7 +182,7 @@ export function libraryExercises(): LibraryExercise[] {
         description: step.description,
         sessionTitle: meta.title,
         intensity: info.intensity,
-        equipment: SESSION_EQUIPMENT[type],
+        equipment: equipmentFor(type, step.needsPoles === true),
         disciplines: info.disciplines,
         minHorseLevel: info.minHorseLevel,
         // Le plus exigeant des deux : celui du type, ou celui de l'exercice.
@@ -220,7 +231,7 @@ export function filterLibrary(exercises: LibraryExercise[], filter: LibraryFilte
     if (filter.favoritesOnly && !filter.favorites?.has(e.id)) return false;
     if (filter.discipline && e.disciplines.length > 0 && !e.disciplines.includes(filter.discipline)) return false;
     if (filter.horseLevel && !horseLevelAtLeast(filter.horseLevel, e.minHorseLevel)) return false;
-    if (filter.noEquipment && !NO_EQUIPMENT_TYPES.includes(e.type)) return false;
+    if (filter.noEquipment && (!NO_EQUIPMENT_TYPES.includes(e.type) || e.needsPoles)) return false;
     if (filter.phase && e.phase !== filter.phase) return false;
     if (words.length === 0) return true;
     const haystack = fold(`${e.title} ${e.description} ${e.sessionTitle} ${e.equipment.join(" ")}`);

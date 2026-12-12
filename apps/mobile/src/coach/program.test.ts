@@ -167,6 +167,16 @@ describe("programme pour progresser sur un axe (plat, obstacles, extérieur)", (
     return p;
   };
 
+  it("à une séance par semaine, chaque séance sert l'axe choisi (jamais du travail à pied pour « le plat »)", () => {
+    const one = { weekdays: [1, 3, 5], minutes: 45, target: 1 };
+    const core = { flat: ["DRESSAGE_BASICS", "ASSOUPLISSEMENT"], obstacles: ["OBSTACLE", "BARRES_AU_SOL"], outdoor: ["SORTIE_EXTERIEURE", "RENFORCEMENT"] };
+    for (const focus of ["flat", "obstacles", "outdoor"] as const) {
+      const p = buildProgram(ctx, { kind: "focus", focus, weeks: 6, availability: one });
+      if (p.status !== "ok") throw new Error("programme attendu");
+      for (const w of p.weeks) for (const s of sessions(w)) expect(core[focus]).toContain(s.suggestion.sessionType);
+    }
+  });
+
   it("6 semaines : bases, travail ciblé, puis une semaine de souffle", () => {
     expect(build("flat").weeks.map((w) => w.phase.id)).toEqual(["focus_base", "focus_base", "focus_work", "focus_work", "focus_work", "breath"]);
   });

@@ -43,7 +43,9 @@ export type ProgramRequest = BlockOptions &
 export type ProgramFocus = "flat" | "obstacles" | "outdoor" | "groundwork";
 export const PROGRAM_FOCUSES: readonly ProgramFocus[] = ["flat", "obstacles", "outdoor", "groundwork"];
 
-/** Ce qu'un axe doit pouvoir proposer pour mériter son nom. */
+/** Ce qu'un axe doit pouvoir proposer pour mériter son nom ; la première
+ * séance de chaque semaine d'un programme « progresser » en est toujours (à
+ * une séance par semaine, « le plat » ne devient jamais du travail à pied). */
 const FOCUS_CORE: Record<ProgramFocus, readonly SessionType[]> = {
   flat: ["DRESSAGE_BASICS", "ASSOUPLISSEMENT"],
   obstacles: ["OBSTACLE", "BARRES_AU_SOL"],
@@ -101,10 +103,11 @@ function fitnessPhase(index: number, total: number): ProgramPhase {
 
 function focusPhase(focus: ProgramFocus, index: number, total: number): ProgramPhase {
   const allowedTypes = FOCUS_TYPES[focus];
-  if (index === total - 1) return { ...BREATH, limits: { ...BREATH.limits, allowedTypes } };
+  const firstTypes = FOCUS_CORE[focus];
+  if (index === total - 1) return { ...BREATH, limits: { ...BREATH.limits, allowedTypes, firstTypes } };
   if (index < Math.ceil(total / 3))
-    return { id: "focus_base", title: t("Poser les bases"), goal: t("On installe le travail sans forcer : régularité avant intensité."), limits: { allowedTypes, maxIntensity: "MEDIUM" } };
-  return { id: "focus_work", title: t("Travail ciblé"), goal: t("Le cœur du programme : chaque séance sert l'axe choisi."), limits: { allowedTypes } };
+    return { id: "focus_base", title: t("Poser les bases"), goal: t("On installe le travail sans forcer : régularité avant intensité."), limits: { allowedTypes, firstTypes, maxIntensity: "MEDIUM" } };
+  return { id: "focus_work", title: t("Travail ciblé"), goal: t("Le cœur du programme : chaque séance sert l'axe choisi."), limits: { allowedTypes, firstTypes } };
 }
 
 /** Préparation la plus longue : au-delà, le concours est trop loin pour que le détail ait un sens. */

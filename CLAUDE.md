@@ -308,7 +308,9 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   soins ou au repos : le bloc est en pause, le vétérinaire décide. Le bloc
   suivant renouvelle les exercices, ajoute 5 min par séance (10 au plus,
   jamais au-delà des limites du jour) et change d'axe ; le travail à pied
-  (`groundwork`) n'est jamais proposé d'office. Seuls les axes possibles
+  (`groundwork`) n'est jamais proposé d'office. La première séance de chaque semaine d'un programme « progresser » est
+  toujours du cœur de l'axe (`FOCUS_CORE`, `firstTypes` des `PhaseLimits`) : à
+  une séance par semaine, « le plat » n'est jamais du travail à pied. Seuls les axes possibles
   pour ce cheval sont proposés (`possibleFocuses` : terrain, discipline,
   niveaux, santé ; jamais l'état du jour). Les exercices tournent avec la
   SEMAINE du jour visé, décalée du rang du bloc : chaque séance assemble
@@ -340,7 +342,8 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   seules les séances que le bloc y avait mises pour la suite et pas encore
   faites sont remplacées — `blockPlannedFuture`, même jour et même activité —,
   jamais une séance créée ou faite par le cavalier), bilan détaillé et prochain bloc personnalisé (« Pour
-  toi », raison tirée des séances). Verrous d'AFFICHAGE seulement, voulus
+  toi », raison tirée des séances ; verrouillé, il ne se montre au gratuit
+  qu'après un premier bloc). Verrous d'AFFICHAGE seulement, voulus
   (tout est calculé sur l'appareil), même exception que le coach de la
   semaine. Paywall seulement au toucher (`coach_program` pour un concours,
   `coach_program_block` pour les autres, `coach_program_start`,

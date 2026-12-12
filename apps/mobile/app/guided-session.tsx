@@ -188,7 +188,12 @@ export default function GuidedSessionScreen() {
             </View>
           ) : null}
           <GuidedStepList steps={steps} />
-          <Text className="text-footnote text-muted">{t("Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.")}</Text>
+          <View className="flex-row items-start gap-3 rounded-card bg-highlight p-4">
+            <MaterialCommunityIcons name="shield-check-outline" size={20} color={colors.primary} />
+            <Text className="flex-1 text-footnote text-text">
+              {t("Arrête la séance s'il boite, souffle fort ou semble mal à l'aise. Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.")}
+            </Text>
+          </View>
         </ScrollView>
         <View className="gap-3 px-5 pb-2 pt-3">
           {canSpeak ? (

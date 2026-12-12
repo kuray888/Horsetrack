@@ -193,7 +193,7 @@ export function WeekPlanCard({
     );
   }
 
-  const days = availability.weekdays.map((d) => DAY_LABELS[d - 1]).join(" ");
+  const days = availability.weekdays.length === 7 ? t("Tous les jours") : availability.weekdays.map((d) => DAY_LABELS[d - 1]).join(" ");
 
   return (
     <View className="gap-3">
@@ -213,9 +213,13 @@ export function WeekPlanCard({
             accessibilityState={{ expanded: editing }}
             accessibilityLabel={t("Mes disponibilités : {days}, {minutes} par séance", { days, minutes: formatDuration(availability.minutes) })}
           >
-            <Text className="text-footnote font-semibold text-link">
-              {days} · {formatDuration(availability.minutes)}
-            </Text>
+            {/* Le crayon dit que c'est réglable : des lettres seules ne le disaient pas. */}
+            <View className="flex-row items-center gap-1">
+              <Text className="text-footnote font-semibold text-link">
+                {days} · {formatDuration(availability.minutes)}
+              </Text>
+              <MaterialCommunityIcons name="pencil-outline" size={16} color={colors.primary} />
+            </View>
           </TouchableOpacity>
         </View>
 
@@ -465,7 +469,7 @@ export function WeekPlanCard({
         })}
 
         {sessions.length === 0 ? (
-          <Text className="text-footnote text-muted">{t("Rien à préparer de plus cette semaine : l'objectif est déjà prévu, ou les jours possibles sont passés.")}</Text>
+          <Text className="text-footnote text-muted">{t("Sa semaine est complète. Gin prépare la suivante dès lundi.")}</Text>
         ) : null}
       </View>
 

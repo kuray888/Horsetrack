@@ -51,3 +51,16 @@ describe("difficulté des exercices selon le Galop", () => {
     }
   });
 });
+
+describe("matériel d'un exercice qui demande des barres", () => {
+  it("les barres sont au matériel, sans « aucun matériel » à côté", async () => {
+    const { libraryExercises } = await import("@/coach/exerciseLibrary");
+    const { SESSION_EQUIPMENT } = await import("@/lib/sessionContent");
+    const poles = libraryExercises().filter((e) => e.needsPoles && e.type !== "BARRES_AU_SOL" && e.type !== "OBSTACLE");
+    expect(poles.length).toBeGreaterThan(0);
+    for (const e of poles) {
+      expect(e.equipment).toContain(SESSION_EQUIPMENT.OBSTACLE[0]);
+      expect(e.equipment).not.toContain(SESSION_EQUIPMENT.DRESSAGE_BASICS[0]);
+    }
+  });
+});

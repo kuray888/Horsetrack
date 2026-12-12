@@ -58,6 +58,10 @@ export type PhaseLimits = {
   maxIntensity?: CoachConstraints["maxIntensity"];
   maxDurationMin?: number;
   firstType?: SessionType;
+  /** Types possibles pour la première séance de la semaine : le cœur d'un
+   * programme « progresser » (à une séance par semaine, elle seule sert
+   * l'axe). Ignoré si aucun n'est permis ce jour-là. */
+  firstTypes?: readonly SessionType[];
   /** Jour à garder en priorité s'il est possible (la veille d'un concours :
    * la détente), même quand l'objectif ne laisse qu'une séance. */
   anchorDay?: Date;
@@ -69,6 +73,10 @@ export function tightenConstraints(c: CoachConstraints, phase: PhaseLimits | und
   if (!phase) return c;
   let allowedTypes = phase.allowedTypes ? c.allowedTypes.filter((ty) => phase.allowedTypes!.includes(ty)) : c.allowedTypes;
   if (first && phase.firstType && allowedTypes.includes(phase.firstType)) allowedTypes = [phase.firstType];
+  if (first && phase.firstTypes) {
+    const core = allowedTypes.filter((ty) => phase.firstTypes!.includes(ty));
+    if (core.length) allowedTypes = core;
+  }
   const maxIntensity =
     phase.maxIntensity && INTENSITY_RANK[phase.maxIntensity] < INTENSITY_RANK[c.maxIntensity] ? phase.maxIntensity : c.maxIntensity;
   const maxDurationMin = Math.min(c.maxDurationMin, phase.maxDurationMin ?? c.maxDurationMin);

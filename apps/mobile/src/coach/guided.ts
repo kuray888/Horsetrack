@@ -95,7 +95,7 @@ export function sessionOverview(steps: readonly GuidedStep[]): { count: number; 
     count: steps.length,
     minutes: Math.round(steps.reduce((n, s) => n + s.seconds, 0) / 60),
     // « Aucun matériel particulier » n'est pas du matériel à prévoir.
-    equipment: [...new Set(steps.flatMap((s) => s.equipment))].filter((e) => !/^aucun\b/i.test(e) && !/^no\b/i.test(e)),
+    equipment: [...new Set(steps.flatMap((s) => s.equipment.map(clean)))].filter((e) => !/^aucun\b/i.test(e) && !/^no\b/i.test(e)),
   };
 }
 
