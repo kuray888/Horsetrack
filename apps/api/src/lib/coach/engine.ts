@@ -6,6 +6,7 @@ import { estimateCostUsd, type CoachUsage } from "@/lib/coach/cost";
 import { COACH_SYSTEM_PROMPT, userMessage } from "@/lib/coach/prompts";
 import { mentionsSymptom, vetMessage } from "@/lib/coach/safety";
 import {
+  BriefOutput,
   QuestionOutput,
   SuggestionOutput,
   SummaryOutput,
@@ -13,10 +14,12 @@ import {
   type CoachSuggestion,
   type WeekRequest,
   type QuestionRequest,
+  type BriefRequest,
+  type ProgramFocus,
   type SourceId,
   type SuggestionRequest,
 } from "@/lib/coach/schemas";
-import { checkAnswer, checkSuggestion, checkSummary } from "@/lib/coach/validate";
+import { checkAnswer, checkBrief, checkSuggestion, checkSummary } from "@/lib/coach/validate";
 import { expenseTotals } from "@/lib/coach/totals";
 
 /**
@@ -246,6 +249,40 @@ export async function runSummaryDirect(client: CoachClient, lang: CoachLang, fac
     return checked.ok
       ? { value: checked.value, outcome: "ok", usage, costUsd, errors: [] }
       : { value: null, outcome: "fallback", usage, costUsd, errors: checked.errors };
+  } catch (e) {
+    return { value: null, outcome: "error", usage: null, costUsd: 0, errors: [errorCode(e)] };
+  }
+}
+
+// --- « Dis à Gin ce que tu veux travailler » (programme) ----------------------
+
+export type Brief = { focus: ProgramFocus; skill: string | null; summary: string };
+
+/**
+ * Le but écrit par le cavalier → l'axe et la compétence d'un programme
+ * « progresser ». Le programme lui-même reste calculé par l'app (jours,
+ * durées, difficulté, règles de sécurité) : l'IA ne fait que comprendre le
+ * but. Réponse revérifiée (validate.ts, checkBrief) ; symptôme → vétérinaire.
+ */
+export async function runBrief(client: CoachClient, req: BriefRequest): Promise<EngineResult<Brief | { medical: string } | null>> {
+  if (mentionsSymptom(req.goal)) return { value: { medical: vetMessage(req.lang) }, outcome: "medical", usage: null, costUsd: 0, errors: [] };
+  try {
+    const { parsed, refused, usage } = await callModel(
+      client,
+      BriefOutput,
+      MAX_TOKENS.brief,
+      userMessage("brief", req.lang, { goal: req.goal, possibleFocuses: req.possibleFocuses, horse: req.horse, riderLevel: req.riderLevel })
+    );
+    const costUsd = estimateCostUsd(usage);
+    if (refused) return { value: null, outcome: "refusal", usage, costUsd, errors: ["refusal"] };
+    if (!parsed) return { value: null, outcome: "fallback", usage, costUsd, errors: ["unparsable"] };
+    if (parsed.medical_concern) return { value: { medical: vetMessage(req.lang) }, outcome: "medical", usage, costUsd, errors: [] };
+    const checked = checkBrief(parsed, req.possibleFocuses);
+    if (!checked.ok) {
+      const medical = checked.errors.includes("medical_advice");
+      return { value: medical ? { medical: vetMessage(req.lang) } : null, outcome: medical ? "medical" : "fallback", usage, costUsd, errors: checked.errors };
+    }
+    return { value: checked.value, outcome: "ok", usage, costUsd, errors: [] };
   } catch (e) {
     return { value: null, outcome: "error", usage: null, costUsd: 0, errors: [errorCode(e)] };
   }

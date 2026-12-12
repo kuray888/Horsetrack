@@ -325,6 +325,12 @@ function coachFeatureCopy(feature: string, first: string): PaywallCopy | null {
         title: tr("Le programme de {first}, semaine après semaine.", { first }),
         subtitle: tr("Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant."),
       };
+    case "coach_program_brief":
+      return {
+        icon: "account-edit-outline",
+        title: tr("Un programme fait sur mesure pour {first}.", { first }),
+        subtitle: tr("Dis à Gin ce que tu veux travailler, avec tes mots : il en fait ton programme, séance après séance."),
+      };
     case "coach_summary":
       return {
         icon: "text-box-outline",

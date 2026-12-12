@@ -107,6 +107,34 @@ export const questionRequestSchema = z.object({
 });
 export type QuestionRequest = z.infer<typeof questionRequestSchema>;
 
+// --- « Dis à Gin ce que tu veux travailler » (programme, Premium) ------------
+
+/** Axes et compétences d'un programme « progresser » : mêmes valeurs que
+ * l'app (apps/mobile src/coach/program.ts et exerciseSkills.ts). */
+export const PROGRAM_FOCUSES = ["flat", "obstacles", "outdoor", "groundwork"] as const;
+export type ProgramFocus = (typeof PROGRAM_FOCUSES)[number];
+export const FOCUS_SKILLS: Record<ProgramFocus, readonly string[]> = {
+  flat: ["transitions", "incurvation", "impulsion", "galop"],
+  obstacles: ["abords", "equilibre", "confiance"],
+  outdoor: ["confiance", "condition", "equilibre"],
+  groundwork: ["respect", "confiance"],
+};
+export const PROGRAM_SKILLS = ["transitions", "incurvation", "impulsion", "galop", "abords", "equilibre", "confiance", "condition", "respect"] as const;
+
+export const briefRequestSchema = z.object({
+  lang: langSchema,
+  goal: z.string().trim().min(3).max(300),
+  /** Axes permis pour ce cheval (terrain, discipline, niveaux, santé), calculés par l'app. */
+  possibleFocuses: z.array(z.enum(PROGRAM_FOCUSES)).min(1).max(4),
+  horse: z.object({
+    discipline: z.string().max(40).nullable(),
+    level: z.string().max(40).nullable(),
+    ageYears: z.number().int().min(0).max(45).nullable(),
+  }),
+  riderLevel: z.string().max(40).nullable(),
+});
+export type BriefRequest = z.infer<typeof briefRequestSchema>;
+
 export const summaryRequestSchema = z.object({
   horseId: z.string().min(1).max(64),
   month: z.string().regex(/^\d{4}-\d{2}$/),
@@ -154,6 +182,14 @@ export const QuestionOutput = z4.object({
   sources: z4.array(z4.enum(SOURCE_IDS)),
 });
 export type QuestionOutput = z4.infer<typeof QuestionOutput>;
+
+export const BriefOutput = z4.object({
+  focus: z4.enum(PROGRAM_FOCUSES),
+  skill: z4.enum([...PROGRAM_SKILLS, "NONE"]),
+  summary: z4.string(),
+  medical_concern: z4.boolean(),
+});
+export type BriefOutput = z4.infer<typeof BriefOutput>;
 
 export const SummaryOutput = z4.object({
   summary: z4.string(),

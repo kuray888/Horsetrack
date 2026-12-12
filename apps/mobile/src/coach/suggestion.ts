@@ -1,4 +1,5 @@
 import { exerciseLevel, type LevelRange } from "@/coach/exerciseLevels";
+import { exerciseHasSkill, type Skill } from "@/coach/exerciseSkills";
 import type { Lang } from "@/i18n";
 import { SESSION_META, type SessionIntensity, type SessionType } from "@/lib/sessionContent";
 import { SESSION_TYPE_INFO, exerciseById, intensityAtMost, riderLevelAtLeast } from "@/coach/exerciseLibrary";
@@ -82,6 +83,8 @@ export type VariantRotation = {
   offset?: number;
   /** Corps de séance déjà donnés dans ce bloc (bodyKey). */
   avoid?: ReadonlySet<string>;
+  /** « Tu veux travailler quoi ? » d'un programme (coach/exerciseSkills.ts). */
+  skill?: Skill;
 };
 
 /**
@@ -106,7 +109,8 @@ export function composeExercises(
   riderLevel: RiderLevel | null = null,
   noPoles = false,
   levels: LevelRange | null = null,
-  avoid: ReadonlySet<string> | null = null
+  avoid: ReadonlySet<string> | null = null,
+  skill: Skill | null = null
 ): string[] {
   const variants = SESSION_META[type].exerciseVariants;
   const n = variants.length;
@@ -130,16 +134,23 @@ export function composeExercises(
     const level = exerciseLevel(`${type}.${v}.${j}`);
     return j === firstBody ? level >= levels.min && level <= levels.max : level <= Math.max(2, levels.max);
   };
+  // « Tu veux travailler quoi ? » (coach/exerciseSkills.ts) : d'abord les
+  // exercices du corps qui travaillent cette compétence.
+  const skilled = (v: number, j: number) =>
+    !skill || variants[v]?.[j]?.phase !== "CORPS_DE_SEANCE" || exerciseHasSkill(`${type}.${v}.${j}`, skill);
+  const tiers = [
+    (v: number, j: number) => fits(v, j) && inRange(v, j) && skilled(v, j),
+    (v: number, j: number) => fits(v, j) && inRange(v, j),
+    (v: number, j: number) => fits(v, j),
+  ];
   const usable = (v: number, j: number) => {
     const samePhase = (cand: number) => variants[cand]?.[j]?.phase === variants[v]?.[j]?.phase;
-    if (fits(v, j) && inRange(v, j)) return v;
-    // Hors de la plage : on tourne parmi ceux qui y sont (rang v), pour que
-    // deux semaines voisines ne retombent pas sur le même exercice.
-    const ranged = Array.from({ length: n }, (_, k) => k).filter((cand) => samePhase(cand) && fits(cand, j) && inRange(cand, j));
-    if (ranged.length) return ranged[v % ranged.length];
-    for (let k = 0; k < n; k++) {
-      const cand = (v + k) % n;
-      if (samePhase(cand) && fits(cand, j)) return cand;
+    for (const ok of tiers) {
+      if (ok(v, j)) return v;
+      // On tourne parmi ceux qui conviennent (rang v), pour que deux
+      // semaines voisines ne retombent pas sur le même exercice.
+      const list = Array.from({ length: n }, (_, k) => k).filter((cand) => samePhase(cand) && ok(cand, j));
+      if (list.length) return list[v % list.length];
     }
     return v;
   };
@@ -163,12 +174,11 @@ export function composeExercises(
   // d'abord le second exercice, puis le premier, sans sortir des règles.
   const body = template.map((st, j) => (st.phase === "CORPS_DE_SEANCE" ? j : -1)).filter((j) => j >= 0);
   const options = (j: number) => {
-    const list = [chosen[j]];
-    for (let k = 1; k < n; k++) {
-      const cand = (chosen[j] + k) % n;
-      if (variants[cand]?.[j]?.phase === template[j].phase && fits(cand, j) && inRange(cand, j)) list.push(cand);
-    }
-    return list;
+    const others = Array.from({ length: n - 1 }, (_, k) => (chosen[j] + k + 1) % n).filter(
+      (cand) => variants[cand]?.[j]?.phase === template[j].phase && fits(cand, j) && inRange(cand, j)
+    );
+    // La compétence choisie d'abord, puis le reste de la plage.
+    return [chosen[j], ...others.filter((c) => skilled(c, j)), ...others.filter((c) => !skilled(c, j))];
   };
   if (body.length === 2) {
     for (const a of options(body[0]))
@@ -249,7 +259,7 @@ export function codeSuggestion(
       candidates.indexOf(a) - candidates.indexOf(b)
   )[0];
 
-  const exerciseIds = composeExercises(type, weekNumber(facts.targetDay.date) + (rotation.offset ?? 0) * BLOCK_ROTATION_STEP, usedThisWeek(type), (facts.rider.level as RiderLevel | null) ?? null, constraints.noPoles === true, constraints.exerciseLevels ?? null, rotation.avoid ?? null);
+  const exerciseIds = composeExercises(type, weekNumber(facts.targetDay.date) + (rotation.offset ?? 0) * BLOCK_ROTATION_STEP, usedThisWeek(type), (facts.rider.level as RiderLevel | null) ?? null, constraints.noPoles === true, constraints.exerciseLevels ?? null, rotation.avoid ?? null, rotation.skill ?? null);
 
   const typeIntensity = SESSION_TYPE_INFO[type].intensity;
   const intensity = intensityAtMost(typeIntensity, constraints.maxIntensity) ? typeIntensity : constraints.maxIntensity;

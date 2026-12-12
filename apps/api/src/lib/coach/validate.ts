@@ -1,7 +1,10 @@
 import { containsMedicalAdvice } from "@/lib/coach/safety";
 import {
+  FOCUS_SKILLS,
   INTENSITIES,
+  type BriefOutput,
   type CoachSuggestion,
+  type ProgramFocus,
   type QuestionOutput,
   type SourceId,
   type SuggestionOutput,
@@ -133,4 +136,24 @@ export function weekStartAllowed(weekStart: string, now: Date = new Date()): boo
   if (!Number.isFinite(t) || new Date(t).toISOString().slice(0, 10) !== weekStart) return false;
   const server = Date.parse(`${now.toISOString().slice(0, 10)}T00:00:00Z`);
   return Math.abs(t - server) <= 8 * 86_400_000;
+}
+
+/** Le but traduit en programme : un axe permis pour ce cheval, une compétence
+ * de cet axe (ou aucune), une phrase courte sans conseil médical. */
+export const BRIEF_SUMMARY_MAX = 280;
+export function checkBrief(
+  out: BriefOutput,
+  possible: readonly ProgramFocus[]
+): Checked<{ focus: ProgramFocus; skill: string | null; summary: string }> {
+  const summary = out.summary.trim();
+  const errors: string[] = [];
+  if (out.medical_concern) errors.push("medical_concern");
+  if (!possible.includes(out.focus)) errors.push("focus_not_allowed");
+  // Une compétence d'un autre axe est ignorée (le programme reste « un peu de
+  // tout » sur l'axe choisi) : elle ne fait que guider le choix des exercices.
+  const skill = out.skill !== "NONE" && FOCUS_SKILLS[out.focus].includes(out.skill) ? out.skill : null;
+  if (summary.length < 10) errors.push("summary_empty");
+  if (summary.length > BRIEF_SUMMARY_MAX) errors.push("summary_too_long");
+  if (containsMedicalAdvice(summary)) errors.push("medical_advice");
+  return errors.length ? { ok: false, errors } : { ok: true, value: { focus: out.focus, skill, summary } };
 }

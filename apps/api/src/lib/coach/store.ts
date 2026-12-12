@@ -104,7 +104,7 @@ export async function questionsUsedThisWeek(userId: string): Promise<number> {
 
 export async function logCall(input: {
   userId: string;
-  kind: "suggestion" | "question" | "summary" | "week";
+  kind: "suggestion" | "question" | "summary" | "week" | "brief";
   status: string;
   usage: CoachUsage | null;
   costUsd: number;
@@ -188,4 +188,9 @@ export async function settleQuestion(
       },
     })
     .catch((e) => console.warn("[coach] clôture de la réservation impossible", e));
+}
+
+/** Programmes sur mesure (« brief ») demandés ce mois-ci, refus médicaux compris. */
+export async function briefsUsedThisMonth(userId: string, now = new Date()): Promise<number> {
+  return db.coachCall.count({ where: { userId, kind: "brief", createdAt: { gte: monthStart(now) }, status: { not: "medical" } } });
 }

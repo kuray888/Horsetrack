@@ -149,3 +149,26 @@ export async function requestCoachWeek(body: unknown): Promise<WeekResponse> {
   const data = await json<{ status: WeekResponse["status"]; days: CoachSuggestion[] }>(res);
   return data ? { status: data.status, days: Array.isArray(data.days) ? data.days : [] } : { status: "network", days: [] };
 }
+
+/** « Dis à Gin ce que tu veux travailler » (Premium) : l'axe, la compétence
+ * et une phrase ; le programme reste calculé par l'app. */
+export type BriefResponse =
+  | { status: "ok"; focus: string; skill: string | null; summary: string }
+  | { status: "medical"; message: string }
+  | { status: "unavailable" | "quota" | "premium" | "network" | "error" | "consent" };
+
+export async function requestProgramBrief(body: {
+  lang: Lang;
+  goal: string;
+  possibleFocuses: string[];
+  horse: { discipline: string | null; level: string | null; ageYears: number | null };
+  riderLevel: string | null;
+}): Promise<BriefResponse> {
+  const res = await call("/brief", { method: "POST", body: JSON.stringify(body) });
+  if (res === NO_CONSENT) return { status: "consent" };
+  if (!res) return { status: "network" };
+  if (res.status === 403) return { status: "premium" };
+  if (res.status === 429) return { status: "quota" };
+  if (!res.ok) return { status: "error" };
+  return (await json<BriefResponse>(res)) ?? { status: "network" };
+}

@@ -1,3 +1,4 @@
+import type { Skill } from "@/coach/exerciseSkills";
 import type { ProgramFocus } from "@/coach/program";
 import type { SessionIntensity, SessionType } from "@/lib/sessionContent";
 
@@ -29,6 +30,8 @@ export type ProgramBlock = {
   levelShift?: number;
   /** « Par rapport à la semaine 1 ? » après la séance de reprise. */
   retestResult?: RetestResult;
+  /** « Tu veux travailler quoi ? » (coach/exerciseSkills.ts). */
+  skill?: Skill;
   /** Arrêté par le cavalier (« abandoned ») ; le reste se déduit des dates. */
   status?: BlockStatus;
   adaptedAt?: string;

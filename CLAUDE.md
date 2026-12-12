@@ -329,6 +329,21 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   du bloc, synchronisé ; événement `program_retest_given`) décale la
   difficulté de départ du bloc suivant d'un cran au plus (`nextLevelShift`,
   `levelShift` du bloc, entre -1 et +1), et le prochain bloc proposé le dit.
+  **Sur mesure** (décision du 2026-12-12) : « Tu veux travailler quoi avec
+  … ? » (gratuit, choix à toucher, `coach/exerciseSkills.ts` : chaque
+  exercice du corps a ses compétences, table à faire relire ; les exercices
+  de la compétence passent en premier, sans sortir des règles, du niveau ni
+  du matériel ; `skill` gardé dans le bloc). Niveau du cavalier demandé en
+  un toucher s'il manque. « Fait pour {cheval} : … » (`tailoredFor`) dit ce
+  que le programme a pris en compte, jamais rien d'inventé. Semaines
+  numérotées, phase seulement quand elle change, deux semaines visibles et
+  le reste replié (`WeeksList`). **But écrit avec ses mots** (Premium du
+  cavalier lui-même, accord IA, 10 par mois, `/api/coach/brief`, tâche
+  « brief » du prompt) : Claude choisit seulement l'axe permis et la
+  compétence et écrit une phrase ; le programme reste calculé par l'app ;
+  compétence d'un autre axe ignorée, axe non permis refusé, symptôme →
+  vétérinaire sans appel ; paywall `coach_program_brief`. Essai réel :
+  `COACH_EVAL=1 npx vitest run src/lib/coach/eval/brief.live.test.ts`.
   Seuls les axes possibles
   pour ce cheval sont proposés (`possibleFocuses` : terrain, discipline,
   niveaux, santé ; jamais l'état du jour). Les exercices tournent avec la

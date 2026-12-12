@@ -202,18 +202,24 @@ export function BlockScreen({
         </View>
       ) : null}
 
-      {weeks.map((w, i) => (
-        <FadeInView key={w.weekStart.getTime()} delay={Math.min(60 + i * 20, 200)}>
-          <WeekBlock
-            week={w}
-            detailed={premium}
-            onLocked={() => lock("coach_program_block")}
-            current={state === "active" && i === progress.week - 1}
-            check={state === "active" ? (s) => (s.date >= today ? blockSessionCheck(s, ctx) : null) : undefined}
-            horseId={horse.id}
-          />
-        </FadeInView>
-      ))}
+      <WeeksList
+        weeks={weeks}
+        from={state === "active" ? progress.week - 1 : 0}
+        render={(w, i, showPhase) => (
+          <FadeInView delay={Math.min(60 + i * 20, 200)}>
+            <WeekBlock
+              week={w}
+              number={i + 1}
+              showPhase={showPhase}
+              detailed={premium}
+              onLocked={() => lock("coach_program_block")}
+              current={state === "active" && i === progress.week - 1}
+              check={state === "active" ? (s) => (s.date >= today ? blockSessionCheck(s, ctx) : null) : undefined}
+              horseId={horse.id}
+            />
+          </FadeInView>
+        )}
+      />
 
       {(state === "active" || state === "paused") && canPlan ? (
         <TouchableOpacity accessibilityRole="button" onPress={stop} className="min-h-11 items-center justify-center">
@@ -293,8 +299,14 @@ export function WeekBlock({
   current = false,
   check,
   horseId,
+  number,
+  showPhase = true,
 }: {
   week: WeekView;
+  /** Rang de la semaine dans le programme (« Semaine 2 · 21 déc. »). */
+  number?: number;
+  /** Titre et but de la phase : seulement quand elle change d'une semaine à l'autre. */
+  showPhase?: boolean;
   /** Cheval de la séance guidée (son nom, « Comment c'était ? »). */
   horseId?: string;
   detailed: boolean;
@@ -309,10 +321,19 @@ export function WeekBlock({
     <View className={CARD} style={current ? { borderColor: colors.primary } : undefined}>
       <View className="gap-1">
         <Text className="text-footnote font-bold uppercase tracking-wide text-muted">
-          {current ? t("Cette semaine") : t("Semaine du {date}", { date: week.weekStart.toLocaleDateString(LOCALE, { day: "numeric", month: "short" }) })}
+          {current
+            ? t("Cette semaine")
+            : number
+              ? t("Semaine {n} · {date}", { n: number, date: week.weekStart.toLocaleDateString(LOCALE, { day: "numeric", month: "short" }) })
+              : t("Semaine du {date}", { date: week.weekStart.toLocaleDateString(LOCALE, { day: "numeric", month: "short" }) })}
         </Text>
-        <Text className="font-display text-title3 text-text">{week.phase.title}</Text>
-        <Text className="text-subhead text-muted">{week.phase.goal}</Text>
+        {/* La phase seulement quand elle change : « Poser les bases » deux fois de suite n'apprend rien. */}
+        {showPhase ? (
+          <>
+            <Text className="font-display text-title3 text-text">{week.phase.title}</Text>
+            <Text className="text-subhead text-muted">{week.phase.goal}</Text>
+          </>
+        ) : null}
       </View>
       {week.alreadyPlanned > 0 ? (
         <Text className="text-subhead text-muted">
@@ -421,5 +442,37 @@ function WeekStrip({ cells }: { cells: WeekCell[] }) {
         />
       ))}
     </View>
+  );
+}
+
+/**
+ * Les semaines d'un programme, sans tout déplier : celle qui compte (cette
+ * semaine, ou la première) et la suivante ; le reste derrière « Voir les … ».
+ */
+export function WeeksList({ weeks, from = 0, render }: { weeks: WeekView[]; from?: number; render: (w: WeekView, i: number, showPhase: boolean) => React.ReactNode }) {
+  const [all, setAll] = useState(false);
+  const start = Math.max(0, Math.min(from, weeks.length - 1));
+  const shown = all ? weeks.map((w, i) => i) : [start, start + 1].filter((i) => i < weeks.length);
+  const hidden = weeks.length - shown.length;
+  return (
+    <>
+      {shown.map((i, k) => {
+        const prev = k === 0 ? null : weeks[shown[k - 1]];
+        return <View key={weeks[i].weekStart.getTime()}>{render(weeks[i], i, !prev || prev.phase.id !== weeks[i].phase.id)}</View>;
+      })}
+      {hidden > 0 ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => {
+            hapticSelection();
+            animateNextLayout();
+            setAll(true);
+          }}
+          className="min-h-11 items-center justify-center"
+        >
+          <Text className="text-subhead font-semibold text-link">{hidden === 1 ? t("Voir l'autre semaine") : t("Voir les {n} autres semaines", { n: hidden })}</Text>
+        </TouchableOpacity>
+      ) : null}
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import type { LevelRange } from "@/coach/exerciseLevels";
+import type { Skill } from "@/coach/exerciseSkills";
 import type { Lang } from "@/i18n";
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { allowedExercises, buildConstraints, type AllowedExercise, type CoachConstraints } from "@/coach/constraints";
@@ -106,6 +107,8 @@ export type BlockVariation = {
   rotationOffset?: number;
   /** Corps de séance déjà donnés dans le bloc (bodyKey) : ils ne reviennent pas. */
   usedBodies?: ReadonlySet<string>;
+  /** « Tu veux travailler quoi ? » (coach/exerciseSkills.ts). */
+  skill?: Skill;
 };
 
 export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availability: WeekAvailability; phase?: PhaseLimits; block?: BlockVariation }): WeekPlan {
@@ -157,7 +160,7 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
     const dayCtx: CoachContext = { ...ctx, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9), sessions };
     const facts = buildCoachFacts(dayCtx, day);
     const constraints = tightenConstraints(buildConstraints(facts), opts.phase, weekTypes.length === 0);
-    const s = codeSuggestion(facts, constraints, weekTypes, { offset: opts.block?.rotationOffset, avoid: opts.block?.usedBodies });
+    const s = codeSuggestion(facts, constraints, weekTypes, { offset: opts.block?.rotationOffset, avoid: opts.block?.usedBodies, skill: opts.block?.skill });
     if (s.rest || !s.sessionType) {
       result.set(day.getTime(), { date: day, kind: "rest", reason: s.reason });
       continue;

@@ -1,4 +1,5 @@
 import type { ProgramBlock } from "@/coach/programHistory";
+import { isSkill } from "@/coach/exerciseSkills";
 
 /**
  * Un bloc ↔ une ligne de `program_blocks` (rls.sql « blocs-programme »). Les
@@ -38,6 +39,7 @@ export function blockToRow(block: ProgramBlock, userId: string): ProgramBlockRow
       ...(block.summarySeenAt ? { summarySeenAt: block.summarySeenAt } : {}),
       ...(block.levelShift ? { levelShift: block.levelShift } : {}),
       ...(block.retestResult ? { retestResult: block.retestResult } : {}),
+      ...(block.skill ? { skill: block.skill } : {}),
     },
   };
 }
@@ -69,6 +71,7 @@ export function rowToBlock(row: Partial<ProgramBlockRow> & { updatedAt?: string 
     ...(typeof d.summarySeenAt === "string" ? { summarySeenAt: d.summarySeenAt } : {}),
     ...(typeof d.levelShift === "number" && [-1, 1].includes(d.levelShift) ? { levelShift: d.levelShift } : {}),
     ...(typeof d.retestResult === "string" && RETESTS.has(d.retestResult) ? { retestResult: d.retestResult as ProgramBlock["retestResult"] } : {}),
+    ...(isSkill(d.skill) ? { skill: d.skill } : {}),
     ...(typeof row.updatedAt === "string" ? { updatedAt: new Date(row.updatedAt).toISOString() } : {}),
   };
 }

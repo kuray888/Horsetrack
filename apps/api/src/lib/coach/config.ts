@@ -58,4 +58,7 @@ export function coachEnabled(): boolean {
 
 /** Bornes de sortie : réponses courtes, coût prévisible. Les tokens de
  * réflexion (effort bas) comptent dans `max_tokens`. */
-export const MAX_TOKENS = { suggestion: 1500, question: 1200, summary: 1200, week: 3500 } as const;
+export const MAX_TOKENS = { suggestion: 1500, question: 1200, summary: 1200, week: 3500, brief: 600 } as const;
+
+/** Programmes faits sur mesure à partir du but écrit (Premium), par mois. */
+export const BRIEFS_PER_MONTH = 10;

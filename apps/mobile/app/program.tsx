@@ -33,7 +33,11 @@ import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
 import { activeBlock, blockOptionsFor, type ProgramBlock } from "@/coach/programHistory";
 import { recordProgramBlock, useProgramBlocks, useProgramBlocksReady } from "@/coach/programHistoryStore";
 import { blockPlannedFuture, blockWeeksView, programWeeksView, snapshotBlock, type SessionView, type WeekView } from "@/coach/programBlock";
-import { BlockScreen, WeekBlock } from "@/coach/components/ProgramBlockView";
+import { BlockScreen, WeekBlock, WeeksList } from "@/coach/components/ProgramBlockView";
+import { FOCUS_SKILLS, SKILL_LABEL, isSkill, type Skill } from "@/coach/exerciseSkills";
+import { RIDER_LEVEL_CHOICES, RIDER_LEVEL_SHORT, tailoredFor } from "@/coach/tailored";
+import { feelTrend } from "@/today/sessionFeel";
+import { useRiderProfile } from "@/rider/store";
 import { exerciseById, SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { formatDate } from "@/lib/dateFormat";
 import { hapticSelection, hapticSuccess } from "@/lib/haptics";
@@ -75,7 +79,7 @@ function plannedFromView(s: SessionView, title: string) {
 export default function ProgramScreen() {
   const colors = useThemeColors();
   const toast = useToast();
-  const params = useLocalSearchParams<{ horse?: string; kind?: string; date?: string; weeks?: string; elapsed?: string; focus?: string; block?: string }>();
+  const params = useLocalSearchParams<{ horse?: string; kind?: string; date?: string; weeks?: string; elapsed?: string; focus?: string; block?: string; skill?: string; why?: string }>();
   const { horses, selectedHorse } = useHorses();
   const blocks = useProgramBlocks();
   const blocksReady = useProgramBlocksReady();
@@ -94,6 +98,10 @@ export default function ProgramScreen() {
   const isGoal = kind === "fitness" || kind === "focus";
   const focus: ProgramFocus = PROGRAM_FOCUSES.find((f) => f === params.focus) ?? "flat";
   const [weeksChoice, setWeeksChoice] = useState<number>(GOAL_PROGRAM_WEEKS);
+  // « Tu veux travailler quoi ? » (coach/exerciseSkills.ts) ; null = un peu de tout.
+  // Venu de « Dis à Gin ce que tu veux travailler » : la compétence comprise par Gin.
+  const [skill, setSkill] = useState<Skill | null>(() => (isSkill(params.skill) ? params.skill : null));
+  const { riderProfile, setRiderProfile } = useRiderProfile();
   const competitionDate = useMemo(() => {
     const [y, m, d] = (params.date ?? "").split("-").map(Number);
     return y && m && d ? new Date(y, m - 1, d) : null;
@@ -129,12 +137,12 @@ export default function ProgramScreen() {
     // Le rang du bloc et les exercices du précédent : un bloc ne ressemble pas au dernier.
     const options = blockOptionsFor(blocks, horse.id, programMonday(ctx.now));
     if (kind === "fitness") return buildProgram(ctx, { kind, weeks: weeksChoice, availability, ...options });
-    if (kind === "focus") return buildProgram(ctx, { kind, focus, weeks: weeksChoice, availability, ...options });
+    if (kind === "focus") return buildProgram(ctx, { kind, focus, weeks: weeksChoice, availability, ...options, ...(skill ? { skill } : {}) });
     return buildProgram({ ...ctx, horse: { ...ctx.horse, fitnessLevel: "REOPENING" } }, { kind, weeks: Number(params.weeks) || 2, elapsedWeeks: Number(params.elapsed) || 0, availability });
     // Calculé à l'ouverture, puis seulement quand la longueur ou le rythme
     // changent : planifier ne doit pas tout recalculer sous les yeux.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [horseId, hasCtx, blocksReady, kind, focus, compTime, weeksChoice, target, params.weeks, params.elapsed, params.block]);
+  }, [horseId, hasCtx, blocksReady, kind, focus, compTime, weeksChoice, target, skill, riderProfile.level, params.weeks, params.elapsed, params.block]);
 
   const blockIndex = horse && isGoal ? blockOptionsFor(blocks, horse.id, programMonday(now)).blockIndex : 0;
   const weeksView: WeekView[] = openedBlock ? blockWeeksView(openedBlock) : program?.status === "ok" ? programWeeksView(program) : [];
@@ -190,7 +198,7 @@ export default function ProgramScreen() {
     const go = () => {
       if (running) recordProgramBlock({ ...running, status: "abandoned" });
       const options = blockOptionsFor(blocks, horse.id, programMonday(now));
-      const block = snapshotBlock(program, { horseId: horse.id, kind, focus: kind === "focus" ? focus : undefined, ...options });
+      const block = snapshotBlock(program, { horseId: horse.id, kind, focus: kind === "focus" ? focus : undefined, ...options, ...(kind === "focus" && skill ? { skill } : {}) });
       recordProgramBlock(block);
       const count = withSessions ? addToPlanning(allSessions, goalTitle(kind, focus, horse.name)) : 0;
       hapticSuccess();
@@ -298,7 +306,9 @@ export default function ProgramScreen() {
             <View className="flex-row items-center gap-3">
               <CoachMascot size={56} talkKey={kind} />
               <Text className="flex-1 text-subhead leading-5 text-text">
-                {kind === "competition"
+                {kind === "focus" && params.why
+                  ? params.why.slice(0, 240)
+                  : kind === "competition"
                   ? t("{n} semaines pour arriver prêts au concours. Chaque séance est préparée, tu ajustes quand tu veux.", { n: program.weeks.length - 1 })
                   : kind === "fitness"
                     ? t("{n} semaines pour remettre {name} en forme, sans échéance : de plus en plus de durée et de variété, puis une semaine de souffle.", { n: program.weeks.length, name })
@@ -313,6 +323,78 @@ export default function ProgramScreen() {
             <Text className="text-footnote text-muted">
               {t("Bloc {n} : des exercices renouvelés et des séances un peu plus longues que le bloc précédent.", { n: blockIndex + 1 })}
             </Text>
+          ) : null}
+
+          {kind === "focus" && FOCUS_SKILLS[focus].length > 1 ? (
+            <View className={CARD}>
+              <Text className="text-subhead font-semibold text-text" accessibilityRole="header">
+                {t("Tu veux travailler quoi avec {name} ?", { name })}
+              </Text>
+              <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
+                {[null, ...FOCUS_SKILLS[focus]].map((sk) => {
+                  const on = skill === sk;
+                  return (
+                    <TouchableOpacity
+                      key={sk ?? "all"}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: on }}
+                      onPress={() => {
+                        hapticSelection();
+                        setSkill(sk);
+                        track("coach_program_skill_chosen", { focus, skill: sk ?? "all" });
+                      }}
+                      className={`min-h-11 justify-center rounded-full px-4 ${on ? "bg-primary" : "bg-highlight"}`}
+                    >
+                      <Text className={`text-footnote font-semibold ${on ? "text-on-primary" : "text-text"}`}>{sk ? SKILL_LABEL[sk]() : t("Un peu de tout")}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
+
+          {isGoal && !riderProfile.level ? (
+            <View className={CARD}>
+              <Text className="text-subhead font-semibold text-text" accessibilityRole="header">
+                {t("Ton niveau ? Gin choisit les exercices en fonction.")}
+              </Text>
+              <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
+                {RIDER_LEVEL_CHOICES.map((lv) => (
+                  <TouchableOpacity
+                    key={lv}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: false }}
+                    onPress={() => {
+                      hapticSelection();
+                      setRiderProfile({ ...riderProfile, level: lv });
+                      track("coach_program_level_given", { level: lv });
+                    }}
+                    className="min-h-11 justify-center rounded-full bg-highlight px-4"
+                  >
+                    <Text className="text-footnote font-semibold text-text">{RIDER_LEVEL_SHORT[lv]()}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          ) : null}
+
+          {isGoal && availability ? (
+            <View className="flex-row items-start gap-2 px-1">
+              <MaterialCommunityIcons name="account-check-outline" size={20} color={colors.primary} />
+              <Text className="flex-1 text-footnote text-text">
+                <Text className="text-footnote font-semibold text-text">{t("Fait pour {name} : ", { name })}</Text>
+                {tailoredFor({
+                  riderLevel: riderProfile.level ?? null,
+                  weekdays: availability.weekdays,
+                  minutes: availability.minutes,
+                  ageYears: horse.birthYear ? now.getFullYear() - horse.birthYear : null,
+                  grounds: availability.grounds,
+                  skill: kind === "focus" ? skill : null,
+                  levelShift: blockOptionsFor(blocks, horse.id, programMonday(now)).levelShift,
+                  feltHard: feelTrend(ctx?.feels, now) === "hard",
+                }).join(" · ")}
+              </Text>
+            </View>
           ) : null}
 
           {/* Réglages du programme : le rythme (objectif « Bouger ») et, sans échéance, la longueur. */}
@@ -386,11 +468,21 @@ export default function ProgramScreen() {
             </FadeInView>
           ) : null}
 
-          {weeksView.map((w, i) => (
-            <FadeInView key={w.weekStart.getTime()} delay={Math.min(60 + i * 20, 200)}>
-              <WeekBlock week={w} detailed={premium} horseId={horse.id} onLocked={() => lock(kind === "competition" ? "coach_program" : "coach_program_block")} />
-            </FadeInView>
-          ))}
+          <WeeksList
+            weeks={weeksView}
+            render={(w, i, showPhase) => (
+              <FadeInView delay={Math.min(60 + i * 20, 200)}>
+                <WeekBlock
+                  week={w}
+                  number={i + 1}
+                  showPhase={showPhase}
+                  detailed={premium}
+                  horseId={horse.id}
+                  onLocked={() => lock(kind === "competition" ? "coach_program" : "coach_program_block")}
+                />
+              </FadeInView>
+            )}
+          />
 
           {!canPlan ? (
             <ReadOnlyNote text={t("Seuls le propriétaire et l'équipe autorisée peuvent planifier les séances de ce cheval.")} />

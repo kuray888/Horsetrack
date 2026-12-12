@@ -1,3 +1,4 @@
+import type { Skill } from "@/coach/exerciseSkills";
 import { addDays, buildCoachFacts, dayDiff, isoDate, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
 import { buildConstraints } from "@/coach/constraints";
 import { DISCOMFORT_MAX_DAYS } from "@/today/discomfort";
@@ -46,7 +47,7 @@ export function programWeeksView(program: Extract<Program, { status: "ok" }>): W
 /** La photo d'un programme qui commence. */
 export function snapshotBlock(
   program: Extract<Program, { status: "ok" }>,
-  meta: { horseId: string; kind: "fitness" | "focus"; focus?: ProgramFocus; blockIndex: number; avoidExerciseIds: readonly string[]; levelShift?: number }
+  meta: { horseId: string; kind: "fitness" | "focus"; focus?: ProgramFocus; blockIndex: number; avoidExerciseIds: readonly string[]; levelShift?: number; skill?: Skill }
 ): ProgramBlock {
   const startedAt = isoDate(program.weeks[0].weekStart);
   const sessions: BlockSession[] = programWeeksView(program).flatMap((w) =>
@@ -64,6 +65,7 @@ export function snapshotBlock(
     blockIndex: meta.blockIndex,
     avoidExerciseIds: [...meta.avoidExerciseIds],
     ...(meta.levelShift ? { levelShift: meta.levelShift } : {}),
+    ...(meta.skill ? { skill: meta.skill } : {}),
     status: "active",
   };
 }
@@ -175,6 +177,7 @@ export function adaptBlock(b: ProgramBlock, ctx: CoachContext, availability: Wee
     blockIndex: b.blockIndex,
     // Ni les corps de séance du bloc d'avant, ni ceux déjà passés de celui-ci.
     avoidExerciseIds: [...(b.avoidExerciseIds ?? []), ...(b.sessions ?? []).filter((s) => toDate(s.date) < cut).flatMap((s) => s.exerciseIds)],
+    ...(b.skill ? { skill: b.skill } : {}),
   });
   if (plan.status !== "ok") return { status: "paused", reason: plan.reason };
   const kept = (b.sessions ?? []).filter((s) => toDate(s.date) < cut);

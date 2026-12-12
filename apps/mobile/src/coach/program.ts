@@ -1,5 +1,6 @@
 import { bodyKey, bodyKeys } from "@/coach/suggestion";
 import { shiftLevels, type LevelRange } from "@/coach/exerciseLevels";
+import type { Skill } from "@/coach/exerciseSkills";
 import { feelTrend } from "@/today/sessionFeel";
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { addDays, buildCoachFacts, dayDiff, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
@@ -34,6 +35,8 @@ export type BlockOptions = {
   avoidExerciseIds?: readonly string[];
   /** Difficulté de départ décalée (programHistory.ts, nextLevelShift). */
   levelShift?: number;
+  /** « Tu veux travailler quoi ? » (coach/exerciseSkills.ts) ; absent = un peu de tout. */
+  skill?: Skill;
 };
 export const BLOCK_DURATION_STEP_MIN = 5;
 export const BLOCK_DURATION_MAX_BONUS_MIN = 10;
@@ -320,6 +323,7 @@ export function planWeeks(
     rotationOffset: Math.max(0, req.blockIndex ?? 0),
     // Les corps de séance du bloc précédent ne reviennent pas non plus.
     usedBodies: new Set<string>(bodyKeys(req.avoidExerciseIds ?? [])),
+    ...(req.skill ? { skill: req.skill } : {}),
   };
   const planned: CoachSessionInput[] = [];
   const weeks: ProgramWeek[] = [];

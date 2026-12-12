@@ -1,7 +1,15 @@
 import { useMemo, useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { ActivityIndicator , TouchableOpacity, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Text } from "@/components/AppText";
+import { Text, TextInput } from "@/components/AppText";
+import { useToast } from "@/components/Toast";
+import { CoachConsentCard } from "@/coach/components/CoachConsentCard";
+import { requestProgramBrief } from "@/coach/coachApi";
+import { isSkill } from "@/coach/exerciseSkills";
+import { PROGRAM_FOCUSES , GOAL_PROGRAM_WEEKS, possibleFocuses } from "@/coach/program";
+import { useSubscription } from "@/subscription/store";
+import { useRiderProfile } from "@/rider/store";
+import { hapticError, hapticSuccess , hapticTap } from "@/lib/haptics";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
 import { ModalHeader } from "@/components/ModalHeader";
@@ -10,16 +18,14 @@ import { MaterialCommunityIcons } from "@/components/ThemedIcon";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { useAgenda } from "@/agenda/store";
-import { GOAL_PROGRAM_WEEKS, possibleFocuses } from "@/coach/program";
 import { useCoachContext } from "@/coach/useCoachContext";
 import { FOCUS_LABEL } from "@/coach/programFocus";
 import { isoDate } from "@/coach/facts";
-import { hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { useNextBlock } from "@/coach/useNextBlock";
 import { useHorsePremium } from "@/subscription/useHorsePremium";
 import { openPaywall } from "@/subscription/paywall";
-import { LOCALE, t } from "@/i18n";
+import { LANG, LOCALE, t } from "@/i18n";
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
@@ -48,6 +54,60 @@ export default function ProgramsScreen() {
       : null;
   }, [appointments, horse, now]);
 
+  // « Dis à Gin ce que tu veux travailler » (Premium du cavalier lui-même :
+  // c'est un appel à l'IA, vérifié par le serveur).
+  const { isActiveOrTrialing } = useSubscription();
+  const { riderProfile } = useRiderProfile();
+  const toast = useToast();
+  const colors = useThemeColors();
+  const [goal, setGoal] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [needConsent, setNeedConsent] = useState(false);
+  const [medical, setMedical] = useState<string | null>(null);
+
+  async function askBrief() {
+    if (!horse) return;
+    if (!isActiveOrTrialing) {
+      hapticTap();
+      openPaywall("coach", { feature: "coach_program_brief", horseId: horse.id });
+      return;
+    }
+    const text = goal.trim();
+    if (text.length < 3 || asking) return;
+    setAsking(true);
+    setMedical(null);
+    const r = await requestProgramBrief({
+      lang: LANG,
+      goal: text,
+      possibleFocuses: focuses,
+      horse: { discipline: horse.discipline ?? null, level: horse.level ?? null, ageYears: horse.birthYear ? now.getFullYear() - horse.birthYear : null },
+      riderLevel: riderProfile.level ?? null,
+    });
+    setAsking(false);
+    track("coach_program_brief", { status: r.status });
+    if (r.status === "ok") {
+      const focus = PROGRAM_FOCUSES.find((f) => f === r.focus);
+      if (!focus) return toast.show(t("Gin n'a pas pu préparer ce programme. Choisis-en un ci-dessous."));
+      hapticSuccess();
+      router.push({
+        pathname: "/program",
+        params: { kind: "focus", focus, horse: horse.id, why: r.summary, ...(isSkill(r.skill) ? { skill: r.skill } : {}) },
+      });
+      return;
+    }
+    hapticError();
+    if (r.status === "medical") return setMedical(r.message);
+    if (r.status === "consent") return setNeedConsent(true);
+    if (r.status === "premium") return openPaywall("coach", { feature: "coach_program_brief", horseId: horse.id });
+    toast.show(
+      r.status === "quota"
+        ? t("Tu as demandé 10 programmes sur mesure ce mois-ci. Choisis-en un ci-dessous.")
+        : r.status === "network"
+          ? t("Pas de connexion : choisis un programme ci-dessous.")
+          : t("Gin n'a pas pu préparer ce programme. Choisis-en un ci-dessous.")
+    );
+  }
+
   function go(choice: string, pathname: "/program" | "/(tabs)/planning", extra: Record<string, string>) {
     hapticTap();
     track("coach_program_chosen", { choice });
@@ -68,6 +128,44 @@ export default function ProgramsScreen() {
         <Text className="text-subhead text-muted">{t("Ajoute ton cheval : Gin prépare ses séances.")}</Text>
       ) : (
         <View className="gap-3">
+          {needConsent ? (
+            <CoachConsentCard onDecline={() => setNeedConsent(false)} />
+          ) : (
+            <View className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card">
+              <View className="flex-row items-center gap-2">
+                <MaterialCommunityIcons name={isActiveOrTrialing ? "account-edit-outline" : "lock-outline"} size={20} color={colors.primary} />
+                <Text className="flex-1 text-subhead font-semibold text-text" accessibilityRole="header">
+                  {t("Dis à Gin ce que tu veux travailler")}
+                </Text>
+              </View>
+              <TextInput
+                value={goal}
+                onChangeText={setGoal}
+                onFocus={() => {
+                  if (!isActiveOrTrialing) void askBrief();
+                }}
+                placeholder={t("Ex. : il se couche sur l'épaule gauche, on prépare un Club 2…")}
+                multiline
+                maxLength={300}
+                editable={isActiveOrTrialing && !asking}
+                accessibilityLabel={t("Dis à Gin ce que tu veux travailler")}
+                className="min-h-16 rounded-field bg-background px-4 py-3 text-body text-text"
+              />
+              {medical ? <Text className="text-footnote text-text">{medical}</Text> : null}
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityState={{ disabled: asking || (isActiveOrTrialing && goal.trim().length < 3) }}
+                onPress={() => void askBrief()}
+                className={`min-h-11 flex-row items-center justify-center gap-2 rounded-full px-5 ${isActiveOrTrialing && goal.trim().length < 3 ? "bg-highlight" : "bg-primary"}`}
+              >
+                {asking ? <ActivityIndicator color={colors.textOnPrimary} /> : null}
+                <Text className={`text-subhead font-semibold ${isActiveOrTrialing && goal.trim().length < 3 ? "text-muted" : "text-on-primary"}`}>
+                  {asking ? t("Gin prépare ton programme…") : isActiveOrTrialing ? t("Préparer mon programme") : t("Sur mesure avec Premium")}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          <Text className="px-1 text-footnote font-bold uppercase tracking-wide text-muted">{t("Ou choisis un programme")}</Text>
           {next && premium ? (
             <Choice
               icon="calendar-star"
