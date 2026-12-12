@@ -269,3 +269,32 @@ export function retestAsked(b: ProgramBlock, now: Date): boolean {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return (b.sessions ?? []).some((s) => s.retest && toDate(s.date) <= today);
 }
+
+export type BlockWeekNow = {
+  /** Semaine du bloc, de 1 au nombre de semaines. */
+  index: number;
+  total: number;
+  phase: ProgramPhase;
+  sessions: (SessionView & { done: boolean })[];
+  /** La prochaine séance à faire (aujourd'hui ou après, pas encore faite). */
+  next: SessionView | null;
+};
+
+/**
+ * La semaine `weekStart` d'un bloc en cours, pour « Sa semaine » de l'onglet
+ * Coach : quand un bloc tourne, c'est SA semaine qui s'affiche, jamais un
+ * autre plan calculé à côté (deux propositions contradictoires). Une séance
+ * est faite si une séance de travail est notée ce jour-là. Null hors du bloc.
+ */
+export function blockWeekAt(b: ProgramBlock, weekStart: Date, sessions: readonly CoachSessionInput[], now: Date): BlockWeekNow | null {
+  const weeks = blockWeeksView(b);
+  const index = weeks.findIndex((w) => dayDiff(w.weekStart, startOfDay(weekStart)) === 0);
+  if (index < 0) return null;
+  const today = startOfDay(now);
+  const list = weeks[index].sessions.map((s) => ({
+    ...s,
+    done: sessions.some((x) => isWork(x) && dayDiff(startOfDay(x.date), startOfDay(s.date)) === 0),
+  }));
+  const next = list.find((s) => !s.done && s.date >= today) ?? null;
+  return { index: index + 1, total: b.weeks, phase: weeks[index].phase, sessions: list, next };
+}

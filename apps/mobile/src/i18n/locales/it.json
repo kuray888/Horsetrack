@@ -3917,5 +3917,8 @@
  "Cheval âgé (25 ans et plus) : 40 min au plus, pas d'obstacle, échauffement long.": "Cavallo anziano (25 anni e più): 40 min al massimo, niente salti, riscaldamento lungo.",
  "Cheval âgé (20 ans et plus) : 45 min au plus, sans séance soutenue, échauffement long.": "Cavallo anziano (20 anni e più): 45 min al massimo, nessuna sessione intensa, riscaldamento lungo.",
  "Mieux qu'en semaine 1 au dernier bloc : celui-ci commence un cran plus haut.": "Meglio che nella settimana 1 nell'ultimo blocco: questo parte un gradino più in alto.",
- "Moins à l'aise qu'en semaine 1 au dernier bloc : celui-ci reprend plus simple, pour consolider.": "Meno a suo agio che nella settimana 1 nell'ultimo blocco: questo riparte più semplice, per consolidare."
+ "Moins à l'aise qu'en semaine 1 au dernier bloc : celui-ci reprend plus simple, pour consolider.": "Meno a suo agio che nella settimana 1 nell'ultimo blocco: questo riparte più semplice, per consolidare.",
+ "Semaine {week} sur {total} de son programme": "Settimana {week} di {total} del suo programma",
+ "{day}, fait": "{day}, fatto",
+ "Les séances de cette semaine sont passées : la suite arrive lundi.": "Le sessioni di questa settimana sono passate: le prossime arrivano lunedì."
 }

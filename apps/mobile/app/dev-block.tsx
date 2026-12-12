@@ -4,7 +4,9 @@ import { Redirect, useLocalSearchParams } from "expo-router";
 import { useHorses } from "@/horses/store";
 import { useCoachContext } from "@/coach/useCoachContext";
 import { buildProgram } from "@/coach/program";
-import { snapshotBlock } from "@/coach/programBlock";
+import { blockWeekAt, snapshotBlock } from "@/coach/programBlock";
+import { BlockWeekCard } from "@/coach/components/BlockWeekCard";
+import { Screen } from "@/components/Screen";
 import { addDays, isoDate } from "@/coach/facts";
 import { BlockScreen } from "@/coach/components/ProgramBlockView";
 
@@ -12,10 +14,11 @@ import { BlockScreen } from "@/coach/components/ProgramBlockView";
  * Aperçu d'un bloc de programme (développement seulement), sur le cheval
  * sélectionné : rien n'est enregistré ni ajouté au planning.
  * horsetrack://dev-block (3e semaine) · ?finished=1 (bilan) · ?retest=1
- * (après la reprise de la semaine 1) · ?premium=1
+ * (après la reprise de la semaine 1) · ?week=1 (« Sa semaine » de l'onglet
+ * Coach pendant le bloc) · ?premium=1
  */
 export default function DevBlock() {
-  const params = useLocalSearchParams<{ finished?: string; premium?: string; retest?: string }>();
+  const params = useLocalSearchParams<{ finished?: string; premium?: string; retest?: string; week?: string }>();
   const { selectedHorse } = useHorses();
   const ctx = useCoachContext(selectedHorse ?? null);
   const finished = !!params.finished;
@@ -32,6 +35,12 @@ export default function DevBlock() {
   }, [ctx, selectedHorse, finished, retest]);
   if (!__DEV__) return <Redirect href="/" />;
   if (!block || !ctx || !selectedHorse) return null;
+  if (params.week) {
+    const now = new Date();
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+    const week = blockWeekAt(block, monday, ctx.sessions, now);
+    return <Screen>{week ? <BlockWeekCard block={block} week={week} horse={selectedHorse} ctx={ctx} detailUnlocked={!!params.premium} /> : null}</Screen>;
+  }
   return (
     <BlockScreen
       block={retestResult ? { ...block, retestResult } : block}

@@ -3932,4 +3932,7 @@ export const EN: Record<string, string> = {
   "Cheval âgé (20 ans et plus) : 45 min au plus, sans séance soutenue, échauffement long.": "Older horse (20 and over): 45 min at most, no hard sessions, long warm-up.",
   "Mieux qu'en semaine 1 au dernier bloc : celui-ci commence un cran plus haut.": "Better than in week 1 last block: this one starts one step higher.",
   "Moins à l'aise qu'en semaine 1 au dernier bloc : celui-ci reprend plus simple, pour consolider.": "Less comfortable than in week 1 last block: this one starts simpler, to consolidate.",
+  "Semaine {week} sur {total} de son programme": "Week {week} of {total} of the programme",
+  "{day}, fait": "{day}, done",
+  "Les séances de cette semaine sont passées : la suite arrive lundi.": "This week's sessions are over: the next ones arrive on Monday.",
 };

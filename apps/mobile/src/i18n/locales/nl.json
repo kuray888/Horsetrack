@@ -3917,5 +3917,8 @@
  "Cheval âgé (25 ans et plus) : 40 min au plus, pas d'obstacle, échauffement long.": "Ouder paard (25 jaar en ouder): maximaal 40 min, niet springen, lange warming-up.",
  "Cheval âgé (20 ans et plus) : 45 min au plus, sans séance soutenue, échauffement long.": "Ouder paard (20 jaar en ouder): maximaal 45 min, geen zware trainingen, lange warming-up.",
  "Mieux qu'en semaine 1 au dernier bloc : celui-ci commence un cran plus haut.": "Beter dan in week 1 in het vorige blok: dit blok begint een stap hoger.",
- "Moins à l'aise qu'en semaine 1 au dernier bloc : celui-ci reprend plus simple, pour consolider.": "Minder op zijn gemak dan in week 1 in het vorige blok: dit blok begint eenvoudiger, om te consolideren."
+ "Moins à l'aise qu'en semaine 1 au dernier bloc : celui-ci reprend plus simple, pour consolider.": "Minder op zijn gemak dan in week 1 in het vorige blok: dit blok begint eenvoudiger, om te consolideren.",
+ "Semaine {week} sur {total} de son programme": "Week {week} van {total} van zijn programma",
+ "{day}, fait": "{day}, gedaan",
+ "Les séances de cette semaine sont passées : la suite arrive lundi.": "De trainingen van deze week zijn voorbij: de volgende komen maandag."
 }

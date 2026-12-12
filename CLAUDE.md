@@ -372,6 +372,11 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   jusqu'à l'ouverture du bilan ; le bilan fête (Gin, vibration, pas de
   confettis) seulement s'il y a eu des séances. Une séance notée pendant un
   bloc : la récompense dit « Son programme : X séances faites sur Y ».
+  Bloc en cours : « Sa semaine » (onglet Coach, Planifier ma semaine) montre
+  la semaine DU BLOC (`BlockWeekCard`, `blockWeekAt` : séances faites, la
+  prochaine, « Suivre pas à pas »), jamais un autre plan calculé à côté, et
+  sans appel à Claude pour la semaine ; bloc en pause (blessé, au repos) :
+  la carte de la semaine habituelle, qui le dit.
   Écran d'un bloc : une frise, une case par semaine (`blockWeekStrip` :
   active, en cours, passée sans séance en neutre, jamais rouge). Badge
   « Premier programme mené au bout » puis « 3 » (`completedProgramBlocks` :

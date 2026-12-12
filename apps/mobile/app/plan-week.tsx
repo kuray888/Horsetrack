@@ -25,6 +25,10 @@ import { track } from "@/lib/analytics";
 import { LOCALE, t } from "@/i18n";
 import { WEEK_COACH_ENABLED } from "@/lib/features";
 import { WeekPlanCard, type PlannedFromCoach } from "@/coach/components/WeekPlanCard";
+import { BlockWeekCard } from "@/coach/components/BlockWeekCard";
+import { activeBlock } from "@/coach/programHistory";
+import { useProgramBlocks } from "@/coach/programHistoryStore";
+import { blockState, blockWeekAt } from "@/coach/programBlock";
 import { useCoachContext } from "@/coach/useCoachContext";
 import { useHorsePremium } from "@/subscription/useHorsePremium";
 import { useSubscription } from "@/subscription/store";
@@ -162,6 +166,13 @@ export function CoachWeek({
   const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
   const range = `${start.toLocaleDateString(LOCALE, { day: "numeric", month: "long" })} – ${end.toLocaleDateString(LOCALE, { day: "numeric", month: "long" })}`;
   const target = targetFor(weekNeeds, horse.id, defaultWeeklyTarget(horse.workload));
+  // Un bloc de programme en cours : SA semaine, jamais un autre plan à côté.
+  const blocks = useProgramBlocks();
+  const running = activeBlock(blocks, horse.id, now);
+  const blockWeek = useMemo(
+    () => (running && ctx && blockState(running, ctx, now) === "active" ? blockWeekAt(running, start, ctx.sessions, now) : null),
+    [running, ctx, start, now]
+  );
   return (
     <>
       {header ? (
@@ -172,7 +183,11 @@ export function CoachWeek({
       {!canPlan ? (
         <ReadOnlyNote text={t("Seuls le propriétaire et l'équipe autorisée peuvent planifier les séances de ce cheval.")} />
       ) : null}
-      {ctx ? (
+      {ctx && running && blockWeek ? (
+        <FadeInView delay={40}>
+          <BlockWeekCard block={running} week={blockWeek} horse={horse} ctx={ctx} detailUnlocked={horsePremium} />
+        </FadeInView>
+      ) : ctx ? (
         <FadeInView delay={40}>
           <WeekPlanCard
             horse={horse}

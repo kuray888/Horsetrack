@@ -53,3 +53,23 @@ describe("« Par rapport à la semaine 1 ? » règle le bloc suivant", () => {
     expect(n.reason).toContain("un cran plus haut");
   });
 });
+
+describe("« Sa semaine » montre la semaine du bloc en cours", () => {
+  it("la semaine du bloc, ses séances faites et la prochaine", async () => {
+    const { blockWeekAt } = await import("@/coach/programBlock");
+    const start = new Date(block.startedAt + "T00:00:00");
+    const week1 = blockWeekAt(block, start, [], start)!;
+    expect(week1.index).toBe(1);
+    expect(week1.total).toBe(6);
+    expect(week1.sessions.length).toBeGreaterThan(0);
+    expect(week1.next?.date.getTime()).toBe(week1.sessions[0].date.getTime());
+    // La première séance notée faite : la prochaine est la suivante.
+    const first = week1.sessions[0];
+    const done = [{ date: first.date, activityType: "plat" as const, durationMinutes: 30, intensity: "medium" as const, completed: true }];
+    const after = blockWeekAt(block, start, done, first.date)!;
+    expect(after.sessions[0].done).toBe(true);
+    expect(after.next?.date.getTime()).not.toBe(first.date.getTime());
+    // Hors du bloc : rien.
+    expect(blockWeekAt(block, addDays(start, 7 * 10), [], start)).toBeNull();
+  });
+});
