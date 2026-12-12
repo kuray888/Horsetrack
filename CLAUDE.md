@@ -203,7 +203,13 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   une fois par jour ; `FeelChips`). Tendance sur 6 semaines (`feelTrend`) :
   surtout « Dur » → le bloc suivant garde la durée du précédent ; surtout
   « Facile » sans « Dur » → `nextBlock` propose les obstacles s'ils sont
-  possibles. Jamais une relance ni une notification. La voix coupe la
+  possibles. En fin de séance guidée, « Ce qui a coincé ? » (`today/workOn.ts`,
+  sur l'appareil `work_on_v1`, facultatif, 6 semaines, événement
+  `session_work_on_given`) : la semaine du coach hors bloc prend d'abord les
+  exercices de cette compétence, un programme « progresser » la propose
+  d'office (« Fait pour … » le dit), « Choisir un programme » montre
+  « Travailler : … » en tête, Claude la reçoit (`riderWantsToWorkOn`) ; un
+  bloc commencé garde sa photo. Jamais une relance ni une notification. La voix coupe la
   phrase en cours avant chaque annonce (expo-speech met en file) et se tait
   en pause.
 - **Live Activities et widgets** (targets/horsetrack-widget,
