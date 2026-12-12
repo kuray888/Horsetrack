@@ -642,6 +642,16 @@ ajouter une sans la placer dans ce tableau :
   de plus pour le créneau « pour monter » ; fiche du cheval : flot puis
   badges (toute la progression ensemble), administratif replié en une ligne
   « Dossier ». Les émojis d'humeur du Journal restent (voulus).
+- **Un écran, une question, un gros bouton** (décision du 2026-12-12) :
+  Accueil = séance d'aujourd'hui en grand (`today/homeHero.ts`,
+  `HomeHeroCard` : « Suivre pas à pas » avec le détail Premium, sinon
+  « Démarrer la séance » en direct, jamais un paywall), sinon la carte « Ton
+  coach » (un seul gros bouton « Planifier cette séance », programme
+  dessous) ; puis « Comment va … », la semaine, « Aujourd'hui » seulement
+  s'il reste autre chose. Ordre figé en tête : paiement, synchro, « À
+  surveiller », alerte météo. Onglet Coach : bloc en cours → sa semaine
+  d'abord ; sinon « Choisir un programme pour … » en gros bouton ; « … s'arrête ? »
+  sous la semaine.
 - Accueil court : une seule carte d'aide à la fois (notifications, puis
   météo à activer, puis « Ton avis » au 3e jour une seule fois, puis conseil du jour) et pas de bilan de la semaine vide
   (`today/homeHelpCards.ts`). Toute nouvelle carte d'aide s'y range.

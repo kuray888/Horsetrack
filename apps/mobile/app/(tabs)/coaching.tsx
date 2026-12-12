@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { ScrollView, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import { Text } from "@/components/AppText";
+import { PrimaryButton } from "@/components/onboarding";
 import { Screen } from "@/components/Screen";
 import { FadeInView } from "@/components/FadeInView";
 import { AccentTitle } from "@/components/AccentTitle";
@@ -74,6 +75,8 @@ function CoachTab() {
   const canEdit = !!horse && rights.can(horse.id, "edit_details") && !horse.sharedRole;
   const record = horse ? (pauses[horse.id] ?? null) : null;
   const status = horse ? pauseStatus(horse, record, now) : "working";
+  // Programme en cours et cheval au travail : sa semaine passe devant.
+  const blockFirst: boolean = !!runningBlock && status === "working" && WEEK_COACH_ENABLED;
   // Concours à venir de ce cheval : chacun a sa préparation complète.
   const competitions = useMemo(() => {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -174,6 +177,53 @@ function CoachTab() {
         </TouchableOpacity>
       </FadeInView>
 
+      {/* Un programme en cours : SA semaine en premier, avec son gros bouton
+          (décision du 2026-12-12) ; sinon les programmes d'abord. */}
+      {blockFirst ? (
+        <>
+      {!horse ? (
+        <FadeInView delay={70}>
+          <View className={`${CARD} items-center`}>
+            <Text className="text-center text-subhead text-text">{t("Gin a besoin de connaître ton cheval pour préparer sa semaine.")}</Text>
+            <EmptyStateButton label={t("Ajouter mon cheval")} onPress={() => router.push("/add-horse-modal")} />
+          </View>
+        </FadeInView>
+      ) : WEEK_COACH_ENABLED ? (
+        <View className="gap-3">
+          <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
+            {blockFirst ? t("Son programme cette semaine") : t("Sa semaine")}
+          </Text>
+          <Text className="-mt-2 text-footnote text-muted">
+            {blockFirst ? t("La prochaine séance de son programme, à suivre pas à pas.") : t("Les séances préparées pour cette semaine.")}
+          </Text>
+          <CoachWeek
+            key={horse.id}
+            onResumed={() => track("work_pause_resumed", { step: "reprise" })}
+            horse={horse}
+            now={now}
+            canPlan={canPlan}
+            onPlan={planCoach}
+            onAddOne={() => router.navigate({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } })}
+            header={false}
+          />
+          {canEdit ? (
+            <PauseCard
+              name={horse.name}
+              status={status}
+              since={record?.since ?? null}
+              repriseUntil={record?.repriseUntil ?? null}
+              onStop={() => open("pause", () => router.push({ pathname: "/work-pause", params: { horse: horse.id } }))}
+              onFit={() => {
+                hapticSuccess();
+                track("work_pause_resumed", { step: "fit" });
+                updateHorse(horse.id, { ...horse, fitnessLevel: "GOOD" });
+                saveWorkPause(horse.id, null);
+              }}
+            />
+          ) : null}
+        </View>
+      ) : null}
+
       {/* Ses programmes d'abord (décision du 2026-12-11) : c'est la fonction
           mise en avant, elle ne doit pas attendre sous toute la semaine. */}
       {horse && WEEK_COACH_ENABLED && status !== "stopped" ? (
@@ -183,7 +233,7 @@ function CoachTab() {
               {t("Ses programmes")}
             </Text>
             <Text className="-mt-2 text-footnote text-muted">{t("Un plan de plusieurs semaines vers un but : remise en forme, progresser, concours.")}</Text>
-            {runningBlock ? (
+            {runningBlock && blockFirst ? null : runningBlock ? (
               <ProgramRow
                 icon="progress-check"
                 title={t("Bloc en cours : {title}", { title: goalTitle(runningBlock.kind === "fitness" ? "fitness" : "focus", runningBlock.focus, horse.name) })}
@@ -223,12 +273,116 @@ function CoachTab() {
                 />
               )
             ) : null}
-            <ProgramRow
-              icon="calendar-star"
-              title={t("Choisir un programme")}
-              detail={t("Remise en forme, progresser (plat, obstacles, extérieur, à pied), concours.")}
-              onPress={() => open("program_picker", () => router.push({ pathname: "/programs", params: { horse: horse.id } }))}
-            />
+            {runningBlock ? (
+              <ProgramRow
+                icon="calendar-star"
+                title={t("Choisir un programme")}
+                detail={t("Remise en forme, progresser (plat, obstacles, extérieur, à pied), concours.")}
+                onPress={() => open("program_picker", () => router.push({ pathname: "/programs", params: { horse: horse.id } }))}
+              />
+            ) : (
+              // Pas de programme en cours : c'est L'action de l'onglet (décision du 2026-12-12).
+              <PrimaryButton
+                testID="coach-tab-choose-program"
+                label={t("Choisir un programme pour {name}", { name: horse.name })}
+                onPress={() => open("program_picker", () => router.push({ pathname: "/programs", params: { horse: horse.id } }))}
+              />
+            )}
+            {status === "reprise" && record?.repriseUntil ? (
+              <ProgramRow
+                icon="sprout-outline"
+                title={t("Programme de reprise")}
+                detail={t("Semaine par semaine, avec une séance à pied pour la confiance.")}
+                onPress={() =>
+                  open("program_reprise", () =>
+                    router.push({
+                      pathname: "/program",
+                      params: { kind: "reprise", horse: horse.id, ...repriseWeeksParams(record.repriseFrom ?? null, record.repriseUntil!, now) },
+                    })
+                  )
+                }
+              />
+            ) : null}
+            {competitions.map((c) => (
+              <ProgramRow
+                key={c.id}
+                icon="trophy-outline"
+                title={t("Préparer le concours du {date}", { date: c.date.toLocaleDateString(LOCALE, { day: "numeric", month: "long" }) })}
+                detail={c.title || t("Toutes les séances jusqu'au jour J, et la check-list.")}
+                onPress={() => open("program_competition", () => router.push({ pathname: "/program", params: { kind: "competition", date: isoDate(c.date), horse: horse.id } }))}
+              />
+            ))}
+          </View>
+        </FadeInView>
+      ) : null}
+
+        </>
+      ) : (
+        <>
+      {/* Ses programmes d'abord (décision du 2026-12-11) : c'est la fonction
+          mise en avant, elle ne doit pas attendre sous toute la semaine. */}
+      {horse && WEEK_COACH_ENABLED && status !== "stopped" ? (
+        <FadeInView delay={80}>
+          <View className="gap-3">
+            <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
+              {t("Ses programmes")}
+            </Text>
+            <Text className="-mt-2 text-footnote text-muted">{t("Un plan de plusieurs semaines vers un but : remise en forme, progresser, concours.")}</Text>
+            {runningBlock && blockFirst ? null : runningBlock ? (
+              <ProgramRow
+                icon="progress-check"
+                title={t("Bloc en cours : {title}", { title: goalTitle(runningBlock.kind === "fitness" ? "fitness" : "focus", runningBlock.focus, horse.name) })}
+                detail={t("Semaine {week} sur {total} · séances faites : {done} / {planned}", {
+                  week: runningProgress!.week,
+                  total: runningProgress!.totalWeeks,
+                  done: runningProgress!.done,
+                  planned: runningProgress!.planned,
+                })}
+                onPress={() => open("program_block", () => router.push({ pathname: "/program", params: { block: runningBlock.id } }))}
+              />
+            ) : finishedBlock ? (
+              <ProgramRow
+                icon="flag-checkered"
+                title={t("Bloc terminé : voir le bilan")}
+                detail={goalTitle(finishedBlock.kind === "fitness" ? "fitness" : "focus", finishedBlock.focus, horse.name)}
+                onPress={() => open("program_summary", () => router.push({ pathname: "/program", params: { block: finishedBlock.id } }))}
+              />
+            ) : next && status === "working" && (horsePremium || next.number > 1) ? (
+              horsePremium ? (
+                <ProgramRow
+                  icon="calendar-star"
+                  title={next.kind === "fitness" ? t("Prochain bloc : remise en forme") : t("Prochain bloc : progresser sur {focus}", { focus: FOCUS_LABEL(next.focus) })}
+                  detail={next.reason}
+                  onPress={() =>
+                    open("program_next_block", () =>
+                      router.push({ pathname: "/program", params: { kind: next.kind, horse: horse.id, ...(next.kind === "focus" ? { focus: next.focus } : {}) } })
+                    )
+                  }
+                />
+              ) : (
+                <ProgramRow
+                  icon="lock-outline"
+                  title={t("Ton prochain bloc personnalisé")}
+                  detail={t("Choisi d'après tes séances : l'axe le moins travaillé, jamais deux fois le même. Avec Premium.")}
+                  onPress={() => open("program_next_block_locked", () => openPaywall("coach", { feature: "coach_program_next", horseId: horse.id }))}
+                />
+              )
+            ) : null}
+            {runningBlock ? (
+              <ProgramRow
+                icon="calendar-star"
+                title={t("Choisir un programme")}
+                detail={t("Remise en forme, progresser (plat, obstacles, extérieur, à pied), concours.")}
+                onPress={() => open("program_picker", () => router.push({ pathname: "/programs", params: { horse: horse.id } }))}
+              />
+            ) : (
+              // Pas de programme en cours : c'est L'action de l'onglet (décision du 2026-12-12).
+              <PrimaryButton
+                testID="coach-tab-choose-program"
+                label={t("Choisir un programme pour {name}", { name: horse.name })}
+                onPress={() => open("program_picker", () => router.push({ pathname: "/programs", params: { horse: horse.id } }))}
+              />
+            )}
             {status === "reprise" && record?.repriseUntil ? (
               <ProgramRow
                 icon="sprout-outline"
@@ -267,9 +421,21 @@ function CoachTab() {
       ) : WEEK_COACH_ENABLED ? (
         <View className="gap-3">
           <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
-            {t("Sa semaine")}
+            {blockFirst ? t("Son programme cette semaine") : t("Sa semaine")}
           </Text>
-          <Text className="-mt-2 text-footnote text-muted">{t("Les séances préparées pour cette semaine.")}</Text>
+          <Text className="-mt-2 text-footnote text-muted">
+            {blockFirst ? t("La prochaine séance de son programme, à suivre pas à pas.") : t("Les séances préparées pour cette semaine.")}
+          </Text>
+          <CoachWeek
+            key={horse.id}
+            onResumed={() => track("work_pause_resumed", { step: "reprise" })}
+            horse={horse}
+            now={now}
+            canPlan={canPlan}
+            onPlan={planCoach}
+            onAddOne={() => router.navigate({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } })}
+            header={false}
+          />
           {canEdit ? (
             <PauseCard
               name={horse.name}
@@ -285,18 +451,11 @@ function CoachTab() {
               }}
             />
           ) : null}
-          <CoachWeek
-            key={horse.id}
-            onResumed={() => track("work_pause_resumed", { step: "reprise" })}
-            horse={horse}
-            now={now}
-            canPlan={canPlan}
-            onPlan={planCoach}
-            onAddOne={() => router.navigate({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } })}
-            header={false}
-          />
         </View>
       ) : null}
+
+        </>
+      )}
 
       {/* Les exercices s'animent : on le voit avant même d'ouvrir la bibliothèque. */}
       <FadeInView delay={90}>

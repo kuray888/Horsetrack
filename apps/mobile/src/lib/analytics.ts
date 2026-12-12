@@ -120,6 +120,7 @@ export type AnalyticsEvent =
   | "guided_session_extended"
   | "session_feel_given"
   | "session_work_on_given"
+  | "home_hero_tapped"
   | "program_retest_given"
   | "coach_program_skill_chosen"
   | "coach_program_level_given"

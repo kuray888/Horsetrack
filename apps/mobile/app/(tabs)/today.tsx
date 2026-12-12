@@ -31,6 +31,7 @@ import { useMorningCheckInEnabled } from "@/today/morningCheckInStore";
 import { useWeather } from "@/weather/store";
 import { feedbackCardDue, homeHelpCards } from "@/today/homeHelpCards";
 import { useProgramBlocks } from "@/coach/programHistoryStore";
+import { HomeHeroCard, useHomeHero } from "@/today/components/HomeHeroCard";
 import { activeBlock, finishedUnseenBlock } from "@/coach/programHistory";
 import { blockProgress, blockWeeksView } from "@/coach/programBlock";
 import { BlockSummaryCard } from "@/coach/components/BlockSummaryCard";
@@ -235,6 +236,13 @@ function TodayScreen() {
   const tabTips = useTabTipsState();
   const feedbackState = useFeedbackCardState();
   const programBlocks = useProgramBlocks();
+  // Le gros bouton : la séance d'aujourd'hui (today/homeHero.ts), sinon la carte du coach.
+  const homeHeroData = useHomeHero(horse ?? null, horseSessions);
+  const heroSessionId = homeHeroData.hero?.sessionId ?? null;
+  const todayRest = useMemo(
+    () => todayEvents.filter((e) => !(e.kind === "session" && e.session.id === heroSessionId)),
+    [todayEvents, heroSessionId]
+  );
   const finishedBlock = horse && !horse.sharedRole ? finishedUnseenBlock(programBlocks, horse.id, today) : null;
   const helpCards = homeHelpCards({
     tabTip: shouldShowTabTip(tabTips, "today"),
@@ -541,11 +549,32 @@ function TodayScreen() {
         onRetryRejected={() => void refreshFromCloud()}
       />
 
+      {/* Ce qui demande une action passe avant tout (2026-11-15) : « À
+          surveiller » et l'alerte météo, puis le gros bouton du jour
+          (décision du 2026-12-12 : un écran, une question, une action). */}
+      {alerts.length > 0 ? <AlertsCard alerts={alerts} /> : null}
+      {weatherWarning ? <WeatherWarningBanner warning={weatherWarning} /> : null}
+
       <FadeInView delay={52}>
         <SessionDonePrompt session={prompted} onDismiss={dismissPrompt} />
       </FadeInView>
 
       {horse && reviewYear !== null ? <YearReviewBanner horse={horse} year={reviewYear} /> : null}
+
+      {/* Le gros bouton : la séance d'aujourd'hui ; sinon « Ton coach » (la
+          prochaine séance et son programme, cf. coach/CoachCard.tsx). */}
+      {horse ? (
+        homeHeroData.hero ? (
+          <FadeInView delay={50}>
+            <HomeHeroCard horse={horse} sessions={horseSessions} hero={homeHeroData} onToggleDone={toggleSessionDone} />
+          </FadeInView>
+        ) : (
+          <CoachCard horse={horse} />
+        )
+      ) : null}
+
+      {/* « Comment va … aujourd'hui ? » : une question par jour (1.4.0). */}
+      {horse ? <CheckInCard horseId={horse.id} horseName={horse.name} /> : null}
 
       {/* Charte Indigo Lin : la scène du cheval vivant (1.5.0, éteinte par
           défaut), puis le tableau de bord — bien-être du jour, série de la
@@ -568,23 +597,18 @@ function TodayScreen() {
         </FadeInView>
       ) : null}
 
-      {/* « Comment va … aujourd'hui ? » : une question par jour (1.4.0). */}
-      {horse ? <CheckInCard horseId={horse.id} horseName={horse.name} /> : null}
-
-      <TodaySection
-        todayEvents={todayEvents}
-        alerts={alerts}
-        nextEvent={nextEvent}
-        partnerToday={partnerToday}
-        onToggleDone={toggleSessionDone}
-      />
-
-      {/* « À surveiller » et l'alerte météo juste sous « Aujourd'hui » : ce
-          qui demande une action passe avant tout le reste (2026-11-15). */}
-      {alerts.length > 0 ? <AlertsCard alerts={alerts} /> : null}
-      {weatherWarning ? <WeatherWarningBanner warning={weatherWarning} /> : null}
-
-
+      {/* « Aujourd'hui » : seulement ce que le gros bouton ne montre pas déjà
+          (rendez-vous, autres séances) ; vide, il disparaît (sans cheval, il
+          garde « Planifier une séance »). */}
+      {!horse || todayRest.length > 0 || partnerToday ? (
+        <TodaySection
+          todayEvents={todayRest}
+          alerts={alerts}
+          nextEvent={nextEvent}
+          partnerToday={partnerToday}
+          onToggleDone={toggleSessionDone}
+        />
+      ) : null}
 
       {/* « À faire » : le quotidien, juste après ce qui demande une action.
           Vide, la carte reste cachée pour un cheval possédé (comme avant la
@@ -594,9 +618,6 @@ function TodayScreen() {
           <TodoCard />
         </FadeInView>
       ) : null}
-
-      {/* Ton coach : la prochaine séance, sous « Aujourd'hui » (cf. coach/). */}
-      {horse ? <CoachCard horse={horse} /> : null}
 
       {/* Météo et conseil du jour, remontés en tête à la demande de
           l'utilisateur (2026-09-23). Ils restent SOUS les bannières de

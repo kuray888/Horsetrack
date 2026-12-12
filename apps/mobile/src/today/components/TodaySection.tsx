@@ -140,21 +140,6 @@ export function TodaySection({
               <IconChip name="plus" color={colors.primary} size={36} />
               <Text className="text-subhead font-semibold text-primary">{t("Planifier une séance")}</Text>
             </TouchableOpacity>
-            {/* Une séance prévue a déjà son bouton lecture : la ligne
-                « Démarrer en direct » faisait doublon. Elle reste pour une
-                journée sans séance à démarrer (rendez-vous seuls, ou tout
-                est déjà fait). */}
-            {todayEvents.some((e) => e.kind === "session" && !e.session.completed) ? null : (
-              <TouchableOpacity
-                accessibilityRole="button"
-                activeOpacity={0.7}
-                onPress={() => router.push("/ride")}
-                className="mt-3 flex-row items-center gap-3 border-t border-border pt-3"
-              >
-                <IconChip name="play-circle-outline" color={colors.primary} size={36} />
-                <Text className="text-subhead font-semibold text-primary">{t("Démarrer une séance en direct")}</Text>
-              </TouchableOpacity>
-            )}
           </View>
         )}
       </FadeInView>

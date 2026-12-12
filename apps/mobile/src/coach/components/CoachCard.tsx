@@ -140,7 +140,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
         <View className="flex-row items-center gap-2">
           <CoachMascot size={36} />
           <Text className="flex-1 text-subhead font-bold uppercase tracking-wide text-primary" accessibilityRole="header">
-            {t("Gin, ton coach IA")}
+            {t("Gin, ton coach")}
           </Text>
           {loading ? <ActivityIndicator size="small" color={colors.textMuted} /> : null}
         </View>
@@ -160,9 +160,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
             <Text className="text-subhead leading-5 text-muted">{t("Suggestion calculée d'après ses séances, sa santé et tes concours. Autorise le coach IA pour qu'il l'explique.")}</Text>
           ) : isActiveOrTrialing ? (
             <Text className="text-subhead leading-5 text-text">{s.reason}</Text>
-          ) : (
-            <Text className="text-subhead leading-5 text-muted">{t("Suggestion calculée d'après ses séances, sa santé et tes concours.")}</Text>
-          )}
+          ) : null}
           {paused ? (
             <Text className="text-footnote text-muted">{t("Le coach fait une pause : voici la suggestion calculée par l'app.")}</Text>
           ) : quota ? (
@@ -197,7 +195,8 @@ export function CoachCard({ horse }: { horse: Horse }) {
           </View>
         ) : null}
 
-        <View className="flex-row flex-wrap items-center gap-3">
+        {/* Une action principale (décision du 2026-12-12), en grand. */}
+        <View className="items-center gap-3">
           {!s.rest ? (
             <TouchableOpacity
               accessibilityRole="button"
@@ -205,15 +204,15 @@ export function CoachCard({ horse }: { horse: Horse }) {
               disabled={planned}
               onPress={plan}
               activeOpacity={0.85}
-              className={`flex-row items-center gap-2 rounded-full px-4 py-2 ${planned ? "bg-success/15" : "bg-primary"}`}
+              className={`min-h-[54px] w-full flex-row items-center justify-center gap-2 rounded-full px-6 ${planned ? "bg-success/15" : "bg-primary"}`}
             >
               <MaterialCommunityIcons
                 name={planned ? "check" : "calendar-plus"}
-                size={16}
+                size={20}
                 color={planned ? colors.success : colors.textOnPrimary}
               />
-              <Text className={`text-subhead font-bold ${planned ? "text-success" : "text-on-primary"}`}>
-                {planned ? t("Planifiée") : t("Planifier")}
+              <Text className={`text-body font-bold ${planned ? "text-success" : "text-on-primary"}`}>
+                {planned ? t("Planifiée") : t("Planifier cette séance")}
               </Text>
             </TouchableOpacity>
           ) : null}
@@ -248,19 +247,6 @@ export function CoachCard({ horse }: { horse: Horse }) {
             </TouchableOpacity>
           )}
         </View>
-        {/* Toute la semaine préparée (coach de la semaine, 1.4.0). */}
-        {WEEK_COACH_ENABLED ? (
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => router.navigate("/(tabs)/coaching")}
-            className="flex-row items-center gap-2 border-t border-border pt-3"
-            testID="coach-week-open"
-          >
-            <MaterialCommunityIcons name="calendar-week" size={20} color={colors.primary} />
-            <Text className="flex-1 text-subhead font-semibold text-link">{t("Voir toute sa semaine")}</Text>
-            <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />
-          </TouchableOpacity>
-        ) : null}
         {programRow ? (
           <TouchableOpacity
             accessibilityRole="button"
