@@ -4,6 +4,8 @@ import { setFirstName } from "@/rider/firstNameStore";
 import { withCheckIn, type CheckInMap, type CheckInState } from "@/today/checkIn";
 import { withDiscomfort, type DiscomfortMap, type DiscomfortZone } from "@/today/discomfort";
 import { withFeel, type FeelMap, type SessionFeel } from "@/today/sessionFeel";
+import { withWorkOn, type WorkOnMap } from "@/today/workOn";
+import type { Skill } from "@/coach/exerciseSkills";
 import type { PauseRecord } from "@/coach/workPause";
 export type { PauseRecord };
 
@@ -18,23 +20,27 @@ const PAUSE_KEY = "work_pause_v1";
 /** « Comment c'était ? » après une séance guidée (today/sessionFeel.ts). */
 const FEEL_KEY = "session_feel_v1";
 let feels: FeelMap = {};
+/** « Ce qui a coincé ? » (today/workOn.ts). */
+const WORK_ON_KEY = "work_on_v1";
+let workOn: WorkOnMap = {};
 export type PauseMap = Record<string, PauseRecord>;
 let pauses: PauseMap = {};
 let state: CheckInMap = {};
 let discomfort: DiscomfortMap = {};
 /** Instantané stable pour useSyncExternalStore (nouvel objet à chaque écriture). */
-let snapshot = { checkIns: state, discomfort, pauses, feels };
+let snapshot = { checkIns: state, discomfort, pauses, feels, workOn };
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 function load() {
-  loading ??= Promise.all([readJson<CheckInMap>(KEY, {}), readJson<DiscomfortMap>(DISCOMFORT_KEY, {}), readJson<PauseMap>(PAUSE_KEY, {}), readJson<FeelMap>(FEEL_KEY, {})]).then(([v, d, p, f]) => {
+  loading ??= Promise.all([readJson<CheckInMap>(KEY, {}), readJson<DiscomfortMap>(DISCOMFORT_KEY, {}), readJson<PauseMap>(PAUSE_KEY, {}), readJson<FeelMap>(FEEL_KEY, {}), readJson<WorkOnMap>(WORK_ON_KEY, {})]).then(([v, d, p, f, w]) => {
+    workOn = { ...(w && typeof w === "object" ? w : {}), ...workOn };
     feels = { ...(f && typeof f === "object" ? f : {}), ...feels };
     state = { ...(v && typeof v === "object" ? v : {}), ...state };
     discomfort = { ...(d && typeof d === "object" ? d : {}), ...discomfort };
     pauses = { ...(p && typeof p === "object" ? p : {}), ...pauses };
-    snapshot = { checkIns: state, discomfort, pauses, feels };
+    snapshot = { checkIns: state, discomfort, pauses, feels, workOn };
     emit();
   });
   return loading;
@@ -61,9 +67,20 @@ export function useSessionFeels(): FeelMap {
 
 export function saveSessionFeel(horseId: string, feel: SessionFeel, now: Date = new Date()) {
   feels = withFeel(feels, horseId, feel, now);
-  snapshot = { checkIns: state, discomfort, pauses, feels };
+  snapshot = { checkIns: state, discomfort, pauses, feels, workOn };
   emit();
   void load().then(() => writeJson(FEEL_KEY, feels));
+}
+
+export function useWorkOn(): WorkOnMap {
+  return useSyncExternalStore(subscribe, get, get).workOn;
+}
+
+export function saveWorkOn(horseId: string, skill: Skill | null, now: Date = new Date()) {
+  workOn = withWorkOn(workOn, horseId, skill, now);
+  snapshot = { checkIns: state, discomfort, pauses, feels, workOn };
+  emit();
+  void load().then(() => writeJson(WORK_ON_KEY, workOn));
 }
 
 export function useWorkPauses(): PauseMap {
@@ -80,7 +97,7 @@ export function saveWorkPause(horseId: string, record: PauseRecord | null) {
   if (record) next[horseId] = record;
   else delete next[horseId];
   pauses = next;
-  snapshot = { checkIns: state, discomfort, pauses, feels };
+  snapshot = { checkIns: state, discomfort, pauses, feels, workOn };
   emit();
   void load().then(() => writeJson(PAUSE_KEY, pauses));
 }
@@ -88,14 +105,14 @@ export function saveWorkPause(horseId: string, record: PauseRecord | null) {
 /** « Où ? » (zone) ou « C'est passé » (null). */
 export function saveDiscomfort(horseId: string, zone: DiscomfortZone | null, now: Date = new Date()) {
   discomfort = withDiscomfort(discomfort, horseId, zone, now);
-  snapshot = { checkIns: state, discomfort, pauses, feels };
+  snapshot = { checkIns: state, discomfort, pauses, feels, workOn };
   emit();
   void load().then(() => writeJson(DISCOMFORT_KEY, discomfort));
 }
 
 export function saveCheckIn(horseId: string, value: CheckInState, now: Date = new Date()) {
   state = withCheckIn(state, horseId, value, now);
-  snapshot = { checkIns: state, discomfort, pauses, feels };
+  snapshot = { checkIns: state, discomfort, pauses, feels, workOn };
   emit();
   void load().then(() => writeJson(KEY, state));
 }
@@ -106,7 +123,7 @@ export function clearCheckIns() {
   discomfort = {};
   pauses = {};
   feels = {};
-  snapshot = { checkIns: state, discomfort, pauses, feels };
+  snapshot = { checkIns: state, discomfort, pauses, feels, workOn };
   emit();
   void writeJson(PAUSE_KEY, {});
   setFirstName("");

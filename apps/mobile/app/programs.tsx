@@ -5,8 +5,9 @@ import { Text, TextInput } from "@/components/AppText";
 import { useToast } from "@/components/Toast";
 import { CoachConsentCard } from "@/coach/components/CoachConsentCard";
 import { requestProgramBrief } from "@/coach/coachApi";
-import { isSkill } from "@/coach/exerciseSkills";
+import { SKILL_LABEL, isSkill } from "@/coach/exerciseSkills";
 import { PROGRAM_FOCUSES , GOAL_PROGRAM_WEEKS, possibleFocuses } from "@/coach/program";
+import { focusForWorkOn } from "@/today/workOn";
 import { useSubscription } from "@/subscription/store";
 import { useRiderProfile } from "@/rider/store";
 import { hapticError, hapticSuccess , hapticTap } from "@/lib/haptics";
@@ -47,6 +48,9 @@ export default function ProgramsScreen() {
   const ctx = useCoachContext(horse);
   // Seulement les axes que son terrain, sa discipline et les niveaux permettent.
   const focuses = useMemo(() => (ctx ? possibleFocuses(ctx) : []), [ctx]);
+  // « Ce qui a coincé ? » (today/workOn.ts) : le programme qui le travaille, en premier.
+  const workOn = ctx?.workOn ?? null;
+  const workOnFocus = focusForWorkOn(workOn, focuses);
   const nextCompetition = useMemo(() => {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     return horse
@@ -185,6 +189,14 @@ export default function ProgramsScreen() {
                 track("coach_program_chosen", { choice: "next_locked" });
                 openPaywall("coach", { feature: "coach_program_next", horseId: horse.id });
               }}
+            />
+          ) : null}
+          {workOn && workOnFocus ? (
+            <Choice
+              icon="target"
+              title={t("Travailler : {skill}", { skill: SKILL_LABEL[workOn]() })}
+              detail={t("Ce qui a coincé à ta dernière séance guidée : {n} semaines pour le travailler, dans les règles de {name}.", { n: GOAL_PROGRAM_WEEKS, name: horse.name })}
+              onPress={() => go("work_on", "/program", { kind: "focus", focus: workOnFocus, skill: workOn })}
             />
           ) : null}
           <Choice

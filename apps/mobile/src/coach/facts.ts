@@ -1,4 +1,5 @@
 import type { Lang } from "@/i18n";
+import type { Skill } from "@/coach/exerciseSkills";
 import type { ActivityType } from "@/agenda/activityKinds";
 import type { AppointmentType, CompetitionLevel, ExpenseCategory, Mood } from "@/agenda/store";
 import type { Horse } from "@/horses/store";
@@ -77,6 +78,8 @@ export type CoachContext = {
   discomfort?: { zone: DiscomfortZone; days: number } | null;
   /** « Comment c'était ? » après les séances guidées (today/sessionFeel.ts). */
   feels?: readonly { date: Date; feel: SessionFeel }[];
+  /** « Ce qui a coincé ? » (today/workOn.ts), encore valable : à travailler d'abord. */
+  workOn?: Skill | null;
   /** Disciplines pratiquées en plus de la principale (coach/availability.ts). */
   otherDisciplines?: Discipline[];
   /** Terrain et matériel (coach/availability.ts) ; absent = tout est possible. */
@@ -156,6 +159,8 @@ export type CoachFacts = {
     lastFeel?: { feel: SessionFeel; daysAgo: number } | null;
     /** Disciplines pratiquées en plus de `discipline`. */
     otherDisciplines?: string[];
+    /** Ce que le cavalier a dit avoir coincé aux dernières séances (today/workOn.ts). */
+    riderWantsToWorkOn?: Skill | null;
   };
   /** Ce qui manque pour travailler : pas de barres, d'obstacles ou de chemins. */
   grounds?: { poles: boolean; jumps: boolean; trails: boolean } | null;
@@ -246,6 +251,7 @@ export function buildCoachFacts(ctx: CoachContext, target: Date = pickTargetDay(
       discomfort: ctx.discomfort ?? null,
       lastFeel: ctx.feels?.length ? feelForNext(ctx.feels, ctx.sessions, target) : null,
       otherDisciplines: (ctx.otherDisciplines ?? []).filter((d) => d !== horse.discipline),
+      riderWantsToWorkOn: ctx.workOn ?? null,
     },
     rider: { level: ctx.rider.level, goal: ctx.rider.goal, discipline: ctx.rider.discipline },
     grounds: ctx.grounds ?? null,

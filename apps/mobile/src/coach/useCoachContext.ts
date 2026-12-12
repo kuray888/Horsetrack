@@ -8,7 +8,8 @@ import { useRiderProfile } from "@/rider/store";
 import { useHorseDetails } from "@/extras/store";
 import { LANG } from "@/i18n";
 import type { CoachContext } from "@/coach/facts";
-import { useCheckIns, useDiscomforts, useSessionFeels } from "@/today/checkInStore";
+import { useCheckIns, useDiscomforts, useSessionFeels, useWorkOn } from "@/today/checkInStore";
+import { workOnOf } from "@/today/workOn";
 import { feelsOf } from "@/today/sessionFeel";
 import { activeDiscomfort } from "@/today/discomfort";
 import { todayCheckIn } from "@/today/checkIn";
@@ -28,6 +29,7 @@ export function useCoachContext(horse: Horse | null): CoachContext | null {
   const details = useHorseDetails(horse?.id);
   const checkIns = useCheckIns();
   const sessionFeels = useSessionFeels();
+  const workOnMap = useWorkOn();
   const discomforts = useDiscomforts();
   const { availability } = useCoachAvailabilityState();
   const grounds = horse ? (availability[horse.id]?.grounds ?? null) : null;
@@ -70,8 +72,9 @@ export function useCoachContext(horse: Horse | null): CoachContext | null {
       })(),
       discomfort: activeDiscomfort(discomforts, horse.id, new Date()),
       feels: feelsOf(sessionFeels, horse.id),
+      workOn: workOnOf(workOnMap, horse.id, new Date()),
       grounds,
       otherDisciplines,
     };
-  }, [horse, sessions, appointments, journal, expenses, measurements, forecast, riderProfile, details, checkIns, discomforts, sessionFeels, grounds, otherDisciplines]);
+  }, [horse, sessions, appointments, journal, expenses, measurements, forecast, riderProfile, details, checkIns, discomforts, sessionFeels, workOnMap, grounds, otherDisciplines]);
 }

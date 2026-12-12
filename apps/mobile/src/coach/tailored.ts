@@ -31,11 +31,13 @@ export function tailoredFor(input: {
   ageYears: number | null;
   grounds?: Grounds;
   skill?: Skill | null;
+  /** La compétence vient de « Ce qui a coincé ? » (today/workOn.ts). */
+  skillFromWorkOn?: boolean;
   levelShift?: number;
   feltHard?: boolean;
 }): string[] {
   const out: string[] = [];
-  if (input.skill) out.push(SKILL_LABEL[input.skill]());
+  if (input.skill) out.push(input.skillFromWorkOn ? t("Ce qui a coincé : {skill}", { skill: SKILL_LABEL[input.skill]() }) : SKILL_LABEL[input.skill]());
   if (input.riderLevel) out.push(RIDER_LEVEL_SHORT[input.riderLevel]());
   if (input.weekdays.length === 7) out.push(t("Tous les jours"));
   else if (input.weekdays.length) out.push([...input.weekdays].sort((a, b) => a - b).map(weekdayShort).join(", "));

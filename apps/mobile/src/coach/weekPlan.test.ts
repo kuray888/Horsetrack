@@ -151,3 +151,18 @@ describe("semaine composée par le coach (Premium) : requête et fusion", () => 
     expect(merged.days.find((d) => d.date.getTime() === first.date.getTime())?.kind).toBe("session");
   });
 });
+
+describe("« Ce qui a coincé ? » guide la semaine du coach", () => {
+  it("les séances choisissent d'abord les exercices de la compétence, sans changer les jours ni les types", async () => {
+    const { exerciseHasSkill } = await import("@/coach/exerciseSkills");
+    const avail = { availability: { weekdays: ALL_DAYS, minutes: 60, target: 4 }, weekStart: MONDAY };
+    const without = weekPlan(baseContext({ sessions: [] }), avail);
+    const withSkill = weekPlan(baseContext({ sessions: [], workOn: "transitions" }), avail);
+    if (without.status !== "ok" || withSkill.status !== "ok") throw new Error("plan attendu");
+    const ids = (p: typeof without) => (p.status === "ok" ? sessionsOf(p.days).flatMap((x) => (x.kind === "session" ? x.suggestion.exerciseIds : [])) : []);
+    const count = (p: typeof without) => ids(p).filter((id) => exerciseHasSkill(id, "transitions")).length;
+    const types = (p: typeof without) => (p.status === "ok" ? sessionsOf(p.days).map((x) => (x.kind === "session" ? x.suggestion.sessionType : null)) : []);
+    expect(types(withSkill)).toEqual(types(without));
+    expect(count(withSkill)).toBeGreaterThan(count(without));
+  });
+});

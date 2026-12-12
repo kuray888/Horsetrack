@@ -152,7 +152,7 @@ export default function GuidedSessionScreen() {
         <Text className="text-center text-body text-muted">{t("Bravo à vous deux. Un petit pas de plus pour sa semaine.")}</Text>
         {horseId ? (
           <View className="w-full rounded-card bg-surface p-4">
-            <FeelChips horseId={horseId} horseName={horseName} source="guided" />
+            <FeelChips horseId={horseId} horseName={horseName} source="guided" askWorkOn />
           </View>
         ) : null}
         <View className="w-full gap-2">

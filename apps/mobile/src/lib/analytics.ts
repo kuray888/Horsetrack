@@ -119,6 +119,7 @@ export type AnalyticsEvent =
   | "onboarding_goal_chosen"
   | "guided_session_extended"
   | "session_feel_given"
+  | "session_work_on_given"
   | "program_retest_given"
   | "coach_program_skill_chosen"
   | "coach_program_level_given"

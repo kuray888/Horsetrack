@@ -18,3 +18,11 @@ describe("« Fait pour {cheval} »", () => {
     expect(tailoredFor({ riderLevel: null, weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 60, ageYears: null })).toEqual(["Tous les jours", "60 min au plus"]);
   });
 });
+
+describe("tailoredFor : ce qui a coincé", () => {
+  it("le dit quand la compétence vient de « Ce qui a coincé ? »", async () => {
+    const { tailoredFor } = await import("@/coach/tailored");
+    const out = tailoredFor({ riderLevel: null, weekdays: [], minutes: 45, ageYears: null, skill: "transitions", skillFromWorkOn: true });
+    expect(out[0]).toBe("Ce qui a coincé : Les transitions");
+  });
+});

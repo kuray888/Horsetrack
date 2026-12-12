@@ -35,6 +35,7 @@ import { recordProgramBlock, useProgramBlocks, useProgramBlocksReady } from "@/c
 import { blockPlannedFuture, blockWeeksView, programWeeksView, snapshotBlock, type SessionView, type WeekView } from "@/coach/programBlock";
 import { BlockScreen, WeekBlock, WeeksList } from "@/coach/components/ProgramBlockView";
 import { FOCUS_SKILLS, SKILL_LABEL, isSkill, type Skill } from "@/coach/exerciseSkills";
+import { workOnForFocus } from "@/today/workOn";
 import { RIDER_LEVEL_CHOICES, RIDER_LEVEL_SHORT, tailoredFor } from "@/coach/tailored";
 import { feelTrend } from "@/today/sessionFeel";
 import { useRiderProfile } from "@/rider/store";
@@ -100,8 +101,13 @@ export default function ProgramScreen() {
   const [weeksChoice, setWeeksChoice] = useState<number>(GOAL_PROGRAM_WEEKS);
   // « Tu veux travailler quoi ? » (coach/exerciseSkills.ts) ; null = un peu de tout.
   // Venu de « Dis à Gin ce que tu veux travailler » : la compétence comprise par Gin.
-  const [skill, setSkill] = useState<Skill | null>(() => (isSkill(params.skill) ? params.skill : null));
+  const [pickedSkill, setSkill] = useState<Skill | null>(() => (isSkill(params.skill) ? params.skill : null));
+  const [skillTouched, setSkillTouched] = useState(() => isSkill(params.skill));
   const { riderProfile, setRiderProfile } = useRiderProfile();
+  // « Ce qui a coincé ? » (today/workOn.ts) : proposé d'office tant que le
+  // cavalier n'a rien choisi ici, et seulement si l'axe le travaille.
+  const workOnSkill = kind === "focus" ? workOnForFocus(ctx?.workOn ?? null, focus) : null;
+  const skill = skillTouched ? pickedSkill : workOnSkill;
   const competitionDate = useMemo(() => {
     const [y, m, d] = (params.date ?? "").split("-").map(Number);
     return y && m && d ? new Date(y, m - 1, d) : null;
@@ -341,6 +347,7 @@ export default function ProgramScreen() {
                       onPress={() => {
                         hapticSelection();
                         setSkill(sk);
+                        setSkillTouched(true);
                         track("coach_program_skill_chosen", { focus, skill: sk ?? "all" });
                       }}
                       className={`min-h-11 justify-center rounded-full px-4 ${on ? "bg-primary" : "bg-highlight"}`}
@@ -390,6 +397,7 @@ export default function ProgramScreen() {
                   ageYears: horse.birthYear ? now.getFullYear() - horse.birthYear : null,
                   grounds: availability.grounds,
                   skill: kind === "focus" ? skill : null,
+                  skillFromWorkOn: kind === "focus" && !!skill && !skillTouched,
                   levelShift: blockOptionsFor(blocks, horse.id, programMonday(now)).levelShift,
                   feltHard: feelTrend(ctx?.feels, now) === "hard",
                 }).join(" · ")}

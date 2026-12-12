@@ -160,7 +160,10 @@ export function weekPlan(ctx: CoachContext, opts: { weekStart: Date; availabilit
     const dayCtx: CoachContext = { ...ctx, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9), sessions };
     const facts = buildCoachFacts(dayCtx, day);
     const constraints = tightenConstraints(buildConstraints(facts), opts.phase, weekTypes.length === 0);
-    const s = codeSuggestion(facts, constraints, weekTypes, { offset: opts.block?.rotationOffset, avoid: opts.block?.usedBodies, skill: opts.block?.skill });
+    // Hors bloc, « Ce qui a coincé ? » (today/workOn.ts) guide le choix des
+    // exercices ; un bloc garde la compétence de sa photo, choisie à son début.
+    const skill = opts.block ? opts.block.skill : (ctx.workOn ?? undefined);
+    const s = codeSuggestion(facts, constraints, weekTypes, { offset: opts.block?.rotationOffset, avoid: opts.block?.usedBodies, skill });
     if (s.rest || !s.sessionType) {
       result.set(day.getTime(), { date: day, kind: "rest", reason: s.reason });
       continue;
