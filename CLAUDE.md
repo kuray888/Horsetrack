@@ -450,6 +450,18 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   (`today/weekNeedsStore.ts`) ; semaine complète = tampon du Carnet de vie
   (`today/weekStamps.ts`), acquis pour de bon. Accueil = la semaine + le
   prochain soin ; flot, prochain badge et badges sur la fiche du cheval.
+- **Audit du 2026-12-12 (règles apprises)** : la séance guidée ne dépasse
+  jamais la limite du jour (`guidedSteps(ids, limitMin)`, `fitStepsToLimit` :
+  étapes resserrées, 2 min au moins, dites « environ ») ; une séance guidée
+  sans séance au planning se note à la fin (« Noter la séance », source
+  `coach`) ; le gros bouton de l'Accueil revérifie la séance du programme
+  avec `blockSessionCheck` ; la gêne localisée ne vaut que 21 jours dans un
+  programme ; toute date lue du serveur passe par `parseServerDate`
+  (colonnes `timestamp` sans fuseau) ; les appels payants du coach
+  (suggestion, semaine, brief) se RÉSERVENT avant l'appel (`reserveCall` :
+  verrou par compte, 3 en cours, 40 par jour) et la semaine du coach ne
+  s'ouvre que pour un lundi ; un texte à pluriel ne s'écrit pas avec `{s}`
+  dans les langues étrangères (formes neutres « Sessions : {n} »).
 - **Un seul système de progression** : noter en 2 touchers → le cheval
   réagit (récompense) → la semaine se remplit → le flot de la saison et les
   badges → l'équipe applaudit. Deux visages, chacun son rôle (décision du
@@ -506,6 +518,9 @@ ajouter une sans la placer dans ce tableau :
 - Passage à l'annuel : carte Premium du Profil pour un abonné mensuel.
 - Offre de retour (`WinbackCard`) : anciens abonnés, code serveur.
 - Fin d'essai : rappel programmé à l'achat (`trialLifecycle.ts`).
+  Relance d'activation à J+3 de l'essai (18 h, « Premium : ton premier rappel
+  santé »), seulement si les notifications sont déjà autorisées, annulée dès
+  qu'une fonction Premium a servi (`markPremiumActivated`).
 - Carte « Ton mois Premium » (`subscription/trialRecap.ts`, `TrialRecapCard`) :
   3 derniers jours de l'essai, faits de l'essai seulement ; une par essai
   après fermeture. Abonnement qui continuera : pas de bouton d'achat, et

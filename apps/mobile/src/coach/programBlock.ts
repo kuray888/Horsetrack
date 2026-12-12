@@ -17,7 +17,6 @@ import type { SessionIntensity, SessionType } from "@/lib/sessionContent";
 export type SessionView = { date: Date; type: SessionType; durationMin: number; intensity: SessionIntensity; exerciseIds: string[]; retest?: boolean };
 export type WeekView = { weekStart: Date; phase: ProgramPhase; sessions: SessionView[]; competitionDays: Date[]; alreadyPlanned: number };
 
-const DAY = 86_400_000;
 const WEEK = 7;
 
 /** Ce qu'un programme calculé montre, semaine par semaine. */
