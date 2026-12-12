@@ -25,6 +25,8 @@ import {
 import { useNow } from "@/rides/useRide";
 import { GuidedStepList, PHASE_LABEL, StepDetail } from "@/coach/components/GuidedStepList";
 import { useSessions } from "@/sessions/store";
+import { useHorseRights } from "@/horses/useHorseRights";
+import { exerciseById, SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { celebrateSave } from "@/today/saveRewardStore";
 import { speak, voiceAvailable } from "@/lib/voice";
 import { useHorses } from "@/horses/store";
@@ -56,15 +58,18 @@ const EXTEND_SECONDS = 120;
 export default function GuidedSessionScreen() {
   useKeepAwake();
   const colors = useThemeColors();
-  const params = useLocalSearchParams<{ ids?: string; sessionId?: string; horseId?: string }>();
-  const { sessions, toggleCompleted } = useSessions();
+  const params = useLocalSearchParams<{ ids?: string; sessionId?: string; horseId?: string; min?: string }>();
+  const { sessions, toggleCompleted, addSession } = useSessions();
+  const rights = useHorseRights();
   const idsKey = params.ids ?? "";
   const live = useGuidedRun();
   // La séance en cours, si c'est celle-ci (on peut quitter l'écran et revenir).
   const active = live && live.ids === idsKey ? live : null;
   const sessionId = active?.sessionId ?? params.sessionId ?? null;
   const session = sessions.find((s) => s.id === sessionId) ?? null;
-  const steps = useMemo(() => guidedSteps(idsKey.split(",").filter(Boolean)), [idsKey]);
+  // La limite du jour (minutes) : la séance guidée ne la dépasse jamais (coach/guided.ts).
+  const limitMin = Number(params.min) > 0 ? Number(params.min) : null;
+  const steps = useMemo(() => guidedSteps(idsKey.split(",").filter(Boolean), limitMin), [idsKey, limitMin]);
   const overview = useMemo(() => sessionOverview(steps), [steps]);
   const canSpeak = VOICE_GUIDE_ENABLED && voiceAvailable();
 
@@ -123,10 +128,32 @@ export default function GuidedSessionScreen() {
     extendGuidedStep(EXTEND_SECONDS);
   }
 
+  // Séance lancée sans séance au planning (gros bouton de l'Accueil, semaine du
+  // programme) : « Noter la séance » en crée une, faite, d'après les exercices
+  // (audit du 2026-12-12 : sinon rien n'était noté et le programme ne la comptait pas).
+  const firstType = exerciseById(idsKey.split(",")[0] ?? "")?.type ?? null;
+  const today = new Date();
+  const doneToday = !!horseId && sessions.some((s) => s.horseId === horseId && s.completed && s.activityType !== "repos" && s.date.toDateString() === today.toDateString());
+  const canNote = !session && !!horseId && !!firstType && !doneToday && (rights.can(horseId, "manage_sessions") || rights.can(horseId, "own_sessions"));
+
   function markDone() {
     if (session && !session.completed) {
       toggleCompleted(session.id);
       if (session.horseId) celebrateSave("session", session.horseId);
+    } else if (canNote && horseId && firstType) {
+      addSession(
+        {
+          activityType: SESSION_TYPE_INFO[firstType].activity,
+          customActivityLabel: null,
+          date: today,
+          time: "",
+          durationMinutes: overview.minutes || limitMin,
+          intensity: "medium",
+          notes: steps.map((x) => `• ${x.title}`).join("\n"),
+        },
+        { source: "coach" }
+      );
+      celebrateSave("session", horseId);
     }
     hapticSuccess();
     clearGuidedRun();
@@ -144,8 +171,9 @@ export default function GuidedSessionScreen() {
 
   if (done) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center gap-4 bg-background px-6">
-        <CoachMascot size={112} mood="happy" talkKey="done" />
+      <SafeAreaView className="flex-1 bg-background">
+       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", alignItems: "center", gap: 16, paddingHorizontal: 24, paddingVertical: 16 }}>
+        <CoachMascot size={96} mood="happy" talkKey="done" />
         <Text className="text-center font-display text-title2 text-text" accessibilityRole="header">
           {t("Séance terminée")}
         </Text>
@@ -156,8 +184,9 @@ export default function GuidedSessionScreen() {
           </View>
         ) : null}
         <View className="w-full gap-2">
-          <PrimaryButton label={session && !session.completed ? t("C'est fait") : t("Fermer")} onPress={markDone} />
+          <PrimaryButton label={session && !session.completed ? t("C'est fait") : canNote ? t("Noter la séance") : t("Fermer")} onPress={markDone} />
         </View>
+       </ScrollView>
       </SafeAreaView>
     );
   }

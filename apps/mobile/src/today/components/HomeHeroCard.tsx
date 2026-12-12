@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import { Text } from "@/components/AppText";
@@ -10,7 +10,7 @@ import type { TrainingSession } from "@/sessions/store";
 import { useCoachContext } from "@/coach/useCoachContext";
 import { useProgramBlocks } from "@/coach/programHistoryStore";
 import { activeBlock } from "@/coach/programHistory";
-import { blockState, blockWeekAt } from "@/coach/programBlock";
+import { blockSessionCheck, blockState, blockWeekAt } from "@/coach/programBlock";
 import { useHorsePremium } from "@/subscription/useHorsePremium";
 import { homeHero } from "@/today/homeHero";
 import { hapticTap } from "@/lib/haptics";
@@ -21,16 +21,17 @@ const mondayOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(
 
 /** La séance d'aujourd'hui pour le gros bouton (today/homeHero.ts), ou null :
  * l'Accueil montre alors la carte « Ton coach » à sa place. */
-export function useHomeHero(horse: Horse | null, sessions: TrainingSession[]) {
+export function useHomeHero(horse: Horse | null, sessions: TrainingSession[], now: Date) {
   const ctx = useCoachContext(horse);
   const blocks = useProgramBlocks();
   const detailUnlocked = useHorsePremium(horse);
-  const [now] = useState(() => new Date());
   return useMemo(() => {
     if (!horse) return { hero: null, blockId: null };
     const running = activeBlock(blocks, horse.id, now);
     const blockWeek = running && ctx && blockState(running, ctx, now) === "active" ? blockWeekAt(running, mondayOf(now), ctx.sessions, now) : null;
-    return { hero: homeHero({ sessions, blockWeek, detailUnlocked, now }), blockId: running?.id ?? null };
+    const due = blockWeek?.next;
+    const check = due && ctx ? blockSessionCheck(due, ctx) : null;
+    return { hero: homeHero({ sessions, blockWeek, check, detailUnlocked, now }), blockId: running?.id ?? null };
   }, [blocks, horse, ctx, sessions, detailUnlocked, now]);
 }
 
@@ -63,7 +64,7 @@ export function HomeHeroCard({
   function start() {
     track("home_hero_tapped", { action: h!.guidedIds ? "guided" : "ride", from_program: !!h!.programWeek });
     if (h!.guidedIds) {
-      router.push({ pathname: "/guided-session", params: { ids: h!.guidedIds.join(","), horseId: horse.id } });
+      router.push({ pathname: "/guided-session", params: { ids: h!.guidedIds.join(","), horseId: horse.id, ...(h!.durationMin ? { min: String(h!.durationMin) } : {}) } });
       return;
     }
     router.push({ pathname: "/ride", params: h!.sessionId ? { sessionId: h!.sessionId } : {} });
@@ -80,6 +81,7 @@ export function HomeHeroCard({
         </Text>
         <Text className="text-subhead text-muted">{detail}</Text>
       </View>
+      {h.lighterReason ? <Text className="text-footnote text-text">{t("En plus léger : {reason}", { reason: h.lighterReason })}</Text> : null}
       <PrimaryButton testID="home-hero-start" label={h.guidedIds ? t("Suivre pas à pas") : t("Démarrer la séance")} onPress={start} />
       {session || (h.programWeek && hero.blockId) ? (
         <View className="flex-row items-center justify-center gap-6">

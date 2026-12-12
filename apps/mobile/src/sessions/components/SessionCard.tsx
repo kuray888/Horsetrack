@@ -170,7 +170,7 @@ export function SessionCard({
                 accessibilityRole="button"
                 onPress={() => {
                   hapticTap();
-                  router.push({ pathname: "/guided-session", params: { ids: guidedIds.join(","), sessionId: session.id } });
+                  router.push({ pathname: "/guided-session", params: { ids: guidedIds.join(","), sessionId: session.id, ...(session.durationMinutes ? { min: String(session.durationMinutes) } : {}) } });
                 }}
                 activeOpacity={0.8}
                 className="flex-row items-center justify-center gap-2 rounded-card bg-primary p-3"

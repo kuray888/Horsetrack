@@ -456,7 +456,7 @@ export function WeekPlanCard({
                     : null}
                   <TouchableOpacity
                     accessibilityRole="button"
-                    onPress={() => router.push({ pathname: "/guided-session", params: { ids: s.exerciseIds.join(","), horseId: horse.id } })}
+                    onPress={() => router.push({ pathname: "/guided-session", params: { ids: s.exerciseIds.join(","), horseId: horse.id, min: String(s.durationMin) } })}
                     className="mt-1 flex-row items-center gap-2"
                   >
                     <MaterialCommunityIcons name="headphones" size={16} color={colors.primary} />

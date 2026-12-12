@@ -237,7 +237,7 @@ function TodayScreen() {
   const feedbackState = useFeedbackCardState();
   const programBlocks = useProgramBlocks();
   // Le gros bouton : la séance d'aujourd'hui (today/homeHero.ts), sinon la carte du coach.
-  const homeHeroData = useHomeHero(horse ?? null, horseSessions);
+  const homeHeroData = useHomeHero(horse ?? null, horseSessions, today);
   const heroSessionId = homeHeroData.hero?.sessionId ?? null;
   const todayRest = useMemo(
     () => todayEvents.filter((e) => !(e.kind === "session" && e.session.id === heroSessionId)),

@@ -59,7 +59,7 @@ export function BlockWeekCard({
       return;
     }
     track("guided_session_from_program", { type: next.type });
-    router.push({ pathname: "/guided-session", params: { ids: next.exerciseIds.join(","), horseId: horse.id } });
+    router.push({ pathname: "/guided-session", params: { ids: next.exerciseIds.join(","), horseId: horse.id, min: String(verdict?.status === "lighter" ? Math.min(next.durationMin, verdict.maxDurationMin) : next.durationMin) } });
   }
 
   return (

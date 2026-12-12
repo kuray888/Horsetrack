@@ -69,7 +69,45 @@ export function instructionPoints(description: string): string[] {
   return [...sentences.slice(0, 3), sentences.slice(3).join(" ")];
 }
 
-export function guidedSteps(ids: string[]): GuidedStep[] {
+/** Plancher d'une étape quand on resserre la séance : 2 minutes. */
+export const MIN_STEP_SECONDS = 120;
+
+/**
+ * La séance guidée ne dure jamais plus que la limite du jour (audit du
+ * 2026-12-12) : les temps des exercices viennent de leur titre (10 / 10 / 5
+ * min par défaut), qui ignoraient jamais la limite de sécurité (jeune cheval
+ * 20 min, gêne 30 min, « Dur » 40 min…). Si le total dépasse `limitMin`, les
+ * étapes sont resserrées proportionnellement (jamais sous 2 min chacune, les
+ * temps annoncés d'un exercice suivent) et dites « environ ». Jamais allongées.
+ */
+export function fitStepsToLimit(steps: GuidedStep[], limitMin: number | null | undefined): GuidedStep[] {
+  if (!limitMin || limitMin <= 0 || steps.length === 0) return steps;
+  const limit = Math.round(limitMin * 60);
+  const total = steps.reduce((n, s) => n + s.seconds, 0);
+  if (total <= limit) return steps;
+  // Le plancher peut empêcher d'atteindre la limite avec beaucoup d'étapes :
+  // on partage d'abord ce qui dépasse le plancher.
+  const floor = Math.min(MIN_STEP_SECONDS, Math.floor(limit / steps.length));
+  const room = steps.reduce((n, s) => n + Math.max(0, s.seconds - floor), 0);
+  const budget = Math.max(0, limit - floor * steps.length);
+  const ratio = room > 0 ? Math.min(1, budget / room) : 0;
+  return steps.map((s) => {
+    const seconds = Math.max(floor, Math.round((floor + Math.max(0, s.seconds - floor) * ratio) / 15) * 15);
+    const scale = seconds / s.seconds;
+    return {
+      ...s,
+      seconds,
+      estimated: true,
+      segments: s.segments.map((g) => ({ ...g, seconds: Math.max(30, Math.round((g.seconds * scale) / 15) * 15) })),
+    };
+  });
+}
+
+export function guidedSteps(ids: string[], limitMin?: number | null): GuidedStep[] {
+  return fitStepsToLimit(guidedStepsRaw(ids), limitMin);
+}
+
+function guidedStepsRaw(ids: string[]): GuidedStep[] {
   return ids
     .map((id) => exerciseById(id))
     .filter((e): e is LibraryExercise => !!e)

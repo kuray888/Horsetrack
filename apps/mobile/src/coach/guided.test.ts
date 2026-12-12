@@ -64,3 +64,33 @@ describe("séance plus facile à suivre (2026-12-11)", () => {
     for (const e of o.equipment) expect(e).not.toContain("*");
   });
 });
+
+describe("la séance guidée respecte la limite du jour", () => {
+  it("resserre sans jamais allonger", async () => {
+    const { fitStepsToLimit, guidedSteps } = await import("@/coach/guided");
+    const mk = (seconds: number, phase: "ECHAUFFEMENT" | "CORPS_DE_SEANCE" | "RETOUR_AU_CALME") =>
+      ({ id: phase + seconds, phase, title: "t", description: "", seconds, figure: null, estimated: false, segments: [], equipment: [] }) as never;
+    const steps = [mk(600, "ECHAUFFEMENT"), mk(600, "CORPS_DE_SEANCE"), mk(600, "CORPS_DE_SEANCE"), mk(300, "RETOUR_AU_CALME")];
+    const total = (l: { seconds: number }[]) => l.reduce((n, s) => n + s.seconds, 0);
+    expect(total(steps)).toBe(2100);
+    const fit = fitStepsToLimit(steps, 20);
+    expect(total(fit)).toBeLessThanOrEqual(20 * 60 + 60);
+    expect(fit.every((s) => s.seconds >= 120 && s.estimated)).toBe(true);
+    // Assez court déjà, ou aucune limite : rien ne change.
+    expect(fitStepsToLimit(steps, 60)).toBe(steps);
+    expect(fitStepsToLimit(steps, null)).toBe(steps);
+    expect(guidedSteps([], 20)).toEqual([]);
+  });
+
+  it("de vrais exercices : jamais plus que la limite (marge d'un arrondi)", async () => {
+    const { guidedSteps } = await import("@/coach/guided");
+    const { composeExercises } = await import("@/coach/suggestion");
+    for (const type of ["DRESSAGE_BASICS", "OBSTACLE", "SORTIE_EXTERIEURE", "TRAVAIL_A_PIED"] as const) {
+      const exIds = composeExercises(type, 0, 0);
+      for (const limit of [20, 30, 40]) {
+        const total = guidedSteps(exIds, limit).reduce((n, s) => n + s.seconds, 0);
+        expect(total, `${type} ${limit}`).toBeLessThanOrEqual(limit * 60 + 90);
+      }
+    }
+  });
+});

@@ -395,7 +395,7 @@ export function WeekBlock({
                       onPress={() => {
                         hapticTap();
                         track("guided_session_from_program", { type: s.type });
-                        router.push({ pathname: "/guided-session", params: { ids: s.exerciseIds.join(","), ...(horseId ? { horseId } : {}) } });
+                        router.push({ pathname: "/guided-session", params: { ids: s.exerciseIds.join(","), min: String(verdict?.status === "lighter" ? Math.min(s.durationMin, verdict.maxDurationMin) : s.durationMin), ...(horseId ? { horseId } : {}) } });
                       }}
                       className="min-h-11 flex-row items-center gap-2"
                     >

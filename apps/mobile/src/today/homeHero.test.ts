@@ -42,4 +42,14 @@ describe("Le gros bouton de l'Accueil", () => {
     const h = homeHero({ sessions: [s({})], blockWeek: week(today), detailUnlocked: true, now });
     expect(h).toMatchObject({ sessionId: "s1", durationMin: 40, guidedIds: ["a", "b", "c"] });
   });
+
+  it("les règles du jour refusent la séance du programme : pas de gros bouton ; à alléger : durée resserrée et raison dite", () => {
+    expect(homeHero({ sessions: [], blockWeek: week(today), check: { status: "skip", reason: "Il boite." }, detailUnlocked: true, now })).toBeNull();
+    const light = homeHero({ sessions: [], blockWeek: week(today), check: { status: "lighter", reason: "Gêne.", maxDurationMin: 30 }, detailUnlocked: true, now });
+    expect(light).toMatchObject({ durationMin: 30, lighterReason: "Gêne." });
+  });
+
+  it("une séance annulée n'est jamais proposée", () => {
+    expect(homeHero({ sessions: [s({ cancelledAt: today })], blockWeek: null, detailUnlocked: true, now })).toBeNull();
+  });
 });
