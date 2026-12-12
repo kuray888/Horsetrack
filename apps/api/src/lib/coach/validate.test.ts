@@ -92,7 +92,9 @@ describe("weekStartAllowed : une date inventée n'ouvre pas un nouveau quota", (
   it("la semaine en cours et la suivante passent", () => {
     expect(weekStartAllowed("2026-12-07", now)).toBe(true);
     expect(weekStartAllowed("2026-12-14", now)).toBe(true);
-    expect(weekStartAllowed("2026-12-10", now)).toBe(true);
+  });
+  it("seul un lundi est accepté : chaque autre jour de la fenêtre ouvrait son propre quota payant", () => {
+    for (const d of ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"]) expect(weekStartAllowed(d, now)).toBe(false);
   });
   it("une date lointaine ou passée est refusée", () => {
     expect(weekStartAllowed("2020-01-06", now)).toBe(false);

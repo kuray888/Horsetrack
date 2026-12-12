@@ -6,7 +6,7 @@ import { getUserIdFromRequest } from "@/lib/supabaseAdmin";
 import { runSuggestion } from "@/lib/coach/engine";
 import { suggestionRequestSchema, type CoachSuggestion } from "@/lib/coach/schemas";
 import { suggestionDay } from "@/lib/coach/validate";
-import { canAccessHorse, coachAvailable, coachAccess, hasCoachConsent, logCall } from "@/lib/coach/store";
+import { canAccessHorse, coachAvailable, coachAccess, hasCoachConsent, reserveCall, settleCall } from "@/lib/coach/store";
 
 /**
  * « Ta prochaine séance » (Premium). L'app envoie les faits, les contraintes
@@ -49,10 +49,11 @@ export async function POST(req: NextRequest) {
     const today = await db.coachSuggestion.count({ where: { userId, day } });
     if (!replacing && today >= quotas.suggestionHorsesPerDay) return NextResponse.json({ status: "quota", suggestion: fallback });
 
+    // Réservé avant l'appel, sous verrou (plafonds par compte : cf. reserveCall).
+    const slot = await reserveCall(userId, "suggestion");
+    if (!slot.reservationId) return NextResponse.json({ status: slot.reason === "daily" ? "quota" : "unavailable", suggestion: fallback });
     const result = await runSuggestion(new Anthropic(), body);
-    await logCall({
-      userId,
-      kind: "suggestion",
+    await settleCall(slot.reservationId, {
       status: result.outcome,
       usage: result.usage,
       costUsd: result.costUsd,

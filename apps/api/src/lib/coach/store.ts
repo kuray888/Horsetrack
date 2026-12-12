@@ -190,6 +190,49 @@ export async function settleQuestion(
     .catch((e) => console.warn("[coach] clôture de la réservation impossible", e));
 }
 
+/** Plafonds par compte, tous types d'appels payants confondus (audit du
+ * 2026-12-12) : un seul compte Premium (un essai suffit) ne doit pas pouvoir
+ * vider le budget mensuel de tout le monde avec des requêtes parallèles. */
+export const MODEL_CALLS_PER_DAY = 40;
+export const MODEL_CALLS_IN_FLIGHT = 3;
+const RESERVABLE_KINDS = ["suggestion", "week", "brief"] as const;
+export type ReservableKind = (typeof RESERVABLE_KINDS)[number];
+
+/**
+ * Réserve un appel payant AVANT d'appeler le modèle (suggestion, semaine,
+ * programme sur mesure), sous un verrou par compte : le compte est lu puis la
+ * réservation écrite dans la même transaction, donc des requêtes parallèles ne
+ * voient plus toutes le même compteur. Refus : trop d'appels en cours (3),
+ * plafond du jour (40) ou plafond mensuel du type (`monthlyLimit`).
+ */
+export async function reserveCall(
+  userId: string,
+  kind: ReservableKind,
+  opts: { monthlyLimit?: number } = {},
+  now: Date = new Date()
+): Promise<{ reservationId: string | null; reason?: "busy" | "daily" | "monthly" }> {
+  return db.$transaction(async (tx) => {
+    await tx.$executeRaw`select pg_advisory_xact_lock(hashtextextended(${"coach_call:" + userId}, 0))`;
+    const fresh = new Date(now.getTime() - PENDING_TTL_MS);
+    // Réservation plantée (plus vieille que le délai) : ne compte plus.
+    const live = { OR: [{ status: { not: "pending" } }, { createdAt: { gte: fresh } }] };
+    const base = { userId, kind: { in: [...RESERVABLE_KINDS] }, status: { not: "medical" } };
+    const [inFlight, today, thisMonth] = await Promise.all([
+      tx.coachCall.count({ where: { userId, status: "pending", createdAt: { gte: fresh } } }),
+      tx.coachCall.count({ where: { ...base, AND: [live], createdAt: { gte: new Date(now.getTime() - 86_400_000) } } }),
+      opts.monthlyLimit ? tx.coachCall.count({ where: { ...base, kind, AND: [live], createdAt: { gte: monthStart(now) } } }) : Promise.resolve(0),
+    ]);
+    if (inFlight >= MODEL_CALLS_IN_FLIGHT) return { reservationId: null, reason: "busy" as const };
+    if (today >= MODEL_CALLS_PER_DAY) return { reservationId: null, reason: "daily" as const };
+    if (opts.monthlyLimit && thisMonth >= opts.monthlyLimit) return { reservationId: null, reason: "monthly" as const };
+    const row = await tx.coachCall.create({ data: { userId, kind, model: COACH_MODEL, status: "pending" }, select: { id: true } });
+    return { reservationId: row.id };
+  });
+}
+
+/** Clôt une réservation (cf. reserveCall) avec l'issue réelle, erreurs comprises. */
+export const settleCall = settleQuestion;
+
 /** Programmes sur mesure (« brief ») demandés ce mois-ci, refus médicaux compris. */
 export async function briefsUsedThisMonth(userId: string, now = new Date()): Promise<number> {
   return db.coachCall.count({ where: { userId, kind: "brief", createdAt: { gte: monthStart(now) }, status: { not: "medical" } } });

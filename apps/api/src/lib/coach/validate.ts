@@ -134,6 +134,8 @@ export function weekStartAllowed(weekStart: string, now: Date = new Date()): boo
   if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) return false;
   const t = Date.parse(`${weekStart}T00:00:00Z`);
   if (!Number.isFinite(t) || new Date(t).toISOString().slice(0, 10) !== weekStart) return false;
+  // Toujours un lundi : sinon chaque date de la fenêtre ouvrait son propre quota payant.
+  if (new Date(t).getUTCDay() !== 1) return false;
   const server = Date.parse(`${now.toISOString().slice(0, 10)}T00:00:00Z`);
   return Math.abs(t - server) <= 8 * 86_400_000;
 }

@@ -5,7 +5,7 @@ import { runBrief } from "@/lib/coach/engine";
 import { BRIEFS_PER_MONTH } from "@/lib/coach/config";
 import { mentionsSymptom, redactPersonalData, vetMessage } from "@/lib/coach/safety";
 import { briefRequestSchema } from "@/lib/coach/schemas";
-import { briefsUsedThisMonth, coachAccess, coachAvailable, hasCoachConsent, logCall } from "@/lib/coach/store";
+import { coachAccess, coachAvailable, hasCoachConsent, logCall, reserveCall, settleCall } from "@/lib/coach/store";
 
 /**
  * « Dis à Gin ce que tu veux travailler » (Premium, 1.4.0) : le but écrit par
@@ -30,12 +30,12 @@ export async function POST(req: NextRequest) {
   // Premium du cavalier lui-même : jamais celui du propriétaire d'un cheval partagé.
   if (!(await coachAccess(userId))) return NextResponse.json({ status: "premium" }, { status: 403 });
   if (!(await coachAvailable())) return NextResponse.json({ status: "unavailable" });
-  if ((await briefsUsedThisMonth(userId)) >= BRIEFS_PER_MONTH) return NextResponse.json({ status: "quota" }, { status: 429 });
+  // Réservé avant l'appel, sous verrou : 10 demandes parallèles ne passent plus sous le quota.
+  const slot = await reserveCall(userId, "brief", { monthlyLimit: BRIEFS_PER_MONTH });
+  if (!slot.reservationId) return NextResponse.json({ status: "quota" }, { status: 429 });
 
   const result = await runBrief(new Anthropic(), { ...body, goal: redactPersonalData(body.goal) });
-  await logCall({
-    userId,
-    kind: "brief",
+  await settleCall(slot.reservationId, {
     status: result.outcome,
     usage: result.usage,
     costUsd: result.costUsd,

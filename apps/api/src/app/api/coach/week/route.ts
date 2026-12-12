@@ -6,7 +6,7 @@ import { Prisma, db } from "@cheval/db";
 import { getUserIdFromRequest } from "@/lib/supabaseAdmin";
 import { runWeek } from "@/lib/coach/engine";
 import { weekRequestSchema, type CoachSuggestion } from "@/lib/coach/schemas";
-import { canAccessHorse, coachAvailable, coachAccess, hasCoachConsent, logCall } from "@/lib/coach/store";
+import { canAccessHorse, coachAvailable, coachAccess, hasCoachConsent, reserveCall, settleCall } from "@/lib/coach/store";
 
 /**
  * La semaine préparée par le coach (Premium, 1.4.0). L'app envoie les jours
@@ -52,10 +52,11 @@ export async function POST(req: NextRequest) {
     if (thisWeek >= quotas.suggestionHorsesPerDay) return NextResponse.json({ status: "quota", days: fallback });
   }
 
+  // Réservé avant l'appel, sous verrou (plafonds par compte : cf. reserveCall).
+  const slot = await reserveCall(userId, "week");
+  if (!slot.reservationId) return NextResponse.json({ status: slot.reason === "daily" ? "quota" : "unavailable", days: fallback });
   const result = await runWeek(new Anthropic(), body);
-  await logCall({
-    userId,
-    kind: "week",
+  await settleCall(slot.reservationId, {
     status: result.outcome,
     usage: result.usage,
     costUsd: result.costUsd,
