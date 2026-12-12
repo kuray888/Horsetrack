@@ -247,6 +247,11 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   avec où le vérifier, jamais inventé. Les totaux de dépenses sont calculés par le
   serveur (`lib/coach/totals.ts`), jamais par le modèle. Jeu de cas à
   rejouer après tout changement du prompt (41 cas, ~0,025 $).
+- **Âge du cheval** (`constraints.ts`, décision du 2026-12-12, seuils
+  prudents à faire valider, âge à l'année près) : 3 ans ou moins 20 min,
+  faible, ni obstacle ni côte ; 4 ans 30 min, pas d'obstacle ; 5 ans 45 min,
+  sans séance soutenue ; 20 ans et plus 45 min, sans séance soutenue ; 25 ans
+  et plus 40 min, pas d'obstacle. Règles pour tous, jamais un verrou.
 - **Gêne localisée** (`today/discomfort.ts`, « Où ? » dans `CheckInCard`) :
   dure jusqu'à « C'est passé » (21 j au plus), le coach allège toute la
   semaine ; au-delà de 3 jours, l'avis du vétérinaire. Sur l'appareil.
@@ -310,7 +315,20 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   jamais au-delà des limites du jour) et change d'axe ; le travail à pied
   (`groundwork`) n'est jamais proposé d'office. La première séance de chaque semaine d'un programme « progresser » est
   toujours du cœur de l'axe (`FOCUS_CORE`, `firstTypes` des `PhaseLimits`) : à
-  une séance par semaine, « le plat » n'est jamais du travail à pied. Seuls les axes possibles
+  une séance par semaine, « le plat » n'est jamais du travail à pied.
+  **Difficulté qui monte** (décision du 2026-12-12, `coach/exerciseLevels.ts`,
+  table à faire relire par un enseignant) : chaque exercice du corps a un
+  niveau 1 à 3 ; le premier exercice du corps suit la plage de la phase
+  (`levels` des `PhaseLimits` : bases et reprise 1, travail ciblé 2 puis 2–3,
+  souffle 1–2, remise en forme jamais au-delà de 2), le second reste varié
+  (≤ 2). Aucun corps de séance ne revient dans un bloc ni depuis le bloc
+  précédent (`bodyKey`, `usedBodies` de planWeeks, `avoidExerciseIds`).
+  **Bilan de la reprise** : une fois la séance « semaine 1 » arrivée, « Par
+  rapport à la semaine 1 ? » (Mieux / Pareil / Moins bien, `retestResult`
+  du bloc, synchronisé ; événement `program_retest_given`) décale la
+  difficulté de départ du bloc suivant d'un cran au plus (`nextLevelShift`,
+  `levelShift` du bloc, entre -1 et +1), et le prochain bloc proposé le dit.
+  Seuls les axes possibles
   pour ce cheval sont proposés (`possibleFocuses` : terrain, discipline,
   niveaux, santé ; jamais l'état du jour). Les exercices tournent avec la
   SEMAINE du jour visé, décalée du rang du bloc : chaque séance assemble
