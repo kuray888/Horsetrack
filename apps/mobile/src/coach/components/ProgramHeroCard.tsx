@@ -14,7 +14,7 @@ import { sessionWhy } from "@/coach/sessionWhy";
 import { useAutoAdapt } from "@/coach/useAutoAdapt";
 import { isFirstProgram, type ProgramBlock } from "@/coach/programHistory";
 import { useProgramBlocks } from "@/coach/programHistoryStore";
-import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
+import { FOCUS_LABEL, FOCUS_TITLE, goalTitle } from "@/coach/programFocus";
 import { GOAL_PROGRAM_WEEKS } from "@/coach/program";
 import type { Recommendation } from "@/coach/useRecommendedProgram";
 import { addDays } from "@/coach/facts";
@@ -363,7 +363,7 @@ export function ProgramInviteCard({
   const { scale, onPressIn, onPressOut } = usePressScale();
   const onPrimary = colors.textOnPrimary;
   const p = recommendation.program;
-  const title = p.kind === "fitness" ? t("Remise en forme") : p.kind === "competition" ? t("Préparer un concours") : t("Progresser : {focus}", { focus: FOCUS_LABEL(p.focus) });
+  const title = p.kind === "fitness" ? t("Remise en forme") : p.kind === "competition" ? t("Préparer un concours") : FOCUS_TITLE(p.focus);
   const detail =
     recommendation.reason ??
     (p.kind === "fitness"

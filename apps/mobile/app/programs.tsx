@@ -20,7 +20,7 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { useAgenda } from "@/agenda/store";
 import { useCoachContext } from "@/coach/useCoachContext";
-import { FOCUS_LABEL } from "@/coach/programFocus";
+import { FOCUS_LABEL, FOCUS_TITLE } from "@/coach/programFocus";
 import { isoDate } from "@/coach/facts";
 import { track } from "@/lib/analytics";
 import { useNextBlock } from "@/coach/useNextBlock";
@@ -142,7 +142,7 @@ export default function ProgramsScreen() {
       key={f}
       featured={featured}
       icon={f === "flat" ? "horse-variant" : f === "obstacles" ? "fence" : f === "groundwork" ? "shoe-print" : "tree-outline"}
-      title={t("Progresser : {focus}", { focus: FOCUS_LABEL(f) })}
+      title={FOCUS_TITLE(f)}
       detail={(featured && reco?.reason) || t("{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.", { n: GOAL_PROGRAM_WEEKS, focus: FOCUS_LABEL(f) })}
       onPress={() => go(featured && reco?.personal ? "next_focus" : `focus_${f}`, "/program", { kind: "focus", focus: f })}
     />

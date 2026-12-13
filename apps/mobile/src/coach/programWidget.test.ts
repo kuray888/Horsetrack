@@ -22,7 +22,7 @@ const done = (d: Date) => ({ date: d, activityType: "dressage" as const, duratio
 describe("widget « Son programme »", () => {
   it("semaine, séances faites et prochaine séance (aujourd'hui tant qu'elle n'est pas faite)", () => {
     const w = programWidget(block, [done(new Date(2026, 11, 8))], "Gin", NOW);
-    expect(w).toMatchObject({ title: "Progresser : le plat", week: 2, totalWeeks: 6, done: 1, planned: 3, nextDay: "2026-12-16" });
+    expect(w).toMatchObject({ title: "Progresser sur le plat", week: 2, totalWeeks: 6, done: 1, planned: 3, nextDay: "2026-12-16" });
     expect(w?.nextTitle).toBeTruthy();
     expect(programWidget(block, [done(new Date(2026, 11, 8)), done(new Date(2026, 11, 16, 9))], "Gin", NOW)?.nextDay).toBe("2026-12-18");
   });

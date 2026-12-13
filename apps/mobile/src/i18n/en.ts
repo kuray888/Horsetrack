@@ -4097,4 +4097,5 @@ export const EN: Record<string, string> = {
   "Nouveau soin": "New care entry",
   "Semaine {week} du programme : faite. La semaine {next} est prête pour {name}.": "Week {week} of the programme: done. Week {next} is ready for {name}.",
   "Type de soin": "Type of care",
+  "Progresser à pied": "Progress with groundwork",
 };

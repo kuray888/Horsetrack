@@ -1,5 +1,5 @@
 import type { ProgramFocus } from "@/coach/program";
-import { FOCUS_LABEL } from "@/coach/programFocus";
+import { FOCUS_TITLE } from "@/coach/programFocus";
 import type { Discipline } from "@/onboarding/store";
 import { t } from "@/i18n";
 
@@ -54,7 +54,7 @@ export const GOAL_LABEL: Record<ProgramGoal, () => string> = {
 export function goalProgramTitle(p: GoalProgram): string {
   if (p.kind === "fitness") return t("Remise en forme");
   if (p.kind === "competition") return t("Préparer un concours");
-  return t("Progresser : {focus}", { focus: FOCUS_LABEL(p.focus) });
+  return FOCUS_TITLE(p.focus);
 }
 
 /**
