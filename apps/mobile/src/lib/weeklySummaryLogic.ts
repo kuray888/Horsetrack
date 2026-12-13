@@ -45,7 +45,7 @@ export function weeklySummaryMessage(
       ? t("1 jour actif cette semaine.")
       : t("{n} jours actifs cette semaine.", { n: activeDays });
   const next = block
-    ? t("Semaine {week} sur {total} de son bloc : « {phase} ».", { week: block.week, total: block.total, phase: block.phase })
+    ? t("Semaine {week} sur {total} de son programme : « {phase} ».", { week: block.week, total: block.total, phase: block.phase })
     : t("Prépare la suivante en un toucher.");
   return { title, body: `${did} ${next}` };
 }

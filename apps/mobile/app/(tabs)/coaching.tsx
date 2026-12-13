@@ -230,7 +230,7 @@ function CoachTab() {
             {runningBlock && blockFirst ? null : runningBlock ? (
               <ProgramRow
                 icon="progress-check"
-                title={t("Bloc en cours : {title}", { title: goalTitle(runningBlock.kind === "fitness" ? "fitness" : "focus", runningBlock.focus, horse.name) })}
+                title={t("Programme en cours : {title}", { title: goalTitle(runningBlock.kind === "fitness" ? "fitness" : "focus", runningBlock.focus, horse.name) })}
                 detail={t("Semaine {week} sur {total} · séances faites : {done} / {planned}", {
                   week: runningProgress!.week,
                   total: runningProgress!.totalWeeks,
@@ -242,7 +242,7 @@ function CoachTab() {
             ) : finishedBlock ? (
               <ProgramRow
                 icon="flag-checkered"
-                title={t("Bloc terminé : voir le bilan")}
+                title={t("Programme terminé : voir le bilan")}
                 detail={goalTitle(finishedBlock.kind === "fitness" ? "fitness" : "focus", finishedBlock.focus, horse.name)}
                 onPress={() => open("program_summary", () => router.push({ pathname: "/program", params: { block: finishedBlock.id } }))}
               />
@@ -250,7 +250,7 @@ function CoachTab() {
               horsePremium ? (
                 <ProgramRow
                   icon="calendar-star"
-                  title={next.kind === "fitness" ? t("Prochain bloc : remise en forme") : t("Prochain bloc : progresser sur {focus}", { focus: FOCUS_LABEL(next.focus) })}
+                  title={next.kind === "fitness" ? t("Prochain programme : remise en forme") : t("Prochain programme : progresser sur {focus}", { focus: FOCUS_LABEL(next.focus) })}
                   detail={next.reason}
                   onPress={() =>
                     open("program_next_block", () =>
@@ -261,7 +261,7 @@ function CoachTab() {
               ) : (
                 <ProgramRow
                   icon="lock-outline"
-                  title={t("Ton prochain bloc personnalisé")}
+                  title={t("Ton prochain programme personnalisé")}
                   detail={t("Choisi d'après tes séances : l'axe le moins travaillé, jamais deux fois le même. Avec Premium.")}
                   onPress={() => open("program_next_block_locked", () => openPaywall("coach", { feature: "coach_program_next", horseId: horse.id }))}
                 />
@@ -325,7 +325,7 @@ function CoachTab() {
             {runningBlock && blockFirst ? null : runningBlock ? (
               <ProgramRow
                 icon="progress-check"
-                title={t("Bloc en cours : {title}", { title: goalTitle(runningBlock.kind === "fitness" ? "fitness" : "focus", runningBlock.focus, horse.name) })}
+                title={t("Programme en cours : {title}", { title: goalTitle(runningBlock.kind === "fitness" ? "fitness" : "focus", runningBlock.focus, horse.name) })}
                 detail={t("Semaine {week} sur {total} · séances faites : {done} / {planned}", {
                   week: runningProgress!.week,
                   total: runningProgress!.totalWeeks,
@@ -337,7 +337,7 @@ function CoachTab() {
             ) : finishedBlock ? (
               <ProgramRow
                 icon="flag-checkered"
-                title={t("Bloc terminé : voir le bilan")}
+                title={t("Programme terminé : voir le bilan")}
                 detail={goalTitle(finishedBlock.kind === "fitness" ? "fitness" : "focus", finishedBlock.focus, horse.name)}
                 onPress={() => open("program_summary", () => router.push({ pathname: "/program", params: { block: finishedBlock.id } }))}
               />
@@ -345,7 +345,7 @@ function CoachTab() {
               horsePremium ? (
                 <ProgramRow
                   icon="calendar-star"
-                  title={next.kind === "fitness" ? t("Prochain bloc : remise en forme") : t("Prochain bloc : progresser sur {focus}", { focus: FOCUS_LABEL(next.focus) })}
+                  title={next.kind === "fitness" ? t("Prochain programme : remise en forme") : t("Prochain programme : progresser sur {focus}", { focus: FOCUS_LABEL(next.focus) })}
                   detail={next.reason}
                   onPress={() =>
                     open("program_next_block", () =>
@@ -356,7 +356,7 @@ function CoachTab() {
               ) : (
                 <ProgramRow
                   icon="lock-outline"
-                  title={t("Ton prochain bloc personnalisé")}
+                  title={t("Ton prochain programme personnalisé")}
                   detail={t("Choisi d'après tes séances : l'axe le moins travaillé, jamais deux fois le même. Avec Premium.")}
                   onPress={() => open("program_next_block_locked", () => openPaywall("coach", { feature: "coach_program_next", horseId: horse.id }))}
                 />

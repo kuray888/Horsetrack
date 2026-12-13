@@ -47,9 +47,9 @@ export function nextBlock(input: {
   const last = input.blocks[input.blocks.length - 1];
   const note =
     last?.retestResult === "better"
-      ? t("Mieux qu'en semaine 1 au dernier bloc : celui-ci commence un cran plus haut.")
+      ? t("Mieux qu'en semaine 1 au dernier programme : celui-ci commence un cran plus haut.")
       : last?.retestResult === "worse"
-        ? t("Moins à l'aise qu'en semaine 1 au dernier bloc : celui-ci reprend plus simple, pour consolider.")
+        ? t("Moins à l'aise qu'en semaine 1 au dernier programme : celui-ci reprend plus simple, pour consolider.")
         : null;
   return note ? { ...picked, reason: `${picked.reason} ${note}` } : picked;
 }
@@ -99,7 +99,7 @@ function pickNextBlock(input: {
     return { kind: "focus", focus, number, reason: t("Tes dernières séances t'ont paru faciles : on vise plus exigeant, {focus}.", { focus: FOCUS_LABEL(focus) }) };
   }
   const base = lastFocus
-    ? t("Le dernier bloc portait sur {last}, on change d'axe. Le moins travaillé ces 8 dernières semaines : {focus}.", { last: FOCUS_LABEL(lastFocus), focus: FOCUS_LABEL(focus) })
+    ? t("Le dernier programme portait sur {last}, on change d'axe. Le moins travaillé ces 8 dernières semaines : {focus}.", { last: FOCUS_LABEL(lastFocus), focus: FOCUS_LABEL(focus) })
     : t("Ce que tu as le moins travaillé ces 8 dernières semaines : {focus}.", { focus: FOCUS_LABEL(focus) });
   const reason = trend === "hard" ? `${base} ${t("Tes dernières séances t'ont paru dures : les séances gardent leur durée.")}` : base;
   return { kind: "focus", focus, number, reason };

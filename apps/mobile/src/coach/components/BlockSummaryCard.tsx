@@ -26,7 +26,7 @@ export function BlockSummaryCard({ block, horseName }: { block: ProgramBlock; ho
     >
       <MaterialCommunityIcons name="flag-checkered" size={24} color={colors.accent} />
       <View className="flex-1 gap-1">
-        <Text className="text-subhead font-semibold text-text">{t("Bloc terminé : voir le bilan")}</Text>
+        <Text className="text-subhead font-semibold text-text">{t("Programme terminé : voir le bilan")}</Text>
         <Text className="text-footnote text-muted">{goalTitle(block.kind === "fitness" ? "fitness" : "focus", block.focus, horseName)}</Text>
       </View>
       <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />

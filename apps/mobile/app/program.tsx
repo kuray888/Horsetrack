@@ -280,7 +280,7 @@ export default function ProgramScreen() {
       <Screen edges={["top", "bottom"]} header={<ModalHeader title={t("Programme")} onClose={() => router.back()} />}>
         <View className={`${CARD} items-center`}>
           <CoachMascot size={56} />
-          <Text className="text-center text-subhead text-text">{t("Ce bloc n'est plus sur ce téléphone. Choisis un programme pour repartir.")}</Text>
+          <Text className="text-center text-subhead text-text">{t("Ce programme n'est plus sur ce téléphone. Choisis-en un pour repartir.")}</Text>
           <EmptyStateButton label={t("Choisir un programme")} onPress={() => router.replace({ pathname: "/programs", params: horse ? { horse: horse.id } : {} })} />
         </View>
       </Screen>

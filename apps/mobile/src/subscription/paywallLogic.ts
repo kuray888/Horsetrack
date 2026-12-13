@@ -323,7 +323,7 @@ function coachFeatureCopy(feature: string, first: string): PaywallCopy | null {
       return {
         icon: "calendar-star",
         title: tr("Le programme de {first}, semaine après semaine.", { first }),
-        subtitle: tr("Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le bloc suivant."),
+        subtitle: tr("Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant."),
       };
     case "coach_program_brief":
       return {

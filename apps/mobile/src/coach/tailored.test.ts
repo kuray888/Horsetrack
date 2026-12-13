@@ -10,7 +10,7 @@ describe("« Fait pour {cheval} »", () => {
     expect(parts).toContain("12 ans");
     expect(parts).toContain("Sans obstacles");
     expect(parts).not.toContain("Sans barres");
-    expect(parts).toContain("Un cran plus haut que le dernier bloc");
+    expect(parts).toContain("Un cran plus haut que le dernier programme");
     // Les jours dans l'ordre de la semaine.
     expect(parts.find((p) => p.includes(","))).toMatch(/^mar.*jeu.*sam/);
   });

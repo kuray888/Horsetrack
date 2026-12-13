@@ -46,8 +46,8 @@ export function tailoredFor(input: {
   if (input.grounds?.poles === false) out.push(t("Sans barres"));
   if (input.grounds?.jumps === false) out.push(t("Sans obstacles"));
   if (input.grounds?.trails === false) out.push(t("Sans chemins"));
-  if (input.levelShift && input.levelShift > 0) out.push(t("Un cran plus haut que le dernier bloc"));
-  if (input.levelShift && input.levelShift < 0) out.push(t("Plus simple que le dernier bloc"));
+  if (input.levelShift && input.levelShift > 0) out.push(t("Un cran plus haut que le dernier programme"));
+  if (input.levelShift && input.levelShift < 0) out.push(t("Plus simple que le dernier programme"));
   if (input.feltHard) out.push(t("Séances jugées dures : durée gardée"));
   return out;
 }
