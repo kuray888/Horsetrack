@@ -12,8 +12,8 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import type { useCoachContext } from "@/coach/useCoachContext";
 import { isoDate } from "@/coach/facts";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
-import { RETEST_RESULTS, toDate, type ProgramBlock, type RetestResult } from "@/coach/programHistory";
-import { recordProgramBlock } from "@/coach/programHistoryStore";
+import { RETEST_RESULTS, isFirstProgram, toDate, type ProgramBlock, type RetestResult } from "@/coach/programHistory";
+import { recordProgramBlock, useProgramBlocks } from "@/coach/programHistoryStore";
 import { adaptBlock, blockProgress, blockSessionCheck, blockSessionMarks, blockWeekToday, moveBlockSession, replaceBlockSession, type BlockEdit, retestAsked, blockState, blockWeekStrip, blockSummary, blockWeeksView, type SessionCheck, type SessionMark, type SessionView, type WeekCell, type WeekView } from "@/coach/programBlock";
 import { ProgramHeroCard } from "@/coach/components/ProgramHeroCard";
 import { sessionWhy } from "@/coach/sessionWhy";
@@ -64,12 +64,14 @@ export function BlockScreen({
   now: Date;
   addToPlanning: (list: SessionView[], title: string) => number;
   /** Remplace au planning les séances à venir du bloc ; renvoie le nombre ajouté. */
-  replacePlanned: (old: ProgramBlock, cut: Date, fresh: SessionView[], title: string) => number;
+  replacePlanned: (old: ProgramBlock, cut: Date, fresh: SessionView[], title: string, days?: readonly Date[]) => number;
   lock: (feature: string) => void;
   /** Enregistre le bloc modifié ; l'aperçu de dev passe une fonction qui ne garde rien. */
   record?: (block: ProgramBlock) => void;
 }) {
   const toast = useToast();
+  // Semaine 1 offerte : seulement pour le tout premier programme (programHistory.ts).
+  const firstProgram = isFirstProgram(useProgramBlocks(), block.id);
   const kind = block.kind === "fitness" ? "fitness" : "focus";
   const title = goalTitle(kind, block.focus, horse.name);
   const state = blockState(block, ctx, now);
@@ -105,15 +107,17 @@ export function BlockScreen({
 
   /** Une séance ajustée (déplacée, remplacée) : le programme enregistré, et
    * le planning suit si le programme y avait mis ses séances. */
-  function edit(r: BlockEdit, from: Date, action: "move" | "replace" | "indoor") {
+  function edit(r: BlockEdit, days: Date[], action: "move" | "replace" | "indoor") {
     if (r.status !== "ok") {
       hapticTap();
       toast.show(r.reason);
       return;
     }
     record(r.block);
-    const cut = new Date(from.getFullYear(), from.getMonth(), from.getDate());
-    replacePlanned(block, cut, blockWeeksView(r.block).flatMap((w) => w.sessions).filter((x) => x.date >= cut), title);
+    // Seulement les jours touchés : le reste du planning ne bouge pas.
+    const cut = new Date(Math.min(...days.map((d) => d.getTime())));
+    cut.setHours(0, 0, 0, 0);
+    replacePlanned(block, cut, blockWeeksView(r.block).flatMap((w) => w.sessions), title, days);
     hapticSuccess();
     track("program_session_adjusted", { action, kind });
     toast.show(action === "move" ? t("Séance déplacée.") : action === "indoor" ? t("Version en carrière ou au manège.") : t("Nouveaux exercices pour cette séance."));
@@ -151,6 +155,8 @@ export function BlockScreen({
     return marks.find((m) => m.date.getTime() === s.date.getTime())?.mark ?? null;
   };
   const started = today >= toDate(block.startedAt);
+  // Le même compte que la carte : jamais plus de séances faites que prévues.
+  const programDone = marks.filter((m) => m.mark === "done").length;
   // « Suivre pas à pas » : seulement les séances de la semaine qui compte aujourd'hui.
   const followWeek = blockWeekToday(block, now);
 
@@ -161,13 +167,11 @@ export function BlockScreen({
           <View className={`${CARD} items-center`}>
             <CoachMascot size={72} talkKey={block.id} />
             {/* Jamais de faux bravo ni de reproche : sans séance notée, on repart simplement. */}
-            <Text className="text-center font-display text-title2 text-text">{summary.done > 0 ? t("Programme terminé : bravo à vous deux") : t("Programme terminé")}</Text>
+            <Text className="text-center font-display text-title2 text-text">{programDone > 0 ? t("Programme terminé : bravo à vous deux") : t("Programme terminé")}</Text>
             <Text className="text-center text-subhead text-muted">
-              {summary.done === 0
+              {programDone === 0
                 ? t("Aucune séance notée pendant ce programme : le suivant repart de là où vous en êtes.")
-                : summary.done === 1
-                  ? t("1 séance faite avec {name} pendant ce programme.", { name: horse.name })
-                  : t("{n} séances faites avec {name} pendant ce programme.", { n: summary.done, name: horse.name })}
+                : t("Séances du programme faites avec {name} : {done} sur {planned}.", { name: horse.name, done: programDone, planned: marks.length })}
             </Text>
             <WeekStrip cells={blockWeekStrip(block, ctx.sessions, now)} />
           </View>
@@ -230,15 +234,15 @@ export function BlockScreen({
               week={w}
               number={i + 1}
               showPhase={showPhase}
-              detailed={programDetailUnlocked({ premium, week: i + 1 })}
+              detailed={programDetailUnlocked({ premium, week: i + 1, firstProgram })}
               onLocked={() => lock("coach_program_block")}
               current={started && state === "active" && i === progress.week - 1}
               check={state === "active" ? (s) => (s.date >= today ? blockSessionCheck(s, ctx) : null) : undefined}
               mark={markOf}
               focus={block.focus}
               skill={block.skill}
-              onMove={state === "active" && canPlan && programDetailUnlocked({ premium, week: i + 1 }) ? (s, to) => edit(moveBlockSession(block, s.date, to, ctx, now), s.date < to ? s.date : to, "move") : undefined}
-              onReplace={state === "active" && canPlan && programDetailUnlocked({ premium, week: i + 1 }) ? (s, indoor) => edit(replaceBlockSession(block, s.date, ctx, { indoor }), s.date, indoor ? "indoor" : "replace") : undefined}
+              onMove={state === "active" && canPlan && programDetailUnlocked({ premium, week: i + 1, firstProgram }) ? (s, to) => edit(moveBlockSession(block, s.date, to, ctx, now), [s.date, to], "move") : undefined}
+              onReplace={state === "active" && canPlan && programDetailUnlocked({ premium, week: i + 1, firstProgram }) ? (s, indoor) => edit(replaceBlockSession(block, s.date, ctx, { indoor }), [s.date], indoor ? "indoor" : "replace") : undefined}
               canFollow={(s) => state === "active" && marks.some((m) => m.date.getTime() === s.date.getTime() && m.week === followWeek)}
               horseId={horse.id}
             />

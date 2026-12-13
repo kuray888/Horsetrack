@@ -12,7 +12,8 @@ import { useCoachContext } from "@/coach/useCoachContext";
 import { blockSessionMarks, blockWeeksView, programNow, type MarkedSession } from "@/coach/programBlock";
 import { sessionWhy } from "@/coach/sessionWhy";
 import { useAutoAdapt } from "@/coach/useAutoAdapt";
-import type { ProgramBlock } from "@/coach/programHistory";
+import { isFirstProgram, type ProgramBlock } from "@/coach/programHistory";
+import { useProgramBlocks } from "@/coach/programHistoryStore";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
 import { GOAL_PROGRAM_WEEKS } from "@/coach/program";
 import type { Recommendation } from "@/coach/useRecommendedProgram";
@@ -69,6 +70,7 @@ export function ProgramHeroCard({
   const horsePremium = useHorsePremium(horse);
   const premium = (__DEV__ && previewPremium) || horsePremium;
   const { sessions } = useSessions();
+  const history = useProgramBlocks();
   const [mounted] = useState(() => new Date());
   const now = nowProp ?? mounted;
   const p = useMemo(() => (ctx ? programNow(block, ctx, now) : null), [block, ctx, now]);
@@ -100,7 +102,7 @@ export function ProgramHeroCard({
       }) || null
     : null;
   // Semaine 1 détaillée pour tous ; la suite avec Premium (subscription/freeTier.ts).
-  const detail = !!next && programDetailUnlocked({ premium, week: next.week });
+  const detail = !!next && programDetailUnlocked({ premium, week: next.week, firstProgram: isFirstProgram(history, block.id) });
 
   function openProgram() {
     hapticTap();

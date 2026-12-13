@@ -27,7 +27,7 @@ import { GOAL_PROGRAM_WEEKS, GOAL_WEEK_CHOICES, PROGRAM_FOCUSES, buildProgram, c
 import { cancelChecklistReminders, hasChecklistReminders, scheduleChecklistReminders } from "@/lib/notifications";
 import { isoDate } from "@/coach/facts";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
-import { activeBlock, blockOptionsFor } from "@/coach/programHistory";
+import { activeBlock, blockOptionsFor, isFirstProgram } from "@/coach/programHistory";
 import { recordProgramBlock, useProgramBlocks, useProgramBlocksReady } from "@/coach/programHistoryStore";
 import { blockWeeksView, programWeeksView, snapshotBlock, type WeekView } from "@/coach/programBlock";
 import { BlockScreen, WeekBlock, WeeksList } from "@/coach/components/ProgramBlockView";
@@ -529,7 +529,7 @@ export default function ProgramScreen() {
                   week={w}
                   number={i + 1}
                   showPhase={showPhase}
-                  detailed={isGoal ? programDetailUnlocked({ premium, week: i + 1 }) : premium}
+                  detailed={isGoal ? programDetailUnlocked({ premium, week: i + 1, firstProgram: isFirstProgram(blocks, null) }) : premium}
                   focus={kind === "focus" ? focus : undefined}
                   skill={kind === "focus" && skill ? skill : undefined}
                   horseId={horse.id}

@@ -3962,8 +3962,6 @@ export const EN: Record<string, string> = {
   "Programme terminé : bravo à vous deux": "Programme complete: well done, you two",
   "Programme terminé": "Programme complete",
   "Aucune séance notée pendant ce programme : le suivant repart de là où vous en êtes.": "No sessions logged during this programme: the next one starts from where you are.",
-  "1 séance faite avec {name} pendant ce programme.": "1 session done with {name} during this programme.",
-  "{n} séances faites avec {name} pendant ce programme.": "{n} sessions done with {name} during this programme.",
   "Prochain programme : remise en forme": "Next programme: getting fit",
   "Prochain programme : progresser sur {focus}": "Next programme: improve {focus}",
   "Le bilan détaillé et ton prochain programme personnalisé": "The detailed review and your next personalised programme",
@@ -3985,7 +3983,6 @@ export const EN: Record<string, string> = {
   "Un seul programme à la fois : celui en cours s'arrête, ses séances déjà au planning restent.": "One programme at a time: the current one stops, its sessions already in the schedule stay.",
   "Programme commencé": "Programme started",
   "Commencer avec Premium": "Start with Premium",
-  "Ses {n} séances vont au planning, avec leurs exercices.": "Its {n} sessions go into the schedule, with their exercises.",
   "semaines": "weeks",
   "séances / sem.": "sessions / wk",
   "min / séance": "min / session",
@@ -4064,4 +4061,6 @@ export const EN: Record<string, string> = {
   "Une reprise en douceur": "A gentle comeback",
   "Créer son programme en quelques questions": "Create a programme in a few questions",
   "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Goal, rhythm, facilities: Gin tailors it to {name}.",
+  "Précédent": "Previous",
+  "Séances du programme faites avec {name} : {done} sur {planned}.": "Programme sessions done with {name}: {done} of {planned}.",
 };

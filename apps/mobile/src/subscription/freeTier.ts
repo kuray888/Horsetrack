@@ -69,10 +69,11 @@ export function canStartProgramBlock(_o: { restricted: boolean; horsePremium: bo
 
 /**
  * Le détail d'une séance de programme (exercices, « Suivre pas à pas ») :
- * la semaine 1 pour tous (le programme se goûte en entier), la suite avec le
+ * la semaine 1 du PREMIER programme pour tous (arrêter puis recommencer ne
+ * la redonne pas, programHistory.ts isFirstProgram), la suite avec le
  * Premium du cavalier ou du propriétaire du cheval. Verrou d'affichage
  * (tout est calculé sur l'appareil), paywall seulement au toucher.
  */
-export function programDetailUnlocked(o: { premium: boolean; week: number }): boolean {
-  return o.premium || o.week <= 1;
+export function programDetailUnlocked(o: { premium: boolean; week: number; firstProgram: boolean }): boolean {
+  return o.premium || (o.firstProgram && o.week <= 1);
 }

@@ -3948,8 +3948,6 @@
  "Programme terminé : bravo à vous deux": "Programm geschafft: Bravo, ihr zwei",
  "Programme terminé": "Programm geschafft",
  "Aucune séance notée pendant ce programme : le suivant repart de là où vous en êtes.": "Keine Einheit eingetragen während dieses Programms: Das nächste startet da, wo ihr steht.",
- "1 séance faite avec {name} pendant ce programme.": "1 Einheit mit {name} während dieses Programms.",
- "{n} séances faites avec {name} pendant ce programme.": "{n} Einheiten mit {name} während dieses Programms.",
  "Prochain programme : remise en forme": "Nächstes Programm: fit werden",
  "Prochain programme : progresser sur {focus}": "Nächstes Programm: besser werden in {focus}",
  "Le bilan détaillé et ton prochain programme personnalisé": "Die ausführliche Bilanz und dein nächstes persönliches Programm",
@@ -3971,7 +3969,6 @@
  "Un seul programme à la fois : celui en cours s'arrête, ses séances déjà au planning restent.": "Ein Programm nach dem anderen: Das laufende endet, seine Einheiten im Plan bleiben.",
  "Programme commencé": "Programm gestartet",
  "Commencer avec Premium": "Mit Premium starten",
- "Ses {n} séances vont au planning, avec leurs exercices.": "Seine {n} Einheiten kommen in den Plan, mit ihren Übungen.",
  "semaines": "Wochen",
  "séances / sem.": "Einheiten / Wo.",
  "min / séance": "Min. / Einheit",
@@ -4049,5 +4046,7 @@
  "{name}, {n} ans": "{name}, {n} Jahre",
  "Une reprise en douceur": "Ein sanfter Wiedereinstieg",
  "Créer son programme en quelques questions": "Programm mit ein paar Fragen erstellen",
- "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Ziel, Rhythmus, Anlagen: Gin passt es an {name} an."
+ "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Ziel, Rhythmus, Anlagen: Gin passt es an {name} an.",
+ "Précédent": "Zurück",
+ "Séances du programme faites avec {name} : {done} sur {planned}.": "Programmeinheiten mit {name}: {done} von {planned}."
 }

@@ -6,7 +6,7 @@ import { useWeekNeedsState } from "@/today/weekNeedsStore";
 import { targetFor } from "@/today/weekNeedsState";
 import { defaultWeeklyTarget } from "@/today/weekNeeds";
 import { exerciseById, SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
-import { blockPlannedFuture, type SessionView } from "@/coach/programBlock";
+import { blockPlannedFuture, onDays, type SessionView } from "@/coach/programBlock";
 import type { ProgramBlock } from "@/coach/programHistory";
 import type { Horse } from "@/horses/store";
 import { t } from "@/i18n";
@@ -56,16 +56,20 @@ export function useProgramPlanning(horse: Horse | null, now: Date) {
     return items.length;
   }
 
-  function replacePlanned(old: ProgramBlock, cut: Date, fresh: SessionView[], title: string): number {
+  /** `days` : seulement ces jours-là (une séance déplacée ou remplacée). */
+  function replacePlanned(old: ProgramBlock, cut: Date, fresh: SessionView[], title: string, days?: readonly Date[]): number {
     if (!horse) return 0;
-    const owned = blockPlannedFuture(
-      old,
-      sessions.filter((s) => s.horseId === horse.id && !s.cancelledAt),
-      cut
+    const owned = onDays(
+      blockPlannedFuture(
+        old,
+        sessions.filter((s) => s.horseId === horse.id && !s.cancelledAt),
+        cut
+      ),
+      days
     );
     if (owned.length === 0) return 0;
     for (const o of owned) deleteSession(o.id);
-    return addToPlanning(fresh, title, new Set(owned.map((o) => o.id)));
+    return addToPlanning(onDays(fresh, days), title, new Set(owned.map((o) => o.id)));
   }
 
   return { availability, addToPlanning, replacePlanned };

@@ -3948,8 +3948,6 @@
  "Programme terminé : bravo à vous deux": "Programmet klart: bra jobbat, ni två",
  "Programme terminé": "Programmet klart",
  "Aucune séance notée pendant ce programme : le suivant repart de là où vous en êtes.": "Inga pass noterade under det här programmet: nästa börjar där ni är nu.",
- "1 séance faite avec {name} pendant ce programme.": "1 pass gjort med {name} under det här programmet.",
- "{n} séances faites avec {name} pendant ce programme.": "{n} pass gjorda med {name} under det här programmet.",
  "Prochain programme : remise en forme": "Nästa program: komma i form",
  "Prochain programme : progresser sur {focus}": "Nästa program: bli bättre på {focus}",
  "Le bilan détaillé et ton prochain programme personnalisé": "Den detaljerade sammanfattningen och ditt nästa personliga program",
@@ -3971,7 +3969,6 @@
  "Un seul programme à la fois : celui en cours s'arrête, ses séances déjà au planning restent.": "Ett program i taget: det pågående avslutas, dess pass i schemat ligger kvar.",
  "Programme commencé": "Programmet startat",
  "Commencer avec Premium": "Starta med Premium",
- "Ses {n} séances vont au planning, avec leurs exercices.": "Dess {n} pass läggs i schemat, med sina övningar.",
  "semaines": "veckor",
  "séances / sem.": "pass / v.",
  "min / séance": "min / pass",
@@ -4049,5 +4046,7 @@
  "{name}, {n} ans": "{name}, {n} år",
  "Une reprise en douceur": "En försiktig återstart",
  "Créer son programme en quelques questions": "Skapa ett program med några frågor",
- "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Mål, rytm, anläggning: Gin anpassar det efter {name}."
+ "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Mål, rytm, anläggning: Gin anpassar det efter {name}.",
+ "Précédent": "Föregående",
+ "Séances du programme faites avec {name} : {done} sur {planned}.": "Programpass gjorda med {name}: {done} av {planned}."
 }

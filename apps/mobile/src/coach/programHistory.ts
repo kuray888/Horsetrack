@@ -81,6 +81,19 @@ export function blockOptionsFor(
   return { blockIndex: previous.length, avoidExerciseIds: last?.exerciseIds ?? [], levelShift: nextLevelShift(last) };
 }
 
+/**
+ * Le tout premier programme du cavalier (arrêtés compris, tous chevaux) :
+ * seul lui a sa semaine 1 détaillée en gratuit — arrêter puis recommencer ne
+ * redonne pas une semaine offerte. `blockId` null : aucun programme encore
+ * (la fiche d'un programme pas commencé). Pur, testé.
+ */
+export function isFirstProgram(history: readonly ProgramBlock[], blockId: string | null): boolean {
+  const goals = history.filter(isGoal);
+  if (blockId === null) return goals.length === 0;
+  const first = [...goals].sort((a, b) => a.startedAt.localeCompare(b.startedAt) || (a.createdOn ?? "").localeCompare(b.createdOn ?? "") || a.id.localeCompare(b.id))[0];
+  return first?.id === blockId;
+}
+
 export type RetestResult = "better" | "same" | "worse";
 export const RETEST_RESULTS: readonly RetestResult[] = ["better", "same", "worse"];
 

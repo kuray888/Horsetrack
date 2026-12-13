@@ -3948,8 +3948,6 @@
  "Programme terminé : bravo à vous deux": "Programma klaar: bravo voor jullie allebei",
  "Programme terminé": "Programma klaar",
  "Aucune séance notée pendant ce programme : le suivant repart de là où vous en êtes.": "Geen training genoteerd tijdens dit programma: het volgende begint waar jullie nu staan.",
- "1 séance faite avec {name} pendant ce programme.": "1 training gedaan met {name} tijdens dit programma.",
- "{n} séances faites avec {name} pendant ce programme.": "{n} trainingen gedaan met {name} tijdens dit programma.",
  "Prochain programme : remise en forme": "Volgend programma: fit worden",
  "Prochain programme : progresser sur {focus}": "Volgend programma: beter worden in {focus}",
  "Le bilan détaillé et ton prochain programme personnalisé": "Het uitgebreide overzicht en je volgende persoonlijke programma",
@@ -3971,7 +3969,6 @@
  "Un seul programme à la fois : celui en cours s'arrête, ses séances déjà au planning restent.": "Eén programma tegelijk: het lopende stopt, zijn trainingen in de planning blijven staan.",
  "Programme commencé": "Programma gestart",
  "Commencer avec Premium": "Starten met Premium",
- "Ses {n} séances vont au planning, avec leurs exercices.": "De {n} trainingen gaan naar de planning, met hun oefeningen.",
  "semaines": "weken",
  "séances / sem.": "trainingen / wk",
  "min / séance": "min / training",
@@ -4049,5 +4046,7 @@
  "{name}, {n} ans": "{name}, {n} jaar",
  "Une reprise en douceur": "Een rustige herstart",
  "Créer son programme en quelques questions": "Programma maken in een paar vragen",
- "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Doel, ritme, faciliteiten: Gin past het aan {name} aan."
+ "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Doel, ritme, faciliteiten: Gin past het aan {name} aan.",
+ "Précédent": "Vorige",
+ "Séances du programme faites avec {name} : {done} sur {planned}.": "Programmatrainingen gedaan met {name}: {done} van {planned}."
 }

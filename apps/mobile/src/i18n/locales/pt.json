@@ -3948,8 +3948,6 @@
  "Programme terminé : bravo à vous deux": "Programa concluído: parabéns aos dois",
  "Programme terminé": "Programa concluído",
  "Aucune séance notée pendant ce programme : le suivant repart de là où vous en êtes.": "Nenhuma sessão registada durante este programa: o próximo parte de onde estão.",
- "1 séance faite avec {name} pendant ce programme.": "1 sessão feita com {name} durante este programa.",
- "{n} séances faites avec {name} pendant ce programme.": "{n} sessões feitas com {name} durante este programa.",
  "Prochain programme : remise en forme": "Próximo programa: voltar à forma",
  "Prochain programme : progresser sur {focus}": "Próximo programa: progredir em {focus}",
  "Le bilan détaillé et ton prochain programme personnalisé": "O balanço detalhado e o teu próximo programa personalizado",
@@ -3971,7 +3969,6 @@
  "Un seul programme à la fois : celui en cours s'arrête, ses séances déjà au planning restent.": "Um programa de cada vez: o que está em curso para, as suas sessões já no planeamento ficam.",
  "Programme commencé": "Programa começado",
  "Commencer avec Premium": "Começar com Premium",
- "Ses {n} séances vont au planning, avec leurs exercices.": "As suas {n} sessões vão para o planeamento, com os exercícios.",
  "semaines": "semanas",
  "séances / sem.": "sessões / sem.",
  "min / séance": "min / sessão",
@@ -4049,5 +4046,7 @@
  "{name}, {n} ans": "{name}, {n} anos",
  "Une reprise en douceur": "Um regresso suave",
  "Créer son programme en quelques questions": "Criar o seu programa em poucas perguntas",
- "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Objetivo, ritmo, instalações: o Gin adapta-o a {name}."
+ "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Objetivo, ritmo, instalações: o Gin adapta-o a {name}.",
+ "Précédent": "Anterior",
+ "Séances du programme faites avec {name} : {done} sur {planned}.": "Sessões do programa feitas com {name}: {done} de {planned}."
 }

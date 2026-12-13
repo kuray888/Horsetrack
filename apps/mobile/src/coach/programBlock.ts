@@ -189,6 +189,8 @@ export function adaptBlock(b: ProgramBlock, ctx: CoachContext, availability: Wee
     // Ni les corps de séance du bloc d'avant, ni ceux déjà passés de celui-ci.
     avoidExerciseIds: [...(b.avoidExerciseIds ?? []), ...(b.sessions ?? []).filter((s) => toDate(s.date) < cut).flatMap((s) => s.exerciseIds)],
     ...(b.skill ? { skill: b.skill } : {}),
+    // Plafond de +10 % aussi entre la dernière semaine gardée et la 1re refaite.
+    prevWeekMinutes: (b.sessions ?? []).filter((s) => toDate(s.date) < cut && toDate(s.date) >= addDays(cut, -WEEK)).reduce((n, s) => n + s.durationMin, 0),
   });
   if (plan.status !== "ok") return { status: "paused", reason: plan.reason };
   const kept = (b.sessions ?? []).filter((s) => toDate(s.date) < cut);
@@ -554,4 +556,11 @@ export function replaceBlockSession(b: ProgramBlock, date: Date, ctx: CoachConte
     }
   }
   return { status: "refused", reason: t("Pas d'autre séance de ce type qui convienne.") };
+}
+
+/** Garde seulement ce qui tombe l'un des `days` (tout, sans `days`) : ajuster
+ * une séance ne touche au planning que ses jours, jamais tout le reste. Pur, testé. */
+export function onDays<T extends { date: Date }>(list: readonly T[], days?: readonly Date[]): T[] {
+  if (!days) return [...list];
+  return list.filter((x) => days.some((d) => dayDiff(startOfDay(d), startOfDay(x.date)) === 0));
 }

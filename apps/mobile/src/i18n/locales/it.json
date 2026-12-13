@@ -3948,8 +3948,6 @@
  "Programme terminé : bravo à vous deux": "Programma completato: bravi tutti e due",
  "Programme terminé": "Programma completato",
  "Aucune séance notée pendant ce programme : le suivant repart de là où vous en êtes.": "Nessun allenamento annotato durante questo programma: il prossimo riparte da dove siete.",
- "1 séance faite avec {name} pendant ce programme.": "1 allenamento fatto con {name} durante questo programma.",
- "{n} séances faites avec {name} pendant ce programme.": "{n} allenamenti fatti con {name} durante questo programma.",
  "Prochain programme : remise en forme": "Prossimo programma: rimettersi in forma",
  "Prochain programme : progresser sur {focus}": "Prossimo programma: migliorare su {focus}",
  "Le bilan détaillé et ton prochain programme personnalisé": "Il bilancio dettagliato e il tuo prossimo programma personalizzato",
@@ -3971,7 +3969,6 @@
  "Un seul programme à la fois : celui en cours s'arrête, ses séances déjà au planning restent.": "Un programma alla volta: quello in corso si ferma, i suoi allenamenti già nel piano restano.",
  "Programme commencé": "Programma iniziato",
  "Commencer avec Premium": "Inizia con Premium",
- "Ses {n} séances vont au planning, avec leurs exercices.": "I suoi {n} allenamenti vanno nel piano, con i loro esercizi.",
  "semaines": "settimane",
  "séances / sem.": "allenamenti / sett.",
  "min / séance": "min / allenamento",
@@ -4049,5 +4046,7 @@
  "{name}, {n} ans": "{name}, {n} anni",
  "Une reprise en douceur": "Una ripresa dolce",
  "Créer son programme en quelques questions": "Crea il suo programma in poche domande",
- "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Obiettivo, ritmo, strutture: Gin lo adatta a {name}."
+ "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Obiettivo, ritmo, strutture: Gin lo adatta a {name}.",
+ "Précédent": "Indietro",
+ "Séances du programme faites avec {name} : {done} sur {planned}.": "Allenamenti del programma fatti con {name}: {done} su {planned}."
 }

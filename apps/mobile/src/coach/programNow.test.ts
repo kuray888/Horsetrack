@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "@/coach/program";
-import { adaptBlock, autoHoldDue, blockSessionMarks, moveBlockSession, replaceBlockSession, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
+import { adaptBlock, autoHoldDue, blockSessionMarks, moveBlockSession, onDays, replaceBlockSession, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
 import { addDays, type CoachSessionInput } from "@/coach/facts";
-import { toDate } from "@/coach/programHistory";
+import { isFirstProgram, toDate } from "@/coach/programHistory";
 
 // EVAL_NOW : mercredi 28 octobre 2026, 10 h ; le bloc commence le lundi 26.
 const ALL = { weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 60, target: 3 };
@@ -226,5 +226,39 @@ describe("version manège", () => {
     }
     const other = (withOuting.sessions ?? []).find((s) => s.type !== "SORTIE_EXTERIEURE")!;
     expect(replaceBlockSession(withOuting, toDate(other.date), { ...ctx, now: at(toDate(other.date), 8) }, { indoor: true }).status).toBe("refused");
+  });
+});
+
+describe("semaine 1 offerte : le tout premier programme seulement", () => {
+  it("arrêter puis recommencer ne redonne pas une semaine offerte", () => {
+    const first = { ...block, id: "a", createdOn: "2026-10-25" };
+    const stopped = { ...first, status: "abandoned" as const };
+    const again = { ...block, id: "b", createdOn: "2026-10-27" };
+    expect(isFirstProgram([first], "a")).toBe(true);
+    expect(isFirstProgram([stopped, again], "b")).toBe(false);
+    expect(isFirstProgram([], null)).toBe(true);
+    expect(isFirstProgram([stopped], null)).toBe(false);
+  });
+});
+
+describe("ajuster ne touche au planning que les jours concernés", () => {
+  it("onDays garde seulement les jours donnés", () => {
+    const list = dates.map((d) => ({ date: d, id: d.toISOString() }));
+    expect(onDays(list, [dates[0], dates[2]])).toHaveLength(2);
+    expect(onDays(list)).toHaveLength(list.length);
+  });
+});
+
+describe("plafond de +10 % aussi quand la suite est refaite", () => {
+  it("la 1re semaine refaite ne dépasse pas la dernière semaine gardée + 10 %", () => {
+    const later = new Date(2026, 10, 4, 10); // mercredi de la semaine 2
+    for (const held of [false, true]) {
+      const r = adaptBlock(block, { ...ctx, now: later }, ALL, later, { held });
+      if (r.status !== "adapted") continue;
+      const sum = (from: Date) => (r.block.sessions ?? []).filter((s) => toDate(s.date) >= from && toDate(s.date) < addDays(from, 7)).reduce((n, s) => n + s.durationMin, 0);
+      const kept = sum(new Date(2026, 10, 2));
+      const first = sum(new Date(2026, 10, 9));
+      if (kept > 0) expect(first).toBeLessThanOrEqual(Math.floor(kept * 1.1) || first);
+    }
   });
 });

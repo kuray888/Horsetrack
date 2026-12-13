@@ -51,9 +51,10 @@ describe("canStartProgramBlock (décision du 2026-12-13 : semaine 1 gratuite)", 
     expect(canStartProgramBlock({ restricted: true, horsePremium: false, shared: false })).toBe(true);
   });
   it("le détail des séances : semaine 1 pour tous, la suite en Premium", () => {
-    expect(programDetailUnlocked({ premium: false, week: 1 })).toBe(true);
-    expect(programDetailUnlocked({ premium: false, week: 2 })).toBe(false);
-    expect(programDetailUnlocked({ premium: true, week: 6 })).toBe(true);
+    expect(programDetailUnlocked({ premium: false, week: 1, firstProgram: true })).toBe(true);
+    expect(programDetailUnlocked({ premium: false, week: 2, firstProgram: true })).toBe(false);
+    expect(programDetailUnlocked({ premium: false, week: 1, firstProgram: false })).toBe(false);
+    expect(programDetailUnlocked({ premium: true, week: 6, firstProgram: false })).toBe(true);
   });
   it("Premium (le sien ou celui du propriétaire), compte plus ancien ou cheval partagé : il commence", () => {
     expect(canStartProgramBlock({ restricted: true, horsePremium: true, shared: false })).toBe(true);

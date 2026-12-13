@@ -135,15 +135,25 @@ export default function ProgramSetupScreen() {
     <Screen
       edges={["top", "bottom"]}
       header={
-        <ModalHeader
-          title={t("Créer son programme")}
-          onClose={() => (index > 0 && step !== "reveal" ? setIndex(index - 1) : router.back())}
-        />
+        <ModalHeader title={t("Créer son programme")} onClose={() => router.back()} />
       }
       footer={
         step === "rhythm" || step === "grounds" ? <PrimaryButton label={t("Continuer")} onPress={next} testID="program-setup-next" /> : undefined
       }
     >
+      {index > 0 && step !== "reveal" ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => {
+            hapticSelection();
+            setIndex(index - 1);
+          }}
+          className="min-h-11 flex-row items-center gap-1 self-start"
+        >
+          <MaterialCommunityIcons name="chevron-left" size={20} color={colors.primary} />
+          <Text className="text-subhead font-semibold text-link">{t("Précédent")}</Text>
+        </TouchableOpacity>
+      ) : null}
       {step !== "reveal" ? (
         <View className="flex-row gap-1" accessible accessibilityLabel={t("Question {n} sur {total}", { n: index + 1, total })}>
           {steps.map((s, i) => (

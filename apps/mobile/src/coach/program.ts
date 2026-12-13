@@ -37,6 +37,9 @@ export type BlockOptions = {
   levelShift?: number;
   /** « Tu veux travailler quoi ? » (coach/exerciseSkills.ts) ; absent = un peu de tout. */
   skill?: Skill;
+  /** Minutes de la semaine d'avant (suite refaite d'un programme en cours) :
+   * la 1re semaine refaite respecte aussi le plafond de +10 %. */
+  prevWeekMinutes?: number;
 };
 export const BLOCK_DURATION_STEP_MIN = 5;
 export const BLOCK_DURATION_MAX_BONUS_MIN = 10;
@@ -327,12 +330,12 @@ export function planWeeks(
   };
   const planned: CoachSessionInput[] = [];
   const weeks: ProgramWeek[] = [];
-  let prevMinutes = 0;
+  let prevMinutes = req.prevWeekMinutes ?? 0;
   for (const [i, weekStart] of starts.entries()) {
     const plan = weekPlan({ ...ctx, appointments, sessions: [...ctx.sessions, ...planned] }, { weekStart, availability, phase: phases[i].limits, block });
     if (plan.status !== "ok") return plan;
     // Jamais plus de 10 % de travail en plus d'une semaine du programme à l'autre.
-    const days = i === 0 ? plan.days : capWeeklyLoad(plan.days, prevMinutes);
+    const days = i === 0 && !req.prevWeekMinutes ? plan.days : capWeeklyLoad(plan.days, prevMinutes);
     prevMinutes = weekMinutes(days);
     weeks.push({ weekStart, phase: phases[i], days });
     for (const d of days) {

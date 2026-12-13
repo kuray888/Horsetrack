@@ -13,6 +13,7 @@ import { HorseMonogram } from "@/horses/components/HorseMonogram";
 import { useProgramBlocks } from "@/coach/programHistoryStore";
 import { activeBlock } from "@/coach/programHistory";
 import { blockProgress, programSessionStats } from "@/coach/programBlock";
+import { trackProgramSession } from "@/coach/programMetrics";
 import { useSessions } from "@/sessions/store";
 import { useAgenda } from "@/agenda/store";
 import { defaultWeeklyTarget, WEEK_NEEDS, weekNeeds, type WeekNeed } from "@/today/weekNeeds";
@@ -264,17 +265,23 @@ function RewardCard({ reward, onDone }: { reward: PendingSave; onDone: () => voi
     const running = activeBlock(programBlocks, horse.id, now);
     const progress = running ? blockProgress(running, sessions.filter((s) => s.horseId === horse.id && !s.cancelledAt), now) : null;
     const block = progress ? { done: progress.done, planned: progress.planned, week: progress.week, total: progress.totalWeeks } : null;
-    // Mesure du programme (audit du 2026-12-13) : 1re séance et délai, semaine complète.
-    if (running && reward.kind === "session") {
-      const st = programSessionStats(running, sessions.filter((s) => s.horseId === horse.id && !s.cancelledAt), now);
-      track("program_session_done", { week: st.week, done: st.done, planned: st.planned, first: st.first, days_since_start: st.daysSinceStart, kind: running.kind });
-      if (st.weekComplete) track("program_week_completed", { week: st.week, kind: running.kind });
-    }
     return {
       content: saveRewardContent({ kind: reward.kind, horseName: horse.name, week, facts: monthFacts(horse.id, sessions, journal, now), block }),
       mood: week.mood,
     };
   });
+
+  // Mesure du programme (audit du 2026-12-13) : 1re séance et délai, semaine
+  // complète, une fois chacune (coach/programMetrics.ts).
+  useEffect(() => {
+    if (!horse || reward.kind !== "session") return;
+    const now = new Date();
+    const running = activeBlock(programBlocks, horse.id, now);
+    if (!running) return;
+    void trackProgramSession(programSessionStats(running, sessions.filter((s) => s.horseId === horse.id && !s.cancelledAt), now), running.id, running.kind);
+    // Une fois, à l'affichage de la récompense.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <RewardCardView
