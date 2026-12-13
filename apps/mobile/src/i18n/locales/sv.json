@@ -4083,5 +4083,10 @@
  "Nouveau soin": "Ny skötsel",
  "Semaine {week} du programme : faite. La semaine {next} est prête pour {name}.": "Vecka {week} av programmet: klar. Vecka {next} är redo för {name}.",
  "Type de soin": "Typ av skötsel",
- "Progresser à pied": "Utvecklas i markarbete"
+ "Progresser à pied": "Utvecklas i markarbete",
+ "{n} semaines de transitions, d'incurvation et de cadence, pour un cheval plus souple et plus attentif.": "{n} veckor med övergångar, böjning och takt, för en smidigare och mer uppmärksam häst.",
+ "{n} semaines de barres au sol et de plat : le rythme et l'équilibre avant la hauteur.": "{n} veckor med markbommar och plattarbete: rytm och balans före höjd.",
+ "{n} semaines de sorties de plus en plus variées, avec du renforcement, pour être plus serein dehors.": "{n} veckor med allt mer varierade uteritter, med styrketräning, för att känna sig lugnare ute.",
+ "{n} semaines à pied, sans monter : respect, attention et confiance.": "{n} veckor från marken, utan att rida: respekt, uppmärksamhet och tillit.",
+ "{n} semaines où la durée et la variété montent doucement, pour retrouver la forme sans forcer.": "{n} veckor där längd och variation ökar försiktigt, för att komma i form utan att pressa."
 }

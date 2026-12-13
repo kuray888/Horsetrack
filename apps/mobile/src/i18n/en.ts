@@ -4098,4 +4098,9 @@ export const EN: Record<string, string> = {
   "Semaine {week} du programme : faite. La semaine {next} est prête pour {name}.": "Week {week} of the programme: done. Week {next} is ready for {name}.",
   "Type de soin": "Type of care",
   "Progresser à pied": "Progress with groundwork",
+  "{n} semaines de transitions, d'incurvation et de cadence, pour un cheval plus souple et plus attentif.": "{n} weeks of transitions, bend and rhythm, for a suppler, more attentive horse.",
+  "{n} semaines de barres au sol et de plat : le rythme et l'équilibre avant la hauteur.": "{n} weeks of ground poles and flatwork: rhythm and balance before height.",
+  "{n} semaines de sorties de plus en plus variées, avec du renforcement, pour être plus serein dehors.": "{n} weeks of increasingly varied hacks, with strengthening work, to feel calmer outside.",
+  "{n} semaines à pied, sans monter : respect, attention et confiance.": "{n} weeks on the ground, no riding: respect, attention and trust.",
+  "{n} semaines où la durée et la variété montent doucement, pour retrouver la forme sans forcer.": "{n} weeks where duration and variety build gently, to get back in shape without pushing.",
 };

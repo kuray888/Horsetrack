@@ -14,7 +14,7 @@ import { sessionWhy } from "@/coach/sessionWhy";
 import { useAutoAdapt } from "@/coach/useAutoAdapt";
 import { isFirstProgram, type ProgramBlock } from "@/coach/programHistory";
 import { useProgramBlocks } from "@/coach/programHistoryStore";
-import { FOCUS_LABEL, FOCUS_TITLE, goalTitle } from "@/coach/programFocus";
+import { FITNESS_PITCH, FOCUS_PITCH, FOCUS_TITLE, goalTitle } from "@/coach/programFocus";
 import { GOAL_PROGRAM_WEEKS } from "@/coach/program";
 import type { Recommendation } from "@/coach/useRecommendedProgram";
 import { addDays } from "@/coach/facts";
@@ -367,10 +367,10 @@ export function ProgramInviteCard({
   const detail =
     recommendation.reason ??
     (p.kind === "fitness"
-      ? t("{n} semaines qui montent doucement en durée et en variété, sans échéance.", { n: GOAL_PROGRAM_WEEKS })
+      ? FITNESS_PITCH(GOAL_PROGRAM_WEEKS)
       : p.kind === "competition"
         ? t("Toutes les séances jusqu'au jour J, et la check-list.")
-        : t("{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.", { n: GOAL_PROGRAM_WEEKS, focus: FOCUS_LABEL(p.focus) }));
+        : FOCUS_PITCH(p.focus, GOAL_PROGRAM_WEEKS));
   return (
     <View key="program-invite" className="gap-4 rounded-card bg-primary p-5 shadow-card">
       <View className="gap-1">

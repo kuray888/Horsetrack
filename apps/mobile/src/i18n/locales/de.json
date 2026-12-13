@@ -4083,5 +4083,10 @@
  "Nouveau soin": "Neue Pflege",
  "Semaine {week} du programme : faite. La semaine {next} est prête pour {name}.": "Woche {week} des Programms: geschafft. Woche {next} ist bereit für {name}.",
  "Type de soin": "Art der Pflege",
- "Progresser à pied": "Fortschritte bei der Bodenarbeit"
+ "Progresser à pied": "Fortschritte bei der Bodenarbeit",
+ "{n} semaines de transitions, d'incurvation et de cadence, pour un cheval plus souple et plus attentif.": "{n} Wochen Übergänge, Biegung und Takt für ein geschmeidigeres, aufmerksameres Pferd.",
+ "{n} semaines de barres au sol et de plat : le rythme et l'équilibre avant la hauteur.": "{n} Wochen Bodenstangen und Dressurarbeit: Rhythmus und Gleichgewicht vor der Höhe.",
+ "{n} semaines de sorties de plus en plus variées, avec du renforcement, pour être plus serein dehors.": "{n} Wochen immer abwechslungsreichere Ausritte mit Kräftigung, um draußen gelassener zu sein.",
+ "{n} semaines à pied, sans monter : respect, attention et confiance.": "{n} Wochen Bodenarbeit, ohne zu reiten: Respekt, Aufmerksamkeit und Vertrauen.",
+ "{n} semaines où la durée et la variété montent doucement, pour retrouver la forme sans forcer.": "{n} Wochen, in denen Dauer und Abwechslung sanft steigen, um ohne Druck wieder fit zu werden."
 }

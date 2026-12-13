@@ -20,7 +20,7 @@ import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { useAgenda } from "@/agenda/store";
 import { useCoachContext } from "@/coach/useCoachContext";
-import { FOCUS_LABEL, FOCUS_TITLE } from "@/coach/programFocus";
+import { FITNESS_PITCH, FOCUS_PITCH, FOCUS_TITLE } from "@/coach/programFocus";
 import { isoDate } from "@/coach/facts";
 import { track } from "@/lib/analytics";
 import { useNextBlock } from "@/coach/useNextBlock";
@@ -133,7 +133,7 @@ export default function ProgramsScreen() {
       featured={featured}
       icon="heart-pulse"
       title={t("Remise en forme")}
-      detail={(featured && reco?.reason) || t("{n} semaines qui montent doucement en durée et en variété, sans échéance.", { n: GOAL_PROGRAM_WEEKS })}
+      detail={(featured && reco?.reason) || FITNESS_PITCH(GOAL_PROGRAM_WEEKS)}
       onPress={() => go(featured && reco?.personal ? "next_fitness" : "fitness", "/program", { kind: "fitness" })}
     />
   );
@@ -143,7 +143,7 @@ export default function ProgramsScreen() {
       featured={featured}
       icon={f === "flat" ? "horse-variant" : f === "obstacles" ? "fence" : f === "groundwork" ? "shoe-print" : "tree-outline"}
       title={FOCUS_TITLE(f)}
-      detail={(featured && reco?.reason) || t("{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.", { n: GOAL_PROGRAM_WEEKS, focus: FOCUS_LABEL(f) })}
+      detail={(featured && reco?.reason) || FOCUS_PITCH(f, GOAL_PROGRAM_WEEKS)}
       onPress={() => go(featured && reco?.personal ? "next_focus" : `focus_${f}`, "/program", { kind: "focus", focus: f })}
     />
   );

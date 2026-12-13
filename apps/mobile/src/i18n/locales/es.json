@@ -4083,5 +4083,10 @@
  "Nouveau soin": "Nuevo cuidado",
  "Semaine {week} du programme : faite. La semaine {next} est prête pour {name}.": "Semana {week} del programa: hecha. La semana {next} está lista para {name}.",
  "Type de soin": "Tipo de cuidado",
- "Progresser à pied": "Progresar pie a tierra"
+ "Progresser à pied": "Progresar pie a tierra",
+ "{n} semaines de transitions, d'incurvation et de cadence, pour un cheval plus souple et plus attentif.": "{n} semanas de transiciones, incurvación y cadencia, para un caballo más flexible y atento.",
+ "{n} semaines de barres au sol et de plat : le rythme et l'équilibre avant la hauteur.": "{n} semanas de barras en el suelo y trabajo plano: ritmo y equilibrio antes que altura.",
+ "{n} semaines de sorties de plus en plus variées, avec du renforcement, pour être plus serein dehors.": "{n} semanas de paseos cada vez más variados, con fortalecimiento, para estar más tranquilo fuera.",
+ "{n} semaines à pied, sans monter : respect, attention et confiance.": "{n} semanas pie a tierra, sin montar: respeto, atención y confianza.",
+ "{n} semaines où la durée et la variété montent doucement, pour retrouver la forme sans forcer.": "{n} semanas en las que la duración y la variedad suben poco a poco, para recuperar la forma sin forzar."
 }
