@@ -42,3 +42,7 @@ build EAS de la branche `release/1.4.0-conversion`.
 - [ ] Hors ligne : rien ne plante, les écrans vides disent quoi faire.
 - [ ] VoiceOver et texte agrandi sur le paywall et l'Accueil.
 - [ ] Suppression du compte depuis Profil > Compte.
+
+## 0. Compte de recette
+- Le créer dans Supabase > Authentication > Add user, case « Auto Confirm » cochée. Jamais une adresse `@example.com` à l'inscription dans l'app : ce domaine ne reçoit pas de courrier, et Supabase répond « Error sending confirmation email » (500). Ce n'est pas une panne de production : les vraies adresses reçoivent leur e-mail.
+- Ni le compte démo, ni le compte de ta compagne.
