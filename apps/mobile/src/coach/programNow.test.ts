@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "@/coach/program";
-import { adaptBlock, autoHoldDue, blockSessionMarks, moveBlockSession, onDays, replaceBlockSession, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
+import { heroShowsDoneToday, adaptBlock, autoHoldDue, blockSessionMarks, moveBlockSession, onDays, replaceBlockSession, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
 import { addDays, type CoachSessionInput } from "@/coach/facts";
 import { isFirstProgram, toDate } from "@/coach/programHistory";
@@ -296,5 +296,13 @@ describe("ajustement automatique : une semaine jugée « Dur »", () => {
     const early = at(week1[1], 20);
     const feels = week1.map((d) => ({ date: d, feel: "hard" as const }));
     expect(autoHoldDue(block, { ...ctx, sessions: week1.slice(0, 2).map((d) => done(at(d))), feels, now: early }, early)).toBeNull();
+  });
+});
+
+describe("carte « Ton programme » : « Séance du jour faite »", () => {
+  it("pas avant le premier lundi du programme (vu le 13/12 : commencé un dimanche après une séance)", () => {
+    expect(heroShowsDoneToday({ doneToday: true, startsOn: new Date(2026, 11, 21) })).toBe(false);
+    expect(heroShowsDoneToday({ doneToday: true, startsOn: null })).toBe(true);
+    expect(heroShowsDoneToday({ doneToday: false, startsOn: null })).toBe(false);
   });
 });

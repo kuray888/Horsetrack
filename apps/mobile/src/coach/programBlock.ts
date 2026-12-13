@@ -582,3 +582,10 @@ export function onDays<T extends { date: Date }>(list: readonly T[], days?: read
   if (!days) return [...list];
   return list.filter((x) => days.some((d) => dayDiff(startOfDay(d), startOfDay(x.date)) === 0));
 }
+
+/** « Séance du jour faite · ensuite » seulement quand le programme a commencé :
+ * avant son premier lundi, une séance notée aujourd'hui n'en fait pas partie,
+ * la carte dit « Première séance · lundi … ». Pur, testé. */
+export function heroShowsDoneToday(p: Pick<ProgramNow, "doneToday" | "startsOn">): boolean {
+  return p.doneToday && !p.startsOn;
+}

@@ -9,7 +9,7 @@ import { withAlpha } from "@/components/IconChip";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { usePressScale } from "@/hooks/usePressScale";
 import { useCoachContext } from "@/coach/useCoachContext";
-import { blockSessionMarks, blockWeeksView, programNow, type MarkedSession } from "@/coach/programBlock";
+import { blockSessionMarks, heroShowsDoneToday, blockWeeksView, programNow, type MarkedSession } from "@/coach/programBlock";
 import { sessionWhy } from "@/coach/sessionWhy";
 import { useAutoAdapt } from "@/coach/useAutoAdapt";
 import { isFirstProgram, type ProgramBlock } from "@/coach/programHistory";
@@ -184,7 +184,7 @@ export function ProgramHeroCard({
       ) : (
         <View className="gap-1">
           <Text className="text-caption font-bold uppercase tracking-wide text-on-primary" style={{ opacity: 0.8 }}>
-            {p.doneToday ? t("Séance du jour faite · ensuite") : dayLabel}
+            {heroShowsDoneToday(p) ? t("Séance du jour faite · ensuite") : dayLabel}
           </Text>
           <Text className="font-display text-title1 text-on-primary" accessibilityRole="header">
             {SESSION_META[next.type].title}
