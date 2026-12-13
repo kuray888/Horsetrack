@@ -4064,5 +4064,19 @@
  "Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire.": "Noterat: inget pass så länge den haltar. Om det inte går över, ring din veterinär.",
  "Et {name}, après la séance ?": "Och {name} efter passet?",
  "Et ton cheval, après la séance ?": "Och din häst efter passet?",
- "Urgence : les signes et ton vétérinaire": "Akut: tecknen och din veterinär"
+ "Urgence : les signes et ton vétérinaire": "Akut: tecknen och din veterinär",
+ "20 × 40 m": "20 × 40 m",
+ "20 × 60 m": "20 × 60 m",
+ "Carrière": "Utebana",
+ "Manège": "Ridhus",
+ "Extérieur": "Uteritt",
+ "Rond de longe": "Longeringsvolt",
+ "Pré": "Hage",
+ "Plus grand": "Större",
+ "Sa taille": "Storlek",
+ "Sans cavalettis": "Utan cavaletti",
+ "Ton matériel": "Din utrustning",
+ "Où montes-tu {name}, et avec quoi ?": "Var rider du {name}, och med vad?",
+ "Gel ou neige annoncés : au manège, pas de sortie.": "Frost eller snö väntas: i ridhuset, ingen uteritt.",
+ "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Ingen bana, ridhus eller hage: uteritter, markarbete och återhämtning."
 }

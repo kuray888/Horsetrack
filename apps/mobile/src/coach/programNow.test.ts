@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "@/coach/program";
-import { heroShowsDoneToday, adaptBlock, autoHoldDue, blockSessionMarks, moveBlockSession, onDays, replaceBlockSession, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
+import { blockSessionCheck, heroShowsDoneToday, adaptBlock, autoHoldDue, blockSessionMarks, moveBlockSession, onDays, replaceBlockSession, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
 import { addDays, type CoachSessionInput } from "@/coach/facts";
 import { isFirstProgram, toDate } from "@/coach/programHistory";
+import { exerciseById } from "@/coach/exerciseLibrary";
 
 // EVAL_NOW : mercredi 28 octobre 2026, 10 h ; le bloc commence le lundi 26.
 const ALL = { weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 60, target: 3 };
@@ -304,5 +305,33 @@ describe("carte « Ton programme » : « Séance du jour faite »", () => {
     expect(heroShowsDoneToday({ doneToday: true, startsOn: new Date(2026, 11, 21) })).toBe(false);
     expect(heroShowsDoneToday({ doneToday: true, startsOn: null })).toBe(true);
     expect(heroShowsDoneToday({ doneToday: false, startsOn: null })).toBe(false);
+  });
+});
+
+describe("chaque séance du programme suit son cheval, sa forme du jour et ses concours", () => {
+  const s = (block.sessions ?? []).map((x) => ({ ...x, date: toDate(x.date) })).find((x) => x.durationMin > 40 || x.intensity !== "LOW")!;
+  const day = s.date;
+  const at9 = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9);
+  const comp = (d: Date) => ({ type: "concours" as const, date: d, endDate: null, nextDueDate: null });
+  it("raide ou fatigué ce jour-là : la séance se fait plus légère", () => {
+    const r = blockSessionCheck(s, { ...ctx, now: at9, checkIn: { date: at9, state: "tired" } });
+    expect(r.status).toBe("lighter");
+  });
+  it("il boite ce jour-là : pas cette séance", () => {
+    expect(blockSessionCheck(s, { ...ctx, now: at9, checkIn: { date: at9, state: "lame" } }).status).toBe("skip");
+  });
+  it("jour de concours : pas de séance de travail en plus", () => {
+    expect(blockSessionCheck(s, { ...ctx, appointments: [comp(day)] }).status).toBe("skip");
+  });
+  it("veille de concours : 40 min au plus", () => {
+    const r = blockSessionCheck({ ...s, durationMin: 60 }, { ...ctx, appointments: [comp(addDays(day, 1))] });
+    expect(r.status).not.toBe("ok");
+    if (r.status === "lighter") expect(r.maxDurationMin).toBeLessThanOrEqual(40);
+  });
+  it("plus de cavalettis depuis le départ : une séance qui en demande ne se fait pas", () => {
+    const withCav = { ...s, type: "BARRES_AU_SOL" as const, exerciseIds: ["BARRES_AU_SOL.0.0"] };
+    const cavId = ["BARRES_AU_SOL", "OBSTACLE"].flatMap((ty) => [0, 1, 2, 3, 4].flatMap((v) => [0, 1, 2, 3].map((j) => `${ty}.${v}.${j}`))).find((id) => exerciseById(id)?.needsCavaletti)!;
+    const r = blockSessionCheck({ ...withCav, type: exerciseById(cavId)!.type, exerciseIds: [cavId] }, { ...ctx, grounds: { poles: true, jumps: true, trails: true, cavaletti: false } });
+    expect(r.status).toBe("skip");
   });
 });

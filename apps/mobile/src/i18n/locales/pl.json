@@ -4064,5 +4064,19 @@
  "Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire.": "Zapisane: bez treningu, dopóki kuleje. Jeśli nie minie, zadzwoń do weterynarza.",
  "Et {name}, après la séance ?": "A {name} po treningu?",
  "Et ton cheval, après la séance ?": "A twój koń po treningu?",
- "Urgence : les signes et ton vétérinaire": "Pilne: objawy i twój weterynarz"
+ "Urgence : les signes et ton vétérinaire": "Pilne: objawy i twój weterynarz",
+ "20 × 40 m": "20 × 40 m",
+ "20 × 60 m": "20 × 60 m",
+ "Carrière": "Czworobok zewnętrzny",
+ "Manège": "Hala",
+ "Extérieur": "Teren",
+ "Rond de longe": "Lonżownik",
+ "Pré": "Pastwisko",
+ "Plus grand": "Większy",
+ "Sa taille": "Jego wymiary",
+ "Sans cavalettis": "Bez cavaletti",
+ "Ton matériel": "Twój sprzęt",
+ "Où montes-tu {name}, et avec quoi ?": "Gdzie jeździsz na {name} i z czym?",
+ "Gel ou neige annoncés : au manège, pas de sortie.": "Zapowiadany mróz lub śnieg: na hali, bez wyjazdu w teren.",
+ "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Bez czworoboku, hali i pastwiska: teren, praca z ziemi i regeneracja."
 }

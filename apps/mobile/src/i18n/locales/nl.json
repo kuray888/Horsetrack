@@ -4064,5 +4064,19 @@
  "Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire.": "Genoteerd: geen training zolang hij kreupel is. Gaat het niet over, bel je dierenarts.",
  "Et {name}, après la séance ?": "En {name}, na de training?",
  "Et ton cheval, après la séance ?": "En je paard, na de training?",
- "Urgence : les signes et ton vétérinaire": "Noodgeval: de signalen en je dierenarts"
+ "Urgence : les signes et ton vétérinaire": "Noodgeval: de signalen en je dierenarts",
+ "20 × 40 m": "20 × 40 m",
+ "20 × 60 m": "20 × 60 m",
+ "Carrière": "Buitenbak",
+ "Manège": "Binnenbak",
+ "Extérieur": "Buitenrit",
+ "Rond de longe": "Longeercirkel",
+ "Pré": "Weiland",
+ "Plus grand": "Groter",
+ "Sa taille": "Afmeting",
+ "Sans cavalettis": "Zonder cavaletti",
+ "Ton matériel": "Jouw materiaal",
+ "Où montes-tu {name}, et avec quoi ?": "Waar rijd je {name}, en met wat?",
+ "Gel ou neige annoncés : au manège, pas de sortie.": "Vorst of sneeuw verwacht: in de binnenbak, geen buitenrit.",
+ "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Geen bak, binnenbak of weiland: buitenritten, grondwerk en herstel."
 }

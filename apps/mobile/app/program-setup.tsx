@@ -19,7 +19,8 @@ import { setProgramGoal, useProgramGoal } from "@/coach/programGoalStore";
 import { setupDestination, setupSteps, type HorseState, type SetupStep } from "@/coach/programSetup";
 import { RIDER_LEVEL_CHOICES, RIDER_LEVEL_SHORT } from "@/coach/tailored";
 import { setCoachAvailability, useCoachAvailabilityState } from "@/coach/availabilityStore";
-import { availabilityFor, DEFAULT_GROUNDS, MINUTES_CHOICES, type Grounds } from "@/coach/availability";
+import { ARENA_SIZES, availabilityFor, DEFAULT_GROUNDS, KITS, kitOn, MINUTES_CHOICES, PLACES, chosenPlaces, withKit, withPlaces, type Grounds } from "@/coach/availability";
+import { ARENA_SIZE_LABEL, KIT_LABEL, PLACE_LABEL } from "@/coach/groundsLabels";
 import { setWeeklyTarget, useWeekNeedsState } from "@/today/weekNeedsStore";
 import { targetFor } from "@/today/weekNeedsState";
 import { defaultWeeklyTarget } from "@/today/weekNeeds";
@@ -31,12 +32,7 @@ import { track } from "@/lib/analytics";
 import { t } from "@/i18n";
 import type { RiderLevel } from "@/onboarding/store";
 
-const GROUND_KEYS: readonly (keyof Grounds)[] = ["poles", "jumps", "trails"];
-const GROUND_LABEL: Record<keyof Grounds, () => string> = {
-  poles: () => t("Des barres au sol"),
-  jumps: () => t("Des obstacles"),
-  trails: () => t("Des chemins pour sortir"),
-};
+
 
 /**
  * « Créer mon programme » (audit du 2026-12-13) : une question par écran,
@@ -108,7 +104,7 @@ export default function ProgramSetupScreen() {
     const comp = appointments.filter((a) => a.type === "concours" && a.horseId === h.id && a.date >= today).sort((a, b) => a.date.getTime() - b.date.getTime())[0];
     const dest = setupDestination({ goal, horse: state, weeks: premium ? weeks : null, discipline: h.discipline ?? null, possible, nextCompetition: comp ? isoDate(comp.date) : null });
     hapticSuccess();
-    track("program_setup_done", { goal, horse: state, per_week: perWeek, minutes, to: dest.to });
+    track("program_setup_done", { goal, horse: state, per_week: perWeek, minutes, to: dest.to, places: chosenPlaces(grounds).join(","), arena_size: grounds.arenaSize ?? null });
     if (dest.to === "work_pause") return router.replace({ pathname: "/work-pause", params: { horse: h.id } });
     if (dest.to === "add_competition") return router.replace({ pathname: "/(tabs)/planning", params: { openForm: "concours", ts: String(Date.now()) } });
     if (dest.to === "competition") return router.replace({ pathname: "/program", params: { kind: "competition", date: dest.date, horse: h.id } });
@@ -126,7 +122,7 @@ export default function ProgramSetupScreen() {
           : step === "rhythm"
             ? t("Ton rythme avec {name} ?", { name: h.name })
             : step === "grounds"
-              ? t("Pour travailler, tu as…")
+              ? t("Où montes-tu {name}, et avec quoi ?", { name: h.name })
               : step === "length"
                 ? t("Sur combien de semaines ?")
                 : t("Gin prépare le programme de {name}", { name: h.name });
@@ -205,11 +201,43 @@ export default function ProgramSetupScreen() {
             </View>
           ) : null}
 
-          {step === "grounds"
-            ? GROUND_KEYS.map((k) => (
-                <OptionCard key={k} multiple label={GROUND_LABEL[k]()} selected={grounds[k]} onPress={() => (hapticSelection(), setGrounds({ ...grounds, [k]: !grounds[k] }))} />
-              ))
-            : null}
+          {step === "grounds" ? (
+            <View className="gap-3">
+              {PLACES.map((p) => {
+                const on = chosenPlaces(grounds).includes(p);
+                return (
+                  <OptionCard
+                    key={p}
+                    multiple
+                    label={PLACE_LABEL[p]()}
+                    selected={on}
+                    onPress={() => (hapticSelection(), setGrounds(withPlaces(grounds, on ? chosenPlaces(grounds).filter((x) => x !== p) : [...chosenPlaces(grounds), p])))}
+                  />
+                );
+              })}
+              {chosenPlaces(grounds).some((p) => p === "arena" || p === "indoor") ? (
+                <View className="gap-2">
+                  <Text className="text-subhead font-semibold text-text">{t("Sa taille")}</Text>
+                  <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
+                    {ARENA_SIZES.map((z) => (
+                      <Chip key={z} label={ARENA_SIZE_LABEL[z]()} on={grounds.arenaSize === z} onPress={() => setGrounds({ ...grounds, arenaSize: grounds.arenaSize === z ? null : z })} />
+                    ))}
+                  </View>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+
+          {step === "grounds" ? (
+            <View className="gap-2">
+              <Text className="text-subhead font-semibold text-text">{t("Ton matériel")}</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {KITS.map((k) => (
+                  <Chip key={k} role="checkbox" label={KIT_LABEL[k]()} on={kitOn(grounds, k)} onPress={() => setGrounds(withKit(grounds, k, !kitOn(grounds, k)))} />
+                ))}
+              </View>
+            </View>
+          ) : null}
 
           {step === "length"
             ? GOAL_WEEK_CHOICES.map((n) => <OptionCard key={n} label={t("{n} semaines", { n })} selected={weeks === n} onPress={() => (setWeeks(n), next())} />)
@@ -241,10 +269,10 @@ export default function ProgramSetupScreen() {
   );
 }
 
-function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+function Chip({ label, on, onPress, role = "radio" }: { label: string; on: boolean; onPress: () => void; role?: "radio" | "checkbox" }) {
   return (
     <TouchableOpacity
-      accessibilityRole="radio"
+      accessibilityRole={role}
       accessibilityState={{ checked: on }}
       onPress={() => {
         hapticSelection();

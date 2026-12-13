@@ -1,3 +1,4 @@
+import type { Grounds } from "@/coach/availability";
 import type { Lang } from "@/i18n";
 import type { Skill } from "@/coach/exerciseSkills";
 import type { ActivityType } from "@/agenda/activityKinds";
@@ -85,7 +86,7 @@ export type CoachContext = {
   /** Disciplines pratiquées en plus de la principale (coach/availability.ts). */
   otherDisciplines?: Discipline[];
   /** Terrain et matériel (coach/availability.ts) ; absent = tout est possible. */
-  grounds?: { poles: boolean; jumps: boolean; trails: boolean } | null;
+  grounds?: Grounds | null;
 };
 
 // --- Dates -------------------------------------------------------------------
@@ -167,7 +168,7 @@ export type CoachFacts = {
     riderWantsToWorkOn?: Skill | null;
   };
   /** Ce qui manque pour travailler : pas de barres, d'obstacles ou de chemins. */
-  grounds?: { poles: boolean; jumps: boolean; trails: boolean } | null;
+  grounds?: Grounds | null;
   rider: { level: string | null; goal: string | null; discipline: string | null };
   last28Days: {
     daysAgo: number;

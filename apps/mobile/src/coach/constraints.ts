@@ -40,6 +40,8 @@ export type CoachConstraints = {
   riderLevel?: RiderLevel | null;
   /** Pas de barres ni de cavalettis (« Ton terrain et ton matériel ») : écarte aussi les exercices qui en demandent. */
   noPoles?: boolean;
+  /** Des barres mais pas de cavalettis : écarte les exercices qui en demandent. */
+  noCavaletti?: boolean;
   /** Difficulté des exercices du corps de séance, fixée par la phase d'un
    * programme (coach/exerciseLevels.ts). Absent = tous les niveaux. */
   exerciseLevels?: LevelRange;
@@ -93,6 +95,13 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
     if (missing.length) {
       exclude(missing);
       rules.push({ code: "grounds", text: t("Seulement ce que permettent ton terrain et ton matériel.") });
+    }
+    // Ni carrière, ni manège, ni pré (décision du 2026-12-13) : pas de travail
+    // monté sur le plat ni de saut ; les sorties si l'extérieur est possible, le
+    // travail à pied et la longe (rond de longe), la récupération.
+    if (!hasFlatGround(facts.grounds)) {
+      exclude(SESSION_TYPES.filter((ty) => !OFF_ARENA_TYPES.includes(ty)));
+      rules.push({ code: "grounds_places", text: t("Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.") });
     }
   }
 
@@ -283,8 +292,14 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
   const weather = facts.weather.find((w) => w.inDays === target);
   if (weather) {
     if (weather.minC <= -1 || FREEZING_CODES.has(weather.code)) {
-      exclude(SESSION_TYPES.filter((ty) => SESSION_TYPE_INFO[ty].impact || SESSION_TYPE_INFO[ty].outdoor));
-      rules.push({ code: "weather_frost", text: t("Gel ou neige annoncés : pas de saut, de barres ni de sortie sur sol dur.") });
+      // Avec un manège, le sol couvert ne gèle pas : seulement pas de sortie.
+      const indoor = facts.grounds?.places?.includes("indoor") === true;
+      exclude(SESSION_TYPES.filter((ty) => SESSION_TYPE_INFO[ty].outdoor || (!indoor && SESSION_TYPE_INFO[ty].impact)));
+      rules.push(
+        indoor
+          ? { code: "weather_frost", text: t("Gel ou neige annoncés : au manège, pas de sortie.") }
+          : { code: "weather_frost", text: t("Gel ou neige annoncés : pas de saut, de barres ni de sortie sur sol dur.") }
+      );
     }
     if (STORM_CODES.has(weather.code)) {
       exclude(SESSION_TYPES.filter((ty) => SESSION_TYPE_INFO[ty].outdoor));
@@ -317,6 +332,7 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
     rules,
     riderLevel: (facts.rider.level as RiderLevel | null) ?? null,
     noPoles: facts.grounds?.poles === false,
+    noCavaletti: facts.grounds?.cavaletti === false,
   };
 }
 
@@ -325,7 +341,7 @@ export function allowedExercises(constraints: CoachConstraints): AllowedExercise
   if (constraints.restRequired) return [];
   return libraryExercises()
     .filter(
-      (e) => constraints.allowedTypes.includes(e.type) && riderLevelAtLeast(constraints.riderLevel ?? null, e.minRiderLevel) && !(constraints.noPoles && e.needsPoles)
+      (e) => constraints.allowedTypes.includes(e.type) && riderLevelAtLeast(constraints.riderLevel ?? null, e.minRiderLevel) && !(constraints.noPoles && e.needsPoles) && !((constraints.noPoles || constraints.noCavaletti) && e.needsCavaletti)
     )
     .map((e) => ({ id: e.id, type: e.type, phase: e.phase, title: e.title.replace(/\*\*/g, "") }));
 }
@@ -333,4 +349,20 @@ export function allowedExercises(constraints: CoachConstraints): AllowedExercise
 /** Durée de base d'un type, ramenée dans les bornes. */
 export function clampDuration(type: SessionType, c: CoachConstraints): number {
   return Math.max(c.minDurationMin, Math.min(c.maxDurationMin, SESSION_META[type].baseDurationMin));
+}
+
+/** Ce qui manque pour composer une séance (composeExercises) : `true` = ni
+ * barres ni cavalettis, « cavaletti » = des barres sans cavalettis. */
+export function missingKit(c: Pick<CoachConstraints, "noPoles" | "noCavaletti">): boolean | "cavaletti" {
+  return c.noPoles ? true : c.noCavaletti ? "cavaletti" : false;
+}
+
+/** Les séances possibles sans carrière, manège ni pré. */
+const OFF_ARENA_TYPES: readonly SessionType[] = ["SORTIE_EXTERIEURE", "TRAVAIL_A_PIED", "RECUPERATION"];
+
+/** Un terrain pour travailler monté sur le plat : carrière, manège ou pré.
+ * Lieux inconnus = oui (comptes d'avant : rien ne change). */
+function hasFlatGround(g: CoachFacts["grounds"]): boolean {
+  const places = g?.places;
+  return !places || places.some((p) => p === "arena" || p === "indoor" || p === "field");
 }

@@ -3,7 +3,7 @@ import { exerciseHasSkill, type Skill } from "@/coach/exerciseSkills";
 import type { Lang } from "@/i18n";
 import { SESSION_META, type SessionIntensity, type SessionType } from "@/lib/sessionContent";
 import { SESSION_TYPE_INFO, exerciseById, intensityAtMost, riderLevelAtLeast } from "@/coach/exerciseLibrary";
-import { allowedExercises, clampDuration, type AllowedExercise, type CoachConstraints } from "@/coach/constraints";
+import { allowedExercises, clampDuration, missingKit, type AllowedExercise, type CoachConstraints } from "@/coach/constraints";
 import type { CoachFacts } from "@/coach/facts";
 import type { ActivityType } from "@/agenda/activityKinds";
 import type { Discipline, RiderLevel } from "@/onboarding/store";
@@ -107,7 +107,7 @@ export function composeExercises(
   cycle: number,
   used = 0,
   riderLevel: RiderLevel | null = null,
-  noPoles = false,
+  noPoles: boolean | "cavaletti" = false,
   levels: LevelRange | null = null,
   avoid: ReadonlySet<string> | null = null,
   skill: Skill | null = null
@@ -120,7 +120,9 @@ export function composeExercises(
   // variante suivante qui lui convient.
   const fits = (v: number, j: number) => {
     const step = variants[v]?.[j];
-    if (noPoles && step?.needsPoles) return false;
+    // `true` : ni barres ni cavalettis ; « cavaletti » : des barres, pas de cavalettis.
+    if (noPoles === true && step?.needsPoles) return false;
+    if (noPoles && step?.needsCavaletti) return false;
     return !step?.minRiderLevel || riderLevelAtLeast(riderLevel, step.minRiderLevel);
   };
   // Difficulté de la phase (coach/exerciseLevels.ts) : seulement pour le
@@ -259,7 +261,7 @@ export function codeSuggestion(
       candidates.indexOf(a) - candidates.indexOf(b)
   )[0];
 
-  const exerciseIds = composeExercises(type, weekNumber(facts.targetDay.date) + (rotation.offset ?? 0) * BLOCK_ROTATION_STEP, usedThisWeek(type), (facts.rider.level as RiderLevel | null) ?? null, constraints.noPoles === true, constraints.exerciseLevels ?? null, rotation.avoid ?? null, rotation.skill ?? null);
+  const exerciseIds = composeExercises(type, weekNumber(facts.targetDay.date) + (rotation.offset ?? 0) * BLOCK_ROTATION_STEP, usedThisWeek(type), (facts.rider.level as RiderLevel | null) ?? null, missingKit(constraints), constraints.exerciseLevels ?? null, rotation.avoid ?? null, rotation.skill ?? null);
 
   const typeIntensity = SESSION_TYPE_INFO[type].intensity;
   const intensity = intensityAtMost(typeIntensity, constraints.maxIntensity) ? typeIntensity : constraints.maxIntensity;

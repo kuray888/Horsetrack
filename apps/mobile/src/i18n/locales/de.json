@@ -4064,5 +4064,19 @@
  "Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire.": "Notiert: keine Einheit, solange es lahmt. Wenn es nicht vergeht, ruf deinen Tierarzt an.",
  "Et {name}, après la séance ?": "Und {name} nach der Einheit?",
  "Et ton cheval, après la séance ?": "Und dein Pferd nach der Einheit?",
- "Urgence : les signes et ton vétérinaire": "Notfall: die Anzeichen und dein Tierarzt"
+ "Urgence : les signes et ton vétérinaire": "Notfall: die Anzeichen und dein Tierarzt",
+ "20 × 40 m": "20 × 40 m",
+ "20 × 60 m": "20 × 60 m",
+ "Carrière": "Außenplatz",
+ "Manège": "Reithalle",
+ "Extérieur": "Gelände",
+ "Rond de longe": "Longierzirkel",
+ "Pré": "Weide",
+ "Plus grand": "Größer",
+ "Sa taille": "Ihre Größe",
+ "Sans cavalettis": "Ohne Cavaletti",
+ "Ton matériel": "Deine Ausrüstung",
+ "Où montes-tu {name}, et avec quoi ?": "Wo reitest du {name}, und womit?",
+ "Gel ou neige annoncés : au manège, pas de sortie.": "Frost oder Schnee angesagt: in der Halle, kein Ausritt.",
+ "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Kein Platz, keine Halle, keine Weide: Ausritte, Bodenarbeit und Erholung."
 }

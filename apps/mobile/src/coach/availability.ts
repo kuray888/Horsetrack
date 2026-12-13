@@ -9,8 +9,45 @@ import type { Discipline, HorseWorkload } from "@/onboarding/store";
 
 /** Terrain et matériel (1.4.0) : ce qu'on a pour travailler. Absent = tout
  * est possible (comptes existants : rien ne change). */
-export type Grounds = { poles: boolean; jumps: boolean; trails: boolean };
+export type Grounds = {
+  poles: boolean;
+  jumps: boolean;
+  trails: boolean;
+  /** Où il monte (décision du 2026-12-13). Absent = on ne sait pas, tout est
+   * possible. `trails` suit « extérieur ». */
+  places?: Place[];
+  /** Taille de la carrière ou du manège, s'il en a un. Gardée et donnée au coach IA. */
+  arenaSize?: ArenaSize | null;
+  /** Des cavalettis. Absent = comme les barres. */
+  cavaletti?: boolean;
+};
 export const DEFAULT_GROUNDS: Grounds = { poles: true, jumps: true, trails: true };
+
+export type Place = "arena" | "indoor" | "trails" | "roundPen" | "field";
+export const PLACES: readonly Place[] = ["arena", "indoor", "trails", "roundPen", "field"];
+export type ArenaSize = "20x40" | "20x60" | "larger";
+export const ARENA_SIZES: readonly ArenaSize[] = ["20x40", "20x60", "larger"];
+
+/** Les lieux connus, sinon tous (comptes d'avant : rien ne change). */
+export const placesOf = (g: Grounds | null | undefined): readonly Place[] => g?.places ?? PLACES;
+/** Les lieux cochés (rien si on ne sait pas), pour les écrans. */
+export const chosenPlaces = (g: Grounds | null | undefined): readonly Place[] => g?.places ?? [];
+/** Une carrière ou un manège : la taille a un sens. */
+export const hasArena = (g: Grounds | null | undefined) => placesOf(g).some((p) => p === "arena" || p === "indoor");
+
+/** Change les lieux : « extérieur » règle aussi les sorties (`trails`), et
+ * sans carrière ni manège la taille n'a plus de sens. Pur, testé. */
+export function withPlaces(g: Grounds, places: readonly Place[]): Grounds {
+  const list = PLACES.filter((p) => places.includes(p));
+  // Rien de coché = on ne sait pas : tout reste possible.
+  if (list.length === 0) {
+    const { places: _p, arenaSize: _s, ...rest } = g;
+    return rest;
+  }
+  const next: Grounds = { ...g, places: list, trails: list.includes("trails") };
+  if (!list.some((p) => p === "arena" || p === "indoor")) next.arenaSize = null;
+  return next;
+}
 
 /** `otherDisciplines` : ce que le cheval fait aussi, en plus de sa discipline
  * principale (gardée sur le cheval, synchronisée). Sur l'appareil. */
@@ -65,3 +102,9 @@ export function workloadFromDays(days: number): HorseWorkload {
   if (days >= 3) return "THREE_TO_FOUR";
   return "ONE_TO_TWO";
 }
+
+/** Le matériel, tel qu'on le coche. Cavalettis absents = comme les barres. */
+export type Kit = "poles" | "cavaletti" | "jumps";
+export const KITS: readonly Kit[] = ["poles", "cavaletti", "jumps"];
+export const kitOn = (g: Grounds, k: Kit): boolean => (k === "cavaletti" ? (g.cavaletti ?? g.poles) : g[k]);
+export const withKit = (g: Grounds, k: Kit, on: boolean): Grounds => ({ ...g, [k]: on });

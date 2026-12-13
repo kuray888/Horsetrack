@@ -1,3 +1,4 @@
+import { ARENA_SIZE_LABEL, PLACE_LABEL } from "@/coach/groundsLabels";
 import type { RiderLevel } from "@/onboarding/store";
 import type { Grounds } from "@/coach/availability";
 import { SKILL_LABEL, type Skill } from "@/coach/exerciseSkills";
@@ -43,9 +44,17 @@ export function tailoredFor(input: {
   else if (input.weekdays.length) out.push([...input.weekdays].sort((a, b) => a - b).map(weekdayShort).join(", "));
   out.push(t("{n} min au plus", { n: input.minutes }));
   if (input.ageYears !== null && input.ageYears >= 0) out.push(t("{n} ans", { n: input.ageYears }));
+  // Où il monte, s'il l'a dit (« Carrière 20 × 60 m, extérieur »).
+  const places = input.grounds?.places;
+  if (places?.length) {
+    const size = input.grounds?.arenaSize ? ` ${ARENA_SIZE_LABEL[input.grounds.arenaSize]()}` : "";
+    const first = places.find((p) => p === "arena" || p === "indoor");
+    out.push(places.map((p) => (p === first ? `${PLACE_LABEL[p]()}${size}` : PLACE_LABEL[p]().toLowerCase())).join(", "));
+  }
   if (input.grounds?.poles === false) out.push(t("Sans barres"));
+  else if (input.grounds?.cavaletti === false) out.push(t("Sans cavalettis"));
   if (input.grounds?.jumps === false) out.push(t("Sans obstacles"));
-  if (input.grounds?.trails === false) out.push(t("Sans chemins"));
+  if (input.grounds?.trails === false && !places) out.push(t("Sans chemins"));
   if (input.levelShift && input.levelShift > 0) out.push(t("Un cran plus haut que le dernier programme"));
   if (input.levelShift && input.levelShift < 0) out.push(t("Plus simple que le dernier programme"));
   if (input.feltHard) out.push(t("Séances jugées dures : durée gardée"));

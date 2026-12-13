@@ -15,7 +15,8 @@ import { applyEdits, moveTargets, movedTo, replacementFor, withExercise, type Ed
 import { requestCoachWeek } from "@/coach/coachApi";
 import type { CoachSuggestion } from "@/coach/suggestion";
 import { plannedSessionFromSuggestion } from "@/coach/suggestion";
-import { availabilityFor, DEFAULT_GROUNDS, MINUTES_CHOICES, offeredDay, type Grounds } from "@/coach/availability";
+import { ARENA_SIZES, availabilityFor, DEFAULT_GROUNDS, KITS, kitOn, MINUTES_CHOICES, offeredDay, PLACES, chosenPlaces, withKit, withPlaces, type Grounds } from "@/coach/availability";
+import { ARENA_SIZE_LABEL, KIT_LABEL, PLACE_LABEL } from "@/coach/groundsLabels";
 import { markFreeOfferUsed, setCoachAvailability, useCoachAvailabilityState } from "@/coach/availabilityStore";
 import { formatDuration, DAY_LABELS } from "@/lib/dateFormat";
 
@@ -38,11 +39,6 @@ const dayLabel = (d: Date) => {
 
 const INTENSITY_LABEL = () => ({ LOW: t("douce"), MEDIUM: t("modérée"), HIGH: t("soutenue") });
 
-const GROUND_OPTIONS = (): [keyof Grounds, string][] => [
-  ["poles", t("Barres au sol")],
-  ["jumps", t("Obstacles")],
-  ["trails", t("Chemins pour sortir")],
-];
 
 export type PlannedFromCoach = NonNullable<ReturnType<typeof plannedSessionFromSuggestion>>;
 
@@ -288,28 +284,48 @@ export function WeekPlanCard({
             </View>
             {/* Terrain et matériel (1.4.0) : le coach ne propose que ce qu'on peut faire. */}
             <Text className="text-footnote font-semibold text-text">{t("Ton terrain et ton matériel")}</Text>
-            <View className="flex-row flex-wrap gap-2">
-              {GROUND_OPTIONS().map(([key, label]) => {
-                const grounds = availability.grounds ?? DEFAULT_GROUNDS;
-                const on = grounds[key];
-                return (
-                  <TouchableOpacity
-                    key={key}
-                    onPress={() => {
-                      hapticSelection();
-                      track("coach_grounds_changed", { item: key, on: !on });
-                      setCoachAvailability(horse.id, { ...availability, grounds: { ...grounds, [key]: !on } });
-                    }}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: on }}
-                    className={`flex-row items-center gap-1 rounded-full px-3 py-2 ${on ? "bg-primary" : "bg-surface"}`}
-                  >
-                    <MaterialCommunityIcons name={on ? "check" : "close"} size={16} color={on ? colors.textOnPrimary : colors.textMuted} />
-                    <Text className={`text-footnote font-bold ${on ? "text-on-primary" : "text-muted"}`}>{label}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+            {(() => {
+              const grounds = availability.grounds ?? DEFAULT_GROUNDS;
+              const save = (g: Grounds, item: string, on: boolean) => {
+                hapticSelection();
+                track("coach_grounds_changed", { item, on });
+                setCoachAvailability(horse.id, { ...availability, grounds: g });
+              };
+              const chip = (key: string, label: string, on: boolean, onPress: () => void, role: "checkbox" | "radio" = "checkbox") => (
+                <TouchableOpacity
+                  key={key}
+                  onPress={onPress}
+                  accessibilityRole={role}
+                  accessibilityState={{ checked: on }}
+                  className={`flex-row items-center gap-1 rounded-full px-3 py-2 ${on ? "bg-primary" : "bg-surface"}`}
+                >
+                  <MaterialCommunityIcons name={on ? "check" : "close"} size={16} color={on ? colors.textOnPrimary : colors.textMuted} />
+                  <Text className={`text-footnote font-bold ${on ? "text-on-primary" : "text-muted"}`}>{label}</Text>
+                </TouchableOpacity>
+              );
+              const places = chosenPlaces(grounds);
+              return (
+                <>
+                  <View className="flex-row flex-wrap gap-2">
+                    {PLACES.map((p) => {
+                      const on = places.includes(p);
+                      return chip(p, PLACE_LABEL[p](), on, () => save(withPlaces(grounds, on ? places.filter((x) => x !== p) : [...places, p]), p, !on));
+                    })}
+                  </View>
+                  {chosenPlaces(grounds).some((p) => p === "arena" || p === "indoor") ? (
+                    <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup" accessibilityLabel={t("Sa taille")}>
+                      {ARENA_SIZES.map((z) => chip(z, ARENA_SIZE_LABEL[z](), grounds.arenaSize === z, () => save({ ...grounds, arenaSize: grounds.arenaSize === z ? null : z }, `size_${z}`, grounds.arenaSize !== z), "radio"))}
+                    </View>
+                  ) : null}
+                  <View className="flex-row flex-wrap gap-2">
+                    {KITS.map((k) => {
+                      const on = kitOn(grounds, k);
+                      return chip(k, KIT_LABEL[k](), on, () => save(withKit(grounds, k, !on), k, !on));
+                    })}
+                  </View>
+                </>
+              );
+            })()}
           </View>
         ) : null}
 

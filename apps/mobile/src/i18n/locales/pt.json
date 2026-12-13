@@ -4064,5 +4064,19 @@
  "Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire.": "Registado: sem sessão enquanto coxear. Se não passar, liga ao teu veterinário.",
  "Et {name}, après la séance ?": "E {name}, depois da sessão?",
  "Et ton cheval, après la séance ?": "E o teu cavalo, depois da sessão?",
- "Urgence : les signes et ton vétérinaire": "Urgência: os sinais e o teu veterinário"
+ "Urgence : les signes et ton vétérinaire": "Urgência: os sinais e o teu veterinário",
+ "20 × 40 m": "20 × 40 m",
+ "20 × 60 m": "20 × 60 m",
+ "Carrière": "Picadeiro exterior",
+ "Manège": "Picadeiro coberto",
+ "Extérieur": "Exterior",
+ "Rond de longe": "Redondel",
+ "Pré": "Prado",
+ "Plus grand": "Maior",
+ "Sa taille": "O seu tamanho",
+ "Sans cavalettis": "Sem cavaletti",
+ "Ton matériel": "O teu material",
+ "Où montes-tu {name}, et avec quoi ?": "Onde montas o {name}, e com quê?",
+ "Gel ou neige annoncés : au manège, pas de sortie.": "Geada ou neve previstas: no picadeiro coberto, sem passeios.",
+ "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Sem picadeiro, picadeiro coberto nem prado: passeios, trabalho à mão e recuperação."
 }

@@ -1,7 +1,7 @@
 import { t } from "@/i18n";
 import type { Skill } from "@/coach/exerciseSkills";
 import { addDays, buildCoachFacts, dayDiff, isoDate, isWork as factsIsWork, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
-import { buildConstraints } from "@/coach/constraints";
+import { buildConstraints, missingKit } from "@/coach/constraints";
 import { DISCOMFORT_MAX_DAYS } from "@/today/discomfort";
 import { retestWeek, goalPhases, planWeeks, type Program, type ProgramFocus, type ProgramPhase } from "@/coach/program";
 import { toDate, type BlockSession, type ProgramBlock } from "@/coach/programHistory";
@@ -259,7 +259,7 @@ export function blockSessionCheck(s: Pick<SessionView, "date" | "type" | "intens
   // modifié depuis) ou un Galop que le cavalier n'a pas ne se fait pas non plus.
   const unfit = (s.exerciseIds ?? []).some((id) => {
     const e = exerciseById(id);
-    return !!e && ((c.noPoles && e.needsPoles) || !riderLevelAtLeast(c.riderLevel ?? null, e.minRiderLevel));
+    return !!e && ((c.noPoles && e.needsPoles) || ((c.noPoles || c.noCavaletti) && e.needsCavaletti) || !riderLevelAtLeast(c.riderLevel ?? null, e.minRiderLevel));
   });
   if (unfit) return { status: "skip", reason: reason || t("Cette séance demande du matériel ou un niveau que tu n'as pas indiqués.") };
   const tooHard = INTENSITY_ORDER.indexOf(s.intensity) > INTENSITY_ORDER.indexOf(c.maxIntensity);
@@ -567,7 +567,7 @@ export function replaceBlockSession(b: ProgramBlock, date: Date, ctx: CoachConte
   const current = list[i].exerciseIds.join();
   const variants = SESSION_META[s.type].exerciseVariants.length;
   for (let k = 1; k <= variants * 2; k++) {
-    const ids = composeExercises(s.type, k + week, 0, c.riderLevel ?? null, !!c.noPoles, levels, used, b.skill ?? null);
+    const ids = composeExercises(s.type, k + week, 0, c.riderLevel ?? null, missingKit(c), levels, used, b.skill ?? null);
     if (ids.length && ids.join() !== current) {
       const sessions = list.map((x, j) => (j === i ? { ...s, exerciseIds: ids, retest: undefined } : x));
       return { status: "ok", block: { ...b, sessions, exerciseIds: sessions.flatMap((x) => x.exerciseIds), updatedAt: new Date().toISOString() } };

@@ -49,6 +49,8 @@ type ExerciseStepDraft = {
   minRiderLevel?: RiderLevel;
   /** Demande des barres au sol ou des cavalettis : écarté quand le cavalier n'en a pas (« Ton terrain et ton matériel »). */
   needsPoles?: boolean;
+  /** Demande des cavalettis : écarté quand le cavalier n'en a pas (décision du 2026-12-13). */
+  needsCavaletti?: boolean;
 };
 
 /** 4 variantes par type (la 4e ajoutée le 2026-12-08 pour le coach de la
@@ -341,6 +343,7 @@ export const SESSION_META: Record<
         {
           phase: "CORPS_DE_SEANCE",
           title: t("Cavalettis bas × 5 passages"),
+          needsCavaletti: true,
           description: t("Enchaîne 5 passages sur une ligne de **cavalettis** bas (5-10 cm) au trot, pour développer la technique des membres sans la contrainte du saut."),
         },
         {
@@ -427,6 +430,7 @@ export const SESSION_META: Record<
         {
           phase: "ECHAUFFEMENT",
           title: t("Barre au sol puis cavaletti × 6 passages"),
+          needsCavaletti: true,
           needsPoles: true,
           description: t("3 passages sur barre au sol puis 3 sur un petit **cavaletti**, au trot, pour affiner la précision avant d'introduire le saut."),
         },
@@ -474,6 +478,7 @@ export const SESSION_META: Record<
         {
           phase: "ECHAUFFEMENT",
           title: t("Cavaletti puis petit obstacle isolé × 5 passages"),
+          needsCavaletti: true,
           needsPoles: true,
           description: t("5 passages au trot, d'abord sur un **cavaletti** puis sur un obstacle isolé très bas, pour installer le rythme avant d'enchaîner sur le travail principal."),
         },
@@ -892,6 +897,7 @@ export const SESSION_META: Record<
         {
           phase: "CORPS_DE_SEANCE",
           title: t("Ligne de 4 cavalettis bas au trot × 6"),
+          needsCavaletti: true,
           needsPoles: true,
           description: t("Une ligne de 4 cavalettis bas, environ 1,3 m entre eux pour un cheval (1 m pour un poney). Passe-la au trot 6 fois en tout, pour faire travailler le dos et les membres."),
         },

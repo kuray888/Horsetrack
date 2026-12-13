@@ -50,6 +50,19 @@ Déplacé de CLAUDE.md le 2026-12-13 pour alléger le contexte chargé à chaque
   main, cavalettis, barres surélevées) est aussi écarté, du code comme de
   l'IA (`noPoles` des contraintes).
   Absent = tout est possible.
+  **Lieux, taille, cavalettis** (décision du 2026-12-13, demande de
+  l'utilisateur) : « Où montes-tu …, et avec quoi ? » dans « Créer son
+  programme » (même écran : 6 questions au plus) et dans « Ton terrain et ton
+  matériel » : carrière, manège, extérieur, rond de longe, pré (`places`,
+  « extérieur » règle `trails`) ; la taille (20 × 40, 20 × 60, plus grand)
+  seulement avec une carrière ou un manège, gardée et donnée au coach IA,
+  aucune séance calculée n'en dépend encore ; barres, cavalettis
+  (`needsCavaletti`, absent = comme les barres), obstacles. Ni carrière, ni
+  manège, ni pré → sorties, travail à pied et récupération seulement (règle
+  `grounds_places`) ; avec un manège, le gel n'écarte plus que la sortie. La
+  séance d'un programme déjà commencé est revérifiée (`blockSessionCheck`).
+  « Fait pour … » dit les lieux. Lieux inconnus = rien ne change. Événements :
+  `coach_grounds_changed`, `program_setup_done` (`places`, `arena_size`).
 - **Séance guidée** (`app/guided-session.tsx`, `coach/guided.ts`,
   `GuidedStepList`, décision du 2026-12-11) : d'abord l'APERÇU (exercices
   groupés par phase, durée, matériel s'il y en a, consignes en points courts,

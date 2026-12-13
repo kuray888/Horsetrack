@@ -4064,5 +4064,19 @@
  "Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire.": "Annotato: niente allenamento finché zoppica. Se non passa, chiama il tuo veterinario.",
  "Et {name}, après la séance ?": "E {name}, dopo l'allenamento?",
  "Et ton cheval, après la séance ?": "E il tuo cavallo, dopo l'allenamento?",
- "Urgence : les signes et ton vétérinaire": "Urgenza: i segni e il tuo veterinario"
+ "Urgence : les signes et ton vétérinaire": "Urgenza: i segni e il tuo veterinario",
+ "20 × 40 m": "20 × 40 m",
+ "20 × 60 m": "20 × 60 m",
+ "Carrière": "Campo esterno",
+ "Manège": "Maneggio coperto",
+ "Extérieur": "Esterno",
+ "Rond de longe": "Tondino",
+ "Pré": "Prato",
+ "Plus grand": "Più grande",
+ "Sa taille": "Le sue dimensioni",
+ "Sans cavalettis": "Senza cavalletti",
+ "Ton matériel": "La tua attrezzatura",
+ "Où montes-tu {name}, et avec quoi ?": "Dove monti {name}, e con cosa?",
+ "Gel ou neige annoncés : au manège, pas de sortie.": "Gelo o neve previsti: nel maneggio coperto, niente passeggiate.",
+ "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Né campo, né maneggio coperto, né prato: passeggiate, lavoro da terra e recupero."
 }
