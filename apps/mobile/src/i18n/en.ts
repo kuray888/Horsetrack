@@ -4043,4 +4043,12 @@ export const EN: Record<string, string> = {
   "Modifier les réglages du programme": "Change the programme settings",
   "1 séance par semaine": "1 session a week",
   "{n} séances par semaine": "{n} sessions a week",
+  "Un programme, c'est plusieurs semaines vers un but : chaque séance est prête, tu la suis pas à pas.": "A programme is several weeks towards a goal: every session is ready, you follow it step by step.",
+  "Conseillé pour {name}": "Recommended for {name}",
+  "Ton prochain programme personnalisé": "Your next personalised programme",
+  "Les autres programmes": "Other programmes",
+  "Tous les programmes": "All programmes",
+  "Sur mesure": "Tailor-made",
+  "Avec tes mots : Gin en fait ton programme. Avec Premium.": "In your own words: Gin turns it into your programme. With Premium.",
+  "{title}, conseillé. {detail}": "{title}, recommended. {detail}",
 };

@@ -24,6 +24,9 @@ import { FOCUS_LABEL } from "@/coach/programFocus";
 import { isoDate } from "@/coach/facts";
 import { track } from "@/lib/analytics";
 import { useNextBlock } from "@/coach/useNextBlock";
+import { goalProgram } from "@/coach/programGoal";
+import { useProgramGoal } from "@/coach/programGoalStore";
+import { IconChip } from "@/components/IconChip";
 import { useHorsePremium } from "@/subscription/useHorsePremium";
 import { openPaywall } from "@/subscription/paywall";
 import { LANG, LOCALE, t } from "@/i18n";
@@ -64,7 +67,9 @@ export default function ProgramsScreen() {
   const { riderProfile } = useRiderProfile();
   const toast = useToast();
   const colors = useThemeColors();
-  const [goal, setGoal] = useState("");
+  const [goalText, setGoalText] = useState("");
+  // Son objectif choisi à l'onboarding (« Qu'est-ce que tu cherches avec … ? »).
+  const goal = useProgramGoal(horse?.id ?? null);
   const [asking, setAsking] = useState(false);
   const [needConsent, setNeedConsent] = useState(false);
   const [medical, setMedical] = useState<string | null>(null);
@@ -76,7 +81,7 @@ export default function ProgramsScreen() {
       openPaywall("coach", { feature: "coach_program_brief", horseId: horse.id });
       return;
     }
-    const text = goal.trim();
+    const text = goalText.trim();
     if (text.length < 3 || asking) return;
     setAsking(true);
     setMedical(null);
@@ -118,13 +123,63 @@ export default function ProgramsScreen() {
     router.push({ pathname, params: { ...extra, ...(pathname === "/program" && horse ? { horse: horse.id } : {}) } } as never);
   }
 
+  // Le programme conseillé : celui de son objectif (onboarding), sinon l'axe de sa discipline.
+  const recommended = useMemo(() => {
+    if (!horse || !ctx) return null;
+    return goalProgram(goal ?? "guide", { discipline: horse.discipline ?? null, reopening: horse.fitnessLevel === "REOPENING", possible: focuses });
+  }, [horse, ctx, goal, focuses]);
+  const isRecommended = (kind: "fitness" | "focus" | "competition", f?: string) =>
+    !!recommended && recommended.kind === kind && (kind !== "focus" || (recommended.kind === "focus" && recommended.focus === f));
+
+  const fitnessChoice = (featured: boolean) => (
+    <Choice
+      key="fitness"
+      featured={featured}
+      icon="heart-pulse"
+      title={t("Remise en forme")}
+      detail={t("{n} semaines qui montent doucement en durée et en variété, sans échéance.", { n: GOAL_PROGRAM_WEEKS })}
+      onPress={() => go("fitness", "/program", { kind: "fitness" })}
+    />
+  );
+  const focusChoice = (f: (typeof focuses)[number], featured: boolean) => (
+    <Choice
+      key={f}
+      featured={featured}
+      icon={f === "flat" ? "horse-variant" : f === "obstacles" ? "fence" : f === "groundwork" ? "shoe-print" : "tree-outline"}
+      title={t("Progresser : {focus}", { focus: FOCUS_LABEL(f) })}
+      detail={t("{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.", { n: GOAL_PROGRAM_WEEKS, focus: FOCUS_LABEL(f) })}
+      onPress={() => go(`focus_${f}`, "/program", { kind: "focus", focus: f })}
+    />
+  );
+  const competitionChoice = (featured: boolean) => (
+    <Choice
+      key="competition"
+      featured={featured}
+      icon="trophy-outline"
+      title={nextCompetition ? t("Préparer le concours du {date}", { date: nextCompetition.date.toLocaleDateString(LOCALE, { day: "numeric", month: "long" }) }) : t("Préparer un concours")}
+      detail={nextCompetition ? t("Toutes les séances jusqu'au jour J, et la check-list.") : t("Note la date du concours : Gin prépare tout le planning jusqu'au jour J.")}
+      onPress={() =>
+        nextCompetition
+          ? go("competition", "/program", { kind: "competition", date: isoDate(nextCompetition.date) })
+          : go("add_competition", "/(tabs)/planning", { openForm: "concours", ts: String(Date.now()) })
+      }
+    />
+  );
+  const featured = !recommended
+    ? null
+    : recommended.kind === "fitness"
+      ? fitnessChoice(true)
+      : recommended.kind === "competition"
+        ? competitionChoice(true)
+        : focusChoice(recommended.focus, true);
+
   return (
     <Screen edges={["top", "bottom"]} header={<ModalHeader title={t("Choisir un programme")} onClose={() => router.back()} />}>
       <FadeInView>
         <View className="flex-row items-center gap-3">
           <CoachMascot size={56} />
           <Text className="flex-1 text-subhead leading-5 text-text">
-            {t("Un programme, c'est un plan de plusieurs semaines vers un but : chaque séance est préparée, tu ajustes quand tu veux.")}
+            {t("Un programme, c'est plusieurs semaines vers un but : chaque séance est prête, tu la suis pas à pas.")}
           </Text>
         </View>
       </FadeInView>
@@ -132,44 +187,14 @@ export default function ProgramsScreen() {
         <Text className="text-subhead text-muted">{t("Ajoute ton cheval : Gin prépare ses séances.")}</Text>
       ) : (
         <View className="gap-3">
-          {needConsent ? (
-            <CoachConsentCard onDecline={() => setNeedConsent(false)} />
-          ) : (
-            <View className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card">
-              <View className="flex-row items-center gap-2">
-                <MaterialCommunityIcons name={isActiveOrTrialing ? "account-edit-outline" : "lock-outline"} size={20} color={colors.primary} />
-                <Text className="flex-1 text-subhead font-semibold text-text" accessibilityRole="header">
-                  {t("Dis à Gin ce que tu veux travailler")}
-                </Text>
-              </View>
-              <TextInput
-                value={goal}
-                onChangeText={setGoal}
-                onFocus={() => {
-                  if (!isActiveOrTrialing) void askBrief();
-                }}
-                placeholder={t("Ex. : il se couche sur l'épaule gauche, on prépare un Club 2…")}
-                multiline
-                maxLength={300}
-                editable={isActiveOrTrialing && !asking}
-                accessibilityLabel={t("Dis à Gin ce que tu veux travailler")}
-                className="min-h-16 rounded-field bg-background px-4 py-3 text-body text-text"
-              />
-              {medical ? <Text className="text-footnote text-text">{medical}</Text> : null}
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityState={{ disabled: asking || (isActiveOrTrialing && goal.trim().length < 3) }}
-                onPress={() => void askBrief()}
-                className={`min-h-11 flex-row items-center justify-center gap-2 rounded-full px-5 ${isActiveOrTrialing && goal.trim().length < 3 ? "bg-highlight" : "bg-primary"}`}
-              >
-                {asking ? <ActivityIndicator color={colors.textOnPrimary} /> : null}
-                <Text className={`text-subhead font-semibold ${isActiveOrTrialing && goal.trim().length < 3 ? "text-muted" : "text-on-primary"}`}>
-                  {asking ? t("Gin prépare ton programme…") : isActiveOrTrialing ? t("Préparer mon programme") : t("Sur mesure avec Premium")}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-          <Text className="px-1 text-footnote font-bold uppercase tracking-wide text-muted">{t("Ou choisis un programme")}</Text>
+          {featured ? (
+            <>
+              <Text className="px-1 text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
+                {t("Conseillé pour {name}", { name: horse.name })}
+              </Text>
+              {featured}
+            </>
+          ) : null}
           {next && premium ? (
             <Choice
               icon="calendar-star"
@@ -178,11 +203,11 @@ export default function ProgramsScreen() {
               onPress={() => go(`next_${next.kind}`, "/program", next.kind === "fitness" ? { kind: "fitness" } : { kind: "focus", focus: next.focus })}
             />
           ) : next && next.number > 1 ? (
-            // Verrou seulement après un premier bloc : « prochain » n'a pas de
+            // Verrou seulement après un premier programme : « prochain » n'a pas de
             // sens avant, et le premier choix d'un nouveau venu est gratuit.
             <Choice
               icon="lock-outline"
-              title={t("Ton prochain bloc personnalisé")}
+              title={t("Ton prochain programme personnalisé")}
               detail={t("Choisi d'après tes séances : l'axe le moins travaillé, jamais deux fois le même. Avec Premium.")}
               onPress={() => {
                 hapticTap();
@@ -199,31 +224,58 @@ export default function ProgramsScreen() {
               onPress={() => go("work_on", "/program", { kind: "focus", focus: workOnFocus, skill: workOn })}
             />
           ) : null}
-          <Choice
-            icon="heart-pulse"
-            title={t("Remise en forme")}
-            detail={t("{n} semaines qui montent doucement en durée et en variété, sans échéance.", { n: GOAL_PROGRAM_WEEKS })}
-            onPress={() => go("fitness", "/program", { kind: "fitness" })}
-          />
-          {focuses.map((f) => (
+          <Text className="px-1 pt-2 text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
+            {featured ? t("Les autres programmes") : t("Tous les programmes")}
+          </Text>
+          {isRecommended("fitness") ? null : fitnessChoice(false)}
+          {focuses.filter((f) => !isRecommended("focus", f)).map((f) => focusChoice(f, false))}
+          {isRecommended("competition") ? null : competitionChoice(false)}
+
+          {/* Sur mesure avec l'IA (Premium du cavalier lui-même) : en dernier, une ligne. */}
+          <Text className="px-1 pt-2 text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
+            {t("Sur mesure")}
+          </Text>
+          {needConsent ? (
+            <CoachConsentCard onDecline={() => setNeedConsent(false)} />
+          ) : !isActiveOrTrialing ? (
             <Choice
-              key={f}
-              icon={f === "flat" ? "horse-variant" : f === "obstacles" ? "fence" : f === "groundwork" ? "shoe-print" : "tree-outline"}
-              title={t("Progresser : {focus}", { focus: FOCUS_LABEL(f) })}
-              detail={t("{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.", { n: GOAL_PROGRAM_WEEKS, focus: FOCUS_LABEL(f) })}
-              onPress={() => go(`focus_${f}`, "/program", { kind: "focus", focus: f })}
+              icon="lock-outline"
+              title={t("Dis à Gin ce que tu veux travailler")}
+              detail={t("Avec tes mots : Gin en fait ton programme. Avec Premium.")}
+              onPress={() => void askBrief()}
             />
-          ))}
-          <Choice
-            icon="trophy-outline"
-            title={nextCompetition ? t("Préparer le concours du {date}", { date: nextCompetition.date.toLocaleDateString(LOCALE, { day: "numeric", month: "long" }) }) : t("Préparer un concours")}
-            detail={nextCompetition ? t("Toutes les séances jusqu'au jour J, et la check-list.") : t("Note la date du concours : Gin prépare tout le planning jusqu'au jour J.")}
-            onPress={() =>
-              nextCompetition
-                ? go("competition", "/program", { kind: "competition", date: isoDate(nextCompetition.date) })
-                : go("add_competition", "/(tabs)/planning", { openForm: "concours", ts: String(Date.now()) })
-            }
-          />
+          ) : (
+            <View className="gap-3 rounded-card border border-border bg-surface p-4 shadow-card">
+              <View className="flex-row items-center gap-2">
+                <MaterialCommunityIcons name="account-edit-outline" size={20} color={colors.primary} />
+                <Text className="flex-1 text-subhead font-semibold text-text" accessibilityRole="header">
+                  {t("Dis à Gin ce que tu veux travailler")}
+                </Text>
+              </View>
+              <TextInput
+                value={goalText}
+                onChangeText={setGoalText}
+                placeholder={t("Ex. : il se couche sur l'épaule gauche, on prépare un Club 2…")}
+                multiline
+                maxLength={300}
+                editable={!asking}
+                accessibilityLabel={t("Dis à Gin ce que tu veux travailler")}
+                className="min-h-16 rounded-field bg-background px-4 py-3 text-body text-text"
+              />
+              {medical ? <Text className="text-footnote text-text">{medical}</Text> : null}
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityState={{ disabled: asking || goalText.trim().length < 3 }}
+                onPress={() => void askBrief()}
+                className={`min-h-11 flex-row items-center justify-center gap-2 rounded-full px-5 ${goalText.trim().length < 3 ? "bg-highlight" : "bg-primary"}`}
+              >
+                {asking ? <ActivityIndicator color={colors.textOnPrimary} /> : null}
+                <Text className={`text-subhead font-semibold ${goalText.trim().length < 3 ? "text-muted" : "text-on-primary"}`}>
+                  {asking ? t("Gin prépare ton programme…") : t("Préparer mon programme")}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       )}
       <Text className="text-footnote text-muted">{t("Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.")}</Text>
@@ -231,18 +283,20 @@ export default function ProgramsScreen() {
   );
 }
 
-function Choice({ icon, title, detail, onPress }: { icon: IconName; title: string; detail: string; onPress: () => void }) {
+function Choice({ icon, title, detail, onPress, featured = false }: { icon: IconName; title: string; detail: string; onPress: () => void; featured?: boolean }) {
   const colors = useThemeColors();
   return (
     <TouchableOpacity
       accessibilityRole="button"
+      accessibilityLabel={featured ? t("{title}, conseillé. {detail}", { title, detail }) : `${title}. ${detail}`}
       onPress={onPress}
       activeOpacity={0.85}
-      className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-card"
+      className="flex-row items-center gap-4 rounded-card border border-border bg-surface p-4 shadow-card"
+      style={featured ? { borderColor: colors.primary, borderWidth: 2 } : undefined}
     >
-      <MaterialCommunityIcons name={icon} size={24} color={colors.accent} />
-      <View className="flex-1">
-        <Text className="text-subhead font-semibold text-text">{title}</Text>
+      <IconChip name={icon} color={featured ? colors.primary : colors.accent} size={44} />
+      <View className="flex-1 gap-1">
+        <Text className="text-body font-semibold text-text">{title}</Text>
         <Text className="text-footnote text-muted" numberOfLines={3}>
           {detail}
         </Text>
