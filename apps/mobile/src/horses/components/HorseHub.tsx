@@ -182,6 +182,8 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
   // contrairement à l'Accueil, donc seul le setter est nécessaire.
   const [, setNotifPermission] = useState<boolean | null>(null);
   const [quickAddVisible, setQuickAddVisible] = useState(false);
+  // Ouvert par « Soin » : le formulaire le dit (pas « Rendez-vous »).
+  const [careMode, setCareMode] = useState(false);
   const [dossierOpen, setDossierOpen] = useState(false);
 
   const {
@@ -398,14 +400,17 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
       case "soin":
         // Un soin noté (« Enregistrer ») : daté d'aujourd'hui, cf. recordedCareForm.
         setApptForm((f) => recordedCareForm(f, new Date()));
+        setCareMode(true);
         setShowApptForm(true);
         return;
       case "rendezvous":
         setApptForm((f) => withAppointmentType(f, "autre"));
+        setCareMode(false);
         setShowApptForm(true);
         return;
       case "concours":
         setApptForm((f) => withAppointmentType(f, "concours"));
+        setCareMode(false);
         setShowApptForm(true);
         return;
       case "depense":
@@ -835,7 +840,9 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
           showApptForm
             ? editingApptId
               ? t("Modifier le rendez-vous")
-              : t("Rendez-vous")
+              : careMode
+                ? t("Soin")
+                : t("Rendez-vous")
             : showExpenseForm
               ? editingExpenseId
                 ? t("Modifier la dépense")
@@ -848,6 +855,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
         {showApptForm ? (
           <FadeInView delay={200}>
             <AppointmentForm
+              careMode={careMode}
               show={showApptForm}
               form={apptForm}
               setForm={setApptForm}
@@ -855,7 +863,7 @@ export function HorseHub({ horseId, inTab = false }: { horseId: string | undefin
               reminderUnlocked={reminderUnlocked}
               submitting={submittingAppt}
               targetHorseName={horse.name}
-              onOpen={() => setShowApptForm(true)}
+              onOpen={() => (setCareMode(false), setShowApptForm(true))}
               onCancel={cancelApptForm}
               onSubmit={handleSubmitAppointment}
               onAddEntry={addApptFormEntry}

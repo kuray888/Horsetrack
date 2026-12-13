@@ -48,6 +48,7 @@ const INPUT = "rounded-field border border-border bg-surface p-4 text-body text-
  * Bascule elle-même entre le bouton "Ajouter" et le formulaire ouvert, comme
  * le faisait le ternaire d'origine dans AgendaScreen. */
 export function AppointmentForm({
+  careMode = false,
   show,
   form,
   setForm,
@@ -68,6 +69,8 @@ export function AppointmentForm({
   form: AppointmentFormValue;
   setForm: (updater: (f: AppointmentFormValue) => AppointmentFormValue) => void;
   editingApptId: string | null;
+  /** Ouvert par « Soin » (soin noté) : « Nouveau soin ». */
+  careMode?: boolean;
   submitting: boolean;
   /** Chevaux proposables pour créer le même rendez-vous d'un coup. Omis par
    * les écrans déjà cadrés sur un cheval précis (fiche cheval, santé d'un
@@ -155,10 +158,10 @@ export function AppointmentForm({
   return (
     <View className={`${CARD} gap-3`}>
       <Text className="text-subhead font-bold uppercase tracking-wide text-link">
-        {editingApptId ? t("Modifier le rendez-vous") : t("Nouveau rendez-vous")}
+        {editingApptId ? t("Modifier le rendez-vous") : careMode ? t("Nouveau soin") : t("Nouveau rendez-vous")}
       </Text>
       {offerHorseChoice ? null : <HorseTargetNotice horseName={targetHorseName} />}
-      <Field label={t("Type de rendez-vous")}>
+      <Field label={careMode ? t("Type de soin") : t("Type de rendez-vous")}>
         <ChipSelect
           options={creatableAppointmentTypes(editingApptId ? form.type : null).map((value) => ({
             value: value as AppointmentType,

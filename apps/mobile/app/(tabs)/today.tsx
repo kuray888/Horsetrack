@@ -155,6 +155,8 @@ function TodayScreen() {
    * demande système dès le lancement. La demande ne part que sur appui du
    * bouton « Activer ». */
   const [notifPermission, setNotifPermission] = useState<boolean | null>(null);
+  // Ouvert par « Soin » : le formulaire le dit (pas « Rendez-vous »).
+  const [careMode, setCareMode] = useState(false);
   // Distingue « jamais demandé » (on peut encore afficher la demande système,
   // avec sa raison) de « refusé » (seuls les réglages du téléphone y peuvent
   // quelque chose) — cf. la carte plus bas.
@@ -441,6 +443,7 @@ function TodayScreen() {
     keepPhoto: isActiveOrTrialing,
     onAppointment: (v) => {
       setApptForm((f) => ({ ...f, ...v }));
+      setCareMode(false);
       setShowApptForm(true);
     },
     onExpense: (v) => {
@@ -489,14 +492,17 @@ function TodayScreen() {
       case "soin":
         // Un soin noté (« Enregistrer ») : daté d'aujourd'hui, cf. recordedCareForm.
         setApptForm((f) => recordedCareForm(f, new Date()));
+        setCareMode(true);
         setShowApptForm(true);
         return;
       case "rendezvous":
         setApptForm((f) => withAppointmentType(f, "autre"));
+        setCareMode(false);
         setShowApptForm(true);
         return;
       case "concours":
         setApptForm((f) => withAppointmentType(f, "concours"));
+        setCareMode(false);
         setShowApptForm(true);
         return;
       case "depense":
@@ -692,7 +698,9 @@ function TodayScreen() {
             : showApptForm
             ? editingApptId
               ? t("Modifier le rendez-vous")
-              : t("Rendez-vous")
+              : careMode
+                ? t("Soin")
+                : t("Rendez-vous")
             : showExpenseForm
               ? editingExpenseId
                 ? t("Modifier la dépense")
@@ -706,6 +714,7 @@ function TodayScreen() {
           <SessionFormCard {...sessionForm.cardProps} />
         ) : showApptForm ? (
           <AppointmentForm
+            careMode={careMode}
             show={showApptForm}
             form={apptForm}
             setForm={setApptForm}
@@ -713,7 +722,7 @@ function TodayScreen() {
             reminderUnlocked={reminderUnlocked}
             submitting={submittingAppt}
             targetHorseName={horse?.name ?? null}
-            onOpen={() => setShowApptForm(true)}
+            onOpen={() => (setCareMode(false), setShowApptForm(true))}
             onCancel={cancelApptForm}
             onSubmit={handleSubmitAppointment}
             onAddEntry={addApptFormEntry}
