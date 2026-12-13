@@ -149,7 +149,7 @@ export default function GuidedSessionScreen() {
           time: "",
           durationMinutes: overview.minutes || limitMin,
           intensity: "medium",
-          notes: steps.map((x) => `• ${x.title}`).join("\n"),
+          notes: steps.map((x) => `• ${exerciseById(x.id)?.title ?? x.title}`).join("\n"),
         },
         { source: "coach" }
       );

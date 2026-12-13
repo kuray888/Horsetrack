@@ -94,8 +94,13 @@ export function fitStepsToLimit(steps: GuidedStep[], limitMin: number | null | u
   return steps.map((s) => {
     const seconds = Math.max(floor, Math.round((floor + Math.max(0, s.seconds - floor) * ratio) / 15) * 15);
     const scale = seconds / s.seconds;
+    // Les minutes écrites (« 10 min pas ») suivent le minuteur : jamais « 10 min »
+    // annoncé pour une étape de 6 (vu le 13/12 avec « Je n'ai que 20 min »).
+    const rescale = (text: string) => text.replace(/(\d+)(\s*min\b)/g, (_, n: string, unit: string) => `${Math.max(1, Math.round(Number(n) * scale))}${unit}`);
     return {
       ...s,
+      title: rescale(s.title),
+      description: rescale(s.description),
       seconds,
       estimated: true,
       segments: s.segments.map((g) => ({ ...g, seconds: Math.max(30, Math.round((g.seconds * scale) / 15) * 15) })),

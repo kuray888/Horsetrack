@@ -94,3 +94,19 @@ describe("la séance guidée respecte la limite du jour", () => {
     }
   });
 });
+
+describe("séance resserrée : les minutes écrites suivent le minuteur", () => {
+  // Vu sur simulateur le 13/12 (« Je n'ai que 20 min ») : « 10 min pas rênes
+  // longues… » annoncé « environ 6 min ».
+  it("le titre ne dit plus 10 min quand l'étape en dure 6", () => {
+    const steps = guidedSteps(["DRESSAGE_BASICS.3.0", "DRESSAGE_BASICS.1.1", "DRESSAGE_BASICS.2.2", "DRESSAGE_BASICS.4.3"], 20);
+    for (const s of steps) {
+      const written = [...s.title.matchAll(/(\d+)\s*min\b/g)].reduce((n, m) => n + Number(m[1]), 0);
+      if (written > 0) expect(Math.abs(written * 60 - s.seconds)).toBeLessThanOrEqual(60);
+    }
+  });
+  it("sans resserrer, le titre reste celui de la bibliothèque", () => {
+    const [s] = guidedSteps(["DRESSAGE_BASICS.3.0"]);
+    expect(s.title).toMatch(/^10 min/);
+  });
+});
