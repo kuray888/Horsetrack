@@ -443,3 +443,25 @@ export function blockWeekToday(b: ProgramBlock, now: Date): number {
   if (today < start) return created && today >= created ? 1 : 0;
   return Math.floor(dayDiff(start, today) / WEEK) + 1;
 }
+
+/**
+ * Ce que l'analyse retient d'une séance notée pendant un programme
+ * (`program_session_done`) : la 1re séance et en combien de jours après le
+ * départ, et si la semaine du programme vient d'être complète. Pur, testé.
+ */
+export function programSessionStats(b: ProgramBlock, sessions: readonly CoachSessionInput[], now: Date) {
+  const marks = blockSessionMarks(b, sessions, now);
+  const done = marks.filter((m) => m.mark === "done").length;
+  const week = Math.max(1, blockWeekToday(b, now));
+  const inWeek = marks.filter((m) => m.week === week);
+  const weekDone = inWeek.filter((m) => m.mark === "done").length;
+  const created = b.createdOn ? toDate(b.createdOn) : null;
+  return {
+    week,
+    done,
+    planned: marks.length,
+    first: done === 1,
+    daysSinceStart: created ? Math.max(0, dayDiff(created, startOfDay(now))) : null,
+    weekComplete: inWeek.length > 0 && weekDone === inWeek.length,
+  };
+}

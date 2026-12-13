@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "@/coach/program";
-import { blockSessionMarks, blockWeekAt, programNow, retestAsked, snapshotBlock } from "@/coach/programBlock";
+import { blockSessionMarks, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
 import { addDays, type CoachSessionInput } from "@/coach/facts";
 import { toDate } from "@/coach/programHistory";
@@ -122,5 +122,16 @@ describe("« Mieux / Pareil / Moins bien ? » seulement après la séance de rep
     const after = addDays(toDate(retest.date), 1);
     expect(retestAsked(block, after, [])).toBe(false);
     expect(retestAsked(block, after, [done(at(toDate(retest.date)))])).toBe(true);
+  });
+});
+
+describe("analyse : une séance notée pendant un programme", () => {
+  it("1re séance, jours depuis le départ, semaine complète", () => {
+    const b = { ...block, createdOn: "2026-10-25" };
+    const first = programSessionStats(b, [done(at(week1[0]))], at(week1[0], 20));
+    expect(first).toMatchObject({ first: true, week: 1, daysSinceStart: Math.round((week1[0].getTime() - new Date(2026, 9, 25).getTime()) / 864e5), weekComplete: false });
+    const all = programSessionStats(b, week1.map((d) => done(at(d))), at(week1[week1.length - 1], 20));
+    expect(all.weekComplete).toBe(true);
+    expect(all.first).toBe(false);
   });
 });
