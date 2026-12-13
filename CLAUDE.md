@@ -117,9 +117,9 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   historique, journal et photos affichés sur 90 jours (limite d'affichage
   seulement : masquer côté serveur ferait supprimer les lignes des appareils
   par la synchro) ; un objectif à la fois (aussi refusé côté serveur) ;
-  commencer un bloc de programme demande Premium (décision du 2026-12-11,
-  `canStartProgramBlock`, paywall `coach_program_start` : le plan complet se
-  voit, un bloc déjà commencé se suit jusqu'au bout). Jamais les comptes plus
+  les programmes ne sont plus resserrés depuis le 2026-12-13 (spécification
+  « gratuit : semaine 1 complète », qui remplace le verrou du départ du
+  2026-12-11 : tout le monde commence un programme). Jamais les comptes plus
   anciens ni les chevaux partagés. Le paywall d'onboarding garde sa sortie
   gratuite visible : pas de hard paywall (option écartée le 2026-12-11).
 
@@ -373,10 +373,12 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   « En plus léger ») : la photo ne fait jamais faire ce que la semaine
   refuserait. « Remise en forme » n'est jamais soutenue ; « le plat » sans
   travail en côte. Gratuit : voir tous les
-  programmes (jours, types), la check-list du concours, commencer un bloc
-  (6 semaines ; pas pour le gratuit resserré, cf. Formules), le suivre (« Bloc en cours », semaine X/Y, séances faites),
-  une ligne de bilan et les semaines actives. Premium : exercices et « Suivre
-  pas à pas », tout ajouter au planning, 4 ou 8 semaines, « Adapter la
+  programmes (jours, types), la check-list du concours, commencer un
+  programme (6 semaines, tout le monde), sa SEMAINE 1 COMPLÈTE (exercices,
+  « Suivre pas à pas », ajuster ses séances : `programDetailUnlocked`,
+  décision du 2026-12-13), le suivre, une ligne de bilan et les semaines
+  actives. Premium : les semaines suivantes en détail, « Suivre pas à pas »,
+  tout ajouter au planning (case cochée par défaut au départ), 4 ou 8 semaines, « Adapter la
   suite » (seulement les semaines pas commencées ; semaine faite à moins de
   50 % → la suivante reprend la phase, jamais plus soutenue ; au planning,
   seules les séances que le bloc y avait mises pour la suite et pas encore
@@ -407,6 +409,27 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   le premier lundi, elle compte pour la semaine 1. En pause : la carte le
   dit, sans bouton. Jamais d'appel à Claude pour la semaine d'un programme.
   L'interface dit « programme », jamais « bloc » (le code garde `block`).
+  **Audit du 2026-12-13 (règles)** : jamais plus de +10 % de minutes d'une
+  semaine du programme à l'autre (`capWeeklyLoad`, la 1re non plafonnée,
+  jamais sous 20 min) ; « Pourquoi cette séance » calculé (`sessionWhy`,
+  jamais d'IA) ; « Je n'ai que 20 min » (même séance guidée resserrée) ;
+  ajuster sans recalculer : « Changer de jour » (sa semaine, jour libre,
+  revérifié), « Autres exercices » (même type et durée), « Version manège »
+  pour une sortie (`moveBlockSession`, `replaceBlockSession`) ; « Suivre pas
+  à pas » seulement pour la semaine qui compte aujourd'hui
+  (`blockWeekToday`) ; Premium : quand la semaine n'atteindra plus la moitié
+  de ses séances, la suivante reprend la même étape, une fois par semaine,
+  dit sans reproche (`autoHoldDue`, `useAutoAdapt`, jamais pour l'aperçu
+  `dev:`) ; une séance notée avant de commencer ne compte pas
+  (`createdDayBusy`) ; un seul programme conseillé partout
+  (`recommendedProgram` : Premium, le personnalisé ; sinon l'objectif) ;
+  « Créer son programme en quelques questions » (`app/program-setup.tsx`,
+  `programSetup.ts` : 4 à 6 questions, longueur en Premium seulement, blessé
+  → page de l'arrêt) ; pas de 2e monnaie (carottes écartées : la séance et
+  le repos remplissent « Bouger ») ; un programme par cheval. Mesure :
+  `program_setup_step/done`, `program_session_started/done` (1re séance,
+  jours depuis le départ), `program_week_completed`,
+  `program_session_adjusted`.
   Fiche d'un programme : couverture en trois chiffres et première séance,
   réglages repliés (« Modifier »), bouton fixé en bas. « Choisir un
   programme » : le conseillé d'abord (objectif de l'onboarding, sinon l'axe
