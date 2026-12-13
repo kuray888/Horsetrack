@@ -76,7 +76,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
         where: { id: token, alertSentAt: now },
         data: { status: share.status, alertSentAt: share.alertSentAt },
       });
-      console.error("[ride-safety] alerte non délivrée", token);
+      console.error("[ride-safety] alerte non délivrée", token.slice(0, 6));
       return NextResponse.json({ sent: false, error: "Alerte non délivrée" }, { status: 502 });
     }
     return NextResponse.json({ sent: true, emailsSent: results.filter(Boolean).length });

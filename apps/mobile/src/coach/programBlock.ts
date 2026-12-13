@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import type { Skill } from "@/coach/exerciseSkills";
 import { addDays, buildCoachFacts, dayDiff, isoDate, isWork as factsIsWork, startOfDay, type CoachContext, type CoachSessionInput } from "@/coach/facts";
 import { buildConstraints } from "@/coach/constraints";
@@ -5,7 +6,7 @@ import { DISCOMFORT_MAX_DAYS } from "@/today/discomfort";
 import { retestWeek, goalPhases, planWeeks, type Program, type ProgramFocus, type ProgramPhase } from "@/coach/program";
 import { toDate, type BlockSession, type ProgramBlock } from "@/coach/programHistory";
 import type { WeekAvailability } from "@/coach/weekPlan";
-import { INTENSITY_ORDER, SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
+import { exerciseById, INTENSITY_ORDER, riderLevelAtLeast, SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import type { SessionIntensity, SessionType } from "@/lib/sessionContent";
 
 /**
@@ -236,7 +237,7 @@ const GENERAL_RULES = new Set(["rider_beginner", "grounds", "pony"]);
  * une photo prise au départ, mais il ne doit jamais faire faire une séance que
  * le moteur de la semaine refuserait aujourd'hui. Ne fait que resserrer.
  */
-export function blockSessionCheck(s: Pick<SessionView, "date" | "type" | "intensity" | "durationMin">, ctx: CoachContext): SessionCheck {
+export function blockSessionCheck(s: Pick<SessionView, "date" | "type" | "intensity" | "durationMin"> & { exerciseIds?: string[] }, ctx: CoachContext): SessionCheck {
   const day = startOfDay(s.date);
   // Une gêne vaut jusqu'à 21 jours après son début, pas pour toute la suite du bloc.
   const ahead = dayDiff(startOfDay(ctx.now), day);
@@ -246,6 +247,13 @@ export function blockSessionCheck(s: Pick<SessionView, "date" | "type" | "intens
   const specific = c.rules.filter((r) => !GENERAL_RULES.has(r.code));
   const reason = (specific[specific.length - 1] ?? c.rules[c.rules.length - 1])?.text ?? "";
   if (c.restRequired || !c.allowedTypes.includes(s.type)) return { status: "skip", reason };
+  // La photo du bloc date du départ : un exercice qui demande des barres (terrain
+  // modifié depuis) ou un Galop que le cavalier n'a pas ne se fait pas non plus.
+  const unfit = (s.exerciseIds ?? []).some((id) => {
+    const e = exerciseById(id);
+    return !!e && ((c.noPoles && e.needsPoles) || !riderLevelAtLeast(c.riderLevel ?? null, e.minRiderLevel));
+  });
+  if (unfit) return { status: "skip", reason: reason || t("Cette séance demande du matériel ou un niveau que tu n'as pas indiqués.") };
   const tooHard = INTENSITY_ORDER.indexOf(s.intensity) > INTENSITY_ORDER.indexOf(c.maxIntensity);
   if (tooHard || s.durationMin > c.maxDurationMin) return { status: "lighter", reason, maxIntensity: c.maxIntensity, maxDurationMin: c.maxDurationMin };
   return { status: "ok" };

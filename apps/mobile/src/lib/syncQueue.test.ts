@@ -16,13 +16,14 @@ const store = new Map<string, unknown>();
 /** Durées des prochaines lectures : une vraie lecture de fichier ne se termine
  * pas toujours dans l'ordre où elle a commencé. */
 const readDelays: Promise<void>[] = [];
+let failRead = false;
 
 vi.mock("@/lib/localStore", () => ({
-  readJson: async (key: string, fallback: unknown) => {
+  readJsonChecked: async (key: string, fallback: unknown) => {
     const value = store.get(key) ?? fallback;
     const delay = readDelays.shift();
     if (delay) await delay;
-    return value;
+    return { ok: !failRead, value };
   },
   writeJson: async (key: string, value: unknown) => {
     store.set(key, value);

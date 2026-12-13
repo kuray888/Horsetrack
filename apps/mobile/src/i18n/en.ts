@@ -3838,6 +3838,7 @@ export const EN: Record<string, string> = {
   "Comment c'était pour {name} ?": "How was it for {name}?",
   "Ce qui a coincé ?": "What was tricky?",
   "Noter la séance": "Log the session",
+  "Cette séance demande du matériel ou un niveau que tu n'as pas indiqués.": "This session needs equipment or a level you haven't set.",
   "Impossible d'appeler depuis cet appareil.": "This device can't make calls.",
   "Choisir un programme pour {name}": "Choose a programme for {name}",
   "Planifier cette séance": "Plan this session",

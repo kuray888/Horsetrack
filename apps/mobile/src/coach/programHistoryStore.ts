@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { readJson, writeJson } from "@/lib/localStore";
+import { readJsonChecked, writeJson } from "@/lib/localStore";
 import { addBlock, mergeBlocksFromServer, type ProgramBlock } from "@/coach/programHistory";
 import { pullProgramBlocks, pushProgramBlock } from "@/lib/cloudSync";
 import { noteRemoteSnapshot, syncGuard } from "@/lib/remoteIndex";
@@ -11,13 +11,16 @@ import { pendingIdsFor } from "@/lib/syncQueue";
 const KEY = "coach_program_blocks_v1";
 let state: ProgramBlock[] = [];
 let ready = false;
+/** Lecture du fichier local ratée : on n'écrit rien (on effacerait les blocs). */
+let readFailed = false;
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 function load(): Promise<void> {
   if (!loading) {
-    loading = readJson<ProgramBlock[]>(KEY, []).then((stored) => {
+    loading = readJsonChecked<ProgramBlock[]>(KEY, []).then(({ ok, value: stored }) => {
+      if (!ok) readFailed = true;
       const valid = Array.isArray(stored) ? stored.filter((b) => b && typeof b.id === "string" && typeof b.horseId === "string" && typeof b.startedAt === "string") : [];
       state = valid.reduce((all, b) => addBlock(all, b), state);
       ready = true;
@@ -50,7 +53,9 @@ export function recordProgramBlock(block: ProgramBlock) {
   const stamped = { ...block, updatedAt: new Date().toISOString() };
   state = addBlock(state, stamped);
   emit();
-  void load().then(() => writeJson(KEY, state));
+  void load().then(() => {
+    if (!readFailed) writeJson(KEY, state);
+  });
   pushProgramBlock(stamped).catch(() => {});
 }
 

@@ -1,4 +1,4 @@
-import { readJson, writeJson } from "@/lib/localStore";
+import { readJsonChecked, writeJson } from "@/lib/localStore";
 import { clearRejectedWrites, noteRejectedWrite } from "@/lib/rejectedWrites";
 import { clearWriteConflicts } from "@/lib/writeConflicts";
 import { clearRemoteIndex } from "@/lib/remoteIndex";
@@ -187,15 +187,19 @@ export function pendingIdsFor(table: string): Set<string> {
   return ids;
 }
 
+/** Lecture du fichier ratée : on garde la file en mémoire sans écraser le fichier. */
+let readFailed = false;
+
 async function ensureLoaded(): Promise<void> {
   if (loaded) return;
   if (!loading) {
     const startedGeneration = generation;
-    loading = readJson<SyncOperation[]>(QUEUE_KEY, []).then((stored) => {
+    loading = readJsonChecked<SyncOperation[]>(QUEUE_KEY, []).then(({ ok, value: stored }) => {
       // File effacée pendant la lecture (changement de compte) : le fichier
       // lu appartient au compte précédent.
       if (generation !== startedGeneration) return;
-      queue = stored;
+      if (!ok) readFailed = true;
+      queue = Array.isArray(stored) ? stored : [];
       loaded = true;
       notify();
     });
@@ -208,7 +212,7 @@ async function ensureLoaded(): Promise<void> {
 }
 
 async function persist(): Promise<void> {
-  await writeJson(QUEUE_KEY, queue);
+  if (!readFailed) await writeJson(QUEUE_KEY, queue);
   notify();
 }
 

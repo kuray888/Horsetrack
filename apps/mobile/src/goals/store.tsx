@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { readJson, removeJson, writeJson } from "@/lib/localStore";
+import { readJsonChecked, removeJson, writeJson } from "@/lib/localStore";
 import { supabase } from "@/lib/supabase";
 import { settleRemoteWrite } from "@/lib/cloudSync";
 import { isHorseOnServer, noteRemoteSnapshot, syncGuard, withWriteTracking } from "@/lib/remoteIndex";
@@ -163,7 +163,11 @@ export function GoalsProvider({ children }: { children: ReactNode }) {
     goalsRef.current = goals;
   }, [goals]);
 
+  // Lecture du fichier local ratée : on n'écrit rien tant que ce n'est pas
+  // relu, sinon un objectif ajouté effacerait tous les autres.
+  const readFailed = useRef(false);
   const persist = useCallback((next: Goal[]) => {
+    if (readFailed.current) return;
     writeJson(STORAGE_KEY, next);
   }, []);
 
@@ -175,8 +179,11 @@ export function GoalsProvider({ children }: { children: ReactNode }) {
   // concurrentes de la même donnée à chaque connexion pour rien (cf. audit du
   // 2026-09-09), le seul store à le faire.
   useEffect(() => {
-    readJson<Goal[]>(STORAGE_KEY, [])
-      .then((raw) => setGoals(reviveGoals(raw)))
+    readJsonChecked<Goal[]>(STORAGE_KEY, [])
+      .then(({ ok, value: raw }) => {
+        if (!ok) readFailed.current = true;
+        setGoals(reviveGoals(raw));
+      })
       .catch((e) => console.warn("[goals] lecture du stockage local échouée, objectifs par défaut", e))
       .finally(() => setLoading(false));
   }, []);

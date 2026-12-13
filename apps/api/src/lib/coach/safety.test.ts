@@ -136,3 +136,17 @@ describe("garde-fou vétérinaire dans les 9 langues de l'app (1.4.0)", () => {
     expect(vetMessage("es")).toMatch(/veterinario/);
   });
 });
+
+describe("filtre de sortie : doses et langues étrangères", () => {
+  it("bloque une dose chiffrée et un médicament dit en espagnol, allemand, italien", () => {
+    expect(containsMedicalAdvice("Donne 4,4 mg/kg deux fois par jour")).toBe(true);
+    expect(containsMedicalAdvice("Gib 20 ml pro kg")).toBe(true);
+    expect(containsMedicalAdvice("Pídele al veterinario una receta")).toBe(true);
+    expect(containsMedicalAdvice("Das Medikament hilft")).toBe(true);
+    expect(containsMedicalAdvice("Ricetta del farmaco")).toBe(true);
+  });
+  it("laisse passer une réponse d'équitation normale", () => {
+    expect(containsMedicalAdvice("Quinze minutes de pas puis dix de trot, 500 g de foin en plus.")).toBe(false);
+    expect(containsMedicalAdvice("Travaille sur 20 m de cercle.")).toBe(false);
+  });
+});

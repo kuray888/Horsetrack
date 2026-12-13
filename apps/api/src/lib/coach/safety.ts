@@ -89,6 +89,10 @@ const MEDICAL_ADVICE_PATTERNS: RegExp[] = [
   /\b(medicament|antibio|anti-?inflammatoire|phenylbutazone|cortico|posologie|diagnosti|medication|antibiotic|anti-?inflammator|diagnos)/,
   /\b(injection de|il souffre de|il a probablement|bute|probably has|suffers from)\b/,
   /\b(anti-?inflamator|antiinflammator|antibiotik|antybiotyk|entzundungshemm|antinfiammator|ontstekingsremm|przeciwzapaln|antibiotico)/,
+  // Autres langues : médicament, ordonnance, injection, diagnostic.
+  /\b(medikament|farmaco|medicijn|lekarstw|lek na|receta|rezept|ricetta|recept|receita|spritze|inyeccion|iniezione|injectie|zastrzyk|injecao|injektion|diagnose|diagnosi|diagnostico|diagnoza|diagnos)/,
+  // Une dose chiffrée (mg, µg, UI, cc, ml par kilo) n'est jamais dite par le coach.
+  /\b\d+([.,]\d+)? ?(mg|mcg|ug|µg|ui|iu|cc)\b|\b\d+([.,]\d+)? ?ml ?(\/|par|per|pro|por|per) ?(kg|kilo)/,
 ];
 
 export function containsMedicalAdvice(text: string): boolean {

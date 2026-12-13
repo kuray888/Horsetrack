@@ -77,7 +77,13 @@ export async function GET(req: NextRequest) {
   // 2. Demandes en attente : un lot, si le plafond du mois le permet.
   if ((await monthSpendUsd()) < monthlyBudgetUsd()) {
     const pending = await db.coachSummary.findMany({ where: { status: "PENDING" }, take: 500, orderBy: { createdAt: "asc" } });
-    const ready = pending.filter((p) => p.facts && typeof p.facts === "object");
+    // Accord IA retiré depuis la demande : rien n'est envoyé, les faits sont effacés.
+    const consenting = new Set(
+      (await db.riderProfile.findMany({ where: { userId: { in: [...new Set(pending.map((p) => p.userId))] }, coachConsentAt: { not: null } }, select: { userId: true } })).map((r) => r.userId)
+    );
+    const noConsent = pending.filter((p) => !consenting.has(p.userId)).map((p) => p.id);
+    if (noConsent.length) await db.coachSummary.updateMany({ where: { id: { in: noConsent } }, data: { status: "FAILED", facts: Prisma.DbNull } });
+    const ready = pending.filter((p) => consenting.has(p.userId) && p.facts && typeof p.facts === "object");
     if (ready.length) {
       const batch = await client.messages.batches.create({
         requests: ready.map((p) => summaryBatchRequest(p.id, (COACH_LANGS as readonly string[]).includes(p.lang) ? (p.lang as CoachLang) : "fr", p.facts as Record<string, unknown>)),

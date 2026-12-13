@@ -26,8 +26,15 @@ function load() {
 async function refresh(horseId: string) {
   if (asked.has(horseId)) return;
   asked.add(horseId);
-  const { data, error } = await supabase.rpc("horse_owner_has_premium", { _horse_id: horseId });
-  if (error || typeof data !== "boolean") return;
+  // Hors ligne ou erreur : on pourra redemander au prochain montage de l'écran.
+  const { data, error } = await supabase.rpc("horse_owner_has_premium", { _horse_id: horseId }).then(
+    (r) => r,
+    () => ({ data: null, error: true as const })
+  );
+  if (error || typeof data !== "boolean") {
+    asked.delete(horseId);
+    return;
+  }
   await load();
   state = { ...state, [horseId]: data };
   emit();
