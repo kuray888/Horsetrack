@@ -374,9 +374,10 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   refuserait. « Remise en forme » n'est jamais soutenue ; « le plat » sans
   travail en côte. Gratuit : voir tous les
   programmes (jours, types), la check-list du concours, commencer un
-  programme (6 semaines, tout le monde), sa SEMAINE 1 COMPLÈTE (exercices,
-  « Suivre pas à pas », ajuster ses séances : `programDetailUnlocked`,
-  décision du 2026-12-13), le suivre, une ligne de bilan et les semaines
+  programme (6 semaines, tout le monde), la SEMAINE 1 COMPLÈTE de son TOUT
+  PREMIER programme (exercices, « Suivre pas à pas », ajuster ses séances :
+  `programDetailUnlocked`, `isFirstProgram`, arrêtés compris : arrêter puis
+  recommencer ne la redonne pas ; décision du 2026-12-13), le suivre, une ligne de bilan et les semaines
   actives. Premium : les semaines suivantes en détail, « Suivre pas à pas »,
   tout ajouter au planning (case cochée par défaut au départ), 4 ou 8 semaines, « Adapter la
   suite » (seulement les semaines pas commencées ; semaine faite à moins de
@@ -415,7 +416,8 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   jamais d'IA) ; « Je n'ai que 20 min » (même séance guidée resserrée) ;
   ajuster sans recalculer : « Changer de jour » (sa semaine, jour libre,
   revérifié), « Autres exercices » (même type et durée), « Version manège »
-  pour une sortie (`moveBlockSession`, `replaceBlockSession`) ; « Suivre pas
+  pour une sortie (`moveBlockSession`, `replaceBlockSession` ; au planning,
+  seulement les jours touchés, `onDays`) ; « Suivre pas
   à pas » seulement pour la semaine qui compte aujourd'hui
   (`blockWeekToday`) ; Premium : quand la semaine n'atteindra plus la moitié
   de ses séances, la suivante reprend la même étape, une fois par semaine,
@@ -428,7 +430,8 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   → page de l'arrêt) ; pas de 2e monnaie (carottes écartées : la séance et
   le repos remplissent « Bouger ») ; un programme par cheval. Mesure :
   `program_setup_step/done`, `program_session_started/done` (1re séance,
-  jours depuis le départ), `program_week_completed`,
+  jours depuis le départ), `program_week_completed` (une fois chacun par
+  programme, `programMetrics.ts`),
   `program_session_adjusted`.
   Fiche d'un programme : couverture en trois chiffres et première séance,
   réglages repliés (« Modifier »), bouton fixé en bas. « Choisir un
