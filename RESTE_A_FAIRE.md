@@ -11,3 +11,6 @@
 9. **Relecture par un natif** : paywall, accord IA, Urgence ; et les 4 nouveaux textes de relance d'essai.
 10. **Privacy manifest** : relire `ios/Horsetrack/PrivacyInfo.xcprivacy` avant le build (présent, non modifié).
 11. **Décisions ouvertes** : carottes (refusées le 13/12), relances J+1 et J+5 à garder ou non selon la rétention.
+12. **Branche `amelioration/finale`** (9 commits, partie de `release/1.4.0-conversion`) : à relire et fusionner quand tu l'as testée (TEST_CHECKLIST §7). Rien n'est poussé.
+13. **Relecture par un enseignant** : la règle « ni carrière, ni manège, ni pré → sorties, travail à pied, récupération » et le rond de longe = longe seulement.
+14. **Décisions ouvertes du PLAN_FINAL** : reprise après blessure (B4), confirmation de l'e-mail (B2), programme d'un cavalier qui a déjà toutes ses séances prévues (B9).

@@ -46,3 +46,12 @@ build EAS de la branche `release/1.4.0-conversion`.
 ## 0. Compte de recette
 - Le créer dans Supabase > Authentication > Add user, case « Auto Confirm » cochée. Jamais une adresse `@example.com` à l'inscription dans l'app : ce domaine ne reçoit pas de courrier, et Supabase répond « Error sending confirmation email » (500). Ce n'est pas une panne de production : les vraies adresses reçoivent leur e-mail.
 - Ni le compte démo, ni le compte de ta compagne.
+
+## 7. Dernière passe (branche `amelioration/finale`)
+- [ ] « Créer son programme » : « Où montes-tu …, et avec quoi ? » ; rien n'est coché au départ ; la taille n'apparaît qu'avec carrière ou manège.
+- [ ] Seulement « Rond de longe » : le programme ne propose que travail à pied et récupération.
+- [ ] Décocher « Cavalettis » : plus aucun exercice de cavalettis, même dans un programme déjà commencé.
+- [ ] Faire toutes les séances d'une semaine de programme : la récompense dit « Semaine 1 du programme : faite ».
+- [ ] « + » → « Soin » : « Soin · Nouveau soin · Type de soin ».
+- [ ] « Je n'ai que 20 min » : les minutes écrites dans les exercices suivent le minuteur.
+- [ ] Commencer un programme un dimanche, semaine suivante déjà remplie : la semaine 1 n'est pas vide.

@@ -11,9 +11,9 @@ Branche : `amelioration/finale` (partie de `release/1.4.0-conversion`). Rien n'e
   réservé qui ne reçoit pas de courrier : le serveur d'envoi le refuse et Supabase renvoie 500.
   **Rien à corriger.** Pour un futur compte de test : le créer dans Supabase > Authentication >
   Add user, avec « Auto Confirm », ou utiliser une vraie adresse `+recette` de ta boîte.
-- **Audit à l'écran : pas fait.** Le simulateur est connecté à un vrai compte (Floy De Tus, Gin
-  Tonic De Laume). Je n'y ai rien touché. Le mot de passe des comptes de recette n'est gardé
-  nulle part (voulu). Je n'en ai pas créé d'autre en production sans ton accord.
+- **Audit à l'écran : fait le 13/12 au soir**, avec ton accord, sur le compte connecté. État
+  sauvegardé avant (base et données de l'app), remis à l'identique après : le seul ajout en
+  base (un programme de recette) a été supprimé, l'Accueil est revenu au même écran.
 - **PostHog : pas lisible d'ici** (aucune clé personnelle). L'usage vient de la base, en
   lecture seule, sur 30 jours.
 
@@ -42,6 +42,13 @@ Rien ne justifie de retirer une fonction : toutes les fonctions secondaires mesu
 |---|---|---|---|---|---|---|
 | A1 | Une séance ratée puis rattrapée plus tard dans la semaine compte comme faite. Avant : « 2 sur 3 », semaine jamais complète, ajustement automatique déclenché à tort | Fiabilité, rétention | Faible | S | `coach/programBlock.ts` (`blockSessionMarks`) | **Fait**, `8d66638`, test vitest |
 | A2 | TEST_CHECKLIST : comment créer un compte de recette (Auto Confirm, jamais `example.com`) | Recette possible | Nul | XS | TEST_CHECKLIST.md | Fait avec ce plan |
+| A3 | Programme commencé un dimanche, semaine suivante déjà remplie : la semaine 1 était vide (« 6 semaines », 25 séances) | Fiabilité | Faible | S | `coach/program.ts` | **Fait**, `3200afc`, vu à l'écran |
+| A4 | « Séance du jour faite » affiché avant le premier lundi du programme | Fiabilité | Faible | XS | `ProgramHeroCard` | **Fait**, `14b3e7b`, vu à l'écran |
+| A5 | Séance guidée resserrée : « 10 min pas… » annoncé « environ 6 min » | Fiabilité | Faible | S | `coach/guided.ts` | **Fait**, `77fbc63`, vu à l'écran |
+| A6 | **Terrain et matériel** (ta demande) : lieux, taille, cavalettis, règles, « Fait pour … » | Personnalisation, rétention | Moyen | M | `availability.ts`, `constraints.ts`, `program-setup.tsx`, `WeekPlanCard` | **Fait**, `99bb64a`, vu à l'écran |
+| A7 | Programme personnalisé au jour : tests ajoutés (fatigué, boiterie, jour et veille de concours, matériel retiré) | Fiabilité | Nul | S | `programNow.test.ts` | **Fait**, tout passe |
+| A8 | B1 réalisé en partie : fin de semaine du programme fêtée dans la récompense | Conversion | Faible | S | `today/saveReward.ts` | **Fait**, `46c5d02`, testé, pas vu à l'écran (il faut finir une vraie semaine) |
+| A9 | Formulaire du soin titré « Rendez-vous » | Clarté | Nul | XS | `AppointmentForm`, Accueil, fiche | **Fait**, `80b6772`, vu à l'écran |
 
 Autres cas des programmes déjà couverts par des tests existants, relus : blessé = pause sans
 bouton, boiterie du jour, deux séances le même jour, séance d'une autre semaine, départ un
@@ -62,6 +69,9 @@ Classés par impact sur le revenu à volume égal.
 | B6 | **Rappel du matin = la séance du programme** (« Aujourd'hui : plat, 35 min avec Floy »), seulement si les notifications sont déjà autorisées. Le texte entre dans le tableau des relances | Rétention J7/J30 · `app_opened` depuis la notification, `program_session_started` | Faible | S | `lib/notifications.ts`, docs/regles-fonctionnalites.md |
 | B7 | **Fin de programme** : un bilan partageable façon Strava (semaines actives, minutes, séance préférée), puis le programme suivant en un toucher | Rétention J30, viralité · `program_block_summary_opened`, partage | Faible | M | écran du bilan |
 | B8 | **Accueil du soir** : la carte « Ton coach » montre la séance de samedi un dimanche à 22 h, avec deux actions (« Planifier cette séance » et « Activer le coach IA »). Proposition : une seule action, et « Activer le coach IA » dans « Pourquoi cette séance » | Activation · `coach_program_entry` | Faible | S | `HomeHeroCard` |
+| B9 | **Planning déjà plein** : un cavalier qui a déjà 3 séances prévues ou plus chaque semaine (créneaux réguliers) obtient des semaines de programme « Pas de séance à préparer ». À choisir : le programme reprend ses séances prévues (et les compte), ou les remplace | Fiabilité, rétention · `coach_program_viewed` (`sessions`) | Moyen | M | `coach/program.ts` (`planWeeks`) |
+| B10 | **Séance guidée sur iPhone SE** : la carte « Ensuite : … » est coupée au-dessus de l'anneau du minuteur (on peut la faire défiler, mais elle paraît tronquée) | Ressenti · — | Faible | S | `app/guided-session.tsx` |
+| B11 | **Taille de la carrière** : gardée et donnée au coach IA, mais aucune séance calculée n'en dépend encore (figures dessinées en 20 × 40). Prochaine étape : figures à l'échelle | Personnalisation | Faible | M | `arenaFigures.ts` |
 
 ## C. Gros chantier : version suivante
 
