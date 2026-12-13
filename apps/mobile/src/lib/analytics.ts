@@ -135,6 +135,7 @@ export type AnalyticsEvent =
   | "guided_session_stopped"
   | "program_session_done"
   | "program_week_completed"
+  | "program_session_adjusted"
   | "coach_summary_viewed"
   | "coach_consent_given"
   | "coach_consent_declined"

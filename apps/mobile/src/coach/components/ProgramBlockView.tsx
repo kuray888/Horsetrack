@@ -14,7 +14,7 @@ import { isoDate } from "@/coach/facts";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
 import { RETEST_RESULTS, toDate, type ProgramBlock, type RetestResult } from "@/coach/programHistory";
 import { recordProgramBlock } from "@/coach/programHistoryStore";
-import { adaptBlock, blockProgress, blockSessionCheck, blockSessionMarks, blockWeekToday, retestAsked, blockState, blockWeekStrip, blockSummary, blockWeeksView, type SessionCheck, type SessionMark, type SessionView, type WeekCell, type WeekView } from "@/coach/programBlock";
+import { adaptBlock, blockProgress, blockSessionCheck, blockSessionMarks, blockWeekToday, moveBlockSession, replaceBlockSession, type BlockEdit, retestAsked, blockState, blockWeekStrip, blockSummary, blockWeeksView, type SessionCheck, type SessionMark, type SessionView, type WeekCell, type WeekView } from "@/coach/programBlock";
 import { ProgramHeroCard } from "@/coach/components/ProgramHeroCard";
 import { sessionWhy } from "@/coach/sessionWhy";
 import type { ProgramFocus } from "@/coach/program";
@@ -101,6 +101,22 @@ export function BlockScreen({
     hapticSuccess();
     track("program_block_adapted", { kind, held: r.held });
     toast.show(r.held ? t("Suite refaite : la semaine prochaine reprend la même phase, en douceur.") : t("Suite refaite d'après tes séances."));
+  }
+
+  /** Une séance ajustée (déplacée, remplacée) : le programme enregistré, et
+   * le planning suit si le programme y avait mis ses séances. */
+  function edit(r: BlockEdit, from: Date, action: "move" | "replace" | "indoor") {
+    if (r.status !== "ok") {
+      hapticTap();
+      toast.show(r.reason);
+      return;
+    }
+    record(r.block);
+    const cut = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    replacePlanned(block, cut, blockWeeksView(r.block).flatMap((w) => w.sessions).filter((x) => x.date >= cut), title);
+    hapticSuccess();
+    track("program_session_adjusted", { action, kind });
+    toast.show(action === "move" ? t("Séance déplacée.") : action === "indoor" ? t("Version en carrière ou au manège.") : t("Nouveaux exercices pour cette séance."));
   }
 
   function addRest() {
@@ -221,6 +237,8 @@ export function BlockScreen({
               mark={markOf}
               focus={block.focus}
               skill={block.skill}
+              onMove={state === "active" && canPlan && programDetailUnlocked({ premium, week: i + 1 }) ? (s, to) => edit(moveBlockSession(block, s.date, to, ctx, now), s.date < to ? s.date : to, "move") : undefined}
+              onReplace={state === "active" && canPlan && programDetailUnlocked({ premium, week: i + 1 }) ? (s, indoor) => edit(replaceBlockSession(block, s.date, ctx, { indoor }), s.date, indoor ? "indoor" : "replace") : undefined}
               canFollow={(s) => state === "active" && marks.some((m) => m.date.getTime() === s.date.getTime() && m.week === followWeek)}
               horseId={horse.id}
             />
@@ -339,6 +357,8 @@ export function WeekBlock({
   canFollow,
   focus,
   skill,
+  onMove,
+  onReplace,
   horseId,
   number,
   showPhase = true,
@@ -362,9 +382,14 @@ export function WeekBlock({
   /** Axe et compétence du programme, pour « Pourquoi cette séance ». */
   focus?: ProgramFocus;
   skill?: Skill;
+  /** Ajuster une séance à venir (programme commencé) : un autre jour de sa semaine, d'autres exercices. */
+  onMove?: (s: SessionView, to: Date) => void;
+  onReplace?: (s: SessionView, indoor?: boolean) => void;
 }) {
   const colors = useThemeColors();
   const [open, setOpen] = useState<number | null>(null);
+  const [moving, setMoving] = useState<number | null>(null);
+  const todayStart = new Date(new Date().setHours(0, 0, 0, 0));
   const label = number
     ? t("Semaine {n} · {date}", { n: number, date: week.weekStart.toLocaleDateString(LOCALE, { day: "numeric", month: "short" }) })
     : t("Semaine du {date}", { date: week.weekStart.toLocaleDateString(LOCALE, { day: "numeric", month: "short" }) });
@@ -465,6 +490,74 @@ export function WeekBlock({
                       <Text className="flex-1 text-footnote text-text">{e.title.replace(/\*\*/g, "")}</Text>
                     </View>
                   ))}
+                  {(onMove || onReplace) && state !== "done" && s.date >= todayStart ? (
+                    <View className="gap-2">
+                      <View className="flex-row flex-wrap gap-2">
+                        {onMove ? (
+                          <TouchableOpacity
+                            accessibilityRole="button"
+                            accessibilityState={{ expanded: moving === s.date.getTime() }}
+                            onPress={() => {
+                              hapticSelection();
+                              animateNextLayout();
+                              setMoving(moving === s.date.getTime() ? null : s.date.getTime());
+                            }}
+                            className="min-h-11 flex-row items-center gap-2 rounded-full border border-border px-4"
+                          >
+                            <MaterialCommunityIcons name="calendar-arrow-right" size={16} color={colors.primary} />
+                            <Text className="text-footnote font-semibold text-link">{t("Changer de jour")}</Text>
+                          </TouchableOpacity>
+                        ) : null}
+                        {onReplace ? (
+                          <TouchableOpacity
+                            accessibilityRole="button"
+                            onPress={() => {
+                              hapticTap();
+                              onReplace(s);
+                            }}
+                            className="min-h-11 flex-row items-center gap-2 rounded-full border border-border px-4"
+                          >
+                            <MaterialCommunityIcons name="shuffle-variant" size={16} color={colors.primary} />
+                            <Text className="text-footnote font-semibold text-link">{t("Autres exercices")}</Text>
+                          </TouchableOpacity>
+                        ) : null}
+                        {onReplace && s.type === "SORTIE_EXTERIEURE" ? (
+                          <TouchableOpacity
+                            accessibilityRole="button"
+                            onPress={() => {
+                              hapticTap();
+                              onReplace(s, true);
+                            }}
+                            className="min-h-11 flex-row items-center gap-2 rounded-full border border-border px-4"
+                          >
+                            <MaterialCommunityIcons name="home-roof" size={16} color={colors.primary} />
+                            <Text className="text-footnote font-semibold text-link">{t("Version manège")}</Text>
+                          </TouchableOpacity>
+                        ) : null}
+                      </View>
+                      {onMove && moving === s.date.getTime() ? (
+                        <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
+                          {Array.from({ length: 7 }, (_, k) => new Date(week.weekStart.getFullYear(), week.weekStart.getMonth(), week.weekStart.getDate() + k))
+                            .filter((d) => d >= todayStart && !week.sessions.some((x) => x.date.toDateString() === d.toDateString()))
+                            .map((d) => (
+                              <TouchableOpacity
+                                key={d.getTime()}
+                                accessibilityRole="radio"
+                                accessibilityState={{ checked: false }}
+                                onPress={() => {
+                                  hapticSelection();
+                                  setMoving(null);
+                                  onMove(s, d);
+                                }}
+                                className="min-h-11 justify-center rounded-full bg-highlight px-4"
+                              >
+                                <Text className="text-footnote font-semibold text-text">{dayName(d)}</Text>
+                              </TouchableOpacity>
+                            ))}
+                        </View>
+                      ) : null}
+                    </View>
+                  ) : null}
                   {exercises.length && !skipped && state !== "done" && (canFollow?.(s) ?? true) ? (
                     <TouchableOpacity
                       accessibilityRole="button"

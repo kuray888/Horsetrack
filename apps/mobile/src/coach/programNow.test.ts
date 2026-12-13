@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "@/coach/program";
-import { adaptBlock, autoHoldDue, blockSessionMarks, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
+import { adaptBlock, autoHoldDue, blockSessionMarks, moveBlockSession, replaceBlockSession, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
 import { addDays, type CoachSessionInput } from "@/coach/facts";
 import { toDate } from "@/coach/programHistory";
@@ -169,5 +169,62 @@ describe("ajustement automatique : une semaine qui n'atteindra plus la moitié",
     const r = adaptBlock(block, { ...ctx, now }, ALL, now, { held: true });
     expect(r.status).toBe("adapted");
     if (r.status === "adapted") expect(r.held).toBe(true);
+  });
+});
+
+describe("ajuster une séance sans recalculer le programme", () => {
+  const free = (d: Date) => ![...dates].some((x) => x.getTime() === d.getTime());
+  it("déplacer : même semaine, jour libre, revérifiée", () => {
+    const now = at(week1[0], 8);
+    const target = [...Array(7).keys()].map((i) => addDays(new Date(2026, 9, 26), i)).find((d) => d >= week1[0] && free(d));
+    if (!target) return;
+    const r = moveBlockSession(block, week1[0], target, { ...ctx, now }, now);
+    expect(r.status).toBe("ok");
+    if (r.status === "ok") {
+      expect((r.block.sessions ?? []).some((s) => toDate(s.date).getTime() === target.getTime())).toBe(true);
+      expect(r.block.sessions).toHaveLength((block.sessions ?? []).length);
+    }
+  });
+  it("déplacer : jamais dans une autre semaine, ni dans le passé, ni sur un jour pris", () => {
+    const now = at(week1[0], 8);
+    expect(moveBlockSession(block, week1[0], addDays(week1[0], 7), { ...ctx, now }, now).status).toBe("refused");
+    expect(moveBlockSession(block, week1[0], addDays(week1[0], -1), { ...ctx, now }, now).status).toBe("refused");
+    expect(moveBlockSession(block, week1[0], week1[1], { ...ctx, now }, now).status).toBe("refused");
+  });
+  it("déplacer : un jour où il boite est refusé", () => {
+    const now = at(week1[0], 8);
+    const target = [...Array(7).keys()].map((i) => addDays(new Date(2026, 9, 26), i)).find((d) => d.getTime() === week1[0].getTime());
+    const lame = { ...ctx, now, checkIn: { date: now, state: "lame" as const } };
+    // Le jour même (il boite aujourd'hui) : on ne peut pas y mettre une séance déplacée d'un autre jour.
+    if (target) expect(moveBlockSession(block, week1[1], target, lame, now).status).toBe("refused");
+  });
+  it("remplacer : même type et même durée, d'autres exercices", () => {
+    const r = replaceBlockSession(block, week1[0], { ...ctx, now: at(week1[0], 8) });
+    expect(r.status).toBe("ok");
+    if (r.status === "ok") {
+      const before = (block.sessions ?? [])[0];
+      const after = (r.block.sessions ?? [])[0];
+      expect(after.type).toBe(before.type);
+      expect(after.durationMin).toBe(before.durationMin);
+      expect(after.exerciseIds.join()).not.toBe(before.exerciseIds.join());
+    }
+  });
+});
+
+describe("version manège", () => {
+  it("une sortie en extérieur devient une séance de carrière, même durée ; une autre séance est refusée", () => {
+    const outing = (block.sessions ?? []).find((s) => s.type === "SORTIE_EXTERIEURE");
+    const withOuting = outing ? block : { ...block, sessions: (block.sessions ?? []).map((s, i) => (i === 0 ? { ...s, type: "SORTIE_EXTERIEURE" as const } : s)) };
+    const target = (withOuting.sessions ?? []).find((s) => s.type === "SORTIE_EXTERIEURE")!;
+    const day = toDate(target.date);
+    const r = replaceBlockSession(withOuting, day, { ...ctx, now: at(day, 8) }, { indoor: true });
+    expect(r.status).toBe("ok");
+    if (r.status === "ok") {
+      const after = (r.block.sessions ?? []).find((s) => s.date === target.date)!;
+      expect(after.type).not.toBe("SORTIE_EXTERIEURE");
+      expect(after.durationMin).toBe(target.durationMin);
+    }
+    const other = (withOuting.sessions ?? []).find((s) => s.type !== "SORTIE_EXTERIEURE")!;
+    expect(replaceBlockSession(withOuting, toDate(other.date), { ...ctx, now: at(toDate(other.date), 8) }, { indoor: true }).status).toBe("refused");
   });
 });

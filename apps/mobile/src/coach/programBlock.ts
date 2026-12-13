@@ -7,7 +7,8 @@ import { retestWeek, goalPhases, planWeeks, type Program, type ProgramFocus, typ
 import { toDate, type BlockSession, type ProgramBlock } from "@/coach/programHistory";
 import type { WeekAvailability } from "@/coach/weekPlan";
 import { exerciseById, INTENSITY_ORDER, riderLevelAtLeast, SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
-import type { SessionIntensity, SessionType } from "@/lib/sessionContent";
+import { SESSION_META, type SessionIntensity, type SessionType } from "@/lib/sessionContent";
+import { bodyKey, composeExercises } from "@/coach/suggestion";
 
 /**
  * Un bloc de programme commencé (« Commencer ce programme ») : sa photo, ce
@@ -487,4 +488,70 @@ export function autoHoldDue(b: ProgramBlock, ctx: CoachContext, now: Date): { we
   const left = inWeek.filter((m) => m.mark === "upcoming").length;
   // Même en faisant tout ce qui reste, la semaine n'atteindra plus la moitié.
   return (done + left) / inWeek.length < 0.5 ? { week, done, planned: inWeek.length } : null;
+}
+
+export type BlockEdit = { status: "ok"; block: ProgramBlock } | { status: "refused"; reason: string };
+
+/**
+ * Déplacer une séance du programme (audit du 2026-12-13) : un autre jour de
+ * la MÊME semaine, aujourd'hui ou après, sans autre séance du programme ni
+ * séance déjà notée ce jour-là ; revérifiée avec les règles de son nouveau
+ * jour (« Pas ce jour-là » si elles l'interdisent, raccourcie si elles
+ * l'allègent). On ajuste, on ne recalcule jamais le programme. Pur, testé.
+ */
+export function moveBlockSession(b: ProgramBlock, from: Date, to: Date, ctx: CoachContext, now: Date): BlockEdit {
+  const list = b.sessions ?? [];
+  const i = list.findIndex((s) => dayDiff(toDate(s.date), startOfDay(from)) === 0);
+  if (i < 0) return { status: "refused", reason: t("Cette séance n'est plus dans le programme.") };
+  const start = toDate(b.startedAt);
+  const weekOf = (d: Date) => Math.floor(dayDiff(start, startOfDay(d)) / WEEK);
+  const day = startOfDay(to);
+  if (day < startOfDay(now)) return { status: "refused", reason: t("Ce jour est déjà passé.") };
+  if (weekOf(day) !== weekOf(toDate(list[i].date))) return { status: "refused", reason: t("Une séance se déplace dans sa semaine.") };
+  if (list.some((s, j) => j !== i && dayDiff(toDate(s.date), day) === 0)) return { status: "refused", reason: t("Il y a déjà une séance du programme ce jour-là.") };
+  if (ctx.sessions.some((s) => isWork(s) && dayDiff(startOfDay(s.date), day) === 0)) return { status: "refused", reason: t("Une séance est déjà notée ce jour-là.") };
+  const moved = { ...list[i], date: isoDate(day) };
+  const check = blockSessionCheck({ ...moved, date: day }, ctx);
+  if (check.status === "skip") return { status: "refused", reason: t("Pas ce jour-là : {reason}", { reason: check.reason }) };
+  const fitted =
+    check.status === "lighter"
+      ? { ...moved, durationMin: Math.min(moved.durationMin, check.maxDurationMin), intensity: INTENSITY_ORDER.indexOf(moved.intensity) > INTENSITY_ORDER.indexOf(check.maxIntensity) ? check.maxIntensity : moved.intensity }
+      : moved;
+  const sessions = list.map((s, j) => (j === i ? fitted : s)).sort((x, y) => x.date.localeCompare(y.date));
+  return { status: "ok", block: { ...b, sessions, updatedAt: new Date().toISOString() } };
+}
+
+/** Séances qui se font en carrière ou au manège, dans l'ordre de préférence. */
+const INDOOR_TYPES: readonly SessionType[] = ["DRESSAGE_BASICS", "ASSOUPLISSEMENT", "TRAVAIL_A_PIED"];
+
+/**
+ * Remplacer une séance du programme : le même type et la même durée, avec
+ * d'autres exercices (la variante suivante qui convient au niveau du
+ * cavalier, au matériel et à l'étape du programme), jamais ceux du reste du
+ * programme. Pur, testé.
+ */
+export function replaceBlockSession(b: ProgramBlock, date: Date, ctx: CoachContext, opts: { indoor?: boolean } = {}): BlockEdit {
+  const list = b.sessions ?? [];
+  const i = list.findIndex((x) => dayDiff(toDate(x.date), startOfDay(date)) === 0);
+  if (i < 0) return { status: "refused", reason: t("Cette séance n'est plus dans le programme.") };
+  const day = startOfDay(date);
+  const c = buildConstraints(buildCoachFacts({ ...ctx, now: new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9) }, day));
+  // « Version manège » : une sortie en extérieur devient une séance en carrière
+  // ou au manège, du premier type que les règles du jour permettent.
+  const indoorType = opts.indoor && list[i].type === "SORTIE_EXTERIEURE" ? INDOOR_TYPES.find((ty) => c.allowedTypes.includes(ty)) : undefined;
+  if (opts.indoor && !indoorType) return { status: "refused", reason: t("Pas de version en carrière ou au manège pour cette séance.") };
+  const s = indoorType ? { ...list[i], type: indoorType } : list[i];
+  const week = Math.max(0, Math.floor(dayDiff(toDate(b.startedAt), day) / WEEK));
+  const levels = goalPhases(goalKind(b), b.focus, b.weeks, b.levelShift ?? 0)[week]?.limits?.levels ?? null;
+  const used = new Set(list.filter((_, j) => j !== i).map((x) => bodyKey(x.exerciseIds)));
+  const current = list[i].exerciseIds.join();
+  const variants = SESSION_META[s.type].exerciseVariants.length;
+  for (let k = 1; k <= variants * 2; k++) {
+    const ids = composeExercises(s.type, k + week, 0, c.riderLevel ?? null, !!c.noPoles, levels, used, b.skill ?? null);
+    if (ids.length && ids.join() !== current) {
+      const sessions = list.map((x, j) => (j === i ? { ...s, exerciseIds: ids, retest: undefined } : x));
+      return { status: "ok", block: { ...b, sessions, exerciseIds: sessions.flatMap((x) => x.exerciseIds), updatedAt: new Date().toISOString() } };
+    }
+  }
+  return { status: "refused", reason: t("Pas d'autre séance de ce type qui convienne.") };
 }
