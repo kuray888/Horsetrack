@@ -18,6 +18,9 @@ export type ProgramBlock = {
   focus?: ProgramFocus;
   /** Lundi de la première semaine, AAAA-MM-JJ. */
   startedAt: string;
+  /** Jour où le cavalier l'a commencé (AAAA-MM-JJ) : une séance faite entre
+   * ce jour et le premier lundi compte en avance pour la semaine 1. */
+  createdOn?: string;
   weeks: number;
   /** Exercices des séances planifiées. */
   exerciseIds: string[];

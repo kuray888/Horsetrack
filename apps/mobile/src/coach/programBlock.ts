@@ -47,7 +47,7 @@ export function programWeeksView(program: Extract<Program, { status: "ok" }>): W
 /** La photo d'un programme qui commence. */
 export function snapshotBlock(
   program: Extract<Program, { status: "ok" }>,
-  meta: { horseId: string; kind: "fitness" | "focus"; focus?: ProgramFocus; blockIndex: number; avoidExerciseIds: readonly string[]; levelShift?: number; skill?: Skill }
+  meta: { horseId: string; kind: "fitness" | "focus"; focus?: ProgramFocus; blockIndex: number; avoidExerciseIds: readonly string[]; levelShift?: number; skill?: Skill; createdOn?: Date }
 ): ProgramBlock {
   const startedAt = isoDate(program.weeks[0].weekStart);
   const sessions: BlockSession[] = programWeeksView(program).flatMap((w) =>
@@ -59,6 +59,7 @@ export function snapshotBlock(
     kind: meta.kind,
     ...(meta.kind === "focus" ? { focus: meta.focus } : {}),
     startedAt,
+    ...(meta.createdOn ? { createdOn: isoDate(meta.createdOn) } : {}),
     weeks: program.weeks.length,
     exerciseIds: sessions.flatMap((s) => s.exerciseIds),
     sessions,
@@ -279,9 +280,12 @@ export function blockWeekStrip(b: ProgramBlock, sessions: readonly CoachSessionI
 /** La séance de reprise (« les exercices de la semaine 1 ») est passée ou
  * c'est aujourd'hui : on peut demander « Par rapport à la semaine 1 ? ».
  * Jamais pour un bloc arrêté. Pur, testé. */
-export function retestAsked(b: ProgramBlock, now: Date): boolean {
+export function retestAsked(b: ProgramBlock, now: Date, sessions?: readonly CoachSessionInput[]): boolean {
   if (b.status === "abandoned") return false;
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  // Avec les séances : seulement si la séance de reprise a été faite (jamais
+  // « Mieux ou moins bien ? » sur une séance qu'on n'a pas montée).
+  if (sessions) return blockSessionMarks(b, sessions, now).some((s) => s.retest && s.mark === "done");
   return (b.sessions ?? []).some((s) => s.retest && toDate(s.date) <= today);
 }
 
@@ -306,10 +310,111 @@ export function blockWeekAt(b: ProgramBlock, weekStart: Date, sessions: readonly
   const index = weeks.findIndex((w) => dayDiff(w.weekStart, startOfDay(weekStart)) === 0);
   if (index < 0) return null;
   const today = startOfDay(now);
+  const marks = blockSessionMarks(b, sessions, now);
   const list = weeks[index].sessions.map((s) => ({
     ...s,
-    done: sessions.some((x) => isWork(x) && dayDiff(startOfDay(x.date), startOfDay(s.date)) === 0),
+    done: marks.some((m) => m.mark === "done" && m.date.getTime() === s.date.getTime()),
   }));
   const next = list.find((s) => !s.done && s.date >= today) ?? null;
   return { index: index + 1, total: b.weeks, phase: weeks[index].phase, sessions: list, next };
+}
+
+/** Une séance du bloc et son état : faite, à venir, ou passée sans être
+ * faite (montrée neutre, jamais un reproche). */
+export type SessionMark = "done" | "upcoming" | "past";
+export type MarkedSession = SessionView & { /** Semaine du bloc, de 1 au nombre de semaines. */ week: number; mark: SessionMark };
+
+/**
+ * Chaque séance du bloc avec son état. Faite = une séance de travail notée
+ * ce jour-là ; sinon, une séance notée un autre jour de la MÊME semaine du
+ * bloc (sans séance du programme ce jour-là) fait la prochaine séance de
+ * cette semaine « en avance » : faire mardi la séance de jeudi ne la laisse
+ * pas à faire jeudi. Une séance notée entre le jour où le programme a été
+ * commencé et son premier lundi compte pour la semaine 1. Une séance notée
+ * ne compte qu'une fois. Pur, testé.
+ */
+export function blockSessionMarks(b: ProgramBlock, sessions: readonly CoachSessionInput[], now: Date): MarkedSession[] {
+  const start = toDate(b.startedAt);
+  const end = blockEnd(b);
+  const created = b.createdOn ? toDate(b.createdOn) : start;
+  const from = created < start ? created : start;
+  const today = startOfDay(now);
+  const key = (d: Date) => isoDate(startOfDay(d));
+  const weekOf = (d: Date) => Math.max(0, Math.floor(dayDiff(start, startOfDay(d)) / WEEK));
+  const list = (b.sessions ?? []).map((s) => ({ ...s, date: toDate(s.date) })).sort((x, y) => x.date.getTime() - y.date.getTime());
+  const workDays = [
+    ...new Set(sessions.filter((s) => isWork(s) && s.date <= now && startOfDay(s.date) >= from && startOfDay(s.date) < end).map((s) => key(s.date))),
+  ]
+    .sort()
+    .map(toDate);
+  const done = new Set<number>();
+  const used = new Set<string>();
+  list.forEach((s, i) => {
+    const k = key(s.date);
+    if (workDays.some((d) => key(d) === k)) {
+      done.add(i);
+      used.add(k);
+    }
+  });
+  for (const d of workDays) {
+    if (used.has(key(d))) continue;
+    const i = list.findIndex((s, j) => !done.has(j) && weekOf(s.date) === weekOf(d) && startOfDay(s.date) > d);
+    if (i >= 0) {
+      done.add(i);
+      used.add(key(d));
+    }
+  }
+  return list.map((s, i) => ({ ...s, week: weekOf(s.date) + 1, mark: done.has(i) ? "done" : s.date < today ? "past" : "upcoming" }));
+}
+
+/** Où en est un programme aujourd'hui, pour la carte « Prochaine séance ». */
+export type ProgramNow = {
+  state: ReturnType<typeof blockState>;
+  /** Semaine en cours, de 1 au nombre de semaines (1 avant le premier lundi). */
+  week: number;
+  total: number;
+  /** Premier lundi du programme, s'il n'a pas encore commencé. */
+  startsOn: Date | null;
+  /** Séances faites / prévues (jamais plus que prévu). */
+  done: number;
+  planned: number;
+  /** La prochaine séance pas encore faite (aujourd'hui ou après). */
+  next: MarkedSession | null;
+  nextIsToday: boolean;
+  /** Une séance de travail est déjà notée aujourd'hui : pas une deuxième. */
+  doneToday: boolean;
+  /** La prochaine séance faite AUJOURD'HUI, revérifiée avec les règles
+   * d'aujourd'hui (il boite, gêne, gel…) ; null si on ne la propose pas. */
+  todayCheck: SessionCheck | null;
+  /** Durée à proposer aujourd'hui (raccourcie si les règles l'exigent). */
+  todayMinutes: number | null;
+  /** Les séances de la semaine de la prochaine séance (ou de la semaine en cours). */
+  weekSessions: MarkedSession[];
+};
+
+export function programNow(b: ProgramBlock, ctx: CoachContext, now: Date): ProgramNow {
+  const today = startOfDay(now);
+  const state = blockState(b, ctx, now);
+  const marks = blockSessionMarks(b, ctx.sessions, now);
+  const start = toDate(b.startedAt);
+  const progress = blockProgress(b, ctx.sessions, now);
+  const next = state === "active" || state === "paused" ? (marks.find((s) => s.mark === "upcoming") ?? null) : null;
+  const doneToday = ctx.sessions.some((s) => isWork(s) && dayDiff(startOfDay(s.date), today) === 0 && s.date <= now);
+  const todayCheck = state === "active" && next && !doneToday ? blockSessionCheck({ ...next, date: today }, ctx) : null;
+  const todayMinutes = next && todayCheck && todayCheck.status !== "skip" ? (todayCheck.status === "lighter" ? Math.min(next.durationMin, todayCheck.maxDurationMin) : next.durationMin) : null;
+  const shownWeek = next?.week ?? progress.week;
+  return {
+    state,
+    week: progress.week,
+    total: b.weeks,
+    startsOn: start > today ? start : null,
+    done: marks.filter((s) => s.mark === "done").length,
+    planned: marks.length,
+    next,
+    nextIsToday: !!next && dayDiff(startOfDay(next.date), today) === 0,
+    doneToday,
+    todayCheck,
+    todayMinutes,
+    weekSessions: marks.filter((s) => s.week === shownWeek),
+  };
 }

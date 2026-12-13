@@ -204,7 +204,7 @@ export default function ProgramScreen() {
     const go = () => {
       if (running) recordProgramBlock({ ...running, status: "abandoned" });
       const options = blockOptionsFor(blocks, horse.id, programMonday(now));
-      const block = snapshotBlock(program, { horseId: horse.id, kind, focus: kind === "focus" ? focus : undefined, ...options, ...(kind === "focus" && skill ? { skill } : {}) });
+      const block = snapshotBlock(program, { horseId: horse.id, kind, focus: kind === "focus" ? focus : undefined, ...options, ...(kind === "focus" && skill ? { skill } : {}), createdOn: new Date() });
       recordProgramBlock(block);
       const count = withSessions ? addToPlanning(allSessions, goalTitle(kind, focus, horse.name)) : 0;
       hapticSuccess();

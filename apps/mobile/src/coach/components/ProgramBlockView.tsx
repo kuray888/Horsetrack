@@ -159,7 +159,7 @@ export function BlockScreen({
         ) : null}
       </View>
 
-      {retestAsked(block, now) ? (
+      {retestAsked(block, now, ctx.sessions) ? (
         <RetestCard
           value={block.retestResult ?? null}
           name={horse.name}

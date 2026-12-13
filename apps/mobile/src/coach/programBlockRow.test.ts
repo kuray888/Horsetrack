@@ -8,6 +8,7 @@ const block: ProgramBlock = {
   kind: "focus",
   focus: "flat",
   startedAt: "2026-12-07",
+  createdOn: "2026-12-06",
   weeks: 6,
   exerciseIds: ["DRESSAGE_BASICS.0.0"],
   sessions: [{ date: "2026-12-08", type: "DRESSAGE_BASICS", durationMin: 40, intensity: "LOW", exerciseIds: ["DRESSAGE_BASICS.0.0"] }],

@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+import { buildProgram } from "@/coach/program";
+import { blockSessionMarks, blockWeekAt, programNow, retestAsked, snapshotBlock } from "@/coach/programBlock";
+import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
+import { addDays, type CoachSessionInput } from "@/coach/facts";
+import { toDate } from "@/coach/programHistory";
+
+// EVAL_NOW : mercredi 28 octobre 2026, 10 h ; le bloc commence le lundi 26.
+const ALL = { weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 60, target: 3 };
+const ctx = baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING" });
+const program = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability: ALL });
+if (program.status !== "ok") throw new Error("programme attendu");
+const block = snapshotBlock(program, { horseId: "h1", kind: "focus", focus: "flat", blockIndex: 0, avoidExerciseIds: [] });
+const done = (date: Date, activityType: CoachSessionInput["activityType"] = "dressage"): CoachSessionInput => ({ date, activityType, durationMinutes: 45, intensity: "medium", completed: true });
+const dates = (block.sessions ?? []).map((s) => toDate(s.date));
+const at = (d: Date, h = 10) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h);
+const week1 = dates.filter((d) => d < new Date(2026, 10, 2));
+
+describe("séances du programme : faites, à venir, passées", () => {
+  it("faite le jour même ; passée sans séance = « past » (neutre)", () => {
+    const now = at(addDays(week1[1], 0), 20);
+    const m = blockSessionMarks(block, [done(at(week1[0]))], now);
+    expect(m[0].mark).toBe("done");
+    expect(m[1].mark).toBe("upcoming");
+    const later = blockSessionMarks(block, [], at(addDays(week1[1], 1)));
+    expect(later[0].mark).toBe("past");
+  });
+  it("une séance faite un autre jour de la semaine fait la suivante en avance, une seule fois", () => {
+    // Un jour sans séance du programme, avant la 2e séance de la semaine 1.
+    const free = [...Array(7).keys()].map((i) => addDays(new Date(2026, 9, 26), i)).find((d) => d > week1[0] && d < week1[1] && !week1.some((w) => w.getTime() === d.getTime()));
+    if (!free) return; // calendrier sans trou : rien à vérifier
+    const m = blockSessionMarks(block, [done(at(free))], at(free, 20));
+    expect(m.filter((s) => s.mark === "done")).toHaveLength(1);
+    expect(m[1].mark).toBe("done");
+  });
+  it("ni le pansage ni le repos ne comptent ; jamais plus de faites que de prévues", () => {
+    const m = blockSessionMarks(block, [done(at(week1[0]), "pansage"), done(at(week1[0]), "repos")], at(week1[0], 20));
+    expect(m[0].mark).toBe("upcoming");
+    const all = dates.map((d) => done(at(d)));
+    const extra = [...all, ...all.map((s) => ({ ...s, date: addDays(s.date, 1) }))];
+    const n = programNow(block, { ...ctx, sessions: extra, now: addDays(EVAL_NOW, 60) }, addDays(EVAL_NOW, 60));
+    expect(n.done).toBeLessThanOrEqual(n.planned);
+  });
+  it("commencé un dimanche pour le lundi : une séance du dimanche compte pour la semaine 1", () => {
+    const sunday = new Date(2026, 9, 25);
+    const b = { ...block, createdOn: "2026-10-25" };
+    const m = blockSessionMarks(b, [done(at(sunday))], at(sunday, 20));
+    expect(m[0].mark).toBe("done");
+    // Sans date de départ notée (anciens blocs) : rien d'avant le lundi ne compte.
+    expect(blockSessionMarks(block, [done(at(sunday))], at(sunday, 20))[0].mark).toBe("upcoming");
+  });
+  it("la semaine de l'onglet Coach suit les mêmes règles", () => {
+    const w = blockWeekAt(block, new Date(2026, 9, 26), [done(at(week1[0]))], at(week1[0], 20));
+    expect(w?.sessions[0].done).toBe(true);
+  });
+});
+
+describe("programNow : la carte « Prochaine séance »", () => {
+  it("la prochaine séance, et si c'est aujourd'hui", () => {
+    const now = at(week1[0], 8);
+    const n = programNow(block, { ...ctx, now }, now);
+    expect(n.next?.date.getTime()).toBe(week1[0].getTime());
+    expect(n.nextIsToday).toBe(true);
+    expect(n).toMatchObject({ week: 1, total: 6, state: "active", startsOn: null });
+    expect(n.todayCheck?.status).not.toBe("skip");
+    expect(n.weekSessions.every((s) => s.week === 1)).toBe(true);
+  });
+  it("pas encore commencé : le premier lundi est dit", () => {
+    const now = new Date(2026, 9, 25, 10);
+    const n = programNow(block, { ...ctx, now }, now);
+    expect(n.startsOn?.getTime()).toBe(new Date(2026, 9, 26).getTime());
+    expect(n.next?.week).toBe(1);
+    expect(n.nextIsToday).toBe(false);
+  });
+  it("déjà une séance aujourd'hui : on n'en propose pas une deuxième", () => {
+    const now = at(week1[0], 18);
+    const n = programNow(block, { ...ctx, sessions: [done(at(week1[0], 9))], now }, now);
+    expect(n.doneToday).toBe(true);
+    expect(n.todayCheck).toBeNull();
+    expect(n.next?.date.getTime()).toBe(week1[1].getTime());
+  });
+  it("il boite aujourd'hui : pas de séance, même en avance", () => {
+    const now = at(week1[0], 8);
+    const n = programNow(block, { ...ctx, now, checkIn: { date: now, state: "lame" } }, now);
+    expect(n.todayCheck?.status).toBe("skip");
+    expect(n.todayMinutes).toBeNull();
+  });
+  it("blessé : en pause, aucune séance proposée", () => {
+    const hurt = baseContext({ sessions: [] }, { injuries: [{ id: "i", type: "Tendinite", occurredAt: null, recoveryStatus: "IN_PROGRESS", note: "" }] });
+    const n = programNow(block, { ...hurt, now: EVAL_NOW }, EVAL_NOW);
+    expect(n.state).toBe("paused");
+    expect(n.todayCheck).toBeNull();
+  });
+  it("fini ou arrêté : plus de prochaine séance", () => {
+    const end = addDays(EVAL_NOW, 50);
+    expect(programNow(block, { ...ctx, now: end }, end).next).toBeNull();
+    expect(programNow({ ...block, status: "abandoned" }, { ...ctx, now: EVAL_NOW }, EVAL_NOW).next).toBeNull();
+  });
+});
+
+describe("« Mieux / Pareil / Moins bien ? » seulement après la séance de reprise faite", () => {
+  const retest = (block.sessions ?? []).find((s) => s.retest);
+  it("pas faite : on ne demande pas", () => {
+    if (!retest) return;
+    const after = addDays(toDate(retest.date), 1);
+    expect(retestAsked(block, after, [])).toBe(false);
+    expect(retestAsked(block, after, [done(at(toDate(retest.date)))])).toBe(true);
+  });
+});
