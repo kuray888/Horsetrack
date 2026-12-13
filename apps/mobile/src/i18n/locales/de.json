@@ -4048,5 +4048,17 @@
  "Créer son programme en quelques questions": "Programm mit ein paar Fragen erstellen",
  "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Ziel, Rhythmus, Anlagen: Gin passt es an {name} an.",
  "Précédent": "Zurück",
- "Séances du programme faites avec {name} : {done} sur {planned}.": "Programmeinheiten mit {name}: {done} von {planned}."
+ "Séances du programme faites avec {name} : {done} sur {planned}.": "Programmeinheiten mit {name}: {done} von {planned}.",
+ "Semaine jugée dure : la prochaine reprend la même étape, en douceur.": "Woche war hart: Die nächste wiederholt dieselbe Etappe, sanft.",
+ "Après une semaine jugée dure, celle-ci reprend la même étape, en douceur.": "Nach einer harten Woche wiederholt diese dieselbe Etappe, sanft.",
+ "Il boitait après sa dernière séance : pas de séance. Si ça ne passe pas, appelle ton vétérinaire.": "Lahmte nach der letzten Einheit: keine Einheit. Wenn es nicht vergeht, ruf deinen Tierarzt an.",
+ "Raide après sa dernière séance : aujourd'hui léger, longue détente au pas, 30 min au plus.": "Steif nach der letzten Einheit: heute leicht, langes Schrittreiten, höchstens 30 Min.",
+ "Fatigué après sa dernière séance : aujourd'hui léger, 30 min au plus.": "Müde nach der letzten Einheit: heute leicht, höchstens 30 Min.",
+ "Raide": "Steif",
+ "Noté : tout va bien.": "Notiert: alles gut.",
+ "Noté : demain, une séance légère.": "Notiert: morgen eine leichte Einheit.",
+ "Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire.": "Notiert: keine Einheit, solange es lahmt. Wenn es nicht vergeht, ruf deinen Tierarzt an.",
+ "Et {name}, après la séance ?": "Und {name} nach der Einheit?",
+ "Et ton cheval, après la séance ?": "Und dein Pferd nach der Einheit?",
+ "Urgence : les signes et ton vétérinaire": "Notfall: die Anzeichen und dein Tierarzt"
 }

@@ -262,3 +262,20 @@ describe("plafond de +10 % aussi quand la suite est refaite", () => {
     }
   });
 });
+
+describe("ajustement automatique : une semaine jugée « Dur »", () => {
+  const last = week1[week1.length - 1];
+  const allDone = week1.map((d) => done(at(d)));
+  const now = at(last, 20);
+  it("finie et jugée dure au moins une fois sur deux : la suivante reprend la même étape", () => {
+    const feels = week1.slice(0, Math.ceil(week1.length / 2)).map((d) => ({ date: d, feel: "hard" as const }));
+    expect(autoHoldDue(block, { ...ctx, sessions: allDone, feels, now }, now)).toMatchObject({ week: 1, reason: "hard" });
+  });
+  it("une seule séance dure sur trois, ou une semaine pas finie : rien", () => {
+    const one = [{ date: week1[0], feel: "hard" as const }];
+    if (week1.length >= 3) expect(autoHoldDue(block, { ...ctx, sessions: allDone, feels: one, now }, now)).toBeNull();
+    const early = at(week1[1], 20);
+    const feels = week1.map((d) => ({ date: d, feel: "hard" as const }));
+    expect(autoHoldDue(block, { ...ctx, sessions: week1.slice(0, 2).map((d) => done(at(d))), feels, now: early }, early)).toBeNull();
+  });
+});

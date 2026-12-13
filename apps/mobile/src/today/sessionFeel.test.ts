@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { askFeelAfterSave, feelTrend, feelForNext, feelsOf, withFeel, type SessionFeel } from "./sessionFeel";
+import { askFeelAfterSave, feelTrend, feelForNext, feelsOf, horseAfterForNext, horseAfterOf, withFeel, withHorseAfter, type SessionFeel } from "./sessionFeel";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
 import { addDays, buildCoachFacts } from "@/coach/facts";
 import { buildConstraints } from "@/coach/constraints";
@@ -101,5 +101,35 @@ describe("« Comment c'était ? »", () => {
     const plain = avg(buildProgram(baseContext({ sessions: [] }), req));
     const hard = avg(buildProgram(baseContext({ sessions: [], feels: [feel(-2, "hard"), feel(-5, "hard")] }), req));
     expect(hard).toBeLessThan(plain);
+  });
+});
+
+describe("« Et {cheval}, après la séance ? » (audit du 2026-12-13)", () => {
+  const after = (n: number, state: "fit" | "stiff" | "tired" | "lame") => ({ date: day(n), state });
+  it("se garde avec le ressenti du jour, sans l'écraser", () => {
+    const m = withHorseAfter(withFeel({}, "h1", "hard", day(0)), "h1", "stiff", day(0));
+    expect(feelsOf(m, "h1")).toHaveLength(1);
+    expect(horseAfterOf(m, "h1")[0].state).toBe("stiff");
+    const again = withFeel(m, "h1", "easy", day(0));
+    expect(horseAfterOf(again, "h1")[0].state).toBe("stiff");
+  });
+  it("raide ou fatigué : le lendemain seulement ; il boite : 3 jours ; en forme : rien", () => {
+    expect(horseAfterForNext([after(0, "stiff")], day(1))).toEqual({ state: "stiff", daysAgo: 1 });
+    expect(horseAfterForNext([after(0, "stiff")], day(2))).toBeNull();
+    expect(horseAfterForNext([after(0, "lame")], day(3))).toEqual({ state: "lame", daysAgo: 3 });
+    expect(horseAfterForNext([after(0, "lame")], day(4))).toBeNull();
+    expect(horseAfterForNext([after(0, "lame"), after(1, "fit")], day(2))).toBeNull();
+    // Jamais pour le jour même : c'est le « Comment va … » du matin.
+    expect(horseAfterForNext([after(0, "lame")], day(0))).toBeNull();
+  });
+  it("il boitait : pas de séance ; raide : séance légère ; le « Comment va … » du jour l'emporte", () => {
+    const lame = buildConstraints(buildCoachFacts({ ...baseContext(), horseAfter: [after(-1, "lame")] }));
+    expect(lame.restRequired).toBe(true);
+    expect(lame.rules.map((r) => r.code)).toContain("after_lame");
+    const stiff = buildConstraints(buildCoachFacts({ ...baseContext(), horseAfter: [after(-1, "stiff")] }));
+    expect(stiff.maxIntensity).toBe("LOW");
+    expect(stiff.maxDurationMin).toBeLessThanOrEqual(30);
+    const fitToday = buildConstraints(buildCoachFacts({ ...baseContext(), horseAfter: [after(-1, "lame")], checkIn: { date: EVAL_NOW, state: "fit" } }));
+    expect(fitToday.rules.map((r) => r.code)).not.toContain("after_lame");
   });
 });

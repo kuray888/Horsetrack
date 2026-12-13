@@ -159,6 +159,22 @@ export function buildConstraints(facts: CoachFacts): CoachConstraints {
     });
   }
 
+  // « Et {cheval}, après la séance ? » (today/sessionFeel.ts) : il boitait →
+  // pas de séance 3 jours au plus (le vétérinaire si ça ne passe pas) ; raide
+  // ou fatigué → le lendemain léger. Le « Comment va … » du jour l'emporte.
+  if (horse.afterLastSession?.state === "lame") {
+    rest = true;
+    rules.push({ code: "after_lame", text: t("Il boitait après sa dernière séance : pas de séance. Si ça ne passe pas, appelle ton vétérinaire.") });
+  } else if (horse.afterLastSession && !horse.feelsToday) {
+    exclude(["OBSTACLE", "RENFORCEMENT"]);
+    cap("LOW");
+    capDuration(30);
+    rules.push({
+      code: `after_${horse.afterLastSession.state}`,
+      text: horse.afterLastSession.state === "stiff" ? t("Raide après sa dernière séance : aujourd'hui léger, longue détente au pas, 30 min au plus.") : t("Fatigué après sa dernière séance : aujourd'hui léger, 30 min au plus."),
+    });
+  }
+
   // « Comment c'était ? » (today/sessionFeel.ts) : la séance d'avant a été
   // dure → celle-ci plus douce. Seulement la suivante.
   if (horse.lastFeel?.feel === "hard") {

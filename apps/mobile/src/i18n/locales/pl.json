@@ -4048,5 +4048,17 @@
  "Créer son programme en quelques questions": "Utwórz program w kilku pytaniach",
  "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Cel, rytm, infrastruktura: Gin dopasuje go do {name}.",
  "Précédent": "Wstecz",
- "Séances du programme faites avec {name} : {done} sur {planned}.": "Treningi programu z {name}: {done} z {planned}."
+ "Séances du programme faites avec {name} : {done} sur {planned}.": "Treningi programu z {name}: {done} z {planned}.",
+ "Semaine jugée dure : la prochaine reprend la même étape, en douceur.": "Tydzień był ciężki: następny powtórzy ten sam etap, łagodnie.",
+ "Après une semaine jugée dure, celle-ci reprend la même étape, en douceur.": "Po ciężkim tygodniu ten powtarza ten sam etap, łagodnie.",
+ "Il boitait après sa dernière séance : pas de séance. Si ça ne passe pas, appelle ton vétérinaire.": "Kulał po ostatnim treningu: bez treningu. Jeśli nie minie, zadzwoń do weterynarza.",
+ "Raide après sa dernière séance : aujourd'hui léger, longue détente au pas, 30 min au plus.": "Sztywny po ostatnim treningu: dziś lekko, długie rozstępowanie, najwyżej 30 min.",
+ "Fatigué après sa dernière séance : aujourd'hui léger, 30 min au plus.": "Zmęczony po ostatnim treningu: dziś lekko, najwyżej 30 min.",
+ "Raide": "Sztywny",
+ "Noté : tout va bien.": "Zapisane: wszystko dobrze.",
+ "Noté : demain, une séance légère.": "Zapisane: jutro lekki trening.",
+ "Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire.": "Zapisane: bez treningu, dopóki kuleje. Jeśli nie minie, zadzwoń do weterynarza.",
+ "Et {name}, après la séance ?": "A {name} po treningu?",
+ "Et ton cheval, après la séance ?": "A twój koń po treningu?",
+ "Urgence : les signes et ton vétérinaire": "Pilne: objawy i twój weterynarz"
 }

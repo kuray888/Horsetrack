@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Text } from "@/components/AppText";
-import { saveSessionFeel, saveWorkOn } from "@/today/checkInStore";
+import { router } from "expo-router";
+import { saveHorseAfter, saveSessionFeel, saveWorkOn } from "@/today/checkInStore";
 import { WORK_ON_CHOICES } from "@/today/workOn";
 import { SKILL_LABEL, type Skill } from "@/coach/exerciseSkills";
-import { SESSION_FEELS, type SessionFeel } from "@/today/sessionFeel";
+import { HORSE_AFTER, SESSION_FEELS, type HorseAfter, type SessionFeel } from "@/today/sessionFeel";
 import { hapticSelection } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
 import { track } from "@/lib/analytics";
@@ -16,6 +17,19 @@ const FEEL_LABEL: Record<SessionFeel, () => string> = {
   hard: () => t("Dur"),
 };
 /** Ce que Gin en fait, dit tout de suite (today/sessionFeel.ts). */
+/** « Et {cheval}, après la séance ? » : 2e toucher (today/sessionFeel.ts). */
+const AFTER_LABEL: Record<HorseAfter, () => string> = {
+  fit: () => t("En forme"),
+  stiff: () => t("Raide"),
+  tired: () => t("Fatigué"),
+  lame: () => t("Il boite"),
+};
+const AFTER_ANSWER: Record<HorseAfter, () => string> = {
+  fit: () => t("Noté : tout va bien."),
+  stiff: () => t("Noté : demain, une séance légère."),
+  tired: () => t("Noté : demain, une séance légère."),
+  lame: () => t("Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire."),
+};
 const FEEL_ANSWER: Record<SessionFeel, () => string> = {
   easy: () => t("Noté : Gin allongera un peu la prochaine séance, si c'est possible."),
   right: () => t("Noté : on garde ce rythme."),
@@ -34,15 +48,29 @@ export function FeelChips({
   horseName,
   source,
   onChosen,
+  onInteract,
   askWorkOn = false,
 }: {
   horseId: string;
   horseName: string;
   source: "guided" | "done";
   onChosen?: (f: SessionFeel) => void;
+  /** Une réponse donnée (la carte de récompense relance son délai). */
+  onInteract?: () => void;
   askWorkOn?: boolean;
 }) {
   const [feel, setFeel] = useState<SessionFeel | null>(null);
+  const [after, setAfter] = useState<HorseAfter | null>(null);
+  function chooseAfter(value: HorseAfter) {
+    hapticSelection();
+    animateNextLayout();
+    setAfter(value);
+    onInteract?.();
+    saveHorseAfter(horseId, value);
+    track("session_horse_after_given", { state: value, source });
+    // Il boite : laisser le temps de lire et de toucher « Urgence ».
+    if (value !== "lame" && feel) onChosen?.(feel);
+  }
   // undefined = pas encore répondu ; null = « Rien de spécial ».
   const [workOn, setWorkOn] = useState<Skill | null | undefined>(undefined);
   function chooseWorkOn(value: Skill | null) {
@@ -56,9 +84,9 @@ export function FeelChips({
     hapticSelection();
     animateNextLayout();
     setFeel(value);
+    onInteract?.();
     saveSessionFeel(horseId, value);
     track("session_feel_given", { feel: value, source });
-    onChosen?.(value);
   }
   return (
     <View className="gap-3">
@@ -82,7 +110,43 @@ export function FeelChips({
         })}
       </View>
       {feel ? <Text className="text-center text-footnote text-muted">{FEEL_ANSWER[feel]()}</Text> : null}
-      {feel && askWorkOn ? (
+      {feel ? (
+        <View className="gap-2 pt-1">
+          <Text className="text-center text-subhead font-semibold text-text">
+            {horseName ? t("Et {name}, après la séance ?", { name: horseName }) : t("Et ton cheval, après la séance ?")}
+          </Text>
+          <View className="flex-row flex-wrap justify-center gap-2" accessibilityRole="radiogroup">
+            {HORSE_AFTER.map((h) => {
+              const on = after === h;
+              return (
+                <TouchableOpacity
+                  key={h}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on }}
+                  onPress={() => chooseAfter(h)}
+                  className={`min-h-11 justify-center rounded-full px-4 ${on ? "bg-primary" : "bg-highlight"}`}
+                >
+                  <Text className={`text-footnote font-semibold ${on ? "text-on-primary" : "text-text"}`}>{AFTER_LABEL[h]()}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          {after ? <Text className="text-center text-footnote text-muted">{AFTER_ANSWER[after]()}</Text> : null}
+          {after === "lame" ? (
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => {
+                hapticSelection();
+                router.push("/emergency");
+              }}
+              className="min-h-11 flex-row items-center justify-center gap-2"
+            >
+              <Text className="text-subhead font-semibold text-danger">{t("Urgence : les signes et ton vétérinaire")}</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      ) : null}
+      {feel && after && askWorkOn ? (
         <View className="gap-2 pt-1">
           <Text className="text-center text-subhead font-semibold text-text">{t("Ce qui a coincé ?")}</Text>
           <View className="flex-row flex-wrap justify-center gap-2" accessibilityRole="radiogroup">

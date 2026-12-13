@@ -3,7 +3,7 @@ import { readJson, writeJson } from "@/lib/localStore";
 import { setFirstName } from "@/rider/firstNameStore";
 import { withCheckIn, type CheckInMap, type CheckInState } from "@/today/checkIn";
 import { withDiscomfort, type DiscomfortMap, type DiscomfortZone } from "@/today/discomfort";
-import { withFeel, type FeelMap, type SessionFeel } from "@/today/sessionFeel";
+import { withFeel, withHorseAfter, type FeelMap, type HorseAfter, type SessionFeel } from "@/today/sessionFeel";
 import { withWorkOn, type WorkOnMap } from "@/today/workOn";
 import type { Skill } from "@/coach/exerciseSkills";
 import type { PauseRecord } from "@/coach/workPause";
@@ -67,6 +67,14 @@ export function useSessionFeels(): FeelMap {
 
 export function saveSessionFeel(horseId: string, feel: SessionFeel, now: Date = new Date()) {
   feels = withFeel(feels, horseId, feel, now);
+  snapshot = { checkIns: state, discomfort, pauses, feels, workOn };
+  emit();
+  void load().then(() => writeJson(FEEL_KEY, feels));
+}
+
+/** « Et {cheval}, après la séance ? » : gardé avec le ressenti du jour (sur l'appareil). */
+export function saveHorseAfter(horseId: string, horseState: HorseAfter, now: Date = new Date()) {
+  feels = withHorseAfter(feels, horseId, horseState, now);
   snapshot = { checkIns: state, discomfort, pauses, feels, workOn };
   emit();
   void load().then(() => writeJson(FEEL_KEY, feels));

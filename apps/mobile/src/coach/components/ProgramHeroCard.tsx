@@ -208,9 +208,13 @@ export function ProgramHeroCard({
           icon="tune-variant"
           color={onPrimary}
           text={
-            block.heldAfterWeek === p.week
-              ? t("Semaine plus calme : la prochaine reprend la même étape, en douceur.")
-              : t("Après une semaine plus calme, celle-ci reprend la même étape, en douceur.")
+            block.heldReason === "hard"
+              ? block.heldAfterWeek === p.week
+                ? t("Semaine jugée dure : la prochaine reprend la même étape, en douceur.")
+                : t("Après une semaine jugée dure, celle-ci reprend la même étape, en douceur.")
+              : block.heldAfterWeek === p.week
+                ? t("Semaine plus calme : la prochaine reprend la même étape, en douceur.")
+                : t("Après une semaine plus calme, celle-ci reprend la même étape, en douceur.")
           }
         />
       ) : null}

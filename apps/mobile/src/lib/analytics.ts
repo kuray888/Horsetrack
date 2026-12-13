@@ -138,6 +138,7 @@ export type AnalyticsEvent =
   | "program_session_adjusted"
   | "program_setup_step"
   | "program_setup_done"
+  | "session_horse_after_given"
   | "coach_summary_viewed"
   | "coach_consent_given"
   | "coach_consent_declined"

@@ -10,7 +10,7 @@ import { LANG } from "@/i18n";
 import type { CoachContext } from "@/coach/facts";
 import { useCheckIns, useDiscomforts, useSessionFeels, useWorkOn } from "@/today/checkInStore";
 import { workOnOf } from "@/today/workOn";
-import { feelsOf } from "@/today/sessionFeel";
+import { feelsOf, horseAfterOf } from "@/today/sessionFeel";
 import { activeDiscomfort } from "@/today/discomfort";
 import { todayCheckIn } from "@/today/checkIn";
 import { useCoachAvailabilityState } from "@/coach/availabilityStore";
@@ -72,6 +72,7 @@ export function useCoachContext(horse: Horse | null): CoachContext | null {
       })(),
       discomfort: activeDiscomfort(discomforts, horse.id, new Date()),
       feels: feelsOf(sessionFeels, horse.id),
+      horseAfter: horseAfterOf(sessionFeels, horse.id),
       workOn: workOnOf(workOnMap, horse.id, new Date()),
       grounds,
       otherDisciplines,

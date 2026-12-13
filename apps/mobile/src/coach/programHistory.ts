@@ -27,6 +27,8 @@ export type ProgramBlock = {
   /** Ajusté tout seul après une semaine faite à moins de moitié (Premium) :
    * le rang de cette semaine, pour le dire sur la carte la semaine suivante. */
   heldAfterWeek?: number;
+  /** Pourquoi : semaine trop peu faite, ou jugée dure. */
+  heldReason?: "missed" | "hard";
   weeks: number;
   /** Exercices des séances planifiées. */
   exerciseIds: string[];

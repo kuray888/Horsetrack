@@ -4048,5 +4048,17 @@
  "Créer son programme en quelques questions": "Crea il suo programma in poche domande",
  "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Obiettivo, ritmo, strutture: Gin lo adatta a {name}.",
  "Précédent": "Indietro",
- "Séances du programme faites avec {name} : {done} sur {planned}.": "Allenamenti del programma fatti con {name}: {done} su {planned}."
+ "Séances du programme faites avec {name} : {done} sur {planned}.": "Allenamenti del programma fatti con {name}: {done} su {planned}.",
+ "Semaine jugée dure : la prochaine reprend la même étape, en douceur.": "Settimana giudicata dura: la prossima riprende la stessa tappa, con dolcezza.",
+ "Après une semaine jugée dure, celle-ci reprend la même étape, en douceur.": "Dopo una settimana giudicata dura, questa riprende la stessa tappa, con dolcezza.",
+ "Il boitait après sa dernière séance : pas de séance. Si ça ne passe pas, appelle ton vétérinaire.": "Zoppicava dopo l'ultimo allenamento: niente allenamento. Se non passa, chiama il tuo veterinario.",
+ "Raide après sa dernière séance : aujourd'hui léger, longue détente au pas, 30 min au plus.": "Rigido dopo l'ultimo allenamento: oggi leggero, lungo passo per sciogliersi, 30 min al massimo.",
+ "Fatigué après sa dernière séance : aujourd'hui léger, 30 min au plus.": "Stanco dopo l'ultimo allenamento: oggi leggero, 30 min al massimo.",
+ "Raide": "Rigido",
+ "Noté : tout va bien.": "Annotato: tutto bene.",
+ "Noté : demain, une séance légère.": "Annotato: domani, un allenamento leggero.",
+ "Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire.": "Annotato: niente allenamento finché zoppica. Se non passa, chiama il tuo veterinario.",
+ "Et {name}, après la séance ?": "E {name}, dopo l'allenamento?",
+ "Et ton cheval, après la séance ?": "E il tuo cavallo, dopo l'allenamento?",
+ "Urgence : les signes et ton vétérinaire": "Urgenza: i segni e il tuo veterinario"
 }

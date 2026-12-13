@@ -4048,5 +4048,17 @@
  "Créer son programme en quelques questions": "Skapa ett program med några frågor",
  "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Mål, rytm, anläggning: Gin anpassar det efter {name}.",
  "Précédent": "Föregående",
- "Séances du programme faites avec {name} : {done} sur {planned}.": "Programpass gjorda med {name}: {done} av {planned}."
+ "Séances du programme faites avec {name} : {done} sur {planned}.": "Programpass gjorda med {name}: {done} av {planned}.",
+ "Semaine jugée dure : la prochaine reprend la même étape, en douceur.": "Veckan kändes tung: nästa upprepar samma etapp, försiktigt.",
+ "Après une semaine jugée dure, celle-ci reprend la même étape, en douceur.": "Efter en tung vecka upprepar den här samma etapp, försiktigt.",
+ "Il boitait après sa dernière séance : pas de séance. Si ça ne passe pas, appelle ton vétérinaire.": "Halt efter senaste passet: inget pass. Om det inte går över, ring din veterinär.",
+ "Raide après sa dernière séance : aujourd'hui léger, longue détente au pas, 30 min au plus.": "Stel efter senaste passet: lätt i dag, lång skrittning, högst 30 min.",
+ "Fatigué après sa dernière séance : aujourd'hui léger, 30 min au plus.": "Trött efter senaste passet: lätt i dag, högst 30 min.",
+ "Raide": "Stel",
+ "Noté : tout va bien.": "Noterat: allt är bra.",
+ "Noté : demain, une séance légère.": "Noterat: i morgon ett lätt pass.",
+ "Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire.": "Noterat: inget pass så länge den haltar. Om det inte går över, ring din veterinär.",
+ "Et {name}, après la séance ?": "Och {name} efter passet?",
+ "Et ton cheval, après la séance ?": "Och din häst efter passet?",
+ "Urgence : les signes et ton vétérinaire": "Akut: tecknen och din veterinär"
 }

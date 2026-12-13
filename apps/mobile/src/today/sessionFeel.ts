@@ -12,7 +12,10 @@ const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padS
  */
 export type SessionFeel = "easy" | "right" | "hard";
 export const SESSION_FEELS: readonly SessionFeel[] = ["easy", "right", "hard"];
-export type FeelRecord = { day: string; feel: SessionFeel };
+/** « Et {cheval}, après la séance ? » (audit du 2026-12-13) : 2e toucher. */
+export type HorseAfter = "fit" | "stiff" | "tired" | "lame";
+export const HORSE_AFTER: readonly HorseAfter[] = ["fit", "stiff", "tired", "lame"];
+export type FeelRecord = { day: string; feel?: SessionFeel; horse?: HorseAfter };
 export type FeelMap = Record<string, FeelRecord[]>;
 
 /** Au-delà, un ressenti ne dit plus rien de la séance suivante. */
@@ -21,18 +24,56 @@ const KEEP = 20;
 
 export function withFeel(map: FeelMap, horseId: string, feel: SessionFeel, now: Date = new Date()): FeelMap {
   const day = isoDate(now);
+  const prev = (map[horseId] ?? []).find((r) => r.day === day);
   const list = (map[horseId] ?? []).filter((r) => r.day !== day);
-  return { ...map, [horseId]: [...list, { day, feel }].slice(-KEEP) };
+  return { ...map, [horseId]: [...list, { ...prev, day, feel }].slice(-KEEP) };
+}
+
+/** L'état du cheval après la séance du jour, gardé avec le ressenti du jour. */
+export function withHorseAfter(map: FeelMap, horseId: string, horse: HorseAfter, now: Date = new Date()): FeelMap {
+  const day = isoDate(now);
+  const prev = (map[horseId] ?? []).find((r) => r.day === day);
+  const list = (map[horseId] ?? []).filter((r) => r.day !== day);
+  return { ...map, [horseId]: [...list, { ...prev, day, horse }].slice(-KEEP) };
+}
+
+/** Relit les états « après la séance » (valeurs inconnues écartées). */
+export function horseAfterOf(map: FeelMap | null | undefined, horseId: string): { date: Date; state: HorseAfter }[] {
+  const list = map && typeof map === "object" && Array.isArray(map[horseId]) ? map[horseId] : [];
+  return list
+    .filter((r) => r && r.horse && HORSE_AFTER.includes(r.horse) && /^\d{4}-\d{2}-\d{2}$/.test(r.day))
+    .map((r) => {
+      const [y, m, d] = r.day.split("-").map(Number);
+      return { date: new Date(y, m - 1, d), state: r.horse as HorseAfter };
+    });
+}
+
+/** « Il boite » après une séance vaut 3 jours (sauf « En forme » noté depuis) ;
+ * raide ou fatigué, seulement le lendemain. */
+export const AFTER_LAME_DAYS = 3;
+
+/**
+ * Ce que l'état du cheval après une séance dit du jour `target` : le dernier
+ * noté avant ce jour. Pas pour le jour même (c'est le « Comment va … » du
+ * matin qui compte alors). Pur, testé.
+ */
+export function horseAfterForNext(list: readonly { date: Date; state: HorseAfter }[], target: Date): { state: Exclude<HorseAfter, "fit">; daysAgo: number } | null {
+  const day = startOfDay(target);
+  const last = [...list].filter((x) => dayDiff(x.date, day) > 0).sort((a, b) => b.date.getTime() - a.date.getTime())[0];
+  if (!last || last.state === "fit") return null;
+  const daysAgo = dayDiff(last.date, day);
+  if (last.state === "lame") return daysAgo <= AFTER_LAME_DAYS ? { state: "lame", daysAgo } : null;
+  return daysAgo === 1 ? { state: last.state, daysAgo } : null;
 }
 
 /** Relit ce qui a été écrit (valeurs inconnues écartées). */
 export function feelsOf(map: FeelMap | null | undefined, horseId: string): { date: Date; feel: SessionFeel }[] {
   const list = map && typeof map === "object" && Array.isArray(map[horseId]) ? map[horseId] : [];
   return list
-    .filter((r) => r && SESSION_FEELS.includes(r.feel) && /^\d{4}-\d{2}-\d{2}$/.test(r.day))
+    .filter((r) => r && !!r.feel && SESSION_FEELS.includes(r.feel) && /^\d{4}-\d{2}-\d{2}$/.test(r.day))
     .map((r) => {
       const [y, m, d] = r.day.split("-").map(Number);
-      return { date: new Date(y, m - 1, d), feel: r.feel };
+      return { date: new Date(y, m - 1, d), feel: r.feel as SessionFeel };
     });
 }
 

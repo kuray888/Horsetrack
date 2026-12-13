@@ -7,7 +7,7 @@ import type { Discipline, RiderGoal, RiderLevel } from "@/onboarding/store";
 import { knownHealthConditions } from "@/horses/healthConditions";
 import type { CheckInState } from "@/today/checkIn";
 import type { DiscomfortZone } from "@/today/discomfort";
-import { feelForNext, type SessionFeel } from "@/today/sessionFeel";
+import { feelForNext, horseAfterForNext, type HorseAfter, type SessionFeel } from "@/today/sessionFeel";
 
 /**
  * Faits envoyés au coach (cf. apps/api/src/lib/coach) — logique pure, testée
@@ -78,6 +78,8 @@ export type CoachContext = {
   discomfort?: { zone: DiscomfortZone; days: number } | null;
   /** « Comment c'était ? » après les séances guidées (today/sessionFeel.ts). */
   feels?: readonly { date: Date; feel: SessionFeel }[];
+  /** « Et {cheval}, après la séance ? » (today/sessionFeel.ts). */
+  horseAfter?: readonly { date: Date; state: HorseAfter }[];
   /** « Ce qui a coincé ? » (today/workOn.ts), encore valable : à travailler d'abord. */
   workOn?: Skill | null;
   /** Disciplines pratiquées en plus de la principale (coach/availability.ts). */
@@ -157,6 +159,8 @@ export type CoachFacts = {
     discomfort?: { zone: DiscomfortZone; days: number } | null;
     /** Ressenti de la séance précédente, s'il vaut pour celle-ci (today/sessionFeel.ts). */
     lastFeel?: { feel: SessionFeel; daysAgo: number } | null;
+    /** Son état après la dernière séance (raide, fatigué : le lendemain ; il boite : 3 jours). */
+    afterLastSession?: { state: Exclude<HorseAfter, "fit">; daysAgo: number } | null;
     /** Disciplines pratiquées en plus de `discipline`. */
     otherDisciplines?: string[];
     /** Ce que le cavalier a dit avoir coincé aux dernières séances (today/workOn.ts). */
@@ -250,6 +254,8 @@ export function buildCoachFacts(ctx: CoachContext, target: Date = pickTargetDay(
       feelsToday: ctx.checkIn && isoDate(ctx.checkIn.date) === isoDate(target) ? ctx.checkIn.state : null,
       discomfort: ctx.discomfort ?? null,
       lastFeel: ctx.feels?.length ? feelForNext(ctx.feels, ctx.sessions, target) : null,
+      // Le « Comment va … » du jour même l'emporte toujours.
+      afterLastSession: ctx.horseAfter?.length && !(ctx.checkIn && isoDate(ctx.checkIn.date) === isoDate(target)) ? horseAfterForNext(ctx.horseAfter, target) : null,
       otherDisciplines: (ctx.otherDisciplines ?? []).filter((d) => d !== horse.discipline),
       riderWantsToWorkOn: ctx.workOn ?? null,
     },

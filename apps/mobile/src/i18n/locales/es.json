@@ -4048,5 +4048,17 @@
  "Créer son programme en quelques questions": "Crear su programa en pocas preguntas",
  "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Objetivo, ritmo, instalaciones: Gin lo adapta a {name}.",
  "Précédent": "Anterior",
- "Séances du programme faites avec {name} : {done} sur {planned}.": "Sesiones del programa hechas con {name}: {done} de {planned}."
+ "Séances du programme faites avec {name} : {done} sur {planned}.": "Sesiones del programa hechas con {name}: {done} de {planned}.",
+ "Semaine jugée dure : la prochaine reprend la même étape, en douceur.": "Semana dura: la siguiente repite la misma etapa, con suavidad.",
+ "Après une semaine jugée dure, celle-ci reprend la même étape, en douceur.": "Tras una semana dura, esta repite la misma etapa, con suavidad.",
+ "Il boitait après sa dernière séance : pas de séance. Si ça ne passe pas, appelle ton vétérinaire.": "Cojeaba tras su última sesión: sin sesión. Si no se le pasa, llama a tu veterinario.",
+ "Raide après sa dernière séance : aujourd'hui léger, longue détente au pas, 30 min au plus.": "Rígido tras su última sesión: hoy suave, paso largo para soltar, 30 min como máximo.",
+ "Fatigué après sa dernière séance : aujourd'hui léger, 30 min au plus.": "Cansado tras su última sesión: hoy suave, 30 min como máximo.",
+ "Raide": "Rígido",
+ "Noté : tout va bien.": "Anotado: todo bien.",
+ "Noté : demain, une séance légère.": "Anotado: mañana, una sesión suave.",
+ "Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire.": "Anotado: sin sesión mientras cojee. Si no se le pasa, llama a tu veterinario.",
+ "Et {name}, après la séance ?": "¿Y {name}, después de la sesión?",
+ "Et ton cheval, après la séance ?": "¿Y tu caballo, después de la sesión?",
+ "Urgence : les signes et ton vétérinaire": "Urgencia: los signos y tu veterinario"
 }

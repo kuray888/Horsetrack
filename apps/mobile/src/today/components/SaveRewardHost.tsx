@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, Share, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useActiveSessionSpace } from "@/components/ActiveSessionBar";
@@ -42,6 +42,8 @@ const SETTLE_MS = 450;
 const SHOW_MS = 3800;
 /** Temps en plus quand la carte pose « Comment c'était ? ». */
 const FEEL_EXTRA_MS = 4000;
+/** Après une réponse : le temps de la question suivante. */
+const ANSWER_MS = 8000;
 
 const KIND_ICON: Record<SaveKind, keyof typeof MaterialCommunityIcons.glyphMap> = {
   session: "horse-variant",
@@ -316,6 +318,8 @@ export function RewardCardView({
   /** « Comment c'était ? » sous la carte (séance faite, cf. askFeelAfterSave). */
   feel?: { horseId: string; horseName: string };
 }) {
+  // Fermeture automatique, relancée à chaque réponse à « Comment c'était ? ».
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const insets = useSafeAreaInsets();
   // Au-dessus de la barre « séance en cours » quand elle est là.
   const barSpace = useActiveSessionSpace();
@@ -337,8 +341,10 @@ export function RewardCardView({
       Animated.spring(pop, { toValue: 1, friction: 4, tension: 120, delay: 180, useNativeDriver: true }).start();
     }
     // Avec la question, le temps de lire et de répondre.
-    const timer = setTimeout(onDone, (content.celebrate ? SHOW_MS + 1200 : SHOW_MS) + (feel ? FEEL_EXTRA_MS : 0));
-    return () => clearTimeout(timer);
+    closeTimer.current = setTimeout(onDone, (content.celebrate ? SHOW_MS + 1200 : SHOW_MS) + (feel ? FEEL_EXTRA_MS : 0));
+    return () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    };
     // Une fois par récompense.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -414,7 +420,20 @@ export function RewardCardView({
           </TouchableOpacity>
           {feel ? (
             <View className="mt-2 rounded-card border border-border bg-surface p-4">
-              <FeelChips horseId={feel.horseId} horseName={feel.horseName} source="done" onChosen={() => setTimeout(onDone, 1500)} />
+              <FeelChips
+                horseId={feel.horseId}
+                horseName={feel.horseName}
+                source="done"
+                // Chaque réponse laisse le temps de la suivante (et de toucher « Urgence »).
+                onInteract={() => {
+                  if (closeTimer.current) clearTimeout(closeTimer.current);
+                  closeTimer.current = setTimeout(onDone, ANSWER_MS);
+                }}
+                onChosen={() => {
+                  if (closeTimer.current) clearTimeout(closeTimer.current);
+                  closeTimer.current = setTimeout(onDone, 1500);
+                }}
+              />
             </View>
           ) : null}
         </Animated.View>

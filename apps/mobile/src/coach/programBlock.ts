@@ -475,12 +475,13 @@ export function programSessionStats(b: ProgramBlock, sessions: readonly CoachSes
 /**
  * L'ajustement automatique (Premium, audit du 2026-12-13) : même en faisant
  * tout ce qui reste, la semaine en cours n'atteindra plus la moitié de ses
- * séances → la semaine suivante
+ * séances (« missed »), ou elle est finie et a été jugée « Dur » au moins
+ * une fois sur deux (« hard ») → la semaine suivante
  * reprend la même étape, jamais plus soutenue (adaptBlock, `held`). Une fois
  * par semaine ; jamais la dernière semaine. Renvoie le rang de la semaine
  * concernée et ses chiffres, sinon null. Pur, testé.
  */
-export function autoHoldDue(b: ProgramBlock, ctx: CoachContext, now: Date): { week: number; done: number; planned: number } | null {
+export function autoHoldDue(b: ProgramBlock, ctx: CoachContext, now: Date): { week: number; done: number; planned: number; reason: HeldReason } | null {
   if (blockState(b, ctx, now) !== "active") return null;
   const week = blockWeekToday(b, now);
   if (week < 1 || week >= b.weeks || b.heldAfterWeek === week) return null;
@@ -489,8 +490,19 @@ export function autoHoldDue(b: ProgramBlock, ctx: CoachContext, now: Date): { we
   const done = inWeek.filter((m) => m.mark === "done").length;
   const left = inWeek.filter((m) => m.mark === "upcoming").length;
   // Même en faisant tout ce qui reste, la semaine n'atteindra plus la moitié.
-  return (done + left) / inWeek.length < 0.5 ? { week, done, planned: inWeek.length } : null;
+  if ((done + left) / inWeek.length < 0.5) return { week, done, planned: inWeek.length, reason: "missed" };
+  // Semaine finie (plus rien à faire) et jugée dure à au moins la moitié des
+  // séances faites (« Comment c'était ? ») : la suivante reprend la même étape.
+  if (left === 0 && done > 0) {
+    const from = addDays(toDate(b.startedAt), (week - 1) * WEEK);
+    const to = addDays(from, WEEK);
+    const hard = (ctx.feels ?? []).filter((f) => f.feel === "hard" && f.date >= from && f.date < to).length;
+    if (hard * 2 >= done) return { week, done, planned: inWeek.length, reason: "hard" };
+  }
+  return null;
 }
+
+export type HeldReason = "missed" | "hard";
 
 export type BlockEdit = { status: "ok"; block: ProgramBlock } | { status: "refused"; reason: string };
 

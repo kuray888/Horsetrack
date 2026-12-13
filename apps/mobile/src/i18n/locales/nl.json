@@ -4048,5 +4048,17 @@
  "Créer son programme en quelques questions": "Programma maken in een paar vragen",
  "Objectif, rythme, terrain : Gin l'adapte à {name}.": "Doel, ritme, faciliteiten: Gin past het aan {name} aan.",
  "Précédent": "Vorige",
- "Séances du programme faites avec {name} : {done} sur {planned}.": "Programmatrainingen gedaan met {name}: {done} van {planned}."
+ "Séances du programme faites avec {name} : {done} sur {planned}.": "Programmatrainingen gedaan met {name}: {done} van {planned}.",
+ "Semaine jugée dure : la prochaine reprend la même étape, en douceur.": "Week voelde zwaar: de volgende herhaalt dezelfde etappe, rustig aan.",
+ "Après une semaine jugée dure, celle-ci reprend la même étape, en douceur.": "Na een zware week herhaalt deze dezelfde etappe, rustig aan.",
+ "Il boitait après sa dernière séance : pas de séance. Si ça ne passe pas, appelle ton vétérinaire.": "Kreupel na de laatste training: geen training. Gaat het niet over, bel je dierenarts.",
+ "Raide après sa dernière séance : aujourd'hui léger, longue détente au pas, 30 min au plus.": "Stijf na de laatste training: vandaag licht, lang stappen, hooguit 30 min.",
+ "Fatigué après sa dernière séance : aujourd'hui léger, 30 min au plus.": "Moe na de laatste training: vandaag licht, hooguit 30 min.",
+ "Raide": "Stijf",
+ "Noté : tout va bien.": "Genoteerd: alles goed.",
+ "Noté : demain, une séance légère.": "Genoteerd: morgen een lichte training.",
+ "Noté : pas de séance tant qu'il boite. Si ça ne passe pas, appelle ton vétérinaire.": "Genoteerd: geen training zolang hij kreupel is. Gaat het niet over, bel je dierenarts.",
+ "Et {name}, après la séance ?": "En {name}, na de training?",
+ "Et ton cheval, après la séance ?": "En je paard, na de training?",
+ "Urgence : les signes et ton vétérinaire": "Noodgeval: de signalen en je dierenarts"
 }
