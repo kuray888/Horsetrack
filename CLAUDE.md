@@ -393,11 +393,25 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   jusqu'à l'ouverture du bilan ; le bilan fête (Gin, vibration, pas de
   confettis) seulement s'il y a eu des séances. Une séance notée pendant un
   bloc : la récompense dit « Son programme : X séances faites sur Y ».
-  Bloc en cours : « Sa semaine » (onglet Coach, Planifier ma semaine) montre
-  la semaine DU BLOC (`BlockWeekCard`, `blockWeekAt` : séances faites, la
-  prochaine, « Suivre pas à pas »), jamais un autre plan calculé à côté, et
-  sans appel à Claude pour la semaine ; bloc en pause (blessé, au repos) :
-  la carte de la semaine habituelle, qui le dit.
+  **« Ton programme »** (décision du 2026-12-13, `ProgramHeroCard`,
+  `programNow`, `blockSessionMarks`) : LA carte d'un programme en cours,
+  la même sur l'Accueil (à la place de la suggestion du jour et du gros
+  bouton : un seul plan à la fois), en tête de l'onglet Coach, dans
+  « Planifier ma semaine » et en tête de l'écran du programme : anneau
+  (semaine X sur Y), la prochaine séance en grand, UN bouton (pas à pas en
+  Premium, séance en direct sinon, jamais un paywall), la semaine en 7
+  pastilles. Une séance d'un autre jour peut se faire aujourd'hui,
+  revérifiée avec les règles d'AUJOURD'HUI ; jamais deux séances le même
+  jour. Faite = séance de travail notée ce jour-là, ou un autre jour de la
+  même semaine (en avance) ; entre le jour où l'on commence (`createdOn`) et
+  le premier lundi, elle compte pour la semaine 1. En pause : la carte le
+  dit, sans bouton. Jamais d'appel à Claude pour la semaine d'un programme.
+  L'interface dit « programme », jamais « bloc » (le code garde `block`).
+  Fiche d'un programme : couverture en trois chiffres et première séance,
+  réglages repliés (« Modifier »), bouton fixé en bas. « Choisir un
+  programme » : le conseillé d'abord (objectif de l'onboarding, sinon l'axe
+  de la discipline), le sur-mesure IA en dernier. « Mieux / Pareil / Moins
+  bien ? » seulement si la séance de la semaine 1 refaite a été faite.
   Écran d'un bloc : une frise, une case par semaine (`blockWeekStrip` :
   active, en cours, passée sans séance en neutre, jamais rouge). Badge
   « Premier programme mené au bout » puis « 3 » (`completedProgramBlocks` :
@@ -664,9 +678,12 @@ ajouter une sans la placer dans ce tableau :
   coach » (un seul gros bouton « Planifier cette séance », programme
   dessous) ; puis « Comment va … », la semaine, « Aujourd'hui » seulement
   s'il reste autre chose. Ordre figé en tête : paiement, synchro, « À
-  surveiller », alerte météo. Onglet Coach : bloc en cours → sa semaine
-  d'abord ; sinon « Choisir un programme pour … » en gros bouton ; « … s'arrête ? »
-  sous la semaine.
+  surveiller », alerte météo. Programme en cours : « Ton programme » à la
+  place de tout le reste (voir Programmes). Onglet Coach : programme en
+  cours → « Ton programme » tout en haut ; sinon « Choisir un programme
+  pour … » en gros bouton ; « … s'arrête ? » sous la semaine. Séance
+  guidée : « Retour » propose de continuer en arrière-plan ou d'arrêter
+  sans noter.
 - Accueil court : une seule carte d'aide à la fois (notifications, puis
   météo à activer, puis « Ton avis » au 3e jour une seule fois, puis conseil du jour) et pas de bilan de la semaine vide
   (`today/homeHelpCards.ts`). Toute nouvelle carte d'aide s'y range.

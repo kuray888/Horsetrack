@@ -110,7 +110,7 @@ export function ProgramHeroCard({
       {/* En-tête : où il en est, et l'accès au programme entier. */}
       <TouchableOpacity
         accessibilityRole="button"
-        accessibilityLabel={t("{title}, semaine {week} sur {total}, {done} séances faites sur {planned}. Voir tout le programme", {
+        accessibilityLabel={t("{title}, semaine {week} sur {total}, séances faites : {done} sur {planned}. Voir tout le programme", {
           title,
           week: p.week,
           total: p.total,
@@ -242,7 +242,7 @@ function WeekDots({ sessions, weekStart, today, next, color, ink }: { sessions: 
     <View
       className="flex-row justify-between"
       accessible
-      accessibilityLabel={t("Cette semaine : {done} séances faites sur {planned}", { done, planned: sessions.length })}
+      accessibilityLabel={t("Cette semaine, séances faites : {done} sur {planned}", { done, planned: sessions.length })}
     >
       {days.map((d) => {
         const s = sessions.find((x) => sameDay(x.date, d)) ?? null;
