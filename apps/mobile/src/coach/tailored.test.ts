@@ -30,7 +30,7 @@ describe("tailoredFor : ce qui a coincé", () => {
 describe("« Fait pour … » dit où il monte (décision du 2026-12-13)", () => {
   it("lieux, taille de la carrière, cavalettis", () => {
     const out = tailoredFor({ riderLevel: null, weekdays: [], minutes: 45, ageYears: null, grounds: { poles: true, jumps: true, trails: true, places: ["arena", "trails"], arenaSize: "20x60", cavaletti: false } });
-    expect(out).toContain("Carrière 20 × 60 m, extérieur");
+    expect(out).toContain("Carrière 20 × 60 m, Extérieur");
     expect(out).toContain("Sans cavalettis");
     expect(out).not.toContain("Sans chemins");
   });

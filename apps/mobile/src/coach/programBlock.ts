@@ -344,8 +344,8 @@ export type MarkedSession = SessionView & { /** Semaine du bloc, de 1 au nombre 
 export function blockSessionMarks(b: ProgramBlock, sessions: readonly CoachSessionInput[], now: Date): MarkedSession[] {
   const start = toDate(b.startedAt);
   const end = blockEnd(b);
-  const created = b.createdOn ? toDate(b.createdOn) : start;
-  const from = created < start ? created : start;
+  const grace = graceFrom(b);
+  const from = grace ?? start;
   const today = startOfDay(now);
   const key = (d: Date) => isoDate(startOfDay(d));
   const weekOf = (d: Date) => Math.max(0, Math.floor(dayDiff(start, startOfDay(d)) / WEEK));
@@ -451,9 +451,25 @@ export function programNow(b: ProgramBlock, ctx: CoachContext, now: Date): Progr
 export function blockWeekToday(b: ProgramBlock, now: Date): number {
   const today = startOfDay(now);
   const start = toDate(b.startedAt);
-  const created = b.createdOn ? toDate(b.createdOn) : null;
-  if (today < start) return created && today >= created ? 1 : 0;
+  const grace = graceFrom(b);
+  if (today < start) return grace && today >= grace ? 1 : 0;
   return Math.floor(dayDiff(start, today) / WEEK) + 1;
+}
+
+/**
+ * Début de la période où une séance compte déjà pour la semaine 1 : le jour où
+ * on a commencé (createdOn), seulement si le programme démarre le lundi
+ * suivant. Quand le départ a été reculé d'une semaine de plus (semaine déjà
+ * remplie par son planning, cf. buildProgram), ces séances sont les siennes,
+ * pas celles du programme : aucune période de grâce. Null sinon. Pur, testé.
+ */
+function graceFrom(b: ProgramBlock): Date | null {
+  if (!b.createdOn) return null;
+  const created = startOfDay(toDate(b.createdOn));
+  const start = toDate(b.startedAt);
+  if (created >= start) return null;
+  const nextMonday = addDays(created, 7 - ((created.getDay() + 6) % 7));
+  return start.getTime() <= nextMonday.getTime() ? created : null;
 }
 
 /**

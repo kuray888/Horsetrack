@@ -304,7 +304,7 @@ Déplacé de CLAUDE.md le 2026-12-13 pour alléger le contexte chargé à chaque
   L'interface dit « programme », jamais « bloc » (le code garde `block`).
   **Audit du 2026-12-13 (règles)** : jamais plus de +10 % de minutes d'une
   semaine du programme à l'autre (`capWeeklyLoad`, la 1re non plafonnée ;
-  si le programme commence en cours de semaine, la 1re semaine PLEINE sert de
+  le départ recule d'une à deux semaines tant que la semaine est vide (fin de semaine, ou semaine déjà remplie par son planning) ; la période où une séance compte déjà pour la semaine 1 (de `createdOn` au départ) s'arrête au lundi suivant, jamais une semaine entière de ses propres séances (`graceFrom`) ; si le programme commence en cours de semaine, la 1re semaine PLEINE sert de
   référence, sinon un départ le dimanche écrasait tout vers 20 min ; jamais
   sous 20 min) ; « Pourquoi cette séance » calculé (`sessionWhy`,
   jamais d'IA) ; « Je n'ai que 20 min » (même séance guidée resserrée) ;

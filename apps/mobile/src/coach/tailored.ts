@@ -49,7 +49,7 @@ export function tailoredFor(input: {
   if (places?.length) {
     const size = input.grounds?.arenaSize ? ` ${ARENA_SIZE_LABEL[input.grounds.arenaSize]()}` : "";
     const first = places.find((p) => p === "arena" || p === "indoor");
-    out.push(places.map((p) => (p === first ? `${PLACE_LABEL[p]()}${size}` : PLACE_LABEL[p]().toLowerCase())).join(", "));
+    out.push(places.map((p) => (p === first ? `${PLACE_LABEL[p]()}${size}` : PLACE_LABEL[p]())).join(", "));
   }
   if (input.grounds?.poles === false) out.push(t("Sans barres"));
   else if (input.grounds?.cavaletti === false) out.push(t("Sans cavalettis"));

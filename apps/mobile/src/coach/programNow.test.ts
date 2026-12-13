@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "@/coach/program";
-import { blockSessionCheck, heroShowsDoneToday, adaptBlock, autoHoldDue, blockSessionMarks, moveBlockSession, onDays, replaceBlockSession, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
+import { blockWeekToday, blockSessionCheck, heroShowsDoneToday, adaptBlock, autoHoldDue, blockSessionMarks, moveBlockSession, onDays, replaceBlockSession, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
 import { addDays, type CoachSessionInput } from "@/coach/facts";
 import { isFirstProgram, toDate } from "@/coach/programHistory";
@@ -333,5 +333,24 @@ describe("chaque séance du programme suit son cheval, sa forme du jour et ses c
     const cavId = ["BARRES_AU_SOL", "OBSTACLE"].flatMap((ty) => [0, 1, 2, 3, 4].flatMap((v) => [0, 1, 2, 3].map((j) => `${ty}.${v}.${j}`))).find((id) => exerciseById(id)?.needsCavaletti)!;
     const r = blockSessionCheck({ ...withCav, type: exerciseById(cavId)!.type, exerciseIds: [cavId] }, { ...ctx, grounds: { poles: true, jumps: true, trails: true, cavaletti: false } });
     expect(r.status).toBe("skip");
+  });
+});
+
+describe("départ reculé de plus d'une semaine : la semaine d'attente ne compte pas", () => {
+  // Commencé le dimanche 1er novembre, semaine du 2 déjà remplie par son planning :
+  // le programme commence le lundi 9 (program.ts). Les séances du 2 au 6 sont les siennes.
+  const planned = [0, 1, 2, 3, 4].map((i) => ({ date: new Date(2026, 10, 2 + i, 18), activityType: "dressage" as const, durationMinutes: 45, intensity: "medium" as const, completed: false }));
+  const now0 = new Date(2026, 10, 1, 22);
+  const c0 = { ...baseContext({ sessions: planned }, { discipline: "DRESSAGE" }), now: now0 };
+  const p = buildProgram(c0, { kind: "focus", focus: "flat", weeks: 6, availability: { weekdays: [1, 2, 3, 4, 5], minutes: 45, target: 3 } });
+  if (p.status !== "ok") throw new Error("programme attendu");
+  const b = snapshotBlock(p, { horseId: "h1", kind: "focus", focus: "flat", blockIndex: 0, avoidExerciseIds: [], createdOn: now0 });
+  const rode = planned.slice(0, 3).map((s) => ({ ...s, completed: true }));
+  it("ses séances de la semaine d'attente ne font aucune séance du programme", () => {
+    expect(toDate(b.startedAt).getDate()).toBe(9);
+    const m = blockSessionMarks(b, rode, new Date(2026, 10, 8, 20));
+    expect(m.filter((x) => x.mark === "done")).toHaveLength(0);
+    expect(programSessionStats(b, rode, new Date(2026, 10, 6, 20)).weekComplete).toBe(false);
+    expect(blockWeekToday(b, new Date(2026, 10, 3, 10))).toBe(0);
   });
 });
