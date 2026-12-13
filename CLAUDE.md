@@ -563,9 +563,11 @@ ajouter une sans la placer dans ce tableau :
 - Passage à l'annuel : carte Premium du Profil pour un abonné mensuel.
 - Offre de retour (`WinbackCard`) : anciens abonnés, code serveur.
 - Fin d'essai : rappel programmé à l'achat (`trialLifecycle.ts`).
-  Relance d'activation à J+3 de l'essai (18 h, « Premium : ton premier rappel
-  santé »), seulement si les notifications sont déjà autorisées, annulée dès
-  qu'une fonction Premium a servi (`markPremiumActivated`).
+  Relances d'activation à J+1 (« ta première séance pas à pas »), J+3 (« ton
+  premier rappel santé ») et J+5 (« sa semaine de séances ») de l'essai, 18 h,
+  jamais après la fin de l'essai, seulement si les notifications sont déjà
+  autorisées, toutes annulées dès qu'une fonction Premium a servi
+  (`markPremiumActivated`) ; logique `trialNudgeLogic.ts`.
 - Carte « Ton mois Premium » (`subscription/trialRecap.ts`, `TrialRecapCard`) :
   3 derniers jours de l'essai, faits de l'essai seulement ; une par essai
   après fermeture. Abonnement qui continuera : pas de bouton d'achat, et

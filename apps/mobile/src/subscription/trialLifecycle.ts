@@ -8,6 +8,7 @@ import { getSubscriptionPackage, storePriceString } from "@/lib/revenuecat";
 import { track } from "@/lib/analytics";
 import { computeIsActiveOrTrialing, type Persisted } from "./logic";
 import { formatDayMonth, trialReminderDate } from "./paywallLogic";
+import { nudgeDateAt } from "./trialNudgeLogic";
 import { t } from "@/i18n";
 
 /**
@@ -16,7 +17,7 @@ import { t } from "@/i18n";
  * - rappel de fin d'essai 2 jours avant (la veille si l'essai est plus court),
  *   par notification si elle est autorisée, sinon par email (cf.
  *   /api/email-reminders, ouvert aux comptes en essai) ;
- * - relance d'activation à J+3 tant qu'aucune fonction Premium n'a servi
+ * - relances d'activation à J+1, J+3 et J+5 (18 h) tant qu'aucune fonction Premium n'a servi
  *   (cf. markPremiumActivated), notification uniquement ;
  * - tout est annulé dès que le compte n'est plus en essai (achat confirmé,
  *   expiration, déconnexion, changement de compte).
@@ -27,7 +28,6 @@ import { t } from "@/i18n";
  */
 
 const KEY = "trial_lifecycle_v1";
-const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_EMAIL_ATTEMPTS = 5;
 
 type Stored = {
@@ -41,6 +41,9 @@ type Stored = {
    * au premier plan pendant tout l'essai. */
   emailAttempts?: number;
   nudgeId: string | null;
+  /** Relances J+1 et J+5 (absentes des essais commencés avant 1.4.0). */
+  nudge1Id?: string | null;
+  nudge5Id?: string | null;
   activated: boolean;
 };
 
@@ -57,7 +60,7 @@ async function write(s: Stored | null): Promise<void> {
 }
 
 async function cancelAll(s: Stored): Promise<void> {
-  await Promise.all([cancelReminder(s.endPushId), cancelReminder(s.nudgeId), cancelEmailReminder(s.emailId)]);
+  await Promise.all([cancelReminder(s.endPushId), cancelReminder(s.nudgeId), cancelReminder(s.nudge1Id ?? null), cancelReminder(s.nudge5Id ?? null), cancelEmailReminder(s.emailId)]);
 }
 
 async function endReminderText(state: Persisted, end: Date): Promise<{ title: string; body: string }> {
@@ -79,13 +82,6 @@ async function endReminderText(state: Persisted, end: Date): Promise<{ title: st
     title: t("Ton essai Premium se termine le {day}", { day: day }),
     body: t("Sans action de ta part, l'abonnement démarre ce jour-là{priceNote}. Pour l'arrêter : {CANCEL_WHERE}. Si tu l'as déjà résilié, rien ne sera prélevé.", { priceNote: priceNote, CANCEL_WHERE: CANCEL_WHERE }),
   };
-}
-
-/** J+3 à 18h, s'il n'est pas déjà passé. */
-function nudgeDate(firstSeenAt: Date, now: Date): Date | null {
-  const at = new Date(firstSeenAt.getTime() + 3 * DAY_MS);
-  at.setHours(18, 0, 0, 0);
-  return at.getTime() > now.getTime() ? at : null;
 }
 
 async function scheduleMissing(state: Persisted, s: Stored): Promise<Stored> {
@@ -113,14 +109,33 @@ async function scheduleMissing(state: Persisted, s: Stored): Promise<Stored> {
     }
   }
 
-  if (!next.activated && !next.nudgeId && pushAllowed) {
-    const at = nudgeDate(new Date(next.firstSeenAt), now);
-    if (at) {
-      next.nudgeId = await scheduleReminder(
-        t("Premium : ton premier rappel santé"),
-        t("Ajoute un rappel à ton prochain rendez-vous véto ou maréchal : Horsetrack te préviendra à temps."),
-        at
-      ).catch(() => null);
+  if (!next.activated && pushAllowed) {
+    const first = new Date(next.firstSeenAt);
+    const ends = new Date(next.trialEndsAt);
+    const nudges = [
+      {
+        day: 1 as const,
+        key: "nudge1Id" as const,
+        title: t("Premium : ta première séance pas à pas"),
+        body: t("Gin te guide exercice par exercice. Ouvre l'onglet Coach et lance la séance du jour."),
+      },
+      {
+        day: 3 as const,
+        key: "nudgeId" as const,
+        title: t("Premium : ton premier rappel santé"),
+        body: t("Ajoute un rappel à ton prochain rendez-vous véto ou maréchal : Horsetrack te préviendra à temps."),
+      },
+      {
+        day: 5 as const,
+        key: "nudge5Id" as const,
+        title: t("Premium : sa semaine de séances"),
+        body: t("Regarde la semaine préparée pour ton cheval et note une séance : tu verras sa progression."),
+      },
+    ];
+    for (const n of nudges) {
+      if (next[n.key]) continue;
+      const at = nudgeDateAt(first, n.day, now, ends);
+      if (at) next[n.key] = await scheduleReminder(n.title, n.body, at).catch(() => null);
     }
   }
   return next;
@@ -165,7 +180,7 @@ export function markPremiumActivated(): void {
   withKeyLock(KEY, async () => {
     const stored = await read();
     if (!stored || stored.activated) return;
-    await cancelReminder(stored.nudgeId);
-    await write({ ...stored, activated: true, nudgeId: null });
+    await Promise.all([stored.nudgeId, stored.nudge1Id ?? null, stored.nudge5Id ?? null].map((id) => cancelReminder(id)));
+    await write({ ...stored, activated: true, nudgeId: null, nudge1Id: null, nudge5Id: null });
   }).catch(() => {});
 }
