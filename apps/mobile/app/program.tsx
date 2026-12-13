@@ -19,7 +19,7 @@ import { useSessions, type TrainingSession } from "@/sessions/store";
 import { openPaywall } from "@/subscription/paywall";
 import { useHorsePremium } from "@/subscription/useHorsePremium";
 import { useFreeTier } from "@/subscription/useFreeTier";
-import { canStartProgramBlock } from "@/subscription/freeTier";
+import { canStartProgramBlock, programDetailUnlocked } from "@/subscription/freeTier";
 import { useCoachContext } from "@/coach/useCoachContext";
 import { useCoachAvailabilityState } from "@/coach/availabilityStore";
 import { availabilityFor } from "@/coach/availability";
@@ -117,6 +117,7 @@ export default function ProgramScreen() {
   const canPlan = !!horse && (rights.can(horse.id, "manage_sessions") || rights.can(horse.id, "own_sessions"));
   const [added, setAdded] = useState(false);
   const [tuning, setTuning] = useState(false);
+  const [withPlanning, setWithPlanning] = useState(true);
   const [now] = useState(() => new Date());
   // Rappels de la check-list : demandés ici, par concours et par cheval.
   const remindKey = horse && competitionDate ? `${horse.id}:${isoDate(competitionDate)}` : null;
@@ -301,15 +302,29 @@ export default function ProgramScreen() {
   const footer =
     !horse || program?.status !== "ok" || !canPlan ? null : isGoal ? (
       <View className="gap-1">
+        {premium && !added ? (
+          // Le planning est un choix (audit du 2026-12-13) : la carte « Ton
+          // programme » suffit pour suivre ; le planning ajoute les rappels.
+          <TouchableOpacity
+            accessibilityRole="switch"
+            accessibilityState={{ checked: withPlanning }}
+            onPress={() => {
+              hapticSelection();
+              setWithPlanning(!withPlanning);
+            }}
+            className="min-h-11 flex-row items-center gap-2"
+            testID="program-with-planning"
+          >
+            <MaterialCommunityIcons name={withPlanning ? "checkbox-marked" : "checkbox-blank-outline"} size={24} color={colors.primary} />
+            <Text className="flex-1 text-subhead text-text">{t("Ajouter ses {n} séances à mon planning, avec les rappels", { n: allSessions.length })}</Text>
+          </TouchableOpacity>
+        ) : null}
         <PrimaryButton
           label={added ? t("Programme commencé") : canStart ? t("Commencer ce programme") : t("Commencer avec Premium")}
-          onPress={() => start(premium)}
+          onPress={() => start(premium && withPlanning)}
           disabled={added}
           testID="program-start"
         />
-        {premium && !added ? (
-          <Text className="text-center text-footnote text-muted">{t("Ses {n} séances vont au planning, avec leurs exercices.", { n: allSessions.length })}</Text>
-        ) : null}
       </View>
     ) : allSessions.length > 0 ? (
       <PrimaryButton
@@ -554,7 +569,7 @@ export default function ProgramScreen() {
                   week={w}
                   number={i + 1}
                   showPhase={showPhase}
-                  detailed={premium}
+                  detailed={isGoal ? programDetailUnlocked({ premium, week: i + 1 }) : premium}
                   horseId={horse.id}
                   onLocked={() => lock(kind === "competition" ? "coach_program" : "coach_program_block")}
                 />

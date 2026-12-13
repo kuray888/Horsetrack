@@ -58,13 +58,21 @@ export function canAddGoal(restricted: boolean, goalCount: number): boolean {
 }
 
 /**
- * Commencer un bloc de programme (décision du 2026-12-11, « gratuit resserré »
- * des programmes) : un compte gratuit resserré voit tous les programmes (jours,
- * types, check-list) mais les commencer et les suivre demande Premium. Les
- * comptes plus anciens et les chevaux partagés gardent le socle gratuit ; un
- * bloc déjà commencé (pendant un essai, par exemple) se suit jusqu'au bout.
- * Verrou d'affichage, comme le reste des programmes (calculés sur l'appareil).
+ * Commencer un programme : ouvert à tous depuis le 2026-12-13 (« gratuit :
+ * questionnaire + semaine 1 complète »), qui remplace le verrou du gratuit
+ * resserré du 2026-12-11 ; plus généreux, personne n'y perd. Le détail des
+ * séances suit `programDetailUnlocked`.
  */
-export function canStartProgramBlock(o: { restricted: boolean; horsePremium: boolean; shared: boolean }): boolean {
-  return o.horsePremium || !o.restricted || o.shared;
+export function canStartProgramBlock(_o: { restricted: boolean; horsePremium: boolean; shared: boolean }): boolean {
+  return true;
+}
+
+/**
+ * Le détail d'une séance de programme (exercices, « Suivre pas à pas ») :
+ * la semaine 1 pour tous (le programme se goûte en entier), la suite avec le
+ * Premium du cavalier ou du propriétaire du cheval. Verrou d'affichage
+ * (tout est calculé sur l'appareil), paywall seulement au toucher.
+ */
+export function programDetailUnlocked(o: { premium: boolean; week: number }): boolean {
+  return o.premium || o.week <= 1;
 }

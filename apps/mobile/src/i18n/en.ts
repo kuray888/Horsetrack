@@ -4023,4 +4023,5 @@ export const EN: Record<string, string> = {
   "Chaque séance pas à pas": "Every session step by step",
   "Voir ce programme": "See this programme",
   "Choisir un autre programme": "Choose another programme",
+  "Ajouter ses {n} séances à mon planning, avec les rappels": "Add its {n} sessions to my schedule, with reminders",
 };

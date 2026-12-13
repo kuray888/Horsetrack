@@ -17,6 +17,7 @@ import { recordProgramBlock } from "@/coach/programHistoryStore";
 import { adaptBlock, blockProgress, blockSessionCheck, blockSessionMarks, blockWeekToday, retestAsked, blockState, blockWeekStrip, blockSummary, blockWeeksView, type SessionCheck, type SessionMark, type SessionView, type WeekCell, type WeekView } from "@/coach/programBlock";
 import { ProgramHeroCard } from "@/coach/components/ProgramHeroCard";
 import { PrimaryButton } from "@/components/onboarding";
+import { programDetailUnlocked } from "@/subscription/freeTier";
 import type { Horse } from "@/horses/store";
 import { useNextBlock } from "@/coach/useNextBlock";
 import { exerciseById } from "@/coach/exerciseLibrary";
@@ -210,7 +211,7 @@ export function BlockScreen({
               week={w}
               number={i + 1}
               showPhase={showPhase}
-              detailed={premium}
+              detailed={programDetailUnlocked({ premium, week: i + 1 })}
               onLocked={() => lock("coach_program_block")}
               current={started && state === "active" && i === progress.week - 1}
               check={state === "active" ? (s) => (s.date >= today ? blockSessionCheck(s, ctx) : null) : undefined}

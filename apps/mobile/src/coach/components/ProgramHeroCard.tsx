@@ -21,6 +21,7 @@ import { useSessions } from "@/sessions/store";
 import type { Horse } from "@/horses/store";
 import { useHorsePremium } from "@/subscription/useHorsePremium";
 import { openPaywall } from "@/subscription/paywall";
+import { programDetailUnlocked } from "@/subscription/freeTier";
 import { hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { LOCALE, t } from "@/i18n";
@@ -80,6 +81,8 @@ export function ProgramHeroCard({
     ? (sessions.find((s) => s.horseId === horse.id && !s.completed && !s.cancelledAt && sameDay(s.date, today) && s.activityType === SESSION_TYPE_INFO[next.type].activity) ?? null)
     : null;
   const onPrimary = colors.textOnPrimary;
+  // Semaine 1 détaillée pour tous ; la suite avec Premium (subscription/freeTier.ts).
+  const detail = !!next && programDetailUnlocked({ premium, week: next.week });
 
   function openProgram() {
     hapticTap();
@@ -90,8 +93,8 @@ export function ProgramHeroCard({
   function start() {
     if (!next || !canStart) return;
     hapticTap();
-    const guided = premium && next.exerciseIds.length > 0;
-    track("program_session_started", { from, guided, today: p!.nextIsToday, premium });
+    const guided = detail && next.exerciseIds.length > 0;
+    track("program_session_started", { from, guided, today: p!.nextIsToday, premium, week: next.week });
     if (guided) {
       track("guided_session_from_program", { type: next.type });
       router.push({
@@ -188,7 +191,7 @@ export function ProgramHeroCard({
           <Animated.View style={{ transform: [{ scale }] }}>
             <TouchableOpacity
               accessibilityRole="button"
-              accessibilityLabel={premium ? t("Commencer la séance, pas à pas") : t("Commencer la séance en direct")}
+              accessibilityLabel={detail ? t("Commencer la séance, pas à pas") : t("Commencer la séance en direct")}
               testID="program-hero-start"
               onPress={start}
               onPressIn={onPressIn}
@@ -202,7 +205,7 @@ export function ProgramHeroCard({
               </Text>
             </TouchableOpacity>
           </Animated.View>
-          {!premium ? (
+          {!detail ? (
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityLabel={t("{label}, avec Premium", { label: t("Les exercices pas à pas") })}
