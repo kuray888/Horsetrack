@@ -54,7 +54,7 @@ l'union `AnalyticsEvent` d'abord).
 | onboarding_start | `onboarding_step_viewed` (stepId « welcome ») |
 | quiz_complete | `onboarding_step_viewed` (stepId « result ») |
 | paywall_view | `paywall_viewed` |
-| trial_start | `purchase_completed` (propriété d'essai) — à vérifier |
+| trial_start | `purchase_completed` avec `status: "trialing"` (vérifié dans `store.tsx`) |
 | program_created | `program_block_started` |
 | session_1_done | `program_session_done` (1re séance, jours depuis le départ) |
 
@@ -74,3 +74,10 @@ l'union `AnalyticsEvent` d'abord).
 
 Build EAS iOS et Android, achat et restauration en sandbox, URLs dans App Store
 Connect, rendu sur iPhone SE et thème sombre.
+
+## Lot 3 (vérifié le 13/12)
+
+Les six événements demandés sont couverts par l'existant ; aucun événement ajouté.
+Dans PostHog : `trial_start` = `purchase_completed` filtré sur `status = trialing` ;
+`session_1_done` = `program_session_done` (1re séance du programme, jours depuis
+le départ, via `programMetrics.ts`).
