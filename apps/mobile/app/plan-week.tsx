@@ -25,7 +25,7 @@ import { track } from "@/lib/analytics";
 import { LOCALE, t } from "@/i18n";
 import { WEEK_COACH_ENABLED } from "@/lib/features";
 import { WeekPlanCard, type PlannedFromCoach } from "@/coach/components/WeekPlanCard";
-import { BlockWeekCard } from "@/coach/components/BlockWeekCard";
+import { ProgramHeroCard } from "@/coach/components/ProgramHeroCard";
 import { activeBlock } from "@/coach/programHistory";
 import { useProgramBlocks } from "@/coach/programHistoryStore";
 import { blockState, blockWeekAt } from "@/coach/programBlock";
@@ -183,9 +183,9 @@ export function CoachWeek({
       {!canPlan ? (
         <ReadOnlyNote text={t("Seuls le propriétaire et l'équipe autorisée peuvent planifier les séances de ce cheval.")} />
       ) : null}
-      {ctx && running && blockWeek ? (
+      {ctx && running && (blockWeek || blockState(running, ctx, now) !== "finished") ? (
         <FadeInView delay={40}>
-          <BlockWeekCard block={running} week={blockWeek} horse={horse} ctx={ctx} detailUnlocked={horsePremium} />
+          <ProgramHeroCard block={running} horse={horse} from="week" />
         </FadeInView>
       ) : ctx ? (
         <FadeInView delay={40}>

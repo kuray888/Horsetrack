@@ -83,6 +83,7 @@ import { useHorseDetails } from "@/extras/store";
 import { isPartnerDay } from "@/extras/model";
 import { useTodayOverview } from "@/today/useTodayOverview";
 import { CoachCard } from "@/coach/components/CoachCard";
+import { ProgramHeroCard } from "@/coach/components/ProgramHeroCard";
 import { CheckInCard } from "@/today/components/CheckInCard";
 import { TodoCard } from "@/todos/components/TodoCard";
 import { useTodos } from "@/todos/todosStore";
@@ -561,10 +562,16 @@ function TodayScreen() {
 
       {horse && reviewYear !== null ? <YearReviewBanner horse={horse} year={reviewYear} /> : null}
 
-      {/* Le gros bouton : la séance d'aujourd'hui ; sinon « Ton coach » (la
-          prochaine séance et son programme, cf. coach/CoachCard.tsx). */}
+      {/* Le gros bouton. Programme en cours : « Ton programme » et rien
+          d'autre (décision du 2026-12-13 : un seul plan à la fois, la
+          suggestion du jour s'efface). Sinon la séance d'aujourd'hui ; sinon
+          « Ton coach » (la prochaine séance et son programme, cf. coach/CoachCard.tsx). */}
       {horse ? (
-        homeHeroData.hero ? (
+        runningBlock ? (
+          <FadeInView delay={50}>
+            <ProgramHeroCard block={runningBlock} horse={horse} from="home" />
+          </FadeInView>
+        ) : homeHeroData.hero ? (
           <FadeInView delay={50}>
             <HomeHeroCard horse={horse} sessions={horseSessions} hero={homeHeroData} onToggleDone={toggleSessionDone} />
           </FadeInView>

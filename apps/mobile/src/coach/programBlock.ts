@@ -388,8 +388,10 @@ export type ProgramNow = {
   todayCheck: SessionCheck | null;
   /** Durée à proposer aujourd'hui (raccourcie si les règles l'exigent). */
   todayMinutes: number | null;
-  /** Les séances de la semaine de la prochaine séance (ou de la semaine en cours). */
+  /** Les séances de la semaine en cours (la 1re avant le premier lundi). */
   weekSessions: MarkedSession[];
+  /** Lundi de cette semaine-là. */
+  weekStart: Date;
 };
 
 export function programNow(b: ProgramBlock, ctx: CoachContext, now: Date): ProgramNow {
@@ -402,7 +404,8 @@ export function programNow(b: ProgramBlock, ctx: CoachContext, now: Date): Progr
   const doneToday = ctx.sessions.some((s) => isWork(s) && dayDiff(startOfDay(s.date), today) === 0 && s.date <= now);
   const todayCheck = state === "active" && next && !doneToday ? blockSessionCheck({ ...next, date: today }, ctx) : null;
   const todayMinutes = next && todayCheck && todayCheck.status !== "skip" ? (todayCheck.status === "lighter" ? Math.min(next.durationMin, todayCheck.maxDurationMin) : next.durationMin) : null;
-  const shownWeek = next?.week ?? progress.week;
+  // La semaine en cours (la 1re avant le premier lundi) : celle que dit l'en-tête.
+  const shownWeek = progress.week;
   return {
     state,
     week: progress.week,
@@ -416,5 +419,6 @@ export function programNow(b: ProgramBlock, ctx: CoachContext, now: Date): Progr
     todayCheck,
     todayMinutes,
     weekSessions: marks.filter((s) => s.week === shownWeek),
+    weekStart: addDays(start, (shownWeek - 1) * WEEK),
   };
 }

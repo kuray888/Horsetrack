@@ -35,6 +35,7 @@ import { useCoachContext } from "@/coach/useCoachContext";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
 import { LOCALE, t } from "@/i18n";
 import { CoachWeek } from "../plan-week";
+import { ProgramHeroCard } from "@/coach/components/ProgramHeroCard";
 import type { PlannedFromCoach } from "@/coach/components/WeekPlanCard";
 import { figureShowcase } from "@/coach/showcase";
 import { libraryExercises } from "@/coach/exerciseLibrary";
@@ -161,6 +162,14 @@ function CoachTab() {
         </FadeInView>
       ) : null}
 
+      {/* Programme en cours : « Ton programme » en tête, rien au-dessus
+          (décision du 2026-12-13 : où il en est, la prochaine séance, un bouton). */}
+      {blockFirst && horse && runningBlock ? (
+        <FadeInView delay={40}>
+          <ProgramHeroCard block={runningBlock} horse={horse} from="coach" />
+        </FadeInView>
+      ) : null}
+
       {/* Demander à Gin : la porte d'entrée la plus visible. */}
       <FadeInView delay={50}>
         <TouchableOpacity
@@ -189,23 +198,8 @@ function CoachTab() {
           </View>
         </FadeInView>
       ) : WEEK_COACH_ENABLED ? (
+        // La semaine du programme est dans « Ton programme », en tête : pas un autre plan ici.
         <View className="gap-3">
-          <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
-            {blockFirst ? t("Son programme cette semaine") : t("Sa semaine")}
-          </Text>
-          <Text className="-mt-2 text-footnote text-muted">
-            {blockFirst ? t("La prochaine séance de son programme, à suivre pas à pas.") : t("Les séances préparées pour cette semaine.")}
-          </Text>
-          <CoachWeek
-            key={horse.id}
-            onResumed={() => track("work_pause_resumed", { step: "reprise" })}
-            horse={horse}
-            now={now}
-            canPlan={canPlan}
-            onPlan={planCoach}
-            onAddOne={() => router.navigate({ pathname: "/(tabs)/planning", params: { openForm: "session", ts: String(Date.now()) } })}
-            header={false}
-          />
           {canEdit ? (
             <PauseCard
               name={horse.name}
@@ -421,10 +415,10 @@ function CoachTab() {
       ) : WEEK_COACH_ENABLED ? (
         <View className="gap-3">
           <Text className="text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">
-            {blockFirst ? t("Son programme cette semaine") : t("Sa semaine")}
+            {t("Sa semaine")}
           </Text>
           <Text className="-mt-2 text-footnote text-muted">
-            {blockFirst ? t("La prochaine séance de son programme, à suivre pas à pas.") : t("Les séances préparées pour cette semaine.")}
+            {t("Les séances préparées pour cette semaine.")}
           </Text>
           <CoachWeek
             key={horse.id}

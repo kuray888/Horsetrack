@@ -4,8 +4,8 @@ import { Redirect, useLocalSearchParams } from "expo-router";
 import { useHorses } from "@/horses/store";
 import { useCoachContext } from "@/coach/useCoachContext";
 import { buildProgram } from "@/coach/program";
-import { blockWeekAt, snapshotBlock } from "@/coach/programBlock";
-import { BlockWeekCard } from "@/coach/components/BlockWeekCard";
+import { snapshotBlock } from "@/coach/programBlock";
+import { ProgramHeroCard } from "@/coach/components/ProgramHeroCard";
 import { Screen } from "@/components/Screen";
 import { addDays, isoDate } from "@/coach/facts";
 import { BlockScreen } from "@/coach/components/ProgramBlockView";
@@ -15,7 +15,7 @@ import { BlockScreen } from "@/coach/components/ProgramBlockView";
  * sélectionné : rien n'est enregistré ni ajouté au planning.
  * horsetrack://dev-block (3e semaine) · ?finished=1 (bilan) · ?retest=1
  * (après la reprise de la semaine 1) · ?week=1 (« Sa semaine » de l'onglet
- * Coach pendant le bloc) · ?premium=1
+ * Coach pendant le bloc : « Ton programme ») · ?premium=1
  */
 export default function DevBlock() {
   const params = useLocalSearchParams<{ finished?: string; premium?: string; retest?: string; week?: string }>();
@@ -36,10 +36,12 @@ export default function DevBlock() {
   if (!__DEV__) return <Redirect href="/" />;
   if (!block || !ctx || !selectedHorse) return null;
   if (params.week) {
-    const now = new Date();
-    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
-    const week = blockWeekAt(block, monday, ctx.sessions, now);
-    return <Screen>{week ? <BlockWeekCard block={block} week={week} horse={selectedHorse} ctx={ctx} detailUnlocked={!!params.premium} /> : null}</Screen>;
+    // « Ton programme » telle que l'Accueil et l'onglet Coach la montrent (le Premium suit le compte).
+    return (
+      <Screen>
+        <ProgramHeroCard block={block} horse={selectedHorse} from="program" />
+      </Screen>
+    );
   }
   return (
     <BlockScreen
