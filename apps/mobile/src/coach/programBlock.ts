@@ -336,7 +336,8 @@ export type MarkedSession = SessionView & { /** Semaine du bloc, de 1 au nombre 
  * ce jour-là ; sinon, une séance notée un autre jour de la MÊME semaine du
  * bloc (sans séance du programme ce jour-là) fait la prochaine séance de
  * cette semaine « en avance » : faire mardi la séance de jeudi ne la laisse
- * pas à faire jeudi. Une séance notée entre le jour où le programme a été
+ * pas à faire jeudi ; à défaut, elle rattrape une séance ratée plus tôt dans
+ * la même semaine. Une séance notée entre le jour où le programme a été
  * commencé et son premier lundi compte pour la semaine 1. Une séance notée
  * ne compte qu'une fois. Pur, testé.
  */
@@ -367,7 +368,12 @@ export function blockSessionMarks(b: ProgramBlock, sessions: readonly CoachSessi
   });
   for (const d of workDays) {
     if (used.has(key(d))) continue;
-    const i = list.findIndex((s, j) => !done.has(j) && weekOf(s.date) === weekOf(d) && startOfDay(s.date) > d);
+    const free = (s: (typeof list)[number], j: number) => !done.has(j) && weekOf(s.date) === weekOf(d);
+    // D'abord la prochaine séance de la semaine (faite en avance), sinon une
+    // séance ratée plus tôt dans la même semaine (rattrapée) : monter mardi la
+    // séance ratée lundi la compte, sans jamais en compter plus que de séances montées.
+    let i = list.findIndex((s, j) => free(s, j) && startOfDay(s.date) > d);
+    if (i < 0) i = list.findIndex((s, j) => free(s, j) && startOfDay(s.date) < d);
     if (i >= 0) {
       done.add(i);
       used.add(key(d));

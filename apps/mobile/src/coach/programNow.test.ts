@@ -16,6 +16,25 @@ const dates = (block.sessions ?? []).map((s) => toDate(s.date));
 const at = (d: Date, h = 10) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h);
 const week1 = dates.filter((d) => d < new Date(2026, 10, 2));
 
+describe("rattrapage : une séance ratée, montée plus tard dans la même semaine", () => {
+  it("compte comme faite : la semaine est complète", () => {
+    const sunday = new Date(2026, 10, 1);
+    // Un jour libre après la 1re séance de la semaine 1 (mercredi → jeudi).
+    const free = [...Array(6).keys()].map((i) => addDays(week1[0], i + 1)).find((d) => d <= sunday && !week1.some((w) => w.getTime() === d.getTime()));
+    expect(free).toBeDefined();
+    // La 1re séance ratée, rattrapée le jour libre ; toutes les autres faites à leur jour.
+    const rides = [...week1.slice(1), free!].map((d) => done(at(d)));
+    const m = blockSessionMarks(block, rides, at(sunday, 20)).filter((x) => x.week === 1);
+    expect(m.every((x) => x.mark === "done")).toBe(true);
+    expect(programSessionStats(block, rides, at(sunday, 20)).weekComplete).toBe(true);
+  });
+  it("jamais plus de faites que de séances montées", () => {
+    const rides = [done(at(week1[week1.length - 1]))];
+    const m = blockSessionMarks(block, rides, at(new Date(2026, 10, 1), 20)).filter((x) => x.week === 1);
+    expect(m.filter((x) => x.mark === "done")).toHaveLength(1);
+  });
+});
+
 describe("séances du programme : faites, à venir, passées", () => {
   it("faite le jour même ; passée sans séance = « past » (neutre)", () => {
     const now = at(addDays(week1[1], 0), 20);
