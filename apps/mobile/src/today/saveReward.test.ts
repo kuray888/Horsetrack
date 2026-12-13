@@ -79,3 +79,18 @@ describe("séance notée pendant un programme", () => {
     expect(r.fact).toBeNull();
   });
 });
+
+describe("fin de semaine du programme : fêtée (décision du 2026-12-13)", () => {
+  it("semaine du programme complète : la récompense le dit et annonce la suivante", () => {
+    const c = saveRewardContent({ kind: "session", horseName: "Éclair", week: week(), facts, block: { done: 3, planned: 18, week: 1, total: 6, weekComplete: true }, random: never });
+    expect(c.fact).toBe("Semaine 1 du programme : faite. La semaine 2 est prête pour Éclair.");
+  });
+  it("dernière semaine complète : le bilan l'attend", () => {
+    const c = saveRewardContent({ kind: "session", horseName: "Éclair", week: week(), facts, block: { done: 18, planned: 18, week: 6, total: 6, weekComplete: true }, random: never });
+    expect(c.fact).toBe("Dernière semaine du programme : faite. Son bilan t'attend.");
+  });
+  it("semaine pas encore complète : le compte habituel", () => {
+    const c = saveRewardContent({ kind: "session", horseName: "Éclair", week: week(), facts, block: { done: 2, planned: 18, week: 1, total: 6, weekComplete: false }, random: never });
+    expect(c.fact).toBe("Son programme : 2 séances faites sur 18, semaine 1 sur 6");
+  });
+});

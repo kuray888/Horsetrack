@@ -54,6 +54,14 @@ function factLine(horseName: string, f: RewardFacts): string | null {
   return null;
 }
 
+/** La ligne du programme : une semaine complète est fêtée (et la suivante
+ * annoncée), sinon le compte. Jamais un reproche. Pur, testé. */
+function programLine(horseName: string, b: NonNullable<Parameters<typeof saveRewardContent>[0]["block"]>): string {
+  if (b.weekComplete && b.week >= b.total) return t("Dernière semaine du programme : faite. Son bilan t'attend.");
+  if (b.weekComplete) return t("Semaine {week} du programme : faite. La semaine {next} est prête pour {name}.", { week: b.week, next: b.week + 1, name: horseName });
+  return t("Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}", { done: b.done, planned: b.planned, week: b.week, total: b.total });
+}
+
 const NEED_DONE: Record<WeekNeed, () => string> = {
   bouger: () => t("Bouger : c'est fait pour cette semaine"),
   soigner: () => t("Soigner : c'est fait pour cette semaine"),
@@ -67,7 +75,7 @@ export function saveRewardContent(input: {
   facts: RewardFacts;
   /** Bloc de programme en cours sur ce cheval (coach/programBlock.ts) : une
    * séance notée dit où en est le bloc, toujours (c'est un vrai chiffre). */
-  block?: { done: number; planned: number; week: number; total: number } | null;
+  block?: { done: number; planned: number; week: number; total: number; weekComplete?: boolean } | null;
   random?: () => number;
 }): SaveRewardContent {
   const { kind, horseName, week, facts } = input;
@@ -87,7 +95,7 @@ export function saveRewardContent(input: {
     line,
     fact:
       kind === "session" && input.block
-        ? t("Son programme : {done} séances faites sur {planned}, semaine {week} sur {total}", input.block)
+        ? programLine(horseName, input.block)
         : random() < FACT_RATE
           ? factLine(horseName, facts)
           : null,

@@ -266,7 +266,9 @@ function RewardCard({ reward, onDone }: { reward: PendingSave; onDone: () => voi
     // Une séance faite pendant un bloc : la récompense dit où en est le programme.
     const running = activeBlock(programBlocks, horse.id, now);
     const progress = running ? blockProgress(running, sessions.filter((s) => s.horseId === horse.id && !s.cancelledAt), now) : null;
-    const block = progress ? { done: progress.done, planned: progress.planned, week: progress.week, total: progress.totalWeeks } : null;
+    const horseSessions = sessions.filter((s) => s.horseId === horse.id && !s.cancelledAt);
+    const stats = running ? programSessionStats(running, horseSessions, now) : null;
+    const block = progress ? { done: progress.done, planned: progress.planned, week: stats?.week ?? progress.week, total: progress.totalWeeks, weekComplete: stats?.weekComplete ?? false } : null;
     return {
       content: saveRewardContent({ kind: reward.kind, horseName: horse.name, week, facts: monthFacts(horse.id, sessions, journal, now), block }),
       mood: week.mood,

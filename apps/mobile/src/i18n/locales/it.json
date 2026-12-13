@@ -4078,5 +4078,9 @@
  "Ton matériel": "La tua attrezzatura",
  "Où montes-tu {name}, et avec quoi ?": "Dove monti {name}, e con cosa?",
  "Gel ou neige annoncés : au manège, pas de sortie.": "Gelo o neve previsti: nel maneggio coperto, niente passeggiate.",
- "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Né campo, né maneggio coperto, né prato: passeggiate, lavoro da terra e recupero."
+ "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Né campo, né maneggio coperto, né prato: passeggiate, lavoro da terra e recupero.",
+ "Dernière semaine du programme : faite. Son bilan t'attend.": "Ultima settimana del programma: fatta. Il bilancio ti aspetta.",
+ "Nouveau soin": "Nuova cura",
+ "Semaine {week} du programme : faite. La semaine {next} est prête pour {name}.": "Settimana {week} del programma: fatta. La settimana {next} è pronta per {name}.",
+ "Type de soin": "Tipo di cura"
 }

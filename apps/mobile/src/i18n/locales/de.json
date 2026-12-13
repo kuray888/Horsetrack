@@ -4078,5 +4078,9 @@
  "Ton matériel": "Deine Ausrüstung",
  "Où montes-tu {name}, et avec quoi ?": "Wo reitest du {name}, und womit?",
  "Gel ou neige annoncés : au manège, pas de sortie.": "Frost oder Schnee angesagt: in der Halle, kein Ausritt.",
- "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Kein Platz, keine Halle, keine Weide: Ausritte, Bodenarbeit und Erholung."
+ "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Kein Platz, keine Halle, keine Weide: Ausritte, Bodenarbeit und Erholung.",
+ "Dernière semaine du programme : faite. Son bilan t'attend.": "Letzte Woche des Programms: geschafft. Die Bilanz wartet auf dich.",
+ "Nouveau soin": "Neue Pflege",
+ "Semaine {week} du programme : faite. La semaine {next} est prête pour {name}.": "Woche {week} des Programms: geschafft. Woche {next} ist bereit für {name}.",
+ "Type de soin": "Art der Pflege"
 }

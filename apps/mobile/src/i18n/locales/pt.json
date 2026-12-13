@@ -4078,5 +4078,9 @@
  "Ton matériel": "O teu material",
  "Où montes-tu {name}, et avec quoi ?": "Onde montas o {name}, e com quê?",
  "Gel ou neige annoncés : au manège, pas de sortie.": "Geada ou neve previstas: no picadeiro coberto, sem passeios.",
- "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Sem picadeiro, picadeiro coberto nem prado: passeios, trabalho à mão e recuperação."
+ "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Sem picadeiro, picadeiro coberto nem prado: passeios, trabalho à mão e recuperação.",
+ "Dernière semaine du programme : faite. Son bilan t'attend.": "Última semana do programa: feita. O balanço espera por ti.",
+ "Nouveau soin": "Novo cuidado",
+ "Semaine {week} du programme : faite. La semaine {next} est prête pour {name}.": "Semana {week} do programa: feita. A semana {next} está pronta para o {name}.",
+ "Type de soin": "Tipo de cuidado"
 }

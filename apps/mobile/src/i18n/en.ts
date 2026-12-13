@@ -4093,4 +4093,8 @@ export const EN: Record<string, string> = {
   "Où montes-tu {name}, et avec quoi ?": "Where do you ride {name}, and with what?",
   "Gel ou neige annoncés : au manège, pas de sortie.": "Frost or snow forecast: indoor arena only, no hacking.",
   "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "No arena, indoor school or field: hacks, groundwork and recovery.",
+  "Dernière semaine du programme : faite. Son bilan t'attend.": "Last week of the programme: done. Its review is waiting for you.",
+  "Nouveau soin": "New care entry",
+  "Semaine {week} du programme : faite. La semaine {next} est prête pour {name}.": "Week {week} of the programme: done. Week {next} is ready for {name}.",
+  "Type de soin": "Type of care",
 };

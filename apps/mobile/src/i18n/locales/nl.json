@@ -4078,5 +4078,9 @@
  "Ton matériel": "Jouw materiaal",
  "Où montes-tu {name}, et avec quoi ?": "Waar rijd je {name}, en met wat?",
  "Gel ou neige annoncés : au manège, pas de sortie.": "Vorst of sneeuw verwacht: in de binnenbak, geen buitenrit.",
- "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Geen bak, binnenbak of weiland: buitenritten, grondwerk en herstel."
+ "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Geen bak, binnenbak of weiland: buitenritten, grondwerk en herstel.",
+ "Dernière semaine du programme : faite. Son bilan t'attend.": "Laatste week van het programma: gedaan. Het overzicht wacht op je.",
+ "Nouveau soin": "Nieuwe verzorging",
+ "Semaine {week} du programme : faite. La semaine {next} est prête pour {name}.": "Week {week} van het programma: gedaan. Week {next} staat klaar voor {name}.",
+ "Type de soin": "Soort verzorging"
 }

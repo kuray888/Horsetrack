@@ -4078,5 +4078,9 @@
  "Ton matériel": "Twój sprzęt",
  "Où montes-tu {name}, et avec quoi ?": "Gdzie jeździsz na {name} i z czym?",
  "Gel ou neige annoncés : au manège, pas de sortie.": "Zapowiadany mróz lub śnieg: na hali, bez wyjazdu w teren.",
- "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Bez czworoboku, hali i pastwiska: teren, praca z ziemi i regeneracja."
+ "Ni carrière, ni manège, ni pré : sorties, travail à pied et récupération.": "Bez czworoboku, hali i pastwiska: teren, praca z ziemi i regeneracja.",
+ "Dernière semaine du programme : faite. Son bilan t'attend.": "Ostatni tydzień programu: zrobione. Podsumowanie czeka na ciebie.",
+ "Nouveau soin": "Nowy zabieg",
+ "Semaine {week} du programme : faite. La semaine {next} est prête pour {name}.": "Tydzień {week} programu: zrobione. Tydzień {next} jest gotowy dla {name}.",
+ "Type de soin": "Rodzaj zabiegu"
 }
