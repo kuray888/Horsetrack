@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Animated, TouchableOpacity, View } from "react-native";
 import { router } from "expo-router";
 import { Text } from "@/components/AppText";
@@ -42,6 +42,8 @@ export function ProgramHeroCard({
   horse,
   from,
   showOpen = true,
+  now: nowProp,
+  previewPremium,
 }: {
   block: ProgramBlock;
   horse: Horse;
@@ -49,12 +51,18 @@ export function ProgramHeroCard({
   from: "home" | "coach" | "week" | "program";
   /** « Voir tout le programme » (pas sur l'écran du programme lui-même). */
   showOpen?: boolean;
+  /** Maintenant, donné par l'écran (l'Accueil le renouvelle au retour dans l'app). */
+  now?: Date;
+  /** Aperçu de développement seulement (app/dev-block.tsx) : voir la version Premium. */
+  previewPremium?: boolean;
 }) {
   const colors = useThemeColors();
   const ctx = useCoachContext(horse);
-  const premium = useHorsePremium(horse);
+  const horsePremium = useHorsePremium(horse);
+  const premium = (__DEV__ && previewPremium) || horsePremium;
   const { sessions } = useSessions();
-  const now = useMemo(() => new Date(), []);
+  const [mounted] = useState(() => new Date());
+  const now = nowProp ?? mounted;
   const p = useMemo(() => (ctx ? programNow(block, ctx, now) : null), [block, ctx, now]);
   const { scale, onPressIn, onPressOut } = usePressScale();
 
@@ -122,9 +130,9 @@ export function ProgramHeroCard({
         className="flex-row items-center gap-4"
       >
         <CircularProgress progress={p.planned ? p.done / p.planned : 0} size={60} strokeWidth={6} trackColor={withAlpha(onPrimary, 0.22)} progressColor={onPrimary}>
-          <Text className="font-display text-title3 text-on-primary">{p.week}</Text>
+          <Text className="font-display text-title3 text-on-primary">{p.done}</Text>
           <Text className="-mt-1 text-caption text-on-primary" style={{ opacity: 0.8 }}>
-            {t("sur {n}", { n: p.total })}
+            {t("sur {n}", { n: p.planned })}
           </Text>
         </CircularProgress>
         <View className="flex-1 gap-1">
@@ -135,7 +143,7 @@ export function ProgramHeroCard({
             {title}
           </Text>
           <Text className="text-footnote text-on-primary" style={{ opacity: 0.8 }}>
-            {p.done === 1 ? t("1 séance faite sur {planned}", { planned: p.planned }) : t("{done} séances faites sur {planned}", { done: p.done, planned: p.planned })}
+            {t("séances faites")}
           </Text>
         </View>
         {showOpen ? <MaterialCommunityIcons name="chevron-right" size={24} color={onPrimary} /> : null}
@@ -209,6 +217,11 @@ export function ProgramHeroCard({
         </View>
       ) : null}
 
+      {/* Rien à faire aujourd'hui : un repos vaut une séance, on le dit simplement. */}
+      {p.state === "active" && next && !canStart && !p.doneToday && p.todayCheck === null ? (
+        <Status icon="weather-night" color={onPrimary} text={t("Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.", { day: next.date.toLocaleDateString(LOCALE, { weekday: "long" }) })} />
+      ) : null}
+
       <WeekDots sessions={p.weekSessions} weekStart={p.weekStart} today={today} next={next} color={onPrimary} ink={colors.primary} />
     </View>
   );
@@ -223,7 +236,7 @@ function Pill({ icon, label, color }: { icon: "timer-outline" | "speedometer-slo
   );
 }
 
-function Status({ icon, text, color }: { icon: "medical-bag" | "calendar-check"; text: string; color: string }) {
+function Status({ icon, text, color }: { icon: "medical-bag" | "calendar-check" | "weather-night"; text: string; color: string }) {
   return (
     <View className="flex-row items-start gap-3">
       <MaterialCommunityIcons name={icon} size={24} color={color} />

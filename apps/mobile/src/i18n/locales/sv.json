@@ -3931,8 +3931,6 @@
  "{title}, semaine {week} sur {total}, séances faites : {done} sur {planned}. Voir tout le programme": "{title}, vecka {week} av {total}, gjorda pass: {done} av {planned}. Se hela programmet",
  "sur {n}": "av {n}",
  "Ton programme · semaine {week} sur {total}": "Ditt program · vecka {week} av {total}",
- "1 séance faite sur {planned}": "1 av {planned} pass gjort",
- "{done} séances faites sur {planned}": "{done} av {planned} pass gjorda",
  "En pause : {name} est blessé, en soins ou au repos. Le vétérinaire décide de la reprise.": "Pausat: {name} är skadad, under behandling eller vilar. Veterinären bestämmer när ni börjar igen.",
  "Toutes les séances du programme sont passées : le bilan arrive à sa fin.": "Alla programmets pass ligger bakom dig: sammanfattningen kommer vid slutet.",
  "Séance du jour faite · ensuite": "Dagens pass gjort · sedan",
@@ -4003,5 +4001,7 @@
  "Un cran plus haut que le dernier programme": "Ett steg högre än förra programmet",
  "Plus simple que le dernier programme": "Enklare än förra programmet",
  "Semaine {week} sur {total} de son programme : « {phase} ».": "Vecka {week} av {total} i programmet: ”{phase}”.",
- "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Varje pass detaljerat och guidat steg för steg, resten anpassat efter vad ni gör, sedan nästa program."
+ "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Varje pass detaljerat och guidat steg för steg, resten anpassat efter vad ni gör, sedan nästa program.",
+ "séances faites": "gjorda pass",
+ "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Inget planerat i dag: njut av vilan. Passet väntar på er på {day}."
 }

@@ -72,6 +72,23 @@ describe("programNow : la carte « Prochaine séance »", () => {
     expect(n.next?.week).toBe(1);
     expect(n.nextIsToday).toBe(false);
   });
+  it("une séance de la semaine suivante ne se fait pas aujourd'hui : elle ne compterait pas", () => {
+    // Dimanche 1er novembre (fin de semaine 1), toutes ses séances faites : la prochaine est lundi, semaine 2.
+    const sunday = new Date(2026, 10, 1, 10);
+    const n = programNow(block, { ...ctx, sessions: week1.map((d) => done(at(d))), now: sunday }, sunday);
+    expect(n.next?.week).toBe(2);
+    expect(n.todayCheck).toBeNull();
+    expect(n.todayMinutes).toBeNull();
+  });
+  it("commencé un dimanche (createdOn) : la séance du lundi peut se faire dès dimanche, et compte", () => {
+    const sunday = new Date(2026, 9, 25, 10);
+    const b = { ...block, createdOn: "2026-10-25" };
+    const n = programNow(b, { ...ctx, now: sunday }, sunday);
+    expect(n.todayCheck).not.toBeNull();
+    expect(programNow(block, { ...ctx, now: sunday }, sunday).todayCheck).toBeNull();
+    const after = programNow(b, { ...ctx, sessions: [done(at(sunday, 9))], now: at(new Date(2026, 9, 26), 8) }, at(new Date(2026, 9, 26), 8));
+    expect(after.done).toBe(1);
+  });
   it("déjà une séance aujourd'hui : on n'en propose pas une deuxième", () => {
     const now = at(week1[0], 18);
     const n = programNow(block, { ...ctx, sessions: [done(at(week1[0], 9))], now }, now);

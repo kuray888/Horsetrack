@@ -124,7 +124,10 @@ export function blockProgress(b: ProgramBlock, sessions: readonly CoachSessionIn
     const p = plannedIn(from, to);
     if (p > 0) lastWeekRatio = Math.min(1, doneIn(from, to) / p);
   }
-  return { week, totalWeeks: b.weeks, done: doneIn(start, end), planned: (b.sessions ?? []).length, ended: today >= end, lastWeekRatio };
+  // Séances du programme faites (le jour même ou en avance) : jamais plus que prévu,
+  // le même compte partout (Accueil, onglet Coach, récompense, widget).
+  const done = blockSessionMarks(b, sessions, now).filter((m) => m.mark === "done").length;
+  return { week, totalWeeks: b.weeks, done, planned: (b.sessions ?? []).length, ended: today >= end, lastWeekRatio };
 }
 
 /** État du bloc aujourd'hui. Cheval blessé ou en soins : en pause, c'est le vétérinaire qui décide. */
@@ -402,7 +405,13 @@ export function programNow(b: ProgramBlock, ctx: CoachContext, now: Date): Progr
   const progress = blockProgress(b, ctx.sessions, now);
   const next = state === "active" || state === "paused" ? (marks.find((s) => s.mark === "upcoming") ?? null) : null;
   const doneToday = ctx.sessions.some((s) => isWork(s) && dayDiff(startOfDay(s.date), today) === 0 && s.date <= now);
-  const todayCheck = state === "active" && next && !doneToday ? blockSessionCheck({ ...next, date: today }, ctx) : null;
+  // Faite aujourd'hui, elle doit pouvoir compter : seulement une séance de
+  // la semaine en cours du programme (ou de la 1re, entre le jour où on l'a
+  // commencé et son premier lundi). Sinon « Prévue lundi », sans bouton.
+  const created = b.createdOn ? toDate(b.createdOn) : null;
+  const todayWeek = today < start ? (created && today >= created ? 1 : 0) : Math.floor(dayDiff(start, today) / WEEK) + 1;
+  const doableToday = !!next && next.week === todayWeek;
+  const todayCheck = state === "active" && next && doableToday && !doneToday ? blockSessionCheck({ ...next, date: today }, ctx) : null;
   const todayMinutes = next && todayCheck && todayCheck.status !== "skip" ? (todayCheck.status === "lighter" ? Math.min(next.durationMin, todayCheck.maxDurationMin) : next.durationMin) : null;
   // La semaine en cours (la 1re avant le premier lundi) : celle que dit l'en-tête.
   const shownWeek = progress.week;

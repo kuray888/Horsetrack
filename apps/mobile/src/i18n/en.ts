@@ -3945,8 +3945,6 @@ export const EN: Record<string, string> = {
   "{title}, semaine {week} sur {total}, séances faites : {done} sur {planned}. Voir tout le programme": "{title}, week {week} of {total}, sessions done: {done} of {planned}. See the whole programme",
   "sur {n}": "of {n}",
   "Ton programme · semaine {week} sur {total}": "Your programme · week {week} of {total}",
-  "1 séance faite sur {planned}": "1 of {planned} sessions done",
-  "{done} séances faites sur {planned}": "{done} of {planned} sessions done",
   "En pause : {name} est blessé, en soins ou au repos. Le vétérinaire décide de la reprise.": "On hold: {name} is injured, being treated or resting. The vet decides when to resume.",
   "Toutes les séances du programme sont passées : le bilan arrive à sa fin.": "All the programme's sessions are behind you: the review comes at its end.",
   "Séance du jour faite · ensuite": "Today's session done · next",
@@ -4018,4 +4016,6 @@ export const EN: Record<string, string> = {
   "Plus simple que le dernier programme": "Simpler than the last programme",
   "Semaine {week} sur {total} de son programme : « {phase} ».": "Week {week} of {total} of the programme: “{phase}”.",
   "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Every session detailed and guided step by step, the rest adapted to what you do, then the next programme.",
+  "séances faites": "sessions done",
+  "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Nothing planned today: enjoy the rest. The session is waiting for you on {day}.",
 };

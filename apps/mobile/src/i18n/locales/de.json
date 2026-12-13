@@ -3931,8 +3931,6 @@
  "{title}, semaine {week} sur {total}, séances faites : {done} sur {planned}. Voir tout le programme": "{title}, Woche {week} von {total}, erledigte Einheiten: {done} von {planned}. Ganzes Programm ansehen",
  "sur {n}": "von {n}",
  "Ton programme · semaine {week} sur {total}": "Dein Programm · Woche {week} von {total}",
- "1 séance faite sur {planned}": "1 von {planned} Einheiten erledigt",
- "{done} séances faites sur {planned}": "{done} von {planned} Einheiten erledigt",
  "En pause : {name} est blessé, en soins ou au repos. Le vétérinaire décide de la reprise.": "Pausiert: {name} ist verletzt, in Behandlung oder in Ruhe. Der Tierarzt entscheidet über die Wiederaufnahme.",
  "Toutes les séances du programme sont passées : le bilan arrive à sa fin.": "Alle Einheiten des Programms liegen hinter dir: Die Bilanz kommt an seinem Ende.",
  "Séance du jour faite · ensuite": "Heutige Einheit erledigt · danach",
@@ -4003,5 +4001,7 @@
  "Un cran plus haut que le dernier programme": "Eine Stufe höher als das letzte Programm",
  "Plus simple que le dernier programme": "Einfacher als das letzte Programm",
  "Semaine {week} sur {total} de son programme : « {phase} ».": "Woche {week} von {total} seines Programms: „{phase}“.",
- "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Jede Einheit ausführlich und Schritt für Schritt begleitet, der Rest angepasst an das, was ihr macht, dann das nächste Programm."
+ "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Jede Einheit ausführlich und Schritt für Schritt begleitet, der Rest angepasst an das, was ihr macht, dann das nächste Programm.",
+ "séances faites": "erledigte Einheiten",
+ "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Heute nichts geplant: genießt die Pause. Die Einheit wartet am {day} auf euch."
 }

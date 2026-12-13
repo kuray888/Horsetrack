@@ -3931,8 +3931,6 @@
  "{title}, semaine {week} sur {total}, séances faites : {done} sur {planned}. Voir tout le programme": "{title}, settimana {week} di {total}, allenamenti fatti: {done} su {planned}. Vedi tutto il programma",
  "sur {n}": "su {n}",
  "Ton programme · semaine {week} sur {total}": "Il tuo programma · settimana {week} di {total}",
- "1 séance faite sur {planned}": "1 allenamento su {planned} fatto",
- "{done} séances faites sur {planned}": "{done} allenamenti su {planned} fatti",
  "En pause : {name} est blessé, en soins ou au repos. Le vétérinaire décide de la reprise.": "In pausa: {name} è infortunato, in cura o a riposo. Il veterinario decide quando riprendere.",
  "Toutes les séances du programme sont passées : le bilan arrive à sa fin.": "Tutti gli allenamenti del programma sono passati: il bilancio arriva alla fine.",
  "Séance du jour faite · ensuite": "Allenamento di oggi fatto · poi",
@@ -4003,5 +4001,7 @@
  "Un cran plus haut que le dernier programme": "Un gradino più su dell'ultimo programma",
  "Plus simple que le dernier programme": "Più semplice dell'ultimo programma",
  "Semaine {week} sur {total} de son programme : « {phase} ».": "Settimana {week} di {total} del suo programma: «{phase}».",
- "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Ogni allenamento dettagliato e guidato passo passo, il resto adattato a ciò che fate, poi il programma successivo."
+ "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Ogni allenamento dettagliato e guidato passo passo, il resto adattato a ciò che fate, poi il programma successivo.",
+ "séances faites": "allenamenti fatti",
+ "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Niente in programma oggi: godetevi il riposo. L'allenamento vi aspetta {day}."
 }

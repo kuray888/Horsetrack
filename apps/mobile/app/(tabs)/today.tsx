@@ -239,7 +239,10 @@ function TodayScreen() {
   const programBlocks = useProgramBlocks();
   // Le gros bouton : la séance d'aujourd'hui (today/homeHero.ts), sinon la carte du coach.
   const homeHeroData = useHomeHero(horse ?? null, horseSessions, today);
-  const heroSessionId = homeHeroData.hero?.sessionId ?? null;
+  // Programme en cours : « Ton programme » remplace le gros bouton, la séance
+  // prévue aujourd'hui reste donc dans « Aujourd'hui » (avec « C'est fait »).
+  const runningBlock = horse ? activeBlock(programBlocks, horse.id, today) : null;
+  const heroSessionId = runningBlock ? null : (homeHeroData.hero?.sessionId ?? null);
   const todayRest = useMemo(
     () => todayEvents.filter((e) => !(e.kind === "session" && e.session.id === heroSessionId)),
     [todayEvents, heroSessionId]
@@ -273,7 +276,6 @@ function TodayScreen() {
   const rights = useHorseRights();
   const canPlanWeek = !!horse && (rights.can(horse.id, "manage_sessions") || rights.can(horse.id, "own_sessions"));
   // Bloc de programme en cours : le dimanche annonce sa semaine qui vient.
-  const runningBlock = horse ? activeBlock(programBlocks, horse.id, today) : null;
   const blockWeek = useMemo(() => {
     if (!runningBlock) return null;
     const views = blockWeeksView(runningBlock);
@@ -569,7 +571,7 @@ function TodayScreen() {
       {horse ? (
         runningBlock ? (
           <FadeInView delay={50}>
-            <ProgramHeroCard block={runningBlock} horse={horse} from="home" />
+            <ProgramHeroCard block={runningBlock} horse={horse} from="home" now={today} />
           </FadeInView>
         ) : homeHeroData.hero ? (
           <FadeInView delay={50}>

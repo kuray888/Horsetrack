@@ -3931,8 +3931,6 @@
  "{title}, semaine {week} sur {total}, séances faites : {done} sur {planned}. Voir tout le programme": "{title}, tydzień {week} z {total}, zrobione treningi: {done} z {planned}. Zobacz cały program",
  "sur {n}": "z {n}",
  "Ton programme · semaine {week} sur {total}": "Twój program · tydzień {week} z {total}",
- "1 séance faite sur {planned}": "Zrobione treningi: 1 z {planned}",
- "{done} séances faites sur {planned}": "Zrobione treningi: {done} z {planned}",
  "En pause : {name} est blessé, en soins ou au repos. Le vétérinaire décide de la reprise.": "Wstrzymany: {name} jest kontuzjowany, w leczeniu lub odpoczywa. O powrocie decyduje weterynarz.",
  "Toutes les séances du programme sont passées : le bilan arrive à sa fin.": "Wszystkie treningi programu są już za tobą: podsumowanie przyjdzie na jego końcu.",
  "Séance du jour faite · ensuite": "Dzisiejszy trening zrobiony · potem",
@@ -4003,5 +4001,7 @@
  "Un cran plus haut que le dernier programme": "O stopień wyżej niż poprzedni program",
  "Plus simple que le dernier programme": "Prościej niż poprzedni program",
  "Semaine {week} sur {total} de son programme : « {phase} ».": "Tydzień {week} z {total} jego programu: „{phase}”.",
- "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Każdy trening szczegółowy i prowadzony krok po kroku, reszta dopasowana do tego, co robicie, a potem następny program."
+ "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Każdy trening szczegółowy i prowadzony krok po kroku, reszta dopasowana do tego, co robicie, a potem następny program.",
+ "séances faites": "zrobione treningi",
+ "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Dziś nic nie zaplanowano: odpocznijcie. Trening czeka na was w dzień: {day}."
 }

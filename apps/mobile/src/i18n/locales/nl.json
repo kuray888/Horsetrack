@@ -3931,8 +3931,6 @@
  "{title}, semaine {week} sur {total}, séances faites : {done} sur {planned}. Voir tout le programme": "{title}, week {week} van {total}, trainingen gedaan: {done} van {planned}. Bekijk het hele programma",
  "sur {n}": "van {n}",
  "Ton programme · semaine {week} sur {total}": "Je programma · week {week} van {total}",
- "1 séance faite sur {planned}": "1 van {planned} trainingen gedaan",
- "{done} séances faites sur {planned}": "{done} van {planned} trainingen gedaan",
  "En pause : {name} est blessé, en soins ou au repos. Le vétérinaire décide de la reprise.": "Gepauzeerd: {name} is geblesseerd, in behandeling of in rust. De dierenarts beslist wanneer je weer begint.",
  "Toutes les séances du programme sont passées : le bilan arrive à sa fin.": "Alle trainingen van het programma liggen achter je: het overzicht komt aan het eind.",
  "Séance du jour faite · ensuite": "Training van vandaag gedaan · daarna",
@@ -4003,5 +4001,7 @@
  "Un cran plus haut que le dernier programme": "Een stapje hoger dan het vorige programma",
  "Plus simple que le dernier programme": "Eenvoudiger dan het vorige programma",
  "Semaine {week} sur {total} de son programme : « {phase} ».": "Week {week} van {total} van zijn programma: ‘{phase}’.",
- "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Elke training uitgewerkt en stap voor stap begeleid, de rest aangepast aan wat jullie doen, daarna het volgende programma."
+ "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Elke training uitgewerkt en stap voor stap begeleid, de rest aangepast aan wat jullie doen, daarna het volgende programma.",
+ "séances faites": "trainingen gedaan",
+ "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Vandaag niets gepland: geniet van de rust. De training wacht op jullie op {day}."
 }

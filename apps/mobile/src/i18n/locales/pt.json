@@ -3931,8 +3931,6 @@
  "{title}, semaine {week} sur {total}, séances faites : {done} sur {planned}. Voir tout le programme": "{title}, semana {week} de {total}, sessões feitas: {done} de {planned}. Ver o programa todo",
  "sur {n}": "de {n}",
  "Ton programme · semaine {week} sur {total}": "O teu programa · semana {week} de {total}",
- "1 séance faite sur {planned}": "1 de {planned} sessões feita",
- "{done} séances faites sur {planned}": "{done} de {planned} sessões feitas",
  "En pause : {name} est blessé, en soins ou au repos. Le vétérinaire décide de la reprise.": "Em pausa: {name} está lesionado, em tratamento ou em repouso. O veterinário decide quando retomar.",
  "Toutes les séances du programme sont passées : le bilan arrive à sa fin.": "Todas as sessões do programa já passaram: o balanço chega no fim.",
  "Séance du jour faite · ensuite": "Sessão de hoje feita · a seguir",
@@ -4003,5 +4001,7 @@
  "Un cran plus haut que le dernier programme": "Um nível acima do último programa",
  "Plus simple que le dernier programme": "Mais simples do que o último programa",
  "Semaine {week} sur {total} de son programme : « {phase} ».": "Semana {week} de {total} do seu programa: «{phase}».",
- "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Cada sessão detalhada e guiada passo a passo, o resto adaptado ao que fazem, e depois o programa seguinte."
+ "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Cada sessão detalhada e guiada passo a passo, o resto adaptado ao que fazem, e depois o programa seguinte.",
+ "séances faites": "sessões feitas",
+ "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Nada previsto hoje: aproveitem o descanso. A sessão espera por vocês {day}."
 }
