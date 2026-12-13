@@ -365,6 +365,18 @@ describe("un programme ne commence pas par une semaine vide", () => {
     if (p.status !== "ok") throw new Error("programme attendu");
     expect(p.weeks[0].weekStart.getDate()).toBe(26);
   });
+  // Vu sur simulateur le 13/12 : commencé un dimanche, la semaine suivante déjà
+  // remplie par le planning du cavalier → « 6 semaines » mais la 1re vide, 25 séances.
+  it("la semaine suivante déjà remplie par son planning : il commence encore une semaine plus tard", () => {
+    const monday = new Date(2026, 10, 2);
+    const planned = [0, 1, 2, 3, 4].map((i) => ({ date: new Date(2026, 10, 2 + i, 18), activityType: "dressage" as const, durationMinutes: 45, intensity: "medium" as const, completed: false }));
+    const ctx = baseContext({ sessions: planned }, { discipline: "DRESSAGE" });
+    const p = buildProgram({ ...ctx, now: new Date(2026, 10, 1, 22) }, { kind: "focus", focus: "flat", weeks: 6, availability: { weekdays: [1, 2, 3, 4, 5], minutes: 45, target: 3 } });
+    if (p.status !== "ok") throw new Error("programme attendu");
+    expect(sessions(p.weeks[0]).length).toBeGreaterThan(0);
+    expect(p.weeks[0].weekStart.getTime()).toBeGreaterThan(monday.getTime());
+    expect(p.weeks).toHaveLength(6);
+  });
 });
 
 describe("plafond de charge : jamais plus de 10 % d'une semaine à l'autre", () => {

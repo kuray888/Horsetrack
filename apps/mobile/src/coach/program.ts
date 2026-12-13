@@ -215,9 +215,14 @@ export function buildProgram(ctx: CoachContext, req: ProgramRequest): Program {
     // Plus aucune séance possible cette semaine (fin de semaine, objectif déjà
     // atteint) : le programme commence lundi prochain, pour ne pas perdre une
     // de ses semaines à vide.
-    const first = weekPlan(ctx, { weekStart: thisWeek, availability: req.availability, phase: phases[0].limits });
-    const empty = first.status === "ok" && !first.days.some((d) => d.kind === "session");
-    const from = empty ? addDays(thisWeek, WEEK) : thisWeek;
+    // Pareil si la semaine suivante est déjà remplie par son planning (commencé
+    // un dimanche, séances déjà prévues) : on regarde jusqu'à deux semaines plus loin.
+    const isEmpty = (weekStart: Date) => {
+      const plan = weekPlan(ctx, { weekStart, availability: req.availability, phase: phases[0].limits });
+      return plan.status === "ok" && !plan.days.some((d) => d.kind === "session");
+    };
+    let from = thisWeek;
+    for (let k = 0; k < 2 && isEmpty(from); k++) from = addDays(from, WEEK);
     starts = Array.from({ length: n }, (_, i) => addDays(from, i * WEEK));
   } else {
     const n = Math.max(1, Math.min(8, Math.round(req.weeks)));
