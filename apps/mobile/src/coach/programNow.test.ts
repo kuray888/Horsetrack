@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildProgram } from "@/coach/program";
-import { blockSessionMarks, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
+import { adaptBlock, autoHoldDue, blockSessionMarks, blockWeekAt, programNow, programSessionStats, retestAsked, snapshotBlock } from "@/coach/programBlock";
 import { baseContext, EVAL_NOW } from "@/coach/eval/scenarios";
 import { addDays, type CoachSessionInput } from "@/coach/facts";
 import { toDate } from "@/coach/programHistory";
@@ -133,5 +133,41 @@ describe("analyse : une séance notée pendant un programme", () => {
     const all = programSessionStats(b, week1.map((d) => done(at(d))), at(week1[week1.length - 1], 20));
     expect(all.weekComplete).toBe(true);
     expect(all.first).toBe(false);
+  });
+});
+
+describe("une séance notée avant de commencer le programme n'en fait pas partie", () => {
+  it("le jour du départ, une séance déjà notée ne compte pas pour la semaine 1", () => {
+    const sunday = new Date(2026, 9, 25, 10);
+    const busy = { ...block, createdOn: "2026-10-25", createdDayBusy: true };
+    expect(blockSessionMarks(busy, [done(at(sunday, 9))], at(sunday, 20)).every((m) => m.mark !== "done")).toBe(true);
+    const free = { ...block, createdOn: "2026-10-25" };
+    expect(blockSessionMarks(free, [done(at(sunday, 9))], at(sunday, 20))[0].mark).toBe("done");
+  });
+});
+
+describe("ajustement automatique : une semaine qui n'atteindra plus la moitié", () => {
+  const last = week1[week1.length - 1];
+  it("dû quand même tout ce qui reste ne ferait pas la moitié", () => {
+    expect(week1.length).toBeGreaterThanOrEqual(3);
+    const now = at(last, 8);
+    expect(autoHoldDue(block, { ...ctx, now }, now)).toMatchObject({ week: 1, done: 0, planned: week1.length });
+    // Avant : il reste assez de séances pour atteindre la moitié.
+    const before = at(week1[0], 8);
+    expect(autoHoldDue(block, { ...ctx, now: before }, before)).toBeNull();
+    // Assez de séances faites : rien à ajuster.
+    expect(autoHoldDue(block, { ...ctx, sessions: week1.slice(0, 2).map((d) => done(at(d))), now }, now)).toBeNull();
+  });
+  it("une seule fois par semaine, et jamais pour la dernière", () => {
+    const now = at(last, 8);
+    expect(autoHoldDue({ ...block, heldAfterWeek: 1 }, { ...ctx, now }, now)).toBeNull();
+    const end = new Date(2026, 11, 6, 8);
+    expect(autoHoldDue(block, { ...ctx, now: end }, end)).toBeNull();
+  });
+  it("adaptBlock(held) : la semaine suivante reprend la même étape", () => {
+    const now = at(last, 8);
+    const r = adaptBlock(block, { ...ctx, now }, ALL, now, { held: true });
+    expect(r.status).toBe("adapted");
+    if (r.status === "adapted") expect(r.held).toBe(true);
   });
 });

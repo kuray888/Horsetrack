@@ -16,6 +16,9 @@ import { RETEST_RESULTS, toDate, type ProgramBlock, type RetestResult } from "@/
 import { recordProgramBlock } from "@/coach/programHistoryStore";
 import { adaptBlock, blockProgress, blockSessionCheck, blockSessionMarks, blockWeekToday, retestAsked, blockState, blockWeekStrip, blockSummary, blockWeeksView, type SessionCheck, type SessionMark, type SessionView, type WeekCell, type WeekView } from "@/coach/programBlock";
 import { ProgramHeroCard } from "@/coach/components/ProgramHeroCard";
+import { sessionWhy } from "@/coach/sessionWhy";
+import type { ProgramFocus } from "@/coach/program";
+import type { Skill } from "@/coach/exerciseSkills";
 import { PrimaryButton } from "@/components/onboarding";
 import { programDetailUnlocked } from "@/subscription/freeTier";
 import type { Horse } from "@/horses/store";
@@ -216,6 +219,8 @@ export function BlockScreen({
               current={started && state === "active" && i === progress.week - 1}
               check={state === "active" ? (s) => (s.date >= today ? blockSessionCheck(s, ctx) : null) : undefined}
               mark={markOf}
+              focus={block.focus}
+              skill={block.skill}
               canFollow={(s) => state === "active" && marks.some((m) => m.date.getTime() === s.date.getTime() && m.week === followWeek)}
               horseId={horse.id}
             />
@@ -332,6 +337,8 @@ export function WeekBlock({
   check,
   mark,
   canFollow,
+  focus,
+  skill,
   horseId,
   number,
   showPhase = true,
@@ -352,6 +359,9 @@ export function WeekBlock({
   mark?: (s: SessionView) => SessionMark | "next" | null;
   /** « Suivre pas à pas » permis pour cette séance (absent : toujours, fiche d'un programme). */
   canFollow?: (s: SessionView) => boolean;
+  /** Axe et compétence du programme, pour « Pourquoi cette séance ». */
+  focus?: ProgramFocus;
+  skill?: Skill;
 }) {
   const colors = useThemeColors();
   const [open, setOpen] = useState<number | null>(null);
@@ -435,6 +445,14 @@ export function WeekBlock({
                 <MaterialCommunityIcons name={skipped ? "medical-bag" : "feather"} size={16} color={colors.accent} />
                 <Text className="flex-1 text-footnote text-text">
                   {skipped ? t("Pas cette séance : {reason}", { reason: verdict.reason }) : t("En plus léger : {reason}", { reason: verdict.reason })}
+                </Text>
+              </View>
+            ) : null}
+            {isOpen ? (
+              <View className="flex-row items-start gap-2 pl-8">
+                <MaterialCommunityIcons name="lightbulb-on-outline" size={16} color={colors.primary} />
+                <Text className="flex-1 text-footnote text-text">
+                  {sessionWhy({ type: s.type, retest: s.retest, firstOfWeek: week.sessions[0] === s, phase: week.phase, focus, skill })}
                 </Text>
               </View>
             ) : null}

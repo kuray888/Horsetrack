@@ -21,6 +21,12 @@ export type ProgramBlock = {
   /** Jour où le cavalier l'a commencé (AAAA-MM-JJ) : une séance faite entre
    * ce jour et le premier lundi compte en avance pour la semaine 1. */
   createdOn?: string;
+  /** Une séance était déjà notée le jour où on l'a commencé : ce jour-là ne
+   * compte pas pour le programme (elle n'en faisait pas partie). */
+  createdDayBusy?: boolean;
+  /** Ajusté tout seul après une semaine faite à moins de moitié (Premium) :
+   * le rang de cette semaine, pour le dire sur la carte la semaine suivante. */
+  heldAfterWeek?: number;
   weeks: number;
   /** Exercices des séances planifiées. */
   exerciseIds: string[];

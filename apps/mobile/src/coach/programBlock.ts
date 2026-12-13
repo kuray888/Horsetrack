@@ -47,7 +47,7 @@ export function programWeeksView(program: Extract<Program, { status: "ok" }>): W
 /** La photo d'un programme qui commence. */
 export function snapshotBlock(
   program: Extract<Program, { status: "ok" }>,
-  meta: { horseId: string; kind: "fitness" | "focus"; focus?: ProgramFocus; blockIndex: number; avoidExerciseIds: readonly string[]; levelShift?: number; skill?: Skill; createdOn?: Date }
+  meta: { horseId: string; kind: "fitness" | "focus"; focus?: ProgramFocus; blockIndex: number; avoidExerciseIds: readonly string[]; levelShift?: number; skill?: Skill; createdOn?: Date; createdDayBusy?: boolean }
 ): ProgramBlock {
   const startedAt = isoDate(program.weeks[0].weekStart);
   const sessions: BlockSession[] = programWeeksView(program).flatMap((w) =>
@@ -60,6 +60,7 @@ export function snapshotBlock(
     ...(meta.kind === "focus" ? { focus: meta.focus } : {}),
     startedAt,
     ...(meta.createdOn ? { createdOn: isoDate(meta.createdOn) } : {}),
+    ...(meta.createdDayBusy ? { createdDayBusy: true } : {}),
     weeks: program.weeks.length,
     exerciseIds: sessions.flatMap((s) => s.exerciseIds),
     sessions,
@@ -164,12 +165,12 @@ export type Adaptation = { status: "adapted"; block: ProgramBlock; held: boolean
  * moins de la moitié des séances prévues : la suivante reprend la même phase,
  * jamais plus soutenue. La semaine de souffle reste la dernière.
  */
-export function adaptBlock(b: ProgramBlock, ctx: CoachContext, availability: WeekAvailability, now: Date): Adaptation {
+export function adaptBlock(b: ProgramBlock, ctx: CoachContext, availability: WeekAvailability, now: Date, opts: { held?: boolean } = {}): Adaptation {
   const today = startOfDay(now);
   const first = Array.from({ length: b.weeks }, (_, i) => i).find((i) => weekStartOf(b, i) > today);
   if (first === undefined) return { status: "unchanged" };
   const progress = blockProgress(b, ctx.sessions, now);
-  const held = progress.lastWeekRatio !== null && progress.lastWeekRatio < 0.5;
+  const held = opts.held ?? (progress.lastWeekRatio !== null && progress.lastWeekRatio < 0.5);
   const phases = goalPhases(goalKind(b), b.focus, b.weeks, b.levelShift ?? 0);
   const future = phases.slice(first).map((phase, k) => {
     if (!held || k !== 0 || first === b.weeks - 1) return phase;
@@ -345,9 +346,11 @@ export function blockSessionMarks(b: ProgramBlock, sessions: readonly CoachSessi
   const key = (d: Date) => isoDate(startOfDay(d));
   const weekOf = (d: Date) => Math.max(0, Math.floor(dayDiff(start, startOfDay(d)) / WEEK));
   const list = (b.sessions ?? []).map((s) => ({ ...s, date: toDate(s.date) })).sort((x, y) => x.date.getTime() - y.date.getTime());
+  const skipDay = b.createdDayBusy && b.createdOn ? b.createdOn : null;
   const workDays = [
     ...new Set(sessions.filter((s) => isWork(s) && s.date <= now && startOfDay(s.date) >= from && startOfDay(s.date) < end).map((s) => key(s.date))),
   ]
+    .filter((k) => k !== skipDay)
     .sort()
     .map(toDate);
   const done = new Set<number>();
@@ -464,4 +467,24 @@ export function programSessionStats(b: ProgramBlock, sessions: readonly CoachSes
     daysSinceStart: created ? Math.max(0, dayDiff(created, startOfDay(now))) : null,
     weekComplete: inWeek.length > 0 && weekDone === inWeek.length,
   };
+}
+
+/**
+ * L'ajustement automatique (Premium, audit du 2026-12-13) : même en faisant
+ * tout ce qui reste, la semaine en cours n'atteindra plus la moitié de ses
+ * séances → la semaine suivante
+ * reprend la même étape, jamais plus soutenue (adaptBlock, `held`). Une fois
+ * par semaine ; jamais la dernière semaine. Renvoie le rang de la semaine
+ * concernée et ses chiffres, sinon null. Pur, testé.
+ */
+export function autoHoldDue(b: ProgramBlock, ctx: CoachContext, now: Date): { week: number; done: number; planned: number } | null {
+  if (blockState(b, ctx, now) !== "active") return null;
+  const week = blockWeekToday(b, now);
+  if (week < 1 || week >= b.weeks || b.heldAfterWeek === week) return null;
+  const inWeek = blockSessionMarks(b, ctx.sessions, now).filter((m) => m.week === week);
+  if (inWeek.length === 0) return null;
+  const done = inWeek.filter((m) => m.mark === "done").length;
+  const left = inWeek.filter((m) => m.mark === "upcoming").length;
+  // Même en faisant tout ce qui reste, la semaine n'atteindra plus la moitié.
+  return (done + left) / inWeek.length < 0.5 ? { week, done, planned: inWeek.length } : null;
 }

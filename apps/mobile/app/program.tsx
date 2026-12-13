@@ -15,31 +15,27 @@ import { useToast } from "@/components/Toast";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { useHorses } from "@/horses/store";
 import { useHorseRights } from "@/horses/useHorseRights";
-import { useSessions, type TrainingSession } from "@/sessions/store";
+import { useProgramPlanning } from "@/coach/useProgramPlanning";
+import { useSessions } from "@/sessions/store";
 import { openPaywall } from "@/subscription/paywall";
 import { useHorsePremium } from "@/subscription/useHorsePremium";
 import { useFreeTier } from "@/subscription/useFreeTier";
 import { canStartProgramBlock, programDetailUnlocked } from "@/subscription/freeTier";
 import { useCoachContext } from "@/coach/useCoachContext";
-import { useCoachAvailabilityState } from "@/coach/availabilityStore";
-import { availabilityFor } from "@/coach/availability";
-import { setWeeklyTarget, useWeekNeedsState } from "@/today/weekNeedsStore";
-import { targetFor } from "@/today/weekNeedsState";
-import { defaultWeeklyTarget } from "@/today/weekNeeds";
+import { setWeeklyTarget } from "@/today/weekNeedsStore";
 import { GOAL_PROGRAM_WEEKS, GOAL_WEEK_CHOICES, PROGRAM_FOCUSES, buildProgram, checklistReminders, type ProgramFocus } from "@/coach/program";
 import { cancelChecklistReminders, hasChecklistReminders, scheduleChecklistReminders } from "@/lib/notifications";
 import { isoDate } from "@/coach/facts";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
-import { activeBlock, blockOptionsFor, type ProgramBlock } from "@/coach/programHistory";
+import { activeBlock, blockOptionsFor } from "@/coach/programHistory";
 import { recordProgramBlock, useProgramBlocks, useProgramBlocksReady } from "@/coach/programHistoryStore";
-import { blockPlannedFuture, blockWeeksView, programWeeksView, snapshotBlock, type SessionView, type WeekView } from "@/coach/programBlock";
+import { blockWeeksView, programWeeksView, snapshotBlock, type WeekView } from "@/coach/programBlock";
 import { BlockScreen, WeekBlock, WeeksList } from "@/coach/components/ProgramBlockView";
 import { FOCUS_SKILLS, SKILL_LABEL, isSkill, type Skill } from "@/coach/exerciseSkills";
 import { workOnForFocus } from "@/today/workOn";
 import { RIDER_LEVEL_CHOICES, RIDER_LEVEL_SHORT, tailoredFor } from "@/coach/tailored";
 import { feelTrend } from "@/today/sessionFeel";
 import { useRiderProfile } from "@/rider/store";
-import { exerciseById, SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { formatDate } from "@/lib/dateFormat";
 import { hapticSelection, hapticSuccess } from "@/lib/haptics";
 import { animateNextLayout } from "@/lib/motion";
@@ -51,21 +47,6 @@ const CARD = "gap-3 rounded-card border border-border bg-surface p-5 shadow-card
 
 const programMonday = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
 
-
-/** La séance du planning tirée d'une séance de programme. */
-function plannedFromView(s: SessionView, title: string) {
-  const lines = s.exerciseIds
-    .map((id) => exerciseById(id))
-    .filter((e): e is NonNullable<typeof e> => !!e)
-    .map((e) => `• ${e.title.replace(/\*\*/g, "")}`);
-  return {
-    date: s.date,
-    activityType: SESSION_TYPE_INFO[s.type].activity as TrainingSession["activityType"],
-    durationMinutes: s.durationMin,
-    intensity: s.intensity.toLowerCase() as TrainingSession["intensity"],
-    notes: [t("Programme : {title}", { title }), ...lines].join("\n"),
-  };
-}
 
 /**
  * Programme de plusieurs semaines (1.4.0, coach/program.ts) :
@@ -90,13 +71,11 @@ export default function ProgramScreen() {
   const horse = horses.find((h) => h.id === (openedBlock?.horseId ?? params.horse)) ?? selectedHorse ?? null;
   const ctx = useCoachContext(horse);
   const rights = useHorseRights();
-  const { sessions, addSession, deleteSession } = useSessions();
+  const { sessions } = useSessions();
   const premium = useHorsePremium(horse);
   const freeTier = useFreeTier();
-  // Gratuit resserré (décision du 2026-12-11) : le plan se voit, commencer demande Premium.
+  // Ouvert à tous depuis le 2026-12-13 (semaine 1 gratuite, subscription/freeTier.ts).
   const canStart = canStartProgramBlock({ restricted: freeTier.restricted, horsePremium: premium, shared: !!horse?.sharedRole });
-  const { availability: allAvailability } = useCoachAvailabilityState();
-  const weekNeeds = useWeekNeedsState();
   const kind = params.kind === "reprise" || params.kind === "fitness" || params.kind === "focus" ? params.kind : "competition";
   const isGoal = kind === "fitness" || kind === "focus";
   const focus: ProgramFocus = PROGRAM_FOCUSES.find((f) => f === params.focus) ?? "flat";
@@ -131,11 +110,7 @@ export default function ProgramScreen() {
     };
   }, [remindKey]);
 
-  const availability = useMemo(() => {
-    if (!horse) return null;
-    const a = availabilityFor(allAvailability, horse.id);
-    return { ...a, target: targetFor(weekNeeds, horse.id, defaultWeeklyTarget(horse.workload)) };
-  }, [horse, allAvailability, weekNeeds]);
+  const { availability, addToPlanning, replacePlanned } = useProgramPlanning(horse, now);
 
   const hasCtx = !!ctx;
   const compTime = competitionDate?.getTime() ?? null;
@@ -186,19 +161,8 @@ export default function ProgramScreen() {
     openPaywall("coach", { feature, horseId: horse?.id });
   }
 
-  /** Ajoute au planning les séances à venir, jamais en double avec une séance déjà notée ce jour-là. */
-  function addToPlanning(list: SessionView[], title: string, ignoreIds: ReadonlySet<string> = new Set()): number {
-    if (!horse) return 0;
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const items = list
-      .filter((s) => s.date >= today)
-      .map((s) => plannedFromView(s, title))
-      .filter((p) => !sessions.some((s) => !ignoreIds.has(s.id) && s.horseId === horse.id && !s.cancelledAt && s.date.toDateString() === p.date.toDateString()));
-    for (const [index, p] of items.entries()) {
-      addSession({ horseId: horse.id, customActivityLabel: null, time: "", ...p }, { source: "coach", batchSize: items.length, batchIndex: index });
-    }
-    return items.length;
-  }
+  // Une séance déjà notée aujourd'hui ne fait pas partie du programme commencé maintenant.
+  const workDoneToday = !!horse && sessions.some((x) => x.horseId === horse.id && x.completed && !x.cancelledAt && x.activityType !== "repos" && x.activityType !== "pansage" && x.date.toDateString() === now.toDateString());
 
   /** Commencer un bloc (gratuit) ; avec les séances au planning (Premium). */
   function start(withSessions: boolean) {
@@ -208,7 +172,7 @@ export default function ProgramScreen() {
     const go = () => {
       if (running) recordProgramBlock({ ...running, status: "abandoned" });
       const options = blockOptionsFor(blocks, horse.id, programMonday(now));
-      const block = snapshotBlock(program, { horseId: horse.id, kind, focus: kind === "focus" ? focus : undefined, ...options, ...(kind === "focus" && skill ? { skill } : {}), createdOn: new Date() });
+      const block = snapshotBlock(program, { horseId: horse.id, kind, focus: kind === "focus" ? focus : undefined, ...options, ...(kind === "focus" && skill ? { skill } : {}), createdOn: new Date(), createdDayBusy: workDoneToday });
       recordProgramBlock(block);
       const count = withSessions ? addToPlanning(allSessions, goalTitle(kind, focus, horse.name)) : 0;
       hapticSuccess();
@@ -235,21 +199,6 @@ export default function ProgramScreen() {
     setAdded(true);
     track("coach_program_planned", { kind, count });
     toast.show(count === 1 ? t("1 séance planifiée") : t("{n} séances planifiées", { n: count }));
-  }
-
-  /** Après « Adapter la suite » : les séances que le bloc avait mises au
-   * planning pour la suite (pas faites) sont remplacées par les nouvelles ;
-   * jamais une séance du cavalier. Rien au planning : rien à remplacer. */
-  function replacePlanned(old: ProgramBlock, cut: Date, fresh: SessionView[], title: string): number {
-    if (!horse) return 0;
-    const owned = blockPlannedFuture(
-      old,
-      sessions.filter((s) => s.horseId === horse.id && !s.cancelledAt),
-      cut
-    );
-    if (owned.length === 0) return 0;
-    for (const o of owned) deleteSession(o.id);
-    return addToPlanning(fresh, title, new Set(owned.map((o) => o.id)));
   }
 
   function chooseWeeks(n: number) {
@@ -371,6 +320,13 @@ export default function ProgramScreen() {
                 <Stat value={String(Math.round(allSessions.length / Math.max(1, program.weeks.length)) || allSessions.length)} label={t("séances / sem.")} />
                 <Stat value={String(averageMinutes(allSessions))} label={t("min / séance")} />
               </View>
+              {/* Les étapes du programme, dans l'ordre (une phase = un but). */}
+              {phaseSteps(weeksView).length > 1 ? (
+                <View className="flex-row items-start gap-2" accessible accessibilityLabel={t("Les étapes : {steps}", { steps: phaseSteps(weeksView).join(", ") })}>
+                  <MaterialCommunityIcons name="stairs-up" size={20} color={colors.primary} />
+                  <Text className="flex-1 text-subhead text-text">{phaseSteps(weeksView).join("  →  ")}</Text>
+                </View>
+              ) : null}
               {allSessions[0] ? (
                 <View className="flex-row items-center gap-2">
                   <MaterialCommunityIcons name="flag-outline" size={20} color={colors.primary} />
@@ -570,6 +526,8 @@ export default function ProgramScreen() {
                   number={i + 1}
                   showPhase={showPhase}
                   detailed={isGoal ? programDetailUnlocked({ premium, week: i + 1 }) : premium}
+                  focus={kind === "focus" ? focus : undefined}
+                  skill={kind === "focus" && skill ? skill : undefined}
                   horseId={horse.id}
                   onLocked={() => lock(kind === "competition" ? "coach_program" : "coach_program_block")}
                 />
@@ -616,4 +574,9 @@ function Stat({ value, label }: { value: string; label: string }) {
       <Text className="text-caption text-muted">{label}</Text>
     </View>
   );
+}
+
+/** Les phases du programme dans l'ordre, sans répétition (« Poser les bases → Travail ciblé → Souffle »). */
+function phaseSteps(weeks: readonly WeekView[]): string[] {
+  return weeks.reduce<string[]>((acc, w) => (acc[acc.length - 1] === w.phase.title ? acc : [...acc, w.phase.title]), []);
 }

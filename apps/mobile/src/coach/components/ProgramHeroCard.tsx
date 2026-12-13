@@ -9,7 +9,9 @@ import { withAlpha } from "@/components/IconChip";
 import { useThemeColors } from "@/theme/ThemeProvider";
 import { usePressScale } from "@/hooks/usePressScale";
 import { useCoachContext } from "@/coach/useCoachContext";
-import { programNow, type MarkedSession } from "@/coach/programBlock";
+import { blockSessionMarks, blockWeeksView, programNow, type MarkedSession } from "@/coach/programBlock";
+import { sessionWhy } from "@/coach/sessionWhy";
+import { useAutoAdapt } from "@/coach/useAutoAdapt";
 import type { ProgramBlock } from "@/coach/programHistory";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
 import { GOAL_PROGRAM_WEEKS } from "@/coach/program";
@@ -25,6 +27,9 @@ import { programDetailUnlocked } from "@/subscription/freeTier";
 import { hapticTap } from "@/lib/haptics";
 import { track } from "@/lib/analytics";
 import { LOCALE, t } from "@/i18n";
+
+/** « Je n'ai que 20 min ». */
+const SHORT_SESSION_MIN = 20;
 
 const INTENSITY = { LOW: () => t("légère"), MEDIUM: () => t("modérée"), HIGH: () => t("soutenue") } as const;
 
@@ -68,6 +73,8 @@ export function ProgramHeroCard({
   const now = nowProp ?? mounted;
   const p = useMemo(() => (ctx ? programNow(block, ctx, now) : null), [block, ctx, now]);
   const { scale, onPressIn, onPressOut } = usePressScale();
+  // Semaine qui n'atteindra plus la moitié : la suivante s'ajuste toute seule (Premium).
+  useAutoAdapt(block, horse, ctx, horsePremium, now);
 
   if (!p) return <Skeleton width="100%" height={300} radius={26} />;
 
@@ -81,6 +88,17 @@ export function ProgramHeroCard({
     ? (sessions.find((s) => s.horseId === horse.id && !s.completed && !s.cancelledAt && sameDay(s.date, today) && s.activityType === SESSION_TYPE_INFO[next.type].activity) ?? null)
     : null;
   const onPrimary = colors.textOnPrimary;
+  // « Pourquoi cette séance » : tiré du programme (coach/sessionWhy.ts).
+  const why = next
+    ? sessionWhy({
+        type: next.type,
+        retest: next.retest,
+        firstOfWeek: blockSessionMarks(block, [], now).find((m) => m.week === next.week)?.date.getTime() === next.date.getTime(),
+        phase: blockWeeksView(block)[next.week - 1]?.phase ?? { id: "base", goal: "" },
+        focus: block.focus,
+        skill: block.skill,
+      }) || null
+    : null;
   // Semaine 1 détaillée pour tous ; la suite avec Premium (subscription/freeTier.ts).
   const detail = !!next && programDetailUnlocked({ premium, week: next.week });
 
@@ -90,16 +108,16 @@ export function ProgramHeroCard({
     router.push({ pathname: "/program", params: { block: block.id } });
   }
 
-  function start() {
+  function start(shortMin?: number) {
     if (!next || !canStart) return;
     hapticTap();
     const guided = detail && next.exerciseIds.length > 0;
-    track("program_session_started", { from, guided, today: p!.nextIsToday, premium, week: next.week });
+    track("program_session_started", { from, guided, today: p!.nextIsToday, premium, week: next.week, short: !!shortMin });
     if (guided) {
       track("guided_session_from_program", { type: next.type });
       router.push({
         pathname: "/guided-session",
-        params: { ids: next.exerciseIds.join(","), horseId: horse.id, min: String(p!.todayMinutes ?? next.durationMin), ...(planned ? { sessionId: planned.id } : {}) },
+        params: { ids: next.exerciseIds.join(","), horseId: horse.id, min: String(Math.min(shortMin ?? Infinity, p!.todayMinutes ?? next.durationMin)), ...(planned ? { sessionId: planned.id } : {}) },
       });
       return;
     }
@@ -174,8 +192,26 @@ export function ProgramHeroCard({
             <Pill icon="speedometer-slow" color={onPrimary} label={INTENSITY[next.intensity]()} />
             {next.exerciseIds.length ? <Pill icon="format-list-numbered" color={onPrimary} label={t("{n} exercices", { n: next.exerciseIds.length })} /> : null}
           </View>
+          {why ? (
+            <Text className="pt-1 text-footnote text-on-primary" style={{ opacity: 0.85 }}>
+              {why}
+            </Text>
+          ) : null}
         </View>
       )}
+
+      {/* L'ajustement automatique dit en une phrase, sans reproche. */}
+      {block.heldAfterWeek && (block.heldAfterWeek === p.week || block.heldAfterWeek === p.week - 1) && p.state === "active" ? (
+        <Status
+          icon="tune-variant"
+          color={onPrimary}
+          text={
+            block.heldAfterWeek === p.week
+              ? t("Semaine plus calme : la prochaine reprend la même étape, en douceur.")
+              : t("Après une semaine plus calme, celle-ci reprend la même étape, en douceur.")
+          }
+        />
+      ) : null}
 
       {p.todayCheck && p.todayCheck.status !== "ok" ? (
         <View className="flex-row items-start gap-2 rounded-field p-3" style={{ backgroundColor: withAlpha(onPrimary, 0.12) }}>
@@ -193,7 +229,7 @@ export function ProgramHeroCard({
               accessibilityRole="button"
               accessibilityLabel={detail ? t("Commencer la séance, pas à pas") : t("Commencer la séance en direct")}
               testID="program-hero-start"
-              onPress={start}
+              onPress={() => start()}
               onPressIn={onPressIn}
               onPressOut={onPressOut}
               activeOpacity={0.9}
@@ -205,6 +241,13 @@ export function ProgramHeroCard({
               </Text>
             </TouchableOpacity>
           </Animated.View>
+          {detail && (p.todayMinutes ?? next!.durationMin) > SHORT_SESSION_MIN ? (
+            // « Je n'ai que 20 min » : la même séance, resserrée (fitStepsToLimit), règles intactes.
+            <TouchableOpacity accessibilityRole="button" onPress={() => start(SHORT_SESSION_MIN)} className="min-h-11 flex-row items-center justify-center gap-2" testID="program-hero-short">
+              <MaterialCommunityIcons name="timer-sand" size={16} color={onPrimary} />
+              <Text className="text-footnote font-semibold text-on-primary">{t("Je n'ai que {n} min", { n: SHORT_SESSION_MIN })}</Text>
+            </TouchableOpacity>
+          ) : null}
           {!detail ? (
             <TouchableOpacity
               accessibilityRole="button"
@@ -241,7 +284,7 @@ function Pill({ icon, label, color }: { icon: "timer-outline" | "speedometer-slo
   );
 }
 
-function Status({ icon, text, color }: { icon: "medical-bag" | "calendar-check" | "weather-night"; text: string; color: string }) {
+function Status({ icon, text, color }: { icon: "medical-bag" | "calendar-check" | "weather-night" | "tune-variant"; text: string; color: string }) {
   return (
     <View className="flex-row items-start gap-3">
       <MaterialCommunityIcons name={icon} size={24} color={color} />
