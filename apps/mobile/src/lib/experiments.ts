@@ -66,6 +66,15 @@ export const EXPERIMENTS = {
    * d'investissement, sans friction (« Passer »). Témoin : le parcours
    * actuel. À juger sur onboarding_completed et la rétention J7/J30. */
   onboarding_rhythm: { variants: ["control", "rhythm"], enabled: true },
+
+  /** Onboarding court (décision du 2026-12-13) : ni robe ni « Qu'est-ce que tu
+   * veux suivre ? » (les besoins restent vides, comme après « Passer ») ;
+   * reste discipline, cheval, son état, tes jours, ton objectif, première
+   * action. Mêmes `stepId` que le témoin. ÉTEINT : à allumer dans une
+   * version, seul avec onboarding_rhythm (neutre tant que le coach est
+   * allumé). À juger depuis « result » : onboarding_completed puis
+   * purchase_completed, par variante. */
+  onboarding_short: { variants: ["control", "short"], enabled: false },
 } as const satisfies Record<string, ExperimentDef>;
 
 export type ExperimentKey = keyof typeof EXPERIMENTS;

@@ -33,7 +33,7 @@ export default function HorseRhythmStep() {
     if (!guard.tryAdvance()) return;
     if (timer.current) clearTimeout(timer.current);
     track("onboarding_rhythm_chosen", { workload: skipped ? "" : (editingHorse.workload ?? ""), skipped });
-    router.push("/(onboarding)/needs");
+    router.push(steps.afterQuestions);
   }
 
   function choose(workload: HorseWorkload) {

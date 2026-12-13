@@ -59,7 +59,7 @@ export default function HorsePauseStep() {
       });
     }
     track("onboarding_horse_pause", { skipped: skip, length: length ?? "", vet: vet ?? "" });
-    router.push(steps.withRhythm ? "/(onboarding)/horse-rhythm" : "/(onboarding)/needs");
+    router.push(steps.withRhythm ? "/(onboarding)/horse-rhythm" : steps.afterQuestions);
   }
 
   const group = (title: string, children: React.ReactNode) => (

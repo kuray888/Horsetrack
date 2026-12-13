@@ -56,7 +56,7 @@ export default function HorseGoalStep() {
     if (timer.current) clearTimeout(timer.current);
     track("onboarding_goal_chosen", { goal: chosen ?? "", skipped: !chosen, reopening: statusOf(editingHorse) === "reopening" });
     if (!chosen) setProgramGoal(ONBOARDING_AVAILABILITY_KEY, null);
-    router.push("/(onboarding)/needs");
+    router.push(steps.afterQuestions);
   }
 
   function choose(value: ProgramGoal) {

@@ -15,7 +15,8 @@ export type OnboardingSteps = {
   /** Cheval blessé ou au repos : depuis quand, pour combien de temps (coach/workPause.ts). */
   pause: number | null;
   rhythm: number | null;
-  needs: number;
+  /** Absent dans le parcours court (`short`) : les besoins restent vides, comme après « Passer ». */
+  needs: number | null;
   firstAction: number;
 };
 
@@ -27,20 +28,23 @@ export function onboardingSteps({
   rhythm,
   coach,
   canPlan = true,
+  short = false,
 }: {
   livingHorse: boolean;
   rhythm: boolean;
   coach: boolean;
   canPlan?: boolean;
+  /** Parcours court (test A/B `onboarding_short`) : ni robe ni besoins. */
+  short?: boolean;
 }): OnboardingSteps {
   let n = 2;
-  const coat = livingHorse ? ++n : null;
+  const coat = livingHorse && !short ? ++n : null;
   const status = coach ? ++n : null;
   const schedule = coach && canPlan ? ++n : null;
   const goal = coach && canPlan ? ++n : null;
   const pause = coach && !canPlan ? ++n : null;
   const rhythmStep = rhythm && !coach ? ++n : null;
-  const needs = ++n;
+  const needs = short ? null : ++n;
   const firstAction = ++n;
   return { total: firstAction, coat, status, schedule, goal, pause, rhythm: rhythmStep, needs, firstAction };
 }

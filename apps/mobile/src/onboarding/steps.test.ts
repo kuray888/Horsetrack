@@ -32,3 +32,11 @@ describe("numéros des étapes d'onboarding", () => {
     });
   });
 });
+
+describe("parcours court (test A/B onboarding_short)", () => {
+  it("sans robe ni besoins : discipline, cheval, état, jours, objectif, première action", () => {
+    expect(onboardingSteps({ livingHorse: true, rhythm: true, coach: true, canPlan: true, short: true })).toEqual({
+      total: 6, coat: null, status: 3, schedule: 4, goal: 5, pause: null, rhythm: null, needs: null, firstAction: 6,
+    });
+  });
+});

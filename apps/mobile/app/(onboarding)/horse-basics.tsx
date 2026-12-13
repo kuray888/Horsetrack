@@ -35,13 +35,13 @@ export default function HorseBasics() {
   function next() {
     // Touche « Suivant » du clavier ET bouton : une seule ouverture.
     if (canContinue && guard.tryAdvance()) router.push(
-        COAT_STEP_ENABLED
+        COAT_STEP_ENABLED && !steps.short
           ? "/(onboarding)/horse-coat"
           : WEEK_COACH_ENABLED
             ? "/(onboarding)/horse-status"
             : steps.withRhythm
               ? "/(onboarding)/horse-rhythm"
-              : "/(onboarding)/needs"
+              : steps.afterQuestions
       );
   }
 

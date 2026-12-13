@@ -32,7 +32,7 @@ export default function HorseCoat() {
     if (!guard.tryAdvance()) return;
     if (skipped) updateEditingHorse({ coat: null });
     track("living_horse_coat_set", { coat: skipped ? "skipped" : onboardingCoatArt(coat), onboarding: true });
-    router.push(steps.withRhythm ? "/(onboarding)/horse-rhythm" : "/(onboarding)/needs");
+    router.push(steps.withRhythm ? "/(onboarding)/horse-rhythm" : steps.afterQuestions);
   }
 
   return (
