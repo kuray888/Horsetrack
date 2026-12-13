@@ -14,7 +14,7 @@ import { isoDate } from "@/coach/facts";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
 import { RETEST_RESULTS, toDate, type ProgramBlock, type RetestResult } from "@/coach/programHistory";
 import { recordProgramBlock } from "@/coach/programHistoryStore";
-import { adaptBlock, blockProgress, blockSessionCheck, blockSessionMarks, retestAsked, blockState, blockWeekStrip, blockSummary, blockWeeksView, type SessionCheck, type SessionMark, type SessionView, type WeekCell, type WeekView } from "@/coach/programBlock";
+import { adaptBlock, blockProgress, blockSessionCheck, blockSessionMarks, blockWeekToday, retestAsked, blockState, blockWeekStrip, blockSummary, blockWeeksView, type SessionCheck, type SessionMark, type SessionView, type WeekCell, type WeekView } from "@/coach/programBlock";
 import { ProgramHeroCard } from "@/coach/components/ProgramHeroCard";
 import { PrimaryButton } from "@/components/onboarding";
 import type { Horse } from "@/horses/store";
@@ -131,6 +131,8 @@ export function BlockScreen({
     return marks.find((m) => m.date.getTime() === s.date.getTime())?.mark ?? null;
   };
   const started = today >= toDate(block.startedAt);
+  // « Suivre pas à pas » : seulement les séances de la semaine qui compte aujourd'hui.
+  const followWeek = blockWeekToday(block, now);
 
   return (
     <Screen edges={["top", "bottom"]} header={<ModalHeader title={title} titleAccent={kind === "fitness" ? horse.name : null} onClose={() => router.back()} />}>
@@ -213,6 +215,7 @@ export function BlockScreen({
               current={started && state === "active" && i === progress.week - 1}
               check={state === "active" ? (s) => (s.date >= today ? blockSessionCheck(s, ctx) : null) : undefined}
               mark={markOf}
+              canFollow={(s) => state === "active" && marks.some((m) => m.date.getTime() === s.date.getTime() && m.week === followWeek)}
               horseId={horse.id}
             />
           </FadeInView>
@@ -327,6 +330,7 @@ export function WeekBlock({
   current = false,
   check,
   mark,
+  canFollow,
   horseId,
   number,
   showPhase = true,
@@ -345,6 +349,8 @@ export function WeekBlock({
   check?: (s: SessionView) => SessionCheck | null;
   /** État de la séance dans un programme commencé (faite, prochaine…). */
   mark?: (s: SessionView) => SessionMark | "next" | null;
+  /** « Suivre pas à pas » permis pour cette séance (absent : toujours, fiche d'un programme). */
+  canFollow?: (s: SessionView) => boolean;
 }) {
   const colors = useThemeColors();
   const [open, setOpen] = useState<number | null>(null);
@@ -440,7 +446,7 @@ export function WeekBlock({
                       <Text className="flex-1 text-footnote text-text">{e.title.replace(/\*\*/g, "")}</Text>
                     </View>
                   ))}
-                  {exercises.length && !skipped && state !== "done" ? (
+                  {exercises.length && !skipped && state !== "done" && (canFollow?.(s) ?? true) ? (
                     <TouchableOpacity
                       accessibilityRole="button"
                       onPress={() => {

@@ -4018,4 +4018,9 @@ export const EN: Record<string, string> = {
   "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Every session detailed and guided step by step, the rest adapted to what you do, then the next programme.",
   "séances faites": "sessions done",
   "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Nothing planned today: enjoy the rest. The session is waiting for you on {day}.",
+  "Conseillé : {program}": "Recommended: {program}",
+  "Choisi pour {name}, d'après ses séances": "Picked for {name}, based on their sessions",
+  "Chaque séance pas à pas": "Every session step by step",
+  "Voir ce programme": "See this programme",
+  "Choisir un autre programme": "Choose another programme",
 };

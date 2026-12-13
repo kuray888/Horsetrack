@@ -4003,5 +4003,10 @@
  "Semaine {week} sur {total} de son programme : « {phase} ».": "Semana {week} de {total} do seu programa: «{phase}».",
  "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Cada sessão detalhada e guiada passo a passo, o resto adaptado ao que fazem, e depois o programa seguinte.",
  "séances faites": "sessões feitas",
- "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Nada previsto hoje: aproveitem o descanso. A sessão espera por vocês {day}."
+ "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Nada previsto hoje: aproveitem o descanso. A sessão espera por vocês {day}.",
+ "Conseillé : {program}": "Recomendado: {program}",
+ "Choisi pour {name}, d'après ses séances": "Escolhido para {name}, com base nas suas sessões",
+ "Chaque séance pas à pas": "Cada sessão passo a passo",
+ "Voir ce programme": "Ver este programa",
+ "Choisir un autre programme": "Escolher outro programa"
 }

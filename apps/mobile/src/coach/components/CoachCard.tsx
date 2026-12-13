@@ -24,11 +24,11 @@ import { useCoachConsent } from "@/coach/useCoachConsent";
 import { CoachMascot } from "@/components/CoachMascot";
 import { useProgramBlocks } from "@/coach/programHistoryStore";
 import { homeProgramRow } from "@/coach/programHistory";
+import { useRecommendedProgram } from "@/coach/useRecommendedProgram";
 import { blockProgress } from "@/coach/programBlock";
 import { goalTitle } from "@/coach/programFocus";
 import { useProgramGoal } from "@/coach/programGoalStore";
-import { goalProgram, goalProgramTitle } from "@/coach/programGoal";
-import { possibleFocuses } from "@/coach/program";
+import { goalProgramTitle } from "@/coach/programGoal";
 import { LANG, LOCALE, t } from "@/i18n";
 
 const INTENSITY_LABEL = { LOW: t("légère"), MEDIUM: t("modérée"), HIGH: t("soutenue") } as const;
@@ -79,12 +79,10 @@ export function CoachCard({ horse }: { horse: Horse }) {
   const [today] = useState(() => new Date());
   const programRow = WEEK_COACH_ENABLED ? homeProgramRow(programBlocks, horse.id, today) : null;
   const programProgress = programRow?.kind === "running" && ctx ? blockProgress(programRow.block, ctx.sessions, today) : null;
-  // Son objectif choisi à l'onboarding : l'invitation propose directement son programme.
+  // LE programme conseillé (le même que l'onglet Coach et la liste des programmes).
+  const reco = useRecommendedProgram(programRow && programRow.kind !== "running" ? horse : null, today);
+  // Son objectif choisi à l'onboarding (pour l'analyse de l'entrée).
   const goal = useProgramGoal(horse.id);
-  const goalPlan =
-    goal && ctx && programRow?.kind === "discover"
-      ? goalProgram(goal, { discipline: horse.discipline ?? null, reopening: horse.fitnessLevel === "REOPENING", possible: possibleFocuses(ctx) })
-      : null;
   // Incrémenté à l'arrivée d'une réponse : la réponse elle-même est lue dans
   // `memory`, pendant le rendu.
   const [, setVersion] = useState(0);
@@ -253,8 +251,8 @@ export function CoachCard({ horse }: { horse: Horse }) {
             onPress={() => {
               track("coach_program_entry", { from: "home", state: programRow.kind, goal: goal ?? "" });
               if (programRow.kind === "running") router.push({ pathname: "/program", params: { block: programRow.block.id } });
-              else if (goalPlan && goalPlan.kind !== "competition")
-                router.push({ pathname: "/program", params: { horse: horse.id, kind: goalPlan.kind, ...(goalPlan.kind === "focus" ? { focus: goalPlan.focus } : {}) } });
+              else if (reco && reco.program.kind !== "competition")
+                router.push({ pathname: "/program", params: { horse: horse.id, kind: reco.program.kind, ...(reco.program.kind === "focus" ? { focus: reco.program.focus } : {}) } });
               else router.push({ pathname: "/programs", params: { horse: horse.id } });
             }}
             className="flex-row items-center gap-2 border-t border-border pt-3"
@@ -265,11 +263,9 @@ export function CoachCard({ horse }: { horse: Horse }) {
               <Text className="text-subhead font-semibold text-link">
                 {programRow.kind === "running"
                   ? goalTitle(programRow.block.kind === "fitness" ? "fitness" : "focus", programRow.block.focus, horse.name)
-                  : programRow.kind === "next"
-                    ? t("Choisir son prochain programme")
-                    : goalPlan
-                      ? t("Son programme : {program}", { program: goalProgramTitle(goalPlan) })
-                      : t("Un programme de plusieurs semaines pour {name}", { name: horse.name })}
+                  : reco
+                    ? t("Conseillé : {program}", { program: goalProgramTitle(reco.program) })
+                    : t("Un programme de plusieurs semaines pour {name}", { name: horse.name })}
               </Text>
               <Text className="text-footnote text-muted">
                 {programProgress
@@ -279,7 +275,7 @@ export function CoachCard({ horse }: { horse: Horse }) {
                       done: programProgress.done,
                       planned: programProgress.planned,
                     })
-                  : t("Ne monte plus à l'aveugle : chaque séance est préparée pour lui.")}
+                  : (reco?.reason ?? t("Ne monte plus à l'aveugle : chaque séance est préparée pour lui."))}
               </Text>
             </View>
             <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textMuted} />

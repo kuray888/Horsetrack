@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { goalChoices, goalProgram } from "@/coach/programGoal";
+import { goalChoices, goalProgram, recommendedProgram, sameProgram } from "@/coach/programGoal";
 
 describe("objectif choisi à l'onboarding → son programme", () => {
   it("chaque objectif donne un programme précis", () => {
@@ -21,5 +21,22 @@ describe("objectif choisi à l'onboarding → son programme", () => {
   it("seuls les objectifs possibles pour ce cheval sont proposés", () => {
     expect(goalChoices(["flat", "obstacles", "outdoor", "groundwork"])).toEqual(["guide", "fitness", "flat", "obstacles", "outdoor", "competition"]);
     expect(goalChoices(["flat", "groundwork"])).toEqual(["guide", "fitness", "flat", "competition"]);
+  });
+});
+
+describe("un seul programme conseillé, le même partout", () => {
+  const base = { goal: "obstacles" as const, discipline: "SHOW_JUMPING" as const, reopening: false, possible: ["flat", "obstacles", "outdoor"] as const };
+  it("Premium : le prochain programme personnalisé passe avant l'objectif", () => {
+    const r = recommendedProgram({ ...base, personal: { kind: "focus", focus: "outdoor" } });
+    expect(r).toEqual({ program: { kind: "focus", focus: "outdoor" }, personal: true });
+  });
+  it("sans personnalisé : l'objectif de l'onboarding, sinon l'axe de la discipline", () => {
+    expect(recommendedProgram({ ...base, personal: null }).program).toEqual({ kind: "focus", focus: "obstacles" });
+    expect(recommendedProgram({ ...base, goal: null, discipline: "DRESSAGE", personal: null }).program).toEqual({ kind: "focus", focus: "flat" });
+  });
+  it("sameProgram compare le type et l'axe", () => {
+    expect(sameProgram({ kind: "focus", focus: "flat" }, { kind: "focus", focus: "flat" })).toBe(true);
+    expect(sameProgram({ kind: "focus", focus: "flat" }, { kind: "focus", focus: "outdoor" })).toBe(false);
+    expect(sameProgram({ kind: "fitness" }, { kind: "fitness" })).toBe(true);
   });
 });

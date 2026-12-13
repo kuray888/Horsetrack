@@ -4003,5 +4003,10 @@
  "Semaine {week} sur {total} de son programme : « {phase} ».": "Vecka {week} av {total} i programmet: ”{phase}”.",
  "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Varje pass detaljerat och guidat steg för steg, resten anpassat efter vad ni gör, sedan nästa program.",
  "séances faites": "gjorda pass",
- "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Inget planerat i dag: njut av vilan. Passet väntar på er på {day}."
+ "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Inget planerat i dag: njut av vilan. Passet väntar på er på {day}.",
+ "Conseillé : {program}": "Rekommenderat: {program}",
+ "Choisi pour {name}, d'après ses séances": "Valt för {name}, utifrån hens pass",
+ "Chaque séance pas à pas": "Varje pass steg för steg",
+ "Voir ce programme": "Se det här programmet",
+ "Choisir un autre programme": "Välj ett annat program"
 }

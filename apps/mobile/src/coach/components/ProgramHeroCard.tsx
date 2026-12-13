@@ -11,7 +11,9 @@ import { usePressScale } from "@/hooks/usePressScale";
 import { useCoachContext } from "@/coach/useCoachContext";
 import { programNow, type MarkedSession } from "@/coach/programBlock";
 import type { ProgramBlock } from "@/coach/programHistory";
-import { goalTitle } from "@/coach/programFocus";
+import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
+import { GOAL_PROGRAM_WEEKS } from "@/coach/program";
+import type { Recommendation } from "@/coach/useRecommendedProgram";
 import { addDays } from "@/coach/facts";
 import { SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { SESSION_META } from "@/lib/sessionContent";
@@ -285,6 +287,80 @@ function WeekDots({ sessions, weekStart, today, next, color, ink }: { sessions: 
           </View>
         );
       })}
+    </View>
+  );
+}
+
+/**
+ * Pas encore de programme : LE programme conseillé (useRecommendedProgram),
+ * au même endroit et du même dessin que « Ton programme » qui le remplacera.
+ * Un bouton (voir le programme), un lien (en choisir un autre).
+ */
+export function ProgramInviteCard({
+  horse,
+  recommendation,
+  onOpen,
+  onChoose,
+}: {
+  horse: { name: string };
+  recommendation: Recommendation;
+  onOpen: () => void;
+  onChoose: () => void;
+}) {
+  const colors = useThemeColors();
+  const { scale, onPressIn, onPressOut } = usePressScale();
+  const onPrimary = colors.textOnPrimary;
+  const p = recommendation.program;
+  const title = p.kind === "fitness" ? t("Remise en forme") : p.kind === "competition" ? t("Préparer un concours") : t("Progresser : {focus}", { focus: FOCUS_LABEL(p.focus) });
+  const detail =
+    recommendation.reason ??
+    (p.kind === "fitness"
+      ? t("{n} semaines qui montent doucement en durée et en variété, sans échéance.", { n: GOAL_PROGRAM_WEEKS })
+      : p.kind === "competition"
+        ? t("Toutes les séances jusqu'au jour J, et la check-list.")
+        : t("{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.", { n: GOAL_PROGRAM_WEEKS, focus: FOCUS_LABEL(p.focus) }));
+  return (
+    <View key="program-invite" className="gap-4 rounded-card bg-primary p-5 shadow-card">
+      <View className="gap-1">
+        <View className="flex-row items-center gap-1">
+          <MaterialCommunityIcons name={recommendation.personal ? "star-four-points" : "star-outline"} size={16} color={onPrimary} />
+          <Text className="text-caption font-bold uppercase tracking-wide text-on-primary" style={{ opacity: 0.8 }}>
+            {recommendation.personal ? t("Choisi pour {name}, d'après ses séances", { name: horse.name }) : t("Conseillé pour {name}", { name: horse.name })}
+          </Text>
+        </View>
+        <Text className="font-display text-title1 text-on-primary" accessibilityRole="header">
+          {title}
+        </Text>
+        <Text className="text-subhead text-on-primary" style={{ opacity: 0.85 }}>
+          {detail}
+        </Text>
+      </View>
+      {p.kind !== "competition" ? (
+        <View className="flex-row flex-wrap items-center gap-2">
+          <Pill icon="timer-outline" color={onPrimary} label={t("{n} semaines", { n: GOAL_PROGRAM_WEEKS })} />
+          <Pill icon="format-list-numbered" color={onPrimary} label={t("Chaque séance pas à pas")} />
+        </View>
+      ) : null}
+      <Animated.View style={{ transform: [{ scale }] }}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          testID="program-invite-open"
+          onPress={() => {
+            hapticTap();
+            onOpen();
+          }}
+          onPressIn={onPressIn}
+          onPressOut={onPressOut}
+          activeOpacity={0.9}
+          className="min-h-[54px] flex-row items-center justify-center gap-2 rounded-full bg-surface px-6"
+        >
+          <Text className="text-body font-bold text-primary">{t("Voir ce programme")}</Text>
+          <MaterialCommunityIcons name="arrow-right" size={20} color={colors.primary} />
+        </TouchableOpacity>
+      </Animated.View>
+      <TouchableOpacity accessibilityRole="button" onPress={onChoose} className="min-h-11 items-center justify-center">
+        <Text className="text-subhead font-semibold text-on-primary">{t("Choisir un autre programme")}</Text>
+      </TouchableOpacity>
     </View>
   );
 }

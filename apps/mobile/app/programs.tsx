@@ -24,8 +24,7 @@ import { FOCUS_LABEL } from "@/coach/programFocus";
 import { isoDate } from "@/coach/facts";
 import { track } from "@/lib/analytics";
 import { useNextBlock } from "@/coach/useNextBlock";
-import { goalProgram } from "@/coach/programGoal";
-import { useProgramGoal } from "@/coach/programGoalStore";
+import { useRecommendedProgram } from "@/coach/useRecommendedProgram";
 import { IconChip } from "@/components/IconChip";
 import { useHorsePremium } from "@/subscription/useHorsePremium";
 import { openPaywall } from "@/subscription/paywall";
@@ -68,8 +67,6 @@ export default function ProgramsScreen() {
   const toast = useToast();
   const colors = useThemeColors();
   const [goalText, setGoalText] = useState("");
-  // Son objectif choisi à l'onboarding (« Qu'est-ce que tu cherches avec … ? »).
-  const goal = useProgramGoal(horse?.id ?? null);
   const [asking, setAsking] = useState(false);
   const [needConsent, setNeedConsent] = useState(false);
   const [medical, setMedical] = useState<string | null>(null);
@@ -123,11 +120,10 @@ export default function ProgramsScreen() {
     router.push({ pathname, params: { ...extra, ...(pathname === "/program" && horse ? { horse: horse.id } : {}) } } as never);
   }
 
-  // Le programme conseillé : celui de son objectif (onboarding), sinon l'axe de sa discipline.
-  const recommended = useMemo(() => {
-    if (!horse || !ctx) return null;
-    return goalProgram(goal ?? "guide", { discipline: horse.discipline ?? null, reopening: horse.fitnessLevel === "REOPENING", possible: focuses });
-  }, [horse, ctx, goal, focuses]);
+  // LE programme conseillé, le même que l'onglet Coach et l'Accueil
+  // (Premium : le prochain programme personnalisé ; sinon son objectif).
+  const reco = useRecommendedProgram(horse, now);
+  const recommended = reco?.program ?? null;
   const isRecommended = (kind: "fitness" | "focus" | "competition", f?: string) =>
     !!recommended && recommended.kind === kind && (kind !== "focus" || (recommended.kind === "focus" && recommended.focus === f));
 
@@ -137,8 +133,8 @@ export default function ProgramsScreen() {
       featured={featured}
       icon="heart-pulse"
       title={t("Remise en forme")}
-      detail={t("{n} semaines qui montent doucement en durée et en variété, sans échéance.", { n: GOAL_PROGRAM_WEEKS })}
-      onPress={() => go("fitness", "/program", { kind: "fitness" })}
+      detail={(featured && reco?.reason) || t("{n} semaines qui montent doucement en durée et en variété, sans échéance.", { n: GOAL_PROGRAM_WEEKS })}
+      onPress={() => go(featured && reco?.personal ? "next_fitness" : "fitness", "/program", { kind: "fitness" })}
     />
   );
   const focusChoice = (f: (typeof focuses)[number], featured: boolean) => (
@@ -147,8 +143,8 @@ export default function ProgramsScreen() {
       featured={featured}
       icon={f === "flat" ? "horse-variant" : f === "obstacles" ? "fence" : f === "groundwork" ? "shoe-print" : "tree-outline"}
       title={t("Progresser : {focus}", { focus: FOCUS_LABEL(f) })}
-      detail={t("{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.", { n: GOAL_PROGRAM_WEEKS, focus: FOCUS_LABEL(f) })}
-      onPress={() => go(`focus_${f}`, "/program", { kind: "focus", focus: f })}
+      detail={(featured && reco?.reason) || t("{n} semaines centrées sur {focus}, la dernière plus légère pour souffler.", { n: GOAL_PROGRAM_WEEKS, focus: FOCUS_LABEL(f) })}
+      onPress={() => go(featured && reco?.personal ? "next_focus" : `focus_${f}`, "/program", { kind: "focus", focus: f })}
     />
   );
   const competitionChoice = (featured: boolean) => (
@@ -195,14 +191,7 @@ export default function ProgramsScreen() {
               {featured}
             </>
           ) : null}
-          {next && premium ? (
-            <Choice
-              icon="calendar-star"
-              title={next.kind === "fitness" ? t("Pour toi : remise en forme") : t("Pour toi : progresser sur {focus}", { focus: FOCUS_LABEL(next.focus) })}
-              detail={next.reason}
-              onPress={() => go(`next_${next.kind}`, "/program", next.kind === "fitness" ? { kind: "fitness" } : { kind: "focus", focus: next.focus })}
-            />
-          ) : next && next.number > 1 ? (
+          {next && premium ? null : next && next.number > 1 ? (
             // Verrou seulement après un premier programme : « prochain » n'a pas de
             // sens avant, et le premier choix d'un nouveau venu est gratuit.
             <Choice

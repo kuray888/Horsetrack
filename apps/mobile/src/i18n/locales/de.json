@@ -4003,5 +4003,10 @@
  "Semaine {week} sur {total} de son programme : « {phase} ».": "Woche {week} von {total} seines Programms: „{phase}“.",
  "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Jede Einheit ausführlich und Schritt für Schritt begleitet, der Rest angepasst an das, was ihr macht, dann das nächste Programm.",
  "séances faites": "erledigte Einheiten",
- "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Heute nichts geplant: genießt die Pause. Die Einheit wartet am {day} auf euch."
+ "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Heute nichts geplant: genießt die Pause. Die Einheit wartet am {day} auf euch.",
+ "Conseillé : {program}": "Empfohlen: {program}",
+ "Choisi pour {name}, d'après ses séances": "Für {name} gewählt, nach seinen Einheiten",
+ "Chaque séance pas à pas": "Jede Einheit Schritt für Schritt",
+ "Voir ce programme": "Dieses Programm ansehen",
+ "Choisir un autre programme": "Anderes Programm wählen"
 }

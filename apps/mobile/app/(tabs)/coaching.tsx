@@ -35,7 +35,8 @@ import { useCoachContext } from "@/coach/useCoachContext";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
 import { LOCALE, t } from "@/i18n";
 import { CoachWeek } from "../plan-week";
-import { ProgramHeroCard } from "@/coach/components/ProgramHeroCard";
+import { ProgramHeroCard, ProgramInviteCard } from "@/coach/components/ProgramHeroCard";
+import { useRecommendedProgram } from "@/coach/useRecommendedProgram";
 import type { PlannedFromCoach } from "@/coach/components/WeekPlanCard";
 import { figureShowcase } from "@/coach/showcase";
 import { libraryExercises } from "@/coach/exerciseLibrary";
@@ -64,6 +65,8 @@ function CoachTab() {
   const horse = selectedHorse ?? horses[0] ?? null;
   const [now] = useState(() => new Date());
   const next = useNextBlock(horse, now);
+  // LE programme conseillé (le même que la liste et l'Accueil).
+  const recommendation = useRecommendedProgram(horse, now);
   const horsePremium = useHorsePremium(horse);
   const coachCtx = useCoachContext(horse);
   const horseSessions = coachCtx?.sessions ?? [];
@@ -76,6 +79,8 @@ function CoachTab() {
   const canEdit = !!horse && rights.can(horse.id, "edit_details") && !horse.sharedRole;
   const record = horse ? (pauses[horse.id] ?? null) : null;
   const status = horse ? pauseStatus(horse, record, now) : "working";
+  // Pas de programme en cours, cheval au travail, pas de bilan qui attend : l'invitation.
+  const invite = !runningBlock && !finishedBlock && status === "working";
   // Programme en cours et cheval au travail : sa semaine passe devant.
   const blockFirst: boolean = !!runningBlock && status === "working" && WEEK_COACH_ENABLED;
   // Concours à venir de ce cheval : chacun a sa préparation complète.
@@ -341,26 +346,29 @@ function CoachTab() {
                 detail={goalTitle(finishedBlock.kind === "fitness" ? "fitness" : "focus", finishedBlock.focus, horse.name)}
                 onPress={() => open("program_summary", () => router.push({ pathname: "/program", params: { block: finishedBlock.id } }))}
               />
-            ) : next && status === "working" && (horsePremium || next.number > 1) ? (
-              horsePremium ? (
-                <ProgramRow
-                  icon="calendar-star"
-                  title={next.kind === "fitness" ? t("Prochain programme : remise en forme") : t("Prochain programme : progresser sur {focus}", { focus: FOCUS_LABEL(next.focus) })}
-                  detail={next.reason}
-                  onPress={() =>
-                    open("program_next_block", () =>
-                      router.push({ pathname: "/program", params: { kind: next.kind, horse: horse.id, ...(next.kind === "focus" ? { focus: next.focus } : {}) } })
-                    )
-                  }
-                />
-              ) : (
-                <ProgramRow
-                  icon="lock-outline"
-                  title={t("Ton prochain programme personnalisé")}
-                  detail={t("Choisi d'après tes séances : l'axe le moins travaillé, jamais deux fois le même. Avec Premium.")}
-                  onPress={() => open("program_next_block_locked", () => openPaywall("coach", { feature: "coach_program_next", horseId: horse.id }))}
-                />
-              )
+            ) : invite && recommendation ? (
+              // Pas de programme en cours : LE programme conseillé, en grand
+              // (décision du 2026-12-13 : le même conseil partout, un bouton).
+              <ProgramInviteCard
+                horse={horse}
+                recommendation={recommendation}
+                onOpen={() =>
+                  open("program_recommended", () =>
+                    recommendation.program.kind === "competition"
+                      ? router.push({ pathname: "/programs", params: { horse: horse.id } })
+                      : router.push({ pathname: "/program", params: { kind: recommendation.program.kind, horse: horse.id, ...(recommendation.program.kind === "focus" ? { focus: recommendation.program.focus } : {}) } })
+                  )
+                }
+                onChoose={() => open("program_picker", () => router.push({ pathname: "/programs", params: { horse: horse.id } }))}
+              />
+            ) : null}
+            {!horsePremium && next && next.number > 1 && status === "working" && !runningBlock && !finishedBlock ? (
+              <ProgramRow
+                icon="lock-outline"
+                title={t("Ton prochain programme personnalisé")}
+                detail={t("Choisi d'après tes séances : l'axe le moins travaillé, jamais deux fois le même. Avec Premium.")}
+                onPress={() => open("program_next_block_locked", () => openPaywall("coach", { feature: "coach_program_next", horseId: horse.id }))}
+              />
             ) : null}
             {runningBlock ? (
               <ProgramRow
@@ -369,8 +377,7 @@ function CoachTab() {
                 detail={t("Remise en forme, progresser (plat, obstacles, extérieur, à pied), concours.")}
                 onPress={() => open("program_picker", () => router.push({ pathname: "/programs", params: { horse: horse.id } }))}
               />
-            ) : (
-              // Pas de programme en cours : c'est L'action de l'onglet (décision du 2026-12-12).
+            ) : invite && recommendation ? null : (
               <PrimaryButton
                 testID="coach-tab-choose-program"
                 label={t("Choisir un programme pour {name}", { name: horse.name })}

@@ -56,3 +56,24 @@ export function goalProgramTitle(p: GoalProgram): string {
   if (p.kind === "competition") return t("Préparer un concours");
   return t("Progresser : {focus}", { focus: FOCUS_LABEL(p.focus) });
 }
+
+/**
+ * LE programme conseillé, le même partout (liste des programmes, onglet
+ * Coach, Accueil) : en Premium, le prochain programme personnalisé (tiré de
+ * ses séances, coach/nextBlock.ts) ; sinon celui de son objectif de
+ * l'onboarding, et à défaut l'axe de sa discipline. Jamais deux conseils
+ * différents à l'écran (audit du 2026-12-13). Pur, testé.
+ */
+export function recommendedProgram(o: {
+  /** Le prochain programme personnalisé, montré seulement avec le Premium du cheval. */
+  personal: GoalProgram | null;
+  goal: ProgramGoal | null;
+  discipline: Discipline | null;
+  reopening: boolean;
+  possible: readonly ProgramFocus[];
+}): { program: GoalProgram; personal: boolean } {
+  if (o.personal) return { program: o.personal, personal: true };
+  return { program: goalProgram(o.goal ?? "guide", { discipline: o.discipline, reopening: o.reopening, possible: o.possible }), personal: false };
+}
+
+export const sameProgram = (a: GoalProgram, b: GoalProgram) => a.kind === b.kind && (a.kind !== "focus" || (b.kind === "focus" && a.focus === b.focus));

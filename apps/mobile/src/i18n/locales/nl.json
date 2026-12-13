@@ -4003,5 +4003,10 @@
  "Semaine {week} sur {total} de son programme : « {phase} ».": "Week {week} van {total} van zijn programma: ‘{phase}’.",
  "Chaque séance détaillée et guidée pas à pas, la suite adaptée à ce que vous faites, puis le programme suivant.": "Elke training uitgewerkt en stap voor stap begeleid, de rest aangepast aan wat jullie doen, daarna het volgende programma.",
  "séances faites": "trainingen gedaan",
- "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Vandaag niets gepland: geniet van de rust. De training wacht op jullie op {day}."
+ "Rien de prévu aujourd'hui : profitez du repos. La séance vous attend {day}.": "Vandaag niets gepland: geniet van de rust. De training wacht op jullie op {day}.",
+ "Conseillé : {program}": "Aanbevolen: {program}",
+ "Choisi pour {name}, d'après ses séances": "Gekozen voor {name}, op basis van zijn trainingen",
+ "Chaque séance pas à pas": "Elke training stap voor stap",
+ "Voir ce programme": "Bekijk dit programma",
+ "Choisir un autre programme": "Kies een ander programma"
 }

@@ -408,9 +408,7 @@ export function programNow(b: ProgramBlock, ctx: CoachContext, now: Date): Progr
   // Faite aujourd'hui, elle doit pouvoir compter : seulement une séance de
   // la semaine en cours du programme (ou de la 1re, entre le jour où on l'a
   // commencé et son premier lundi). Sinon « Prévue lundi », sans bouton.
-  const created = b.createdOn ? toDate(b.createdOn) : null;
-  const todayWeek = today < start ? (created && today >= created ? 1 : 0) : Math.floor(dayDiff(start, today) / WEEK) + 1;
-  const doableToday = !!next && next.week === todayWeek;
+  const doableToday = !!next && next.week === blockWeekToday(b, now);
   const todayCheck = state === "active" && next && doableToday && !doneToday ? blockSessionCheck({ ...next, date: today }, ctx) : null;
   const todayMinutes = next && todayCheck && todayCheck.status !== "skip" ? (todayCheck.status === "lighter" ? Math.min(next.durationMin, todayCheck.maxDurationMin) : next.durationMin) : null;
   // La semaine en cours (la 1re avant le premier lundi) : celle que dit l'en-tête.
@@ -430,4 +428,18 @@ export function programNow(b: ProgramBlock, ctx: CoachContext, now: Date): Progr
     weekSessions: marks.filter((s) => s.week === shownWeek),
     weekStart: addDays(start, (shownWeek - 1) * WEEK),
   };
+}
+
+/**
+ * La semaine du programme où compte une séance faite aujourd'hui : 1 à N ;
+ * 1 aussi entre le jour où on l'a commencé (createdOn) et son premier lundi ;
+ * 0 avant. Seules ses séances se font aujourd'hui (« La faire aujourd'hui »,
+ * « Suivre pas à pas ») : une autre ne compterait pas pour son jour.
+ */
+export function blockWeekToday(b: ProgramBlock, now: Date): number {
+  const today = startOfDay(now);
+  const start = toDate(b.startedAt);
+  const created = b.createdOn ? toDate(b.createdOn) : null;
+  if (today < start) return created && today >= created ? 1 : 0;
+  return Math.floor(dayDiff(start, today) / WEEK) + 1;
 }
