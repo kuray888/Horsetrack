@@ -108,10 +108,14 @@ export function composeExercises(
   used = 0,
   riderLevel: RiderLevel | null = null,
   noPoles: boolean | "cavaletti" = false,
-  levels: LevelRange | null = null,
+  levelsIn: LevelRange | null = null,
   avoid: ReadonlySet<string> | null = null,
   skill: Skill | null = null
 ): string[] {
+  // Le niveau 3 seulement à partir du Galop 5 (« si le Galop du cavalier le
+  // permet ») ; niveau inconnu = débutant, par prudence.
+  const levels: LevelRange | null =
+    levelsIn && !riderLevelAtLeast(riderLevel, "GALOP_5_7") && levelsIn.max > 2 ? { min: Math.min(levelsIn.min, 2) as 1 | 2, max: 2 } : levelsIn;
   const variants = SESSION_META[type].exerciseVariants;
   const n = variants.length;
   if (n === 0) return [];
@@ -140,7 +144,13 @@ export function composeExercises(
   // exercices du corps qui travaillent cette compétence.
   const skilled = (v: number, j: number) =>
     !skill || variants[v]?.[j]?.phase !== "CORPS_DE_SEANCE" || exerciseHasSkill(`${type}.${v}.${j}`, skill);
+  // Plage qui monte (« 2 à 3 », seconde moitié du travail ciblé) : le premier
+  // exercice du corps prend d'abord le haut de la plage (décision du
+  // 2026-12-14 : le niveau 3 n'était jamais atteint), sinon le reste.
+  const top = (v: number, j: number) => !levels || levels.min === levels.max || j !== firstBody || exerciseLevel(`${type}.${v}.${j}`) === levels.max;
   const tiers = [
+    (v: number, j: number) => fits(v, j) && inRange(v, j) && top(v, j) && skilled(v, j),
+    (v: number, j: number) => fits(v, j) && inRange(v, j) && top(v, j),
     (v: number, j: number) => fits(v, j) && inRange(v, j) && skilled(v, j),
     (v: number, j: number) => fits(v, j) && inRange(v, j),
     (v: number, j: number) => fits(v, j),

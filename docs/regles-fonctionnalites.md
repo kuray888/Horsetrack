@@ -222,6 +222,19 @@ Déplacé de CLAUDE.md le 2026-12-13 pour alléger le contexte chargé à chaque
   souffle 1–2, remise en forme jamais au-delà de 2), le second reste varié
   (≤ 2). Aucun corps de séance ne revient dans un bloc ni depuis le bloc
   précédent (`bodyKey`, `usedBodies` de planWeeks, `avoidExerciseIds`).
+  **Progression d'un programme à l'autre et dans un programme** (décision du
+  2026-12-14, mesurée : sans bilan, la difficulté repartait de zéro) : un
+  programme mené au bout (fini, actif au moins une semaine sur deux) fait
+  commencer le suivant un cran plus haut, sauf s'il a été jugé dur (« Dur » à
+  la moitié des « Comment c'était ? », 2 au moins) ou « Moins bien » au bilan
+  (`blockOutcome`, `nextLevelShift`, un cran au plus) ; le haut de la plage
+  « 2 à 3 » d'abord dans la seconde moitié du travail ciblé, le niveau 3
+  seulement à partir du Galop 5 (niveau inconnu = débutant) ; +5 puis +10 min
+  par séance d'une semaine ciblée à l'autre, sous les limites du jour, sa
+  durée par séance et +10 % par semaine ; les exercices de TOUS les programmes
+  d'avant sont évités tant qu'il reste des variantes. Les 3 niveaux de la
+  bibliothèque sont un plafond : au-delà, seuls la durée et des exercices
+  nouveaux progressent (de nouveaux niveaux demandent un enseignant).
   **Bilan de la reprise** : une fois la séance « semaine 1 » arrivée, « Par
   rapport à la semaine 1 ? » (Mieux / Pareil / Moins bien, `retestResult`
   du bloc, synchronisé ; événement `program_retest_given`) décale la

@@ -132,6 +132,10 @@ function focusPhase(focus: ProgramFocus, index: number, total: number): ProgramP
   return { id: "focus_work", title: t("Travail ciblé"), goal: t("Le cœur du programme : chaque séance sert l'axe choisi."), limits: { allowedTypes, firstTypes, levels } };
 }
 
+/** Montée d'une semaine à l'autre dans le travail ciblé. */
+const WEEK_DURATION_STEP_MIN = 5;
+const WEEK_DURATION_MAX_BONUS_MIN = 10;
+
 /** Préparation la plus longue : au-delà, le concours est trop loin pour que le détail ait un sens. */
 export const MAX_PREP_WEEKS = 12;
 
@@ -337,7 +341,14 @@ export function planWeeks(
   const weeks: ProgramWeek[] = [];
   let prevMinutes = req.prevWeekMinutes ?? 0;
   for (const [i, weekStart] of starts.entries()) {
-    const plan = weekPlan({ ...ctx, appointments, sessions: [...ctx.sessions, ...planned] }, { weekStart, availability, phase: phases[i].limits, block });
+    // Le travail ciblé monte un peu chaque semaine (décision du 2026-12-14) :
+    // +5 min par séance à la 2e semaine ciblée, +10 à la 3e, jamais au-delà
+    // des limites du jour ni de sa durée par séance (weekPlan), ni de +10 %
+    // d'une semaine à l'autre (capWeeklyLoad).
+    const workBefore = phases.slice(0, i).filter((ph) => ph.id === "focus_work").length;
+    const weekBonus = phases[i].id === "focus_work" ? Math.min(WEEK_DURATION_MAX_BONUS_MIN, workBefore * WEEK_DURATION_STEP_MIN) : 0;
+    const weekBlock = weekBonus ? { ...block, durationBonusMin: block.durationBonusMin + weekBonus } : block;
+    const plan = weekPlan({ ...ctx, appointments, sessions: [...ctx.sessions, ...planned] }, { weekStart, availability, phase: phases[i].limits, block: weekBlock });
     if (plan.status !== "ok") return plan;
     // Jamais plus de 10 % de travail en plus d'une semaine du programme à l'autre.
     // La semaine de départ sert de référence, et une semaine commencée en

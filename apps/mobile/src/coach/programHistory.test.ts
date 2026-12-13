@@ -5,9 +5,9 @@ const block = (over: Partial<ProgramBlock>): ProgramBlock => ({ id: "b", horseId
 const MONDAY = new Date(2026, 11, 14);
 
 describe("historique des blocs", () => {
-  it("le rang du bloc = les blocs d'objectif d'avant, et on évite les exercices du dernier", () => {
-    const h = [block({ id: "a", startedAt: "2026-09-07" }), block({ id: "b", startedAt: "2026-10-19", exerciseIds: ["OBSTACLE.1.0"] })];
-    expect(blockOptionsFor(h, "h1", MONDAY)).toEqual({ blockIndex: 2, avoidExerciseIds: ["OBSTACLE.1.0"], levelShift: 0 });
+  it("le rang du bloc = les blocs d'objectif d'avant, et on évite les exercices de tous (décision du 2026-12-14)", () => {
+    const h = [block({ id: "a", startedAt: "2026-09-07", exerciseIds: ["DRESSAGE_BASICS.2.1"] }), block({ id: "b", startedAt: "2026-10-19", exerciseIds: ["OBSTACLE.1.0"] })];
+    expect(blockOptionsFor(h, "h1", MONDAY)).toEqual({ blockIndex: 2, avoidExerciseIds: ["DRESSAGE_BASICS.2.1", "OBSTACLE.1.0"], levelShift: 0 });
   });
   it("le bloc qui commence ce jour-là ne compte pas : le rouvrir le montre tel quel", () => {
     expect(blockOptionsFor([block({ startedAt: "2026-12-14" })], "h1", MONDAY)).toEqual({ blockIndex: 0, avoidExerciseIds: [], levelShift: 0 });

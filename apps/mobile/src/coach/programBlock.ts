@@ -4,7 +4,7 @@ import { addDays, buildCoachFacts, dayDiff, isoDate, isWork as factsIsWork, star
 import { buildConstraints, missingKit } from "@/coach/constraints";
 import { DISCOMFORT_MAX_DAYS } from "@/today/discomfort";
 import { retestWeek, goalPhases, planWeeks, type Program, type ProgramFocus, type ProgramPhase } from "@/coach/program";
-import { toDate, type BlockSession, type ProgramBlock } from "@/coach/programHistory";
+import { toDate, type BlockSession, type ProgramBlock, type BlockOutcome } from "@/coach/programHistory";
 import type { WeekAvailability } from "@/coach/weekPlan";
 import { exerciseById, INTENSITY_ORDER, riderLevelAtLeast, SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { SESSION_META, type SessionIntensity, type SessionType } from "@/lib/sessionContent";
@@ -604,4 +604,21 @@ export function onDays<T extends { date: Date }>(list: readonly T[], days?: read
  * la carte dit « Première séance · lundi … ». Pur, testé. */
 export function heroShowsDoneToday(p: Pick<ProgramNow, "doneToday" | "startsOn">): boolean {
   return p.doneToday && !p.startsOn;
+}
+
+/**
+ * Ce que le cheval a fait d'un programme (décision du 2026-12-14), pour
+ * décider du niveau du suivant (programHistory.ts, nextLevelShift) : mené au
+ * bout = fini, actif au moins une semaine sur deux (comme le badge) ; jugé
+ * dur = « Dur » à au moins la moitié des « Comment c'était ? » donnés pendant
+ * le programme (2 au moins). Pur, testé.
+ */
+export function blockOutcome(b: ProgramBlock, ctx: Pick<CoachContext, "sessions" | "feels">, now: Date): BlockOutcome {
+  const sum = blockSummary(b, ctx.sessions);
+  const completed = b.status !== "abandoned" && blockEnd(b).getTime() <= now.getTime() && sum.activeWeeks * 2 >= sum.totalWeeks;
+  const start = toDate(b.startedAt);
+  const end = blockEnd(b);
+  const feels = (ctx.feels ?? []).filter((f) => f.date >= start && f.date < end);
+  const hard = feels.filter((f) => f.feel === "hard").length;
+  return { completed, feltHard: feels.length >= 2 && hard * 2 >= feels.length };
 }

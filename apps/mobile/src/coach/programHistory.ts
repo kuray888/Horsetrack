@@ -76,12 +76,21 @@ export function goalBlocksBefore(history: readonly ProgramBlock[], horseId: stri
 export function blockOptionsFor(
   history: readonly ProgramBlock[],
   horseId: string,
-  before: Date
+  before: Date,
+  /** Ce que le cheval a fait du dernier programme (programBlock.ts,
+   * blockOutcome) : mené au bout, jugé dur. Absent = on ne sait pas. */
+  judge?: (b: ProgramBlock) => BlockOutcome
 ): { blockIndex: number; avoidExerciseIds: string[]; levelShift: number } {
   const previous = goalBlocksBefore(history, horseId, before);
   const last = previous[previous.length - 1];
-  return { blockIndex: previous.length, avoidExerciseIds: last?.exerciseIds ?? [], levelShift: nextLevelShift(last) };
+  // Les exercices de TOUS les programmes d'avant (décision du 2026-12-14 : le
+  // 3e reprenait 8 séances du 1er) ; s'il n'en reste plus, composeExercises
+  // retombe sur la règle du niveau et du matériel.
+  return { blockIndex: previous.length, avoidExerciseIds: previous.flatMap((b) => b.exerciseIds ?? []), levelShift: nextLevelShift(last, last && judge ? judge(last) : undefined) };
 }
+
+/** Ce que le cheval a fait d'un programme fini. */
+export type BlockOutcome = { completed: boolean; feltHard: boolean };
 
 /**
  * Le tout premier programme du cavalier (arrêtés compris, tous chevaux) :
@@ -102,9 +111,13 @@ export const RETEST_RESULTS: readonly RetestResult[] = ["better", "same", "worse
 /** La difficulté de départ du bloc suivant (décision du 2026-12-12) : « mieux
  * qu'en semaine 1 » la monte d'un cran, « moins bien » la baisse ; sans
  * réponse ou « pareil », elle reste. Jamais plus d'un cran d'écart. */
-export function nextLevelShift(last: Pick<ProgramBlock, "levelShift" | "retestResult"> | undefined): number {
+export function nextLevelShift(last: Pick<ProgramBlock, "levelShift" | "retestResult"> | undefined, outcome?: BlockOutcome): number {
   const from = last?.levelShift ?? 0;
-  const delta = last?.retestResult === "better" ? 1 : last?.retestResult === "worse" ? -1 : 0;
+  // « Moins bien » au bilan, ou séances jugées surtout dures : jamais plus haut.
+  // « Mieux », ou programme mené au bout sans être jugé dur (décision du
+  // 2026-12-14 : sans bilan, la difficulté repartait de zéro) : un cran plus haut.
+  const delta =
+    last?.retestResult === "worse" ? -1 : outcome?.feltHard ? 0 : last?.retestResult === "better" || outcome?.completed ? 1 : 0;
   return Math.max(-1, Math.min(1, from + delta));
 }
 

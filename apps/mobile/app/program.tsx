@@ -27,9 +27,9 @@ import { GOAL_PROGRAM_WEEKS, GOAL_WEEK_CHOICES, PROGRAM_FOCUSES, buildProgram, c
 import { cancelChecklistReminders, hasChecklistReminders, scheduleChecklistReminders } from "@/lib/notifications";
 import { isoDate } from "@/coach/facts";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
-import { activeBlock, blockOptionsFor, isFirstProgram } from "@/coach/programHistory";
+import { activeBlock, blockOptionsFor, isFirstProgram, type ProgramBlock } from "@/coach/programHistory";
 import { recordProgramBlock, useProgramBlocks, useProgramBlocksReady } from "@/coach/programHistoryStore";
-import { blockWeeksView, programWeeksView, snapshotBlock, type WeekView } from "@/coach/programBlock";
+import { blockOutcome, blockWeeksView, programWeeksView, snapshotBlock, type WeekView } from "@/coach/programBlock";
 import { BlockScreen, WeekBlock, WeeksList } from "@/coach/components/ProgramBlockView";
 import { FOCUS_SKILLS, SKILL_LABEL, isSkill, type Skill } from "@/coach/exerciseSkills";
 import { workOnForFocus } from "@/today/workOn";
@@ -120,11 +120,13 @@ export default function ProgramScreen() {
   const compTime = competitionDate?.getTime() ?? null;
   const horseId = horse?.id ?? null;
   const target = availability?.target ?? null;
+  // Ce que le cheval a fait du dernier programme : le suivant part de là.
+  const judgeBlock = (b: ProgramBlock) => blockOutcome(b, { sessions: ctx?.sessions ?? [], feels: ctx?.feels }, now);
   const program = useMemo(() => {
     if (params.block || !horse || !ctx || !blocksReady || !availability) return null;
     if (kind === "competition") return competitionDate ? buildProgram(ctx, { kind, competitionDate, availability }) : null;
     // Le rang du bloc et les exercices du précédent : un bloc ne ressemble pas au dernier.
-    const options = blockOptionsFor(blocks, horse.id, programMonday(ctx.now));
+    const options = blockOptionsFor(blocks, horse.id, programMonday(ctx.now), judgeBlock);
     if (kind === "fitness") return buildProgram(ctx, { kind, weeks: weeksChoice, availability, ...options });
     if (kind === "focus") return buildProgram(ctx, { kind, focus, weeks: weeksChoice, availability, ...options, ...(skill ? { skill } : {}) });
     return buildProgram({ ...ctx, horse: { ...ctx.horse, fitnessLevel: "REOPENING" } }, { kind, weeks: Number(params.weeks) || 2, elapsedWeeks: Number(params.elapsed) || 0, availability });
@@ -133,7 +135,7 @@ export default function ProgramScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [horseId, hasCtx, blocksReady, kind, focus, compTime, weeksChoice, target, skill, riderProfile.level, params.weeks, params.elapsed, params.block]);
 
-  const blockIndex = horse && isGoal ? blockOptionsFor(blocks, horse.id, programMonday(now)).blockIndex : 0;
+  const blockIndex = horse && isGoal ? blockOptionsFor(blocks, horse.id, programMonday(now), judgeBlock).blockIndex : 0;
   const weeksView: WeekView[] = openedBlock ? blockWeeksView(openedBlock) : program?.status === "ok" ? programWeeksView(program) : [];
   const allSessions = weeksView.flatMap((w) => w.sessions);
   const running = horse ? activeBlock(blocks, horse.id, now) : null;
@@ -175,7 +177,7 @@ export default function ProgramScreen() {
     if (!canStart) return lock("coach_program_start");
     const go = () => {
       if (running) recordProgramBlock({ ...running, status: "abandoned" });
-      const options = blockOptionsFor(blocks, horse.id, programMonday(now));
+      const options = blockOptionsFor(blocks, horse.id, programMonday(now), judgeBlock);
       const block = snapshotBlock(program, { horseId: horse.id, kind, focus: kind === "focus" ? focus : undefined, ...options, ...(kind === "focus" && skill ? { skill } : {}), createdOn: new Date(), createdDayBusy: workDoneToday });
       recordProgramBlock(block);
       const count = withSessions ? addToPlanning(allSessions, goalTitle(kind, focus, horse.name)) : 0;
@@ -387,7 +389,7 @@ export default function ProgramScreen() {
                   grounds: availability.grounds,
                   skill: kind === "focus" ? skill : null,
                   skillFromWorkOn: kind === "focus" && !!skill && !skillTouched,
-                  levelShift: blockOptionsFor(blocks, horse.id, programMonday(now)).levelShift,
+                  levelShift: blockOptionsFor(blocks, horse.id, programMonday(now), judgeBlock).levelShift,
                   feltHard: feelTrend(ctx?.feels, now) === "hard",
                 }).join(" · ")}
               </Text>
