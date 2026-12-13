@@ -420,9 +420,14 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   seulement les jours touchés, `onDays`) ; « Suivre pas
   à pas » seulement pour la semaine qui compte aujourd'hui
   (`blockWeekToday`) ; Premium : quand la semaine n'atteindra plus la moitié
-  de ses séances, la suivante reprend la même étape, une fois par semaine,
-  dit sans reproche (`autoHoldDue`, `useAutoAdapt`, jamais pour l'aperçu
-  `dev:`) ; une séance notée avant de commencer ne compte pas
+  de ses séances, ou qu'elle est finie et jugée « Dur » au moins une fois
+  sur deux séances faites, la suivante reprend la même étape, une fois par
+  semaine, dit sans reproche (`autoHoldDue`, `heldReason`, `useAutoAdapt`,
+  jamais pour l'aperçu `dev:`) ; après « Comment c'était ? », « Et {cheval},
+  après la séance ? » (`HorseAfter`, `saveHorseAfter`, sur l'appareil) : il
+  boitait → pas de séance 3 jours au plus (règle `after_lame`, lien
+  Urgence), raide ou fatigué → le lendemain léger, 30 min au plus ; le
+  « Comment va … » du jour l'emporte ; une séance notée avant de commencer ne compte pas
   (`createdDayBusy`) ; un seul programme conseillé partout
   (`recommendedProgram` : Premium, le personnalisé ; sinon l'objectif) ;
   « Créer son programme en quelques questions » (`app/program-setup.tsx`,
