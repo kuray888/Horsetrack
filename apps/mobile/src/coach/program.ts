@@ -335,7 +335,13 @@ export function planWeeks(
     const plan = weekPlan({ ...ctx, appointments, sessions: [...ctx.sessions, ...planned] }, { weekStart, availability, phase: phases[i].limits, block });
     if (plan.status !== "ok") return plan;
     // Jamais plus de 10 % de travail en plus d'une semaine du programme à l'autre.
-    const days = i === 0 && !req.prevWeekMinutes ? plan.days : capWeeklyLoad(plan.days, prevMinutes);
+    // La semaine de départ sert de référence, et une semaine commencée en
+    // cours de route (dimanche : un jour seulement) ne dit rien de la charge
+    // d'une vraie semaine : la 1re semaine pleine devient alors la référence,
+    // sinon tout le programme était écrasé vers 20 min.
+    const firstPartial = !req.prevWeekMinutes && startOfDay(ctx.now).getTime() > startOfDay(starts[0]).getTime();
+    const isReference = !req.prevWeekMinutes && (i === 0 || (i === 1 && firstPartial));
+    const days = isReference ? plan.days : capWeeklyLoad(plan.days, prevMinutes);
     prevMinutes = weekMinutes(days);
     weeks.push({ weekStart, phase: phases[i], days });
     for (const d of days) {
@@ -387,4 +393,14 @@ export function capWeeklyLoad(days: readonly WeekPlanDay[], prevMinutes: number)
     excess -= cut;
   }
   return out;
+}
+
+/** Le nombre de séances d'une semaine « normale » du programme : la médiane,
+ * pour qu'une semaine de départ partielle ou une semaine de souffle plus
+ * légère ne tire pas le chiffre de la couverture (« 2 » quand on en a réglé 3). */
+export function typicalSessionsPerWeek(counts: readonly number[]): number {
+  const sorted = counts.filter((n) => n > 0).sort((a, b) => a - b);
+  if (sorted.length === 0) return 0;
+  const mid = sorted.length / 2;
+  return sorted.length % 2 ? sorted[Math.floor(mid)] : Math.ceil((sorted[mid - 1] + sorted[mid]) / 2);
 }

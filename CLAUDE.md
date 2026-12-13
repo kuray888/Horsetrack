@@ -411,8 +411,10 @@ Avant toute modification du paywall, de l'achat ou du compte, vérifier :
   dit, sans bouton. Jamais d'appel à Claude pour la semaine d'un programme.
   L'interface dit « programme », jamais « bloc » (le code garde `block`).
   **Audit du 2026-12-13 (règles)** : jamais plus de +10 % de minutes d'une
-  semaine du programme à l'autre (`capWeeklyLoad`, la 1re non plafonnée,
-  jamais sous 20 min) ; « Pourquoi cette séance » calculé (`sessionWhy`,
+  semaine du programme à l'autre (`capWeeklyLoad`, la 1re non plafonnée ;
+  si le programme commence en cours de semaine, la 1re semaine PLEINE sert de
+  référence, sinon un départ le dimanche écrasait tout vers 20 min ; jamais
+  sous 20 min) ; « Pourquoi cette séance » calculé (`sessionWhy`,
   jamais d'IA) ; « Je n'ai que 20 min » (même séance guidée resserrée) ;
   ajuster sans recalculer : « Changer de jour » (sa semaine, jour libre,
   revérifié), « Autres exercices » (même type et durée), « Version manège »

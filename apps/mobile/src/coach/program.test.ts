@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildProgram, capWeeklyLoad, checklistReminders, competitionChecklist, possibleFocuses, weekMinutes, type ProgramWeek } from "@/coach/program";
+import { buildProgram, typicalSessionsPerWeek, capWeeklyLoad, checklistReminders, competitionChecklist, possibleFocuses, weekMinutes, type ProgramWeek } from "@/coach/program";
 import { EVAL_NOW, baseContext } from "@/coach/eval/scenarios";
-import { addDays, dayDiff } from "@/coach/facts";
+import { addDays, dayDiff, startOfDay } from "@/coach/facts";
 import { SESSION_META } from "@/lib/sessionContent";
 import { composeExercises } from "@/coach/suggestion";
 import { exerciseById } from "@/coach/exerciseLibrary";
@@ -379,7 +379,9 @@ describe("plafond de charge : jamais plus de 10 % d'une semaine à l'autre", () 
       const p = buildProgram(ctx, req);
       if (p.status !== "ok") throw new Error("programme attendu");
       const minutes = p.weeks.map((w) => weekMinutes(w.days));
-      for (let i = 1; i < minutes.length; i++) expect(minutes[i], `${req.kind} semaine ${i + 1} : ${minutes.join(", ")}`).toBeLessThanOrEqual(Math.floor(minutes[i - 1] * 1.1) || minutes[i]);
+      // Une 1re semaine commencée en cours de route n'est pas la référence : le plafond court dès la semaine pleine suivante.
+      const from = startOfDay(ctx.now).getTime() > startOfDay(p.weeks[0].weekStart).getTime() ? 2 : 1;
+      for (let i = from; i < minutes.length; i++) expect(minutes[i], `${req.kind} semaine ${i + 1} : ${minutes.join(", ")}`).toBeLessThanOrEqual(Math.floor(minutes[i - 1] * 1.1) || minutes[i]);
     }
   });
   it("raccourcit la plus longue séance d'abord, jamais sous 20 min", () => {
@@ -389,5 +391,37 @@ describe("plafond de charge : jamais plus de 10 % d'une semaine à l'autre", () 
     const capped = capWeeklyLoad(p.weeks[1].days, 30);
     for (const d of capped) if (d.kind === "session" && !d.suggestion.rest) expect(d.suggestion.durationMin).toBeGreaterThanOrEqual(20);
     expect(capWeeklyLoad(p.weeks[1].days, 0)).toEqual(p.weeks[1].days);
+  });
+});
+
+describe("programme commencé en milieu de semaine : la 1re semaine partielle n'écrase pas la suite", () => {
+  const SUNDAY = new Date(2026, 10, 1, 10, 0); // dimanche : un seul jour reste dans la semaine 1
+  const ctx = { ...baseContext({ sessions: [] }, { discipline: "DRESSAGE" }), now: SUNDAY };
+  const avail = { weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 45, target: 3 };
+  const build = () => {
+    const p = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability: avail });
+    if (p.status !== "ok") throw new Error("programme attendu");
+    return p;
+  };
+
+  it("les séances des semaines pleines gardent leur durée (pas de séances de 20 min pour une semaine 1 d'un jour)", () => {
+    const p = build();
+    const durations = p.weeks.slice(1, 5).flatMap((w) => w.days.filter((d) => d.kind === "session" && !d.suggestion.rest).map((d) => (d as { suggestion: { durationMin: number } }).suggestion.durationMin));
+    const avg = durations.reduce((a, b) => a + b, 0) / durations.length;
+    expect(avg, `durées : ${durations.join(", ")}`).toBeGreaterThanOrEqual(35);
+  });
+
+  it("le plafond de +10 % court à partir de la 1re semaine pleine", () => {
+    const p = build();
+    const minutes = p.weeks.map((w) => weekMinutes(w.days));
+    for (let i = 2; i < minutes.length; i++) expect(minutes[i], minutes.join(", ")).toBeLessThanOrEqual(Math.floor(minutes[i - 1] * 1.1) || minutes[i]);
+  });
+});
+
+describe("séances par semaine affichées sur la couverture", () => {
+  it("médiane : une semaine de départ partielle et une semaine de souffle ne tirent pas le chiffre", () => {
+    expect(typicalSessionsPerWeek([1, 3, 3, 3, 3, 1])).toBe(3);
+    expect(typicalSessionsPerWeek([2, 2, 3])).toBe(2);
+    expect(typicalSessionsPerWeek([])).toBe(0);
   });
 });

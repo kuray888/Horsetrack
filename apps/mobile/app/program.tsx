@@ -23,7 +23,7 @@ import { useFreeTier } from "@/subscription/useFreeTier";
 import { canStartProgramBlock, programDetailUnlocked } from "@/subscription/freeTier";
 import { useCoachContext } from "@/coach/useCoachContext";
 import { setWeeklyTarget } from "@/today/weekNeedsStore";
-import { GOAL_PROGRAM_WEEKS, GOAL_WEEK_CHOICES, PROGRAM_FOCUSES, buildProgram, checklistReminders, type ProgramFocus } from "@/coach/program";
+import { GOAL_PROGRAM_WEEKS, GOAL_WEEK_CHOICES, PROGRAM_FOCUSES, buildProgram, checklistReminders, typicalSessionsPerWeek, type ProgramFocus } from "@/coach/program";
 import { cancelChecklistReminders, hasChecklistReminders, scheduleChecklistReminders } from "@/lib/notifications";
 import { isoDate } from "@/coach/facts";
 import { FOCUS_LABEL, goalTitle } from "@/coach/programFocus";
@@ -321,7 +321,7 @@ export default function ProgramScreen() {
               {/* Le programme en trois chiffres, comme une fiche d'entraînement. */}
               <View className="flex-row rounded-field bg-highlight py-3">
                 <Stat value={String(program.weeks.length)} label={t("semaines")} />
-                <Stat value={String(Math.round(allSessions.length / Math.max(1, program.weeks.length)) || allSessions.length)} label={t("séances / sem.")} />
+                <Stat value={String(typicalSessionsPerWeek(weeksView.map((w) => w.sessions.length)) || allSessions.length)} label={t("séances / sem.")} />
                 <Stat value={String(averageMinutes(allSessions))} label={t("min / séance")} />
               </View>
               {/* Les étapes du programme, dans l'ordre (une phase = un but). */}
