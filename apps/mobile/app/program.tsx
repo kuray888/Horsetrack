@@ -42,6 +42,8 @@ import { useRiderProfile } from "@/rider/store";
 import { exerciseById, SESSION_TYPE_INFO } from "@/coach/exerciseLibrary";
 import { formatDate } from "@/lib/dateFormat";
 import { hapticSelection, hapticSuccess } from "@/lib/haptics";
+import { animateNextLayout } from "@/lib/motion";
+import { SESSION_META } from "@/lib/sessionContent";
 import { track } from "@/lib/analytics";
 import { LOCALE, t } from "@/i18n";
 
@@ -114,6 +116,7 @@ export default function ProgramScreen() {
   }, [params.date]);
   const canPlan = !!horse && (rights.can(horse.id, "manage_sessions") || rights.can(horse.id, "own_sessions"));
   const [added, setAdded] = useState(false);
+  const [tuning, setTuning] = useState(false);
   const [now] = useState(() => new Date());
   // Rappels de la check-list : demandés ici, par concours et par cheval.
   const remindKey = horse && competitionDate ? `${horse.id}:${isoDate(competitionDate)}` : null;
@@ -210,11 +213,11 @@ export default function ProgramScreen() {
       hapticSuccess();
       setAdded(true);
       track("program_block_started", { kind, focus: kind === "focus" ? focus : null, weeks: block.weeks, block: options.blockIndex + 1, with_sessions: withSessions, premium });
-      toast.show(withSessions ? (count === 1 ? t("Bloc commencé · 1 séance planifiée") : t("Bloc commencé · {n} séances planifiées", { n: count })) : t("Bloc commencé : tu le retrouves dans l'onglet Coach."));
+      toast.show(withSessions ? (count === 1 ? t("Programme commencé · 1 séance planifiée") : t("Programme commencé · {n} séances planifiées", { n: count })) : t("C'est parti : sa première séance est prête."));
       router.replace({ pathname: "/program", params: { block: block.id } });
     };
     if (running) {
-      Alert.alert(t("Remplacer le bloc en cours ?"), t("Un seul bloc à la fois : celui en cours s'arrête, ses séances déjà au planning restent."), [
+      Alert.alert(t("Remplacer le programme en cours ?"), t("Un seul programme à la fois : celui en cours s'arrête, ses séances déjà au planning restent."), [
         { text: t("Annuler"), style: "cancel" },
         { text: t("Remplacer"), style: "destructive", onPress: go },
       ]);
@@ -294,8 +297,31 @@ export default function ProgramScreen() {
         ? goalTitle(kind, focus, name)
         : t("Reprise de {name}", { name });
 
+  // Le bouton du programme, fixé en bas : visible sans défiler (iPhone SE compris).
+  const footer =
+    !horse || program?.status !== "ok" || !canPlan ? null : isGoal ? (
+      <View className="gap-1">
+        <PrimaryButton
+          label={added ? t("Programme commencé") : canStart ? t("Commencer ce programme") : t("Commencer avec Premium")}
+          onPress={() => start(premium)}
+          disabled={added}
+          testID="program-start"
+        />
+        {premium && !added ? (
+          <Text className="text-center text-footnote text-muted">{t("Ses {n} séances vont au planning, avec leurs exercices.", { n: allSessions.length })}</Text>
+        ) : null}
+      </View>
+    ) : allSessions.length > 0 ? (
+      <PrimaryButton
+        label={added ? t("Ajouté au planning") : premium ? t("Tout ajouter au planning ({n} séances)", { n: allSessions.length }) : t("Tout ajouter au planning avec Premium")}
+        onPress={addAll}
+        disabled={added}
+        testID="program-add-all"
+      />
+    ) : null;
+
   return (
-    <Screen edges={["top", "bottom"]} header={<ModalHeader title={title} titleAccent={kind === "competition" || kind === "focus" ? null : name} onClose={() => router.back()} />}>
+    <Screen edges={["top", "bottom"]} footer={footer} header={<ModalHeader title={title} titleAccent={kind === "competition" || kind === "focus" ? null : name} onClose={() => router.back()} />}>
       {!horse ? (
         <View className={`${CARD} items-center`}>
           <CoachMascot size={56} />
@@ -309,10 +335,11 @@ export default function ProgramScreen() {
       ) : (
         <>
           <FadeInView>
-            <View className="flex-row items-center gap-3">
-              <CoachMascot size={56} talkKey={kind} />
-              <Text className="flex-1 text-subhead leading-5 text-text">
-                {kind === "focus" && params.why
+            <View className={CARD}>
+              <View className="flex-row items-center gap-3">
+                <CoachMascot size={56} talkKey={kind} />
+                <Text className="flex-1 text-subhead leading-5 text-text">
+                  {kind === "focus" && params.why
                   ? params.why.slice(0, 240)
                   : kind === "competition"
                   ? t("{n} semaines pour arriver prêts au concours. Chaque séance est préparée, tu ajustes quand tu veux.", { n: program.weeks.length - 1 })
@@ -321,43 +348,30 @@ export default function ProgramScreen() {
                     : kind === "focus"
                       ? t("{n} semaines pour progresser sur {focus} avec {name}. Chaque séance est préparée, tu ajustes quand tu veux.", { n: program.weeks.length, focus: FOCUS_LABEL(focus), name })
                       : t("{n} semaines pour reprendre en douceur, avec une séance à pied chaque semaine pour retrouver la confiance.", { n: program.weeks.length })}
-              </Text>
+                </Text>
+              </View>
+              {/* Le programme en trois chiffres, comme une fiche d'entraînement. */}
+              <View className="flex-row rounded-field bg-highlight py-3">
+                <Stat value={String(program.weeks.length)} label={t("semaines")} />
+                <Stat value={String(Math.round(allSessions.length / Math.max(1, program.weeks.length)) || allSessions.length)} label={t("séances / sem.")} />
+                <Stat value={String(averageMinutes(allSessions))} label={t("min / séance")} />
+              </View>
+              {allSessions[0] ? (
+                <View className="flex-row items-center gap-2">
+                  <MaterialCommunityIcons name="flag-outline" size={20} color={colors.primary} />
+                  <Text className="flex-1 text-subhead text-text">
+                    <Text className="text-subhead font-semibold text-text">{t("Première séance : ")}</Text>
+                    {allSessions[0].date.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" })} · {SESSION_META[allSessions[0].type].title}
+                  </Text>
+                </View>
+              ) : null}
             </View>
           </FadeInView>
 
           {blockIndex > 0 && isGoal ? (
             <Text className="text-footnote text-muted">
-              {t("Bloc {n} : des exercices renouvelés et des séances un peu plus longues que le bloc précédent.", { n: blockIndex + 1 })}
+              {t("Programme n° {n} : des exercices renouvelés et des séances un peu plus longues que le précédent.", { n: blockIndex + 1 })}
             </Text>
-          ) : null}
-
-          {kind === "focus" && FOCUS_SKILLS[focus].length > 1 ? (
-            <View className={CARD}>
-              <Text className="text-subhead font-semibold text-text" accessibilityRole="header">
-                {t("Tu veux travailler quoi avec {name} ?", { name })}
-              </Text>
-              <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
-                {[null, ...FOCUS_SKILLS[focus]].map((sk) => {
-                  const on = skill === sk;
-                  return (
-                    <TouchableOpacity
-                      key={sk ?? "all"}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: on }}
-                      onPress={() => {
-                        hapticSelection();
-                        setSkill(sk);
-                        setSkillTouched(true);
-                        track("coach_program_skill_chosen", { focus, skill: sk ?? "all" });
-                      }}
-                      className={`min-h-11 justify-center rounded-full px-4 ${on ? "bg-primary" : "bg-highlight"}`}
-                    >
-                      <Text className={`text-footnote font-semibold ${on ? "text-on-primary" : "text-text"}`}>{sk ? SKILL_LABEL[sk]() : t("Un peu de tout")}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
           ) : null}
 
           {isGoal && !riderProfile.level ? (
@@ -405,8 +419,62 @@ export default function ProgramScreen() {
             </View>
           ) : null}
 
-          {/* Réglages du programme : le rythme (objectif « Bouger ») et, sans échéance, la longueur. */}
+          {/* Réglages repliés en une ligne (décision du 2026-12-13) : ce qu'on
+              travaille, le rythme et la longueur ; « Modifier » les déplie. */}
           <View className={CARD}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityState={{ expanded: tuning }}
+              accessibilityHint={t("Modifier les réglages du programme")}
+              onPress={() => {
+                hapticSelection();
+                animateNextLayout();
+                setTuning(!tuning);
+              }}
+              className="min-h-11 flex-row items-center gap-3"
+            >
+              <MaterialCommunityIcons name="tune-variant" size={20} color={colors.primary} />
+              <Text className="flex-1 text-subhead text-text" numberOfLines={2}>
+                {[
+                  kind === "focus" ? (skill ? SKILL_LABEL[skill]() : t("Un peu de tout")) : null,
+                  target !== null ? (target === 1 ? t("1 séance par semaine") : t("{n} séances par semaine", { n: target })) : null,
+                  isGoal ? t("{n} semaines", { n: weeksChoice }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </Text>
+              <Text className="text-subhead font-semibold text-link">{tuning ? t("Fermer") : t("Modifier")}</Text>
+            </TouchableOpacity>
+            {tuning ? (
+              <View className="gap-4">
+                {kind === "focus" && FOCUS_SKILLS[focus].length > 1 ? (
+                  <View className="gap-3">
+              <Text className="text-subhead font-semibold text-text" accessibilityRole="header">
+                {t("Tu veux travailler quoi avec {name} ?", { name })}
+              </Text>
+              <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
+                {[null, ...FOCUS_SKILLS[focus]].map((sk) => {
+                  const on = skill === sk;
+                  return (
+                    <TouchableOpacity
+                      key={sk ?? "all"}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: on }}
+                      onPress={() => {
+                        hapticSelection();
+                        setSkill(sk);
+                        setSkillTouched(true);
+                        track("coach_program_skill_chosen", { focus, skill: sk ?? "all" });
+                      }}
+                      className={`min-h-11 justify-center rounded-full px-4 ${on ? "bg-primary" : "bg-highlight"}`}
+                    >
+                      <Text className={`text-footnote font-semibold ${on ? "text-on-primary" : "text-text"}`}>{sk ? SKILL_LABEL[sk]() : t("Un peu de tout")}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+                  </View>
+                ) : null}
             {target !== null ? (
               <View className="flex-row items-center gap-3" accessibilityRole="adjustable" accessibilityLabel={t("Séances par semaine : {n}", { n: target })}
                 accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
@@ -436,6 +504,8 @@ export default function ProgramScreen() {
                     </TouchableOpacity>
                   );
                 })}
+              </View>
+            ) : null}
               </View>
             ) : null}
           </View>
@@ -494,39 +564,13 @@ export default function ProgramScreen() {
 
           {!canPlan ? (
             <ReadOnlyNote text={t("Seuls le propriétaire et l'équipe autorisée peuvent planifier les séances de ce cheval.")} />
-          ) : isGoal ? (
-            <View className="gap-3">
-              {!canStart && !added ? (
-                <Text className="text-footnote text-muted">{t("Le plan complet se voit librement. Le commencer et le suivre semaine après semaine fait partie de Premium.")}</Text>
-              ) : null}
-              <PrimaryButton
-                label={
-                  added
-                    ? t("Bloc commencé")
-                    : premium
-                      ? t("Commencer et tout ajouter au planning ({n} séances)", { n: allSessions.length })
-                      : canStart
-                        ? t("Commencer ce programme")
-                        : t("Commencer ce programme avec Premium")
-                }
-                onPress={() => start(premium)}
-                disabled={added}
-                testID="program-start"
-              />
-              {!premium && canStart && !added ? (
-                <TouchableOpacity accessibilityRole="button" onPress={() => start(true)} className="min-h-11 flex-row items-center justify-center gap-2">
-                  <MaterialCommunityIcons name="lock-outline" size={16} color={colors.primary} />
-                  <Text className="text-subhead font-semibold text-link">{t("Tout ajouter au planning, avec les exercices : Premium")}</Text>
-                </TouchableOpacity>
-              ) : null}
-            </View>
-          ) : allSessions.length > 0 ? (
-            <PrimaryButton
-              label={added ? t("Ajouté au planning") : premium ? t("Tout ajouter au planning ({n} séances)", { n: allSessions.length }) : t("Tout ajouter au planning avec Premium")}
-              onPress={addAll}
-              disabled={added}
-              testID="program-add-all"
-            />
+          ) : isGoal && !canStart && !added ? (
+            <Text className="text-footnote text-muted">{t("Le plan complet se voit librement. Le commencer et le suivre semaine après semaine fait partie de Premium.")}</Text>
+          ) : isGoal && !premium && canStart && !added ? (
+            <TouchableOpacity accessibilityRole="button" onPress={() => start(true)} className="min-h-11 flex-row items-center justify-center gap-2">
+              <MaterialCommunityIcons name="lock-outline" size={16} color={colors.primary} />
+              <Text className="text-subhead font-semibold text-link">{t("Tout ajouter au planning, avec les exercices : Premium")}</Text>
+            </TouchableOpacity>
           ) : null}
           <Text className="text-footnote text-muted">{t("Un repère préparé par l'app : ton enseignant et ton vétérinaire ont le dernier mot.")}</Text>
         </>
@@ -541,5 +585,20 @@ function Stepper({ icon, label, onPress }: { icon: "minus" | "plus"; label: stri
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} className="h-11 w-11 items-center justify-center rounded-full bg-highlight">
       <MaterialCommunityIcons name={icon} size={20} color={colors.primary} />
     </TouchableOpacity>
+  );
+}
+
+/** Durée moyenne d'une séance du programme, arrondie à 5 min. */
+function averageMinutes(list: readonly { durationMin: number }[]): number {
+  if (list.length === 0) return 0;
+  return Math.round(list.reduce((n, s) => n + s.durationMin, 0) / list.length / 5) * 5;
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <View className="flex-1 items-center" accessible accessibilityLabel={`${value} ${label}`}>
+      <Text className="font-display text-title2 text-text">{value}</Text>
+      <Text className="text-caption text-muted">{label}</Text>
+    </View>
   );
 }
