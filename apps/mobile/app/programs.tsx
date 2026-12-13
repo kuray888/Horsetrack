@@ -183,6 +183,17 @@ export default function ProgramsScreen() {
         <Text className="text-subhead text-muted">{t("Ajoute ton cheval : Gin prépare ses séances.")}</Text>
       ) : (
         <View className="gap-3">
+          {/* Le questionnaire : quelques touchers, et Gin l'adapte (app/program-setup.tsx). */}
+          <Choice
+            icon="clipboard-check-outline"
+            title={t("Créer son programme en quelques questions")}
+            detail={t("Objectif, rythme, terrain : Gin l'adapte à {name}.", { name: horse.name })}
+            onPress={() => {
+              hapticTap();
+              track("coach_program_chosen", { choice: "setup" });
+              router.push({ pathname: "/program-setup", params: { horse: horse.id } });
+            }}
+          />
           {featured ? (
             <>
               <Text className="px-1 text-footnote font-bold uppercase tracking-wide text-muted" accessibilityRole="header">

@@ -79,7 +79,11 @@ export default function ProgramScreen() {
   const kind = params.kind === "reprise" || params.kind === "fitness" || params.kind === "focus" ? params.kind : "competition";
   const isGoal = kind === "fitness" || kind === "focus";
   const focus: ProgramFocus = PROGRAM_FOCUSES.find((f) => f === params.focus) ?? "flat";
-  const [weeksChoice, setWeeksChoice] = useState<number>(GOAL_PROGRAM_WEEKS);
+  // Venu de « Créer mon programme » : la longueur choisie (4 et 8 semaines : Premium).
+  const [weeksChoice, setWeeksChoice] = useState<number>(() => {
+    const w = Number(params.weeks);
+    return (params.kind === "fitness" || params.kind === "focus") && (GOAL_WEEK_CHOICES as readonly number[]).includes(w) ? w : GOAL_PROGRAM_WEEKS;
+  });
   // « Tu veux travailler quoi ? » (coach/exerciseSkills.ts) ; null = un peu de tout.
   // Venu de « Dis à Gin ce que tu veux travailler » : la compétence comprise par Gin.
   const [pickedSkill, setSkill] = useState<Skill | null>(() => (isSkill(params.skill) ? params.skill : null));
