@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ScrollView, Pressable, TouchableOpacity, View } from "react-native";
+import { Alert, ScrollView, Pressable, TouchableOpacity, View } from "react-native";
 import { CoachMascot } from "@/components/CoachMascot";
 import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -249,10 +249,29 @@ export default function GuidedSessionScreen() {
 
   const next = steps[index + 1];
 
+  /** « Retour » pendant la séance : la laisser tourner, ou l'arrêter sans
+   * rien noter (décision du 2026-12-13 : sinon la seule fin notait la séance). */
+  function leave() {
+    hapticSelection();
+    Alert.alert(t("Quitter la séance ?"), t("Elle peut continuer pendant que tu regardes autre chose."), [
+      { text: t("Continuer en arrière-plan"), onPress: () => router.back() },
+      {
+        text: t("Arrêter sans noter"),
+        style: "destructive",
+        onPress: () => {
+          track("guided_session_stopped", { step: index + 1, steps: steps.length });
+          clearGuidedRun();
+          router.back();
+        },
+      },
+      { text: t("Annuler"), style: "cancel" },
+    ]);
+  }
+
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <View className="flex-row items-center gap-3 px-5 pt-2">
-        <BackButton />
+        <BackButton onPress={leave} />
         <Text className="flex-1 text-footnote font-semibold text-muted">
           {t("Étape {n} sur {total}", { n: index + 1, total: steps.length })} · {PHASE_LABEL()[step.phase]}
         </Text>

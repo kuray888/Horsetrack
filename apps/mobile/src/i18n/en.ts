@@ -4051,4 +4051,8 @@ export const EN: Record<string, string> = {
   "Sur mesure": "Tailor-made",
   "Avec tes mots : Gin en fait ton programme. Avec Premium.": "In your own words: Gin turns it into your programme. With Premium.",
   "{title}, conseillé. {detail}": "{title}, recommended. {detail}",
+  "Quitter la séance ?": "Leave the session?",
+  "Elle peut continuer pendant que tu regardes autre chose.": "It can keep going while you look at something else.",
+  "Continuer en arrière-plan": "Keep going in the background",
+  "Arrêter sans noter": "Stop without logging",
 };
