@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildProgram, checklistReminders, competitionChecklist, possibleFocuses, type ProgramWeek } from "@/coach/program";
+import { buildProgram, capWeeklyLoad, checklistReminders, competitionChecklist, possibleFocuses, weekMinutes, type ProgramWeek } from "@/coach/program";
 import { EVAL_NOW, baseContext } from "@/coach/eval/scenarios";
 import { addDays, dayDiff } from "@/coach/facts";
 import { SESSION_META } from "@/lib/sessionContent";
@@ -364,5 +364,30 @@ describe("un programme ne commence pas par une semaine vide", () => {
     const p = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability: { weekdays: [5], minutes: 45, target: 1 } });
     if (p.status !== "ok") throw new Error("programme attendu");
     expect(p.weeks[0].weekStart.getDate()).toBe(26);
+  });
+});
+
+describe("plafond de charge : jamais plus de 10 % d'une semaine à l'autre", () => {
+  const ALL = { weekdays: [1, 2, 3, 4, 5, 6, 7], minutes: 60, target: 4 };
+  it("chaque semaine d'un programme reste sous la précédente + 10 %", () => {
+    const ctx = baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING" });
+    for (const req of [
+      { kind: "focus" as const, focus: "flat" as const, weeks: 8, availability: ALL },
+      { kind: "fitness" as const, weeks: 8, availability: ALL },
+      { kind: "focus" as const, focus: "obstacles" as const, weeks: 6, availability: ALL },
+    ]) {
+      const p = buildProgram(ctx, req);
+      if (p.status !== "ok") throw new Error("programme attendu");
+      const minutes = p.weeks.map((w) => weekMinutes(w.days));
+      for (let i = 1; i < minutes.length; i++) expect(minutes[i], `${req.kind} semaine ${i + 1} : ${minutes.join(", ")}`).toBeLessThanOrEqual(Math.floor(minutes[i - 1] * 1.1) || minutes[i]);
+    }
+  });
+  it("raccourcit la plus longue séance d'abord, jamais sous 20 min", () => {
+    const ctx = baseContext({ sessions: [] }, { discipline: "SHOW_JUMPING" });
+    const p = buildProgram(ctx, { kind: "focus", focus: "flat", weeks: 6, availability: ALL });
+    if (p.status !== "ok") throw new Error("programme attendu");
+    const capped = capWeeklyLoad(p.weeks[1].days, 30);
+    for (const d of capped) if (d.kind === "session" && !d.suggestion.rest) expect(d.suggestion.durationMin).toBeGreaterThanOrEqual(20);
+    expect(capWeeklyLoad(p.weeks[1].days, 0)).toEqual(p.weeks[1].days);
   });
 });

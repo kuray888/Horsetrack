@@ -327,11 +327,15 @@ export function planWeeks(
   };
   const planned: CoachSessionInput[] = [];
   const weeks: ProgramWeek[] = [];
+  let prevMinutes = 0;
   for (const [i, weekStart] of starts.entries()) {
     const plan = weekPlan({ ...ctx, appointments, sessions: [...ctx.sessions, ...planned] }, { weekStart, availability, phase: phases[i].limits, block });
     if (plan.status !== "ok") return plan;
-    weeks.push({ weekStart, phase: phases[i], days: plan.days });
-    for (const d of plan.days) {
+    // Jamais plus de 10 % de travail en plus d'une semaine du programme à l'autre.
+    const days = i === 0 ? plan.days : capWeeklyLoad(plan.days, prevMinutes);
+    prevMinutes = weekMinutes(days);
+    weeks.push({ weekStart, phase: phases[i], days });
+    for (const d of days) {
       if (d.kind !== "session" || !d.suggestion.sessionType) continue;
       block.usedBodies.add(bodyKey(d.suggestion.exerciseIds));
       planned.push({
@@ -344,4 +348,40 @@ export function planWeeks(
     }
   }
   return { status: "ok", weeks };
+}
+
+/** Le plafond de charge : +10 % de minutes de travail d'une semaine à l'autre. */
+export const MAX_WEEKLY_LOAD_GROWTH = 0.1;
+/** Une séance raccourcie par le plafond ne descend pas sous 20 min. */
+const MIN_CAPPED_SESSION_MIN = 20;
+
+/** Minutes de travail d'une semaine (le repos ne compte pas). */
+export function weekMinutes(days: readonly WeekPlanDay[]): number {
+  return days.reduce((n, d) => n + (d.kind === "session" && !d.suggestion.rest ? d.suggestion.durationMin : 0), 0);
+}
+
+/**
+ * Règle de sécurité codée en dur (audit du 2026-12-13) : une semaine du
+ * programme ne dépasse jamais de plus de 10 % les minutes de la semaine
+ * d'avant. Les séances trop longues sont raccourcies (la plus longue
+ * d'abord, à la minute), jamais sous 20 min ; ne fait que raccourcir.
+ * La 1re semaine n'est pas plafonnée : ce qui a été noté avant est souvent
+ * incomplet. Pur, testé.
+ */
+export function capWeeklyLoad(days: readonly WeekPlanDay[], prevMinutes: number): WeekPlanDay[] {
+  if (prevMinutes <= 0) return [...days];
+  const cap = Math.floor(prevMinutes * (1 + MAX_WEEKLY_LOAD_GROWTH));
+  const out = days.map((d) => (d.kind === "session" ? { ...d, suggestion: { ...d.suggestion } } : d));
+  let excess = weekMinutes(out) - cap;
+  while (excess > 0) {
+    // La séance la plus longue qui peut encore raccourcir.
+    const longest = out
+      .filter((d): d is Extract<WeekPlanDay, { kind: "session" }> => d.kind === "session" && !d.suggestion.rest && d.suggestion.durationMin > MIN_CAPPED_SESSION_MIN)
+      .sort((a, b) => b.suggestion.durationMin - a.suggestion.durationMin)[0];
+    if (!longest) break;
+    const cut = Math.min(excess, longest.suggestion.durationMin - MIN_CAPPED_SESSION_MIN, 5);
+    longest.suggestion.durationMin -= cut;
+    excess -= cut;
+  }
+  return out;
 }
