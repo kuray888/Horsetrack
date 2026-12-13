@@ -131,7 +131,7 @@ export function FirstWeekView({
                       <IconChip name="horse-variant" color={cat.seance} size={36} />
                     ) : (
                       <View className="h-9 w-9 items-center justify-center">
-                        <MaterialCommunityIcons name="sleep" size={20} color={colors.textMuted} />
+                        <MaterialCommunityIcons name={d.kind === "planned" ? "calendar-check" : d.kind === "competition" ? "trophy-outline" : "sleep"} size={20} color={colors.textMuted} />
                       </View>
                     )}
                     <View className="flex-1">

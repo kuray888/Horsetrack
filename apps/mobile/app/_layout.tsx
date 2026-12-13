@@ -279,6 +279,8 @@ function AppStack() {
       <Stack.Screen name="emergency" options={{ presentation: "modal" }} />
       <Stack.Screen name="work-pause" options={{ presentation: "modal" }} />
       <Stack.Screen name="program" options={{ presentation: "modal" }} />
+      {/* Ouverte depuis la feuille du programme (modale) : une page poussée s'ouvrirait derrière elle. Pas de glissé pour fermer : « Retour » demande quoi faire de la séance. */}
+      <Stack.Screen name="guided-session" options={{ presentation: "modal", gestureEnabled: false }} />
       <Stack.Screen name="programs" options={{ presentation: "modal" }} />
       <Stack.Screen name="program-setup" options={{ presentation: "modal" }} />
       <Stack.Screen name="dev-block" options={{ presentation: "modal" }} />

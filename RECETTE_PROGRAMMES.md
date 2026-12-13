@@ -21,3 +21,8 @@ Simulateur iPhone 17 Pro propre, build de développement, branche
 
 ## Pas testé
 Séance guidée de bout en bout, « Comment c'était ? », « Et {cheval}, après la séance ? », « Changer de jour », « Autres exercices », « Version manège », questionnaire « Créer son programme », brief IA Premium, cheval blessé (programme en pause), ajustement automatique, semaines suivantes en Premium.
+
+## Corrigé depuis (13/12)
+- **Chiffres du programme** (point 1) : la semaine de départ partielle n'écrase plus les séances (plafond de +10 % calculé depuis la 1re semaine pleine) et la couverture montre la semaine typique. Commit `9cf7299`, testé.
+- **Icône de repos** (point 3) : « Déjà prévu » prend une icône de calendrier, un concours un trophée ; le sommeil reste pour le repos.
+- **« Commencer la séance » depuis la fiche du programme** (point 4) : `guided-session` s'ouvrait derrière la feuille modale du programme (écran poussé sous une modale). Il est maintenant lui-même une modale. Cause très probable, **non revérifiée à l'écran** : à essayer sur iPhone (fiche du programme, « Commencer la séance » et « Suivre pas à pas » dans une semaine).
